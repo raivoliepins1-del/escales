@@ -13,6 +13,11 @@ const deV = c => c.startsWith('Le ') ? 'du ' + c.slice(3) : /^[AEIOUÉÈÊÂHaei
 
 const T = {
  fr: {
+  howH: 'Comment ça marche', howLead: 'LayGo fait les calculs que personne ne fait, pour que ta correspondance devienne une visite.',
+  s1t: 'Tu cherches ton vol', s1: 'Départ, arrivée, date. LayGo compare les vrais vols avec escale.', s2t: 'On calcule ton vrai temps en ville', s2: 'Frontière, trajet, marge de sécurité, heures de jour : tout est déduit.', s3t: 'L’IA prépare ta balade', s3: 'Des lieux réels selon tes goûts, calés sur ton horloge.', s4t: 'Tu repars à l’heure', s4: 'Un signal te dit quand rentrer. Ta correspondance reste protégée.',
+  cmpT: 'La même escale de 16 h 50 à Bangkok', cmpS: 'Paris → Tokyo, vols réels Kiwi.com', cWoT: 'Sans LayGo', cWo: 'Tu attends à la porte, tu ne vois rien.', cWoBar: '16 h 50 à l’aéroport', cWiT: 'Avec LayGo', cWi: 'Tu sors, tu explores, tu rentres avec de la marge.', cWiBar: '13 h 10 à Bangkok', lgA: 'Aéroport et frontière', lgT: 'Trajet vers le centre', lgC: 'En ville', st1: 'en ville', st2: 'par rapport au vol direct', st3: 'calcul à faire toi même',
+  navRights: 'Tes droits', backRights: '← Retour à la recherche',
+  heroH: 'Va jusqu’à ta destination, mais explore plus.', heroS: 'Ton escale n’est plus une attente, c’est une ville. LayGo trouve le vol qui te laisse le temps de la découvrir.', j1: 'Départ', j2: 'Escale : la ville en bonus', j3: 'Destination',
   skip: 'Aller aux résultats', pitch: 'Ton escale n’est plus une attente. C’est une ville. LayGo trouve le vol qui te laisse le temps de la découvrir.', demo: 'Prototype · horaires et prix simulés',
   from: 'Départ', to: 'Arrivée', outDate: 'Aller', retDate: 'Retour (facultatif)', pass: 'Passeport', passEU: 'UE / Schengen', passOther: 'Autre passeport', go: 'Trouver mes escales',
   atLeast: 'Au moins', inTownS: 'en ville', serene: 'Mode serein (30 min de marge en plus)', dayMode: 'En journée', nightMode: 'Avec une nuit', segAria: 'Type d’escale', viaL: 'Escale souhaitée', viaAny: 'Peu importe', short: 'Correspondances courtes aussi', swap: 'Inverser départ et arrivée', resAria: 'Résultats',
@@ -84,6 +89,11 @@ const T = {
   tplPh: { city: '{ville}', code: '{aéroport}', date: '{date}', s0: '{arrivée en centre}', s1: '{départ du centre}', avail: '{minutes disponibles}', days: '{heures de jour}', ints: '{intérêts}', pace: '{rythme}', budget: '{budget}' }, noDays: 'aucune'
  },
  en: {
+  howH: 'How it works', howLead: 'LayGo does the maths nobody does, so your connection becomes a visit.',
+  s1t: 'You search your flight', s1: 'From, to, date. LayGo compares real flights with a layover.', s2t: 'We work out your real time in town', s2: 'Border, transfer, security margin, daylight: all taken into account.', s3t: 'AI plans your walk', s3: 'Real places for your tastes, set to your clock.', s4t: 'You leave on time', s4: 'A signal tells you when to head back. Your connection stays protected.',
+  cmpT: 'The same 16h 50m layover in Bangkok', cmpS: 'Paris → Tokyo, real Kiwi.com flights', cWoT: 'Without LayGo', cWo: 'You wait at the gate and see nothing.', cWoBar: '16h 50m at the airport', cWiT: 'With LayGo', cWi: 'You go out, explore, and get back with margin to spare.', cWiBar: '13h 10m in Bangkok', lgA: 'Airport and border', lgT: 'To the centre', lgC: 'In town', st1: 'in town', st2: 'compared with the direct flight', st3: 'calculations for you to do',
+  navRights: 'Your rights', backRights: '← Back to search',
+  heroH: 'Go to your destination, but explore more.', heroS: 'Your layover isn’t a wait any more, it’s a city. LayGo finds the flight that gives you time to discover it.', j1: 'Departure', j2: 'Layover: a bonus city', j3: 'Destination',
   skip: 'Skip to results', pitch: 'Your layover isn’t a wait any more. It’s a city. LayGo finds the flight that gives you time to discover it.', demo: 'Prototype · simulated schedules and prices',
   from: 'From', to: 'To', outDate: 'Outbound', retDate: 'Return (optional)', pass: 'Passport', passEU: 'EU / Schengen', passOther: 'Other passport', go: 'Find my layovers',
   atLeast: 'At least', inTownS: 'in town', serene: 'Relaxed mode (30 min extra margin)', dayMode: 'Daytime', nightMode: 'With a night', segAria: 'Layover type', viaL: 'Preferred layover', viaAny: 'Any', short: 'Short connections too', swap: 'Swap departure and arrival', resAria: 'Results',
@@ -184,12 +194,15 @@ function code(v) {
 }
 const DEMOS = [['CDG', 'HND'], ['CDG', 'JFK'], ['BER', 'YUL'], ['CDG', 'BKK'], ['LYS', 'GIG'], ['RIX', 'HND']];
 
+const isRights = () => location.hash === '#droits' || location.hash === '#rights';
+function route() { document.body.classList.toggle('p-rights', isRights()); if (isRights()) window.scrollTo(0, 0); }
 function applyStatic() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(el => { const v = L[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
   document.querySelectorAll('[data-ta]').forEach(el => el.setAttribute('aria-label', L[el.dataset.ta]));
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   $('.skip').textContent = L.skip;
+  $('#navR').href = lang === 'en' ? '#rights' : '#droits'; $('#backR').href = '#' + lang;
   syncSrc();
   const sorted = Escale.list().slice().sort((a, b) => cn(a).localeCompare(cn(b), LOC()));
   $('#aps').innerHTML = sorted.map(a => `<option value="${esc(label(a))}">`).join('');
@@ -636,11 +649,12 @@ addEventListener('scroll', hideTip, { passive: true }); addEventListener('resize
 function setLang(l) {
   if (l === lang) return;
   lang = l; L = T[lang]; save({ lang });
-  try { history.replaceState(null, '', '#' + lang); } catch (e) { location.hash = lang; }
+  if (isRights()) { try { history.replaceState(null, '', lang === 'en' ? '#rights' : '#droits'); } catch (e) { } }
+  else { try { history.replaceState(null, '', '#' + lang); } catch (e) { location.hash = lang; } }
   applyStatic(); show();
 }
 document.querySelector('.lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLang(b.dataset.lang); });
-window.addEventListener('hashchange', () => { if (location.hash === '#en' || location.hash === '#fr') setLang(location.hash.slice(1)); });
+window.addEventListener('hashchange', () => { route(); if (location.hash === '#en' || location.hash === '#fr') setLang(location.hash.slice(1)); });
 $('#f').addEventListener('submit', e => { e.preventDefault(); run(); });
 $('#swap').addEventListener('click', () => { const a = $('#from').value; $('#from').value = $('#to').value; $('#to').value = a; });
 $('#min').addEventListener('input', () => { syncMin(); if (last && !busy && view === 'list') { state.shown = 8; render(); } });
@@ -679,7 +693,13 @@ $('#res').addEventListener('click', e => {
   else if (b.dataset.calc) { const i = +b.dataset.calc; state.open = state.open === i ? null : i; render(); }
   else if (b.dataset.pick) { const i = +b.dataset.pick; state.sel = state.sel === i ? null : i; render(); dock(); }
 });
-applyStatic();
+applyStatic(); route();
+try {
+  const cmp = $('#cmp');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) cmp.classList.add('in');
+  else new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { cmp.classList.add('in'); o.disconnect(); } }), { threshold: .35 }).observe(cmp);
+} catch (e) { }
+try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { const a = $('#jAnim'); a.pauseAnimations(); a.setCurrentTime(8.5); } } catch (e) { }
 $('#via').value = S.via || '';
 run();
 (async () => {

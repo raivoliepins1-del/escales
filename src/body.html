@@ -36,8 +36,18 @@ main#res{padding-top:36px;padding-bottom:64px}
 </style>
 <header class="band">
  <div class="wrap">
-  <div class="top"><div><div class="brand">LayGo<b>.</b></div><p class="pitch" data-t="pitch">Ton escale n’est plus une attente. C’est une ville. LayGo trouve le vol qui te laisse le temps de la découvrir.</p></div>
-  <div class="tr"><div class="lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><div class="demo" data-t="demo">Prototype · horaires et prix simulés</div></div></div>
+  <div class="top"><div><div class="brand">LayGo<b>.</b></div><h1 class="hero" data-t="heroH">Va jusqu’à ta destination, mais explore plus.</h1><p class="pitch" data-t="heroS">LayGo trouve le vol qui te laisse le temps de la découvrir.</p>
+  <div class="journey" aria-hidden="true">
+   <svg id="jAnim" viewBox="0 0 1200 150" preserveAspectRatio="none">
+    <path d="M40,100 L600,100 C560,30 720,6 704,62 C694,95 640,112 600,100 L1160,100" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/>
+    <path class="jprog" pathLength="1000" d="M40,100 L600,100 C560,30 720,6 704,62 C694,95 640,112 600,100 L1160,100" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1000" stroke-dashoffset="1000"><animate attributeName="stroke-dashoffset" values="1000;0;0" keyTimes="0;0.85;1" dur="9s" repeatCount="indefinite"/></path>
+    <circle cx="40" cy="100" r="6" fill="currentColor"/><circle cx="1160" cy="100" r="6" fill="currentColor"/>
+    <circle cx="600" cy="100" r="10" fill="#d3c9b1"><animate attributeName="r" values="10;14;10" dur="1.8s" repeatCount="indefinite"/></circle>
+    <g><path d="M-9,-6 L11,0 L-9,6 L-5,0 Z" fill="currentColor"/><animateMotion path="M40,100 L600,100 C560,30 720,6 704,62 C694,95 640,112 600,100 L1160,100" dur="9s" keyPoints="0;1;1" keyTimes="0;0.85;1" calcMode="linear" rotate="auto" repeatCount="indefinite"/></g>
+   </svg>
+   <div class="jlab"><span data-t="j1">Départ</span><span data-t="j2">Escale : la ville en bonus</span><span data-t="j3">Destination</span></div>
+  </div></div>
+  <div class="tr"><a class="navr" id="navR" href="#droits" data-t="navRights">Tes droits</a><div class="lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><div class="demo" data-t="demo">Prototype · horaires et prix simulés</div></div></div>
   <form id="f" autocomplete="off">
    <label><span data-t="from">Départ</span><input id="from" list="aps" required placeholder="Paris (CDG)"></label>
    <button type="button" class="swap" id="swap" data-ta="swap" aria-label="Inverser départ et arrivée">⇄</button>
@@ -59,6 +69,34 @@ main#res{padding-top:36px;padding-bottom:64px}
   <div class="chips" id="chips"></div>
  </div>
 </header>
+<section class="wrap hiw" id="how" aria-labelledby="howH">
+ <h2 id="howH" data-t="howH">Comment ça marche</h2>
+ <p class="lead" data-t="howLead">LayGo fait les calculs que personne ne fait, pour que ta correspondance devienne une visite.</p>
+ <ol class="steps">
+  <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><b data-t="s1t">Tu cherches ton vol</b><span data-t="s1">Départ, arrivée, date. LayGo compare les vrais vols avec escale.</span></li>
+  <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b data-t="s2t">On calcule ton vrai temps en ville</b><span data-t="s2">Frontière, trajet, marge de sécurité, heures de jour : tout est déduit.</span></li>
+  <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><b data-t="s3t">L’IA prépare ta balade</b><span data-t="s3">Des lieux réels selon tes goûts, calés sur ton horloge.</span></li>
+  <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><b data-t="s4t">Tu repars à l’heure</b><span data-t="s4">Un signal te dit quand rentrer. Ta correspondance reste protégée.</span></li>
+ </ol>
+ <div class="cmp" id="cmp">
+  <div class="cmph"><h3 data-t="cmpT">La même escale de 16 h 50 à Bangkok</h3><span data-t="cmpS">Paris → Tokyo, vols réels Kiwi.com</span></div>
+  <div class="crow">
+   <div class="clab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16M5 10v8M19 10v8M4 14h16"/></svg><div><b data-t="cWoT">Sans LayGo</b><span data-t="cWo">Tu attends à la porte, tu ne vois rien.</span></div></div>
+   <div class="cbar"><i class="g-air" style="--w:100%"><em data-t="cWoBar">16 h 50 à l’aéroport</em></i></div>
+  </div>
+  <div class="crow">
+   <div class="clab"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M10 21l2-6 3 3v5M8 12l3-4 3 2 3 1M12 15l-2-3"/></svg><div><b data-t="cWiT">Avec LayGo</b><span data-t="cWi">Tu sors, tu explores, tu rentres avec de la marge.</span></div></div>
+   <div class="cbar"><i class="g-air" style="--w:4%;--d:.1s"></i><i class="g-tr" style="--w:4%;--d:.35s"></i><i class="g-city" style="--w:78%;--d:.6s"><em data-t="cWiBar">13 h 10 à Bangkok</em></i><i class="g-tr" style="--w:4%;--d:1.1s"></i><i class="g-air" style="--w:10%;--d:1.35s"></i></div>
+  </div>
+  <div class="cleg"><span><i class="g-air"></i><span data-t="lgA">Aéroport et frontière</span></span><span><i class="g-tr"></i><span data-t="lgT">Trajet vers le centre</span></span><span><i class="g-city"></i><span data-t="lgC">En ville</span></span></div>
+  <div class="cstats">
+   <div><b>0 h → 13 h 10</b><span data-t="st1">en ville</span></div>
+   <div><b>−152 €</b><span data-t="st2">par rapport au vol direct</span></div>
+   <div><b>0</b><span data-t="st3">calcul à faire toi même</span></div>
+  </div>
+ </div>
+</section>
+
 
 
 <style>
@@ -215,15 +253,16 @@ details pre{white-space:pre-wrap;font-size:13px;line-height:1.5;margin:10px 0 0;
 @media(max-width:800px){.how{grid-template-columns:minmax(0,1fr)}}
 </style>
 
-<section class="wrap rights" id="droits" aria-labelledby="rightsT">
+<section class="wrap rights" id="rightsPage" aria-labelledby="rightsT">
+ <a class="backr" id="backR" href="#fr" data-t="backRights">← Retour à la recherche</a>
  <h2 id="rightsT" data-t="rightsT">Escale, stopover et tes droits</h2>
  <p class="lead" data-t="rightsLead">Ce qu’il faut savoir avant de sortir de l’aéroport.</p>
  <div class="rgrid">
-  <div><b data-t="r1t">Escale ou stopover ?</b><span data-t="r1">Sur un vol international, une correspondance de moins de 24 h est une escale. Au delà, c’est un stopover : le billet change et peut coûter plus cher. LayGo ne propose que des escales de moins de 24 h.</span></div>
-  <div><b data-t="r2t">Un seul billet, tu es protégé</b><span data-t="r2">Avec une seule réservation, la compagnie doit te replacer si elle te fait rater la correspondance. En Europe, tu peux aussi être indemnisé si tu arrives à destination avec plus de 3 h de retard. Avec des billets séparés, rien de tout ça : LayGo ne propose que des billets uniques.</span></div>
-  <div><b data-t="r3t">Si tu rates ton vol, c’est pour toi</b><span data-t="r3">Rentrer en retard de la ville relève de ta responsabilité : pas de replacement gratuit, et la compagnie peut annuler la suite du billet. Les horaires de LayGo sont des estimations avec une marge : suis le signal « Pars maintenant ».</span></div>
-  <div><b data-t="r4t">Sortir, c’est entrer dans le pays</b><span data-t="r4">Visa, ETA, ESTA, carte d’arrivée : les règles dépendent de ton passeport. LayGo affiche celles des passeports de l’UE à titre indicatif. Vérifie toujours sur le site officiel du pays avant de réserver.</span></div>
-  <div><b data-t="r5t">Ce que LayGo fait, et ne fait pas</b><span data-t="r5">LayGo calcule et propose, mais ne vend pas de billets : tu réserves chez Kiwi.com, qui est le vendeur. Le parcours est généré par une IA : vérifie les horaires d’ouverture. Tes préférences restent dans ton navigateur.</span></div>
+  <div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b data-t="r1t">Escale ou stopover ?</b><span data-t="r1">Sur un vol international, une correspondance de moins de 24 h est une escale. Au delà, c’est un stopover : le billet change et peut coûter plus cher. LayGo ne propose que des escales de moins de 24 h.</span></div>
+  <div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg><b data-t="r2t">Un seul billet, tu es protégé</b><span data-t="r2">Avec une seule réservation, la compagnie doit te replacer si elle te fait rater la correspondance. En Europe, tu peux aussi être indemnisé si tu arrives à destination avec plus de 3 h de retard. Avec des billets séparés, rien de tout ça : LayGo ne propose que des billets uniques.</span></div>
+  <div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg><b data-t="r3t">Si tu rates ton vol, c’est pour toi</b><span data-t="r3">Rentrer en retard de la ville relève de ta responsabilité : pas de replacement gratuit, et la compagnie peut annuler la suite du billet. Les horaires de LayGo sont des estimations avec une marge : suis le signal « Pars maintenant ».</span></div>
+  <div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><b data-t="r4t">Sortir, c’est entrer dans le pays</b><span data-t="r4">Visa, ETA, ESTA, carte d’arrivée : les règles dépendent de ton passeport. LayGo affiche celles des passeports de l’UE à titre indicatif. Vérifie toujours sur le site officiel du pays avant de réserver.</span></div>
+  <div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><b data-t="r5t">Ce que LayGo fait, et ne fait pas</b><span data-t="r5">LayGo calcule et propose, mais ne vend pas de billets : tu réserves chez Kiwi.com, qui est le vendeur. Le parcours est généré par une IA : vérifie les horaires d’ouverture. Tes préférences restent dans ton navigateur.</span></div>
  </div>
  <p class="fine" data-t="rFine">Informations générales, pas un conseil juridique. Les règles exactes dépendent de chaque compagnie et de chaque pays.</p>
 </section>
@@ -255,3 +294,91 @@ details pre{white-space:pre-wrap;font-size:13px;line-height:1.5;margin:10px 0 0;
   <p class="fine" data-t="fine">Prototype de démonstration. Les aéroports, fuseaux horaires, compagnies et hubs sont réels ; les horaires et les prix sont simulés de façon déterministe à partir des distances. En production, la recherche se branche sur une API de vols (Duffel, Ignav ou résultats Google Flights). Règles d’entrée indicatives pour les passeports de l’UE, à vérifier avant de réserver. Temps de trajet entre l’aéroport et le centre estimés.</p>
  </div>
 </footer>
+<style>
+/* Minimal theme: monochrome, light display type, pills, lots of air */
+:root{--bg:light-dark(#ffffff,#0a0a0a);--ink:light-dark(#090909,#fafafa);--mute:light-dark(#666666,#a3a3a3);--line:light-dark(#e5e5e5,#262626);--panel:light-dark(#f5f5f5,#171717);--band:var(--bg);--bandInk:var(--ink);--acc:light-dark(#090909,#fafafa);--accN:light-dark(#5c5c5c,#8a8a8a);--accSoft:light-dark(#efe9dc,#2a2620);--fly:light-dark(#e5e5e5,#2e2e2e);--air:light-dark(#f2f2f2,#1c1c1c);--tr:light-dark(#d3c9b1,#6e6553)}
+:focus-visible{outline-color:var(--ink)}
+.band{padding:28px 0 56px;border-bottom:1px solid var(--line)}
+.top{align-items:flex-start}
+.brand{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.brand b{color:#b8a884}
+.hero{font-size:clamp(40px,6.4vw,88px);font-weight:300;letter-spacing:-.04em;line-height:.98;max-width:980px;margin:56px 0 18px}
+.pitch{font-size:20px;opacity:1;color:var(--mute);max-width:560px;margin:0}
+.demo{opacity:1;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+.demo.live{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.lang{border:1px solid var(--line);border-radius:999px;padding:3px}
+.lang button{color:var(--ink);border-radius:999px;font-weight:600}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+form{margin-top:40px;box-shadow:none;border:1px solid var(--line);border-radius:28px;padding:20px}
+input,select{border:1px solid var(--line);border-radius:14px}
+input:focus,select:focus{border-color:var(--ink)}
+.swap{border-radius:999px}
+.go{background:var(--ink);color:var(--bg);border-radius:999px;font-weight:600}
+.seg{border:1px solid var(--line);border-radius:999px}.seg button{border-radius:999px;font-weight:600}
+.opts output{color:var(--ink)}.opts input[type=range],.opts input[type=checkbox]{accent-color:var(--ink)}
+.chips{margin-top:20px}.chips button{border:1px solid var(--line);color:var(--ink);font-weight:500}.chips button:hover{background:var(--panel)}
+h1,h2,h3{letter-spacing:-.02em}
+.head h2,.wk h2,.rights h2,footer h3{font-weight:300;letter-spacing:-.035em}
+.head h2{font-size:clamp(30px,4.2vw,52px)}
+main#res{padding-top:56px}
+.kpi{border-radius:20px;background:var(--panel)}.kpi strong{font-weight:600}
+.kpi.hot{background:var(--ink);color:var(--bg)}
+.card{border:1px solid var(--line);border-radius:24px;padding:26px}
+.city{font-weight:600}.big{font-weight:600}.price strong{font-weight:600}
+.pill{background:var(--accSoft);color:var(--ink);font-weight:600}
+.badge{border-radius:999px;padding:6px 12px}.badge.star{background:var(--accSoft);color:var(--ink)}
+.acts button,.acts a{border-radius:999px;font-weight:600}.acts .pick{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.acts a{border-color:var(--line);color:var(--ink)}.acts a:hover{background:var(--panel)}
+.s-c{color:var(--bg)}.lab{color:var(--ink)}
+.trip button{border-radius:20px}.trip button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.dock{background:var(--ink);color:var(--bg)}
+.dock button{background:var(--bg);color:var(--ink);border-radius:999px;font-weight:600}
+.dock .ghost{background:transparent;color:var(--bg);border:1px solid color-mix(in srgb,var(--bg) 40%,transparent)}
+.gen{background:var(--ink);color:var(--bg);border-radius:999px;font-weight:600}
+.sim{background:var(--ink);color:var(--bg);border-radius:24px}.sim .sig{background:var(--bg);color:var(--ink)}.sim .sig.w{background:#d3c9b1;color:#090909}
+.empty,.loading{border-radius:24px}
+.rgrid div{border-radius:20px}
+.more{border-radius:999px}
+.top{position:relative}
+.top>div:first-child{flex:1 1 100%}
+.tr{position:absolute;top:0;right:0;gap:6px}
+@media(max-width:759px){.tr .demo{display:none}.navr{padding:10px 8px}.top{padding-top:4px}}
+.navr{color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:10px 14px;border-radius:999px}
+.navr:hover{background:var(--panel)}
+.backr{display:inline-block;color:var(--ink);text-decoration:none;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:10px 16px;margin-bottom:28px}
+body:not(.p-rights) #rightsPage{display:none}
+body.p-rights .hero,body.p-rights .pitch,body.p-rights form,body.p-rights .chips,body.p-rights main#res,body.p-rights footer,body.p-rights .dock{display:none!important}
+body.p-rights .band{padding-bottom:28px}
+body.p-rights .rights{padding-top:56px;padding-bottom:80px}
+body.p-rights .rights h2{font-size:clamp(40px,6vw,80px)}
+.journey{margin:36px 0 4px;max-width:1200px;color:var(--ink)}
+.journey svg{display:block;width:100%;height:auto;aspect-ratio:1200/150;overflow:visible}
+.jlab{display:flex;justify-content:space-between;font-size:14px;font-weight:600;color:var(--mute);margin-top:6px}
+.jlab span:nth-child(2){color:var(--ink)}
+body.p-rights .journey{display:none}
+.ico{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hiw{padding-top:72px;padding-bottom:8px}
+.hiw h2{font-size:clamp(34px,4.6vw,60px);font-weight:300;letter-spacing:-.035em}
+.hiw .lead{color:var(--mute);font-size:18px;margin:10px 0 28px;max-width:640px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;counter-reset:s}
+.steps li{border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:10px;counter-increment:s;position:relative}
+.steps li::after{content:"0" counter(s);position:absolute;top:22px;right:22px;font-size:13px;color:var(--mute);font-weight:600}
+.steps b{font-size:18px;font-weight:600}.steps span{color:var(--mute);font-size:15px;line-height:1.5}
+.cmp{margin-top:20px;background:var(--panel);border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:22px}
+.cmph{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.cmph h3{font-size:clamp(22px,2.6vw,30px);font-weight:400}.cmph span{color:var(--mute);font-size:14px}
+.crow{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:center}
+.clab{display:flex;gap:12px;align-items:flex-start}.clab b{display:block;font-size:17px;font-weight:600}.clab span{display:block;color:var(--mute);font-size:14px}
+.cbar{display:flex;gap:3px;height:52px;background:var(--bg);border-radius:14px;padding:4px;overflow:hidden}
+.cbar i{height:100%;border-radius:10px;width:0;flex:none;display:flex;align-items:center;padding-left:14px;overflow:hidden;white-space:nowrap;transition:width .9s cubic-bezier(.2,.7,.2,1) var(--d,0s)}
+.cmp.in .cbar i{width:calc(var(--w) - 3px)}
+.cbar em{font-style:normal;font-weight:600;font-size:15px;opacity:0;transition:opacity .4s 1.2s}.cmp.in .cbar em{opacity:1}
+.g-air{background:light-dark(#dcdcdc,#333)}.g-tr{background:#d3c9b1}.g-city{background:var(--ink);color:var(--bg)}
+.cleg{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mute)}.cleg>span{display:flex;align-items:center;gap:6px}.cleg i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.cstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.cstats div{background:var(--bg);border-radius:18px;padding:18px}.cstats b{display:block;font-size:clamp(22px,2.6vw,32px);font-weight:300;letter-spacing:-.02em}.cstats span{color:var(--mute);font-size:14px}
+@media(max-width:700px){.crow{grid-template-columns:minmax(0,1fr);gap:10px}.cstats{grid-template-columns:minmax(0,1fr)}}
+.rgrid .ico{width:26px;height:26px}
+body.p-rights .hiw{display:none}
+</style>
+
