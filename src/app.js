@@ -16,8 +16,10 @@ const T = {
   howH: 'Comment ça marche', howLead: 'LayGo fait les calculs que personne ne fait, pour que ta correspondance devienne une visite.',
   s1t: 'Tu cherches ton vol', s1: 'Départ, arrivée, date. LayGo compare les vrais vols avec escale.', s2t: 'On calcule ton vrai temps en ville', s2: 'Frontière, trajet, marge de sécurité, heures de jour : tout est déduit.', s3t: 'L’IA prépare ta balade', s3: 'Des lieux réels selon tes goûts, calés sur ton horloge.', s4t: 'Tu repars à l’heure', s4: 'Un signal te dit quand rentrer. Ta correspondance reste protégée.',
   cmpT: 'La même escale de 16 h 50 à Bangkok', cmpS: 'Paris → Tokyo, vols réels Kiwi.com', cWoT: 'Sans LayGo', cWo: 'Tu attends à la porte, tu ne vois rien.', cWoBar: '16 h 50 à l’aéroport', cWiT: 'Avec LayGo', cWi: 'Tu sors, tu explores, tu rentres avec de la marge.', cWiBar: '13 h 10 à Bangkok', lgA: 'Aéroport et frontière', lgT: 'Trajet vers le centre', lgC: 'En ville', st1: 'en ville', st2: 'par rapport au vol direct', st3: 'calcul à faire toi même',
+  navHow: 'Comment ça marche', moreF: 'Plus de filtres', lessF: 'Moins de filtres', downT: 'Découvrir', downAria: 'Découvrir comment LayGo fonctionne',
+  cTown: 'en ville', cSaved: e => `${e} économisés`, cExtra: e => `+${e} vs direct`, cAria: (c, h, m) => `${c} : ${h} en ville, ${m}. Voir le détail`, cHint: 'Touche une ville pour voir le détail.', closeDet: 'Fermer', moreInfo: 'Comparer les dates, le vol direct et les villes',
   navRights: 'Tes droits', backRights: '← Retour à la recherche',
-  heroH: 'Va jusqu’à ta destination, mais explore plus.', heroS: 'Ton escale n’est plus une attente, c’est une ville. LayGo trouve le vol qui te laisse le temps de la découvrir.', j1: 'Départ', j2: 'Escale : la ville en bonus', j3: 'Destination',
+  heroH: 'Va jusqu’à ta destination, mais explore plus.', heroS: 'Ton escale n’est plus une attente, c’est une ville.', j1: 'Départ', j2: 'Escale : la ville en bonus', j3: 'Destination',
   skip: 'Aller aux résultats', pitch: 'Ton escale n’est plus une attente. C’est une ville. LayGo trouve le vol qui te laisse le temps de la découvrir.', demo: 'Prototype · horaires et prix simulés',
   from: 'Départ', to: 'Arrivée', outDate: 'Aller', retDate: 'Retour (facultatif)', pass: 'Passeport', passEU: 'UE / Schengen', passOther: 'Autre passeport', go: 'Trouver mes escales',
   atLeast: 'Au moins', inTownS: 'en ville', serene: 'Mode serein (30 min de marge en plus)', dayMode: 'En journée', nightMode: 'Avec une nuit', segAria: 'Type d’escale', viaL: 'Escale souhaitée', viaAny: 'Peu importe', short: 'Correspondances courtes aussi', swap: 'Inverser départ et arrivée', resAria: 'Résultats',
@@ -92,8 +94,10 @@ const T = {
   howH: 'How it works', howLead: 'LayGo does the maths nobody does, so your connection becomes a visit.',
   s1t: 'You search your flight', s1: 'From, to, date. LayGo compares real flights with a layover.', s2t: 'We work out your real time in town', s2: 'Border, transfer, security margin, daylight: all taken into account.', s3t: 'AI plans your walk', s3: 'Real places for your tastes, set to your clock.', s4t: 'You leave on time', s4: 'A signal tells you when to head back. Your connection stays protected.',
   cmpT: 'The same 16h 50m layover in Bangkok', cmpS: 'Paris → Tokyo, real Kiwi.com flights', cWoT: 'Without LayGo', cWo: 'You wait at the gate and see nothing.', cWoBar: '16h 50m at the airport', cWiT: 'With LayGo', cWi: 'You go out, explore, and get back with margin to spare.', cWiBar: '13h 10m in Bangkok', lgA: 'Airport and border', lgT: 'To the centre', lgC: 'In town', st1: 'in town', st2: 'compared with the direct flight', st3: 'calculations for you to do',
+  navHow: 'How it works', moreF: 'More filters', lessF: 'Fewer filters', downT: 'Discover', downAria: 'Discover how LayGo works',
+  cTown: 'in town', cSaved: e => `${e} saved`, cExtra: e => `+${e} vs direct`, cAria: (c, h, m) => `${c}: ${h} in town, ${m}. Show details`, cHint: 'Tap a city to see the details.', closeDet: 'Close', moreInfo: 'Compare dates, the direct flight and cities',
   navRights: 'Your rights', backRights: '← Back to search',
-  heroH: 'Go to your destination, but explore more.', heroS: 'Your layover isn’t a wait any more, it’s a city. LayGo finds the flight that gives you time to discover it.', j1: 'Departure', j2: 'Layover: a bonus city', j3: 'Destination',
+  heroH: 'Go to your destination, but explore more.', heroS: 'Your layover isn’t a wait any more, it’s a city.', j1: 'Departure', j2: 'Layover: a bonus city', j3: 'Destination',
   skip: 'Skip to results', pitch: 'Your layover isn’t a wait any more. It’s a city. LayGo finds the flight that gives you time to discover it.', demo: 'Prototype · simulated schedules and prices',
   from: 'From', to: 'To', outDate: 'Outbound', retDate: 'Return (optional)', pass: 'Passport', passEU: 'EU / Schengen', passOther: 'Other passport', go: 'Find my layovers',
   atLeast: 'At least', inTownS: 'in town', serene: 'Relaxed mode (30 min extra margin)', dayMode: 'Daytime', nightMode: 'With a night', segAria: 'Layover type', viaL: 'Preferred layover', viaAny: 'Any', short: 'Short connections too', swap: 'Swap departure and arrival', resAria: 'Results',
@@ -202,7 +206,7 @@ function applyStatic() {
   document.querySelectorAll('[data-ta]').forEach(el => el.setAttribute('aria-label', L[el.dataset.ta]));
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   $('.skip').textContent = L.skip;
-  $('#navR').href = lang === 'en' ? '#rights' : '#droits'; $('#backR').href = '#' + lang;
+  $('#navR').href = lang === 'en' ? '#rights' : '#droits'; $('#home').href = '#' + lang; $('#moreF span').textContent = $('#filters').hidden ? L.moreF : L.lessF; $('#backR').href = '#' + lang;
   syncSrc();
   const sorted = Escale.list().slice().sort((a, b) => cn(a).localeCompare(cn(b), LOC()));
   $('#aps').innerHTML = sorted.map(a => `<option value="${esc(label(a))}">`).join('');
@@ -369,8 +373,23 @@ function render() {
   const hubList = Object.entries(hubsCount).sort((a, b) => b[1] - a[1]);
   if (state.hub && !hubsCount[state.hub]) { state.hub = null; list = (short ? r.items : good).sort(key); if (state.sort === 'best' || state.sort === 'city') list = mix(list); }
   const ref = r.direct.length ? (() => { const x = r.direct.slice().sort((a, b) => a.price - b.price)[0], l = x.legs[0]; return `<div class="ref">${L.ref(esc(l.car + (l.fn ? ' ' + l.fn : '')), t(O.tz, l.dep), t(D.tz, l.arr) + plus(D.tz, l.arr, r.ds), hm(x.dur), eur(x.price))}</div>`; })() : '';
+  const shown = list.slice(0, state.shown);
+  const det = state.det != null && r.items[state.det] ? r.items[state.det] : null;
+  const circ = it => {
+    const id = r.items.indexOf(it), H = A(it.hub), p = Math.max(0.02, Math.min(1, it.explore / Math.max(it.lay, 1))) * 276.5;
+    const delta = dmin ? it.price - dmin : null;
+    const money = delta === null ? `<span class="cm">${eur(it.price)}</span>` : delta < 0 ? `<span class="cm save">${esc(L.cSaved(eur(-delta)))}</span>` : `<span class="cm">${esc(L.cExtra(eur(delta)))}</span>`;
+    const col = it.explore >= 180 ? 'var(--ink)' : 'var(--mute)';
+    return `<button class="circ" data-det="${id}" aria-pressed="${state.det === id}" aria-label="${esc(nb(L.cAria(cn(H), hm(it.explore), delta === null ? eur(it.price) : delta < 0 ? L.cSaved(eur(-delta)) : L.cExtra(eur(delta)))))}"><span class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="5"/><circle class="rg" cx="50" cy="50" r="44" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" style="--p:${p.toFixed(1)}"/></svg><span class="rc"><b>${hm(it.explore)}</b><small>${L.cTown}</small></span></span><span class="cn">${esc(cn(H))}</span>${money}<span class="cv">${esc(L.verdict[it.vk])}</span></button>`;
+  };
   $('#res').innerHTML = tripTabs() + `
-   <div class="head"><h2>${esc(title)}</h2><p>${esc(L.headP(good.length, nb(hm(min)), hubList.length))}</p><p class="hint">${esc(L.tipHint)}</p></div>
+   <div class="head"><h2>${esc(title)}</h2><p>${esc(L.headP(good.length, nb(hm(min)), hubList.length))}</p></div>
+   ${r.live ? `<p class="livenote">${r.test ? `<b>${esc(L.eTest(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at)))}</b>` : esc(L.liveNote(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at), prov()))}${r.skipped && r.skipped.length ? esc(L.skipNote(r.skipped.slice(0, 4).join(', '))) : ''}</p>` : ''}
+   <div class="rtop"><div class="tabs" role="group" aria-label="${esc(L.sortAria)}">${['best', 'city', 'price', 'fast'].map(k => `<button data-sort="${k}" aria-pressed="${state.sort === k}">${L.sorts[k]}</button>`).join('')}</div><span class="hint">${esc(L.cHint)}</span></div>
+   ${list.length ? `<div class="circles">${shown.map(circ).join('')}</div>` : `<div class="empty">${esc(L.emptyList(nb(hm(min)), !!state.hub))}</div>`}
+   ${list.length > state.shown ? `<button class="more" data-more>${L.more(list.length - state.shown)}</button>` : ''}
+   ${det ? `<div class="detail" id="det"><div class="dhead"><span class="hint" style="font-size:13px;color:var(--mute)">${esc(L.tipHint)}</span><button class="x" data-det="-1">${esc(L.closeDet)}</button></div>${card(det)}</div>` : ''}
+   <details class="xtra"${state.xtra ? ' open' : ''}><summary>${esc(L.moreInfo)}</summary>
    <div class="kpis">
     <div class="kpi hot" tabindex="0" data-tip="${TP(L.tBestH, L.tBest.map(x => '• ' + x), best ? `${cn(A(best.hub))}\t${hm(best.explore)} · ${eur(best.price)}` : '')}"><span>${L.kBest}</span><strong>${best ? esc(cn(A(best.hub))) : L.kNoneF}</strong><em>${best ? L.kBestSub(hm(best.explore), eur(best.price)) : L.kLower}</em></div>
     <div class="kpi" tabindex="0" data-tip="${TP(L.tCheapH, L.tCheap(hm(min)))}"><span>${L.kCheap}</span><strong>${cheapGood ? eur(cheapGood.price) : '–'}</strong><em>${cheapGood ? L.kCheapSub(esc(cn(A(cheapGood.hub))), hm(cheapGood.explore)) : ''}</em></div>
@@ -378,13 +397,10 @@ function render() {
     ${dmin && save_ > 0 ? `<div class="kpi" tabindex="0" data-tip="${TP(L.tSaveH, `${L.kDirect}\t${eur(dmin)}`, `${L.tSaveC(cn(A(saver.hub)))}\t− ${eur(saver.price)}`, `= ${L.tLess}\t${eur(save_)}`)}"><span>${L.kSave}</span><strong>${eur(save_)}</strong><em>${L.kSaveSub(esc(cn(A(saver.hub))))}</em></div>` : `<div class="kpi" tabindex="0" data-tip="${TP(L.tFastH, L.tFast)}"><span>${L.kFast}</span><strong>${hm(r.fastest.dur)}</strong><em>${r.fastest.hub ? L.kFastVia(esc(cn(A(r.fastest.hub)))) : L.kFastDirect}</em></div>`}
    </div>
    ${ref}
-   ${r.live ? `<p class="livenote">${r.test ? `<b>${esc(L.eTest(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at)))}</b>` : esc(L.liveNote(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at), prov()))}${r.skipped && r.skipped.length ? esc(L.skipNote(r.skipped.slice(0, 4).join(', '))) : ''}</p>` : ''}
    ${strip.length ? `<div class="dlab">${L.otherDates}</div>
    <div class="days" role="group" aria-label="${esc(L.datesAria)}">${strip.map(dayCell).join('')}</div>` : ''}
-   <div class="bar"><div class="tabs" role="group" aria-label="${esc(L.sortAria)}">${['best', 'city', 'price', 'fast'].map(k => `<button data-sort="${k}" aria-pressed="${state.sort === k}">${L.sorts[k]}</button>`).join('')}</div></div>
    <div class="hubs" role="group" aria-label="${esc(L.hubsAria)}" ${via ? 'hidden' : ''}><button data-hub="" aria-pressed="${!state.hub}">${L.all}</button>${hubList.map(([h, m]) => `<button data-hub="${h}" aria-pressed="${state.hub === h}" data-tip="${TP(L.tHub(cn(A(h))))}">${esc(cn(A(h)))}<small>${hm(m)}</small></button>`).join('')}</div>
-   ${list.length ? list.slice(0, state.shown).map(card).join('') : `<div class="empty">${esc(L.emptyList(nb(hm(min)), !!state.hub))}</div>`}
-   ${list.length > state.shown ? `<button class="more" data-more>${L.more(list.length - state.shown)}</button>` : ''}`;
+   </details>`;
 }
 function mix(list) {
   const g = {}, order = [];
@@ -655,7 +671,11 @@ function setLang(l) {
 }
 document.querySelector('.lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLang(b.dataset.lang); });
 window.addEventListener('hashchange', () => { route(); if (location.hash === '#en' || location.hash === '#fr') setLang(location.hash.slice(1)); });
-$('#f').addEventListener('submit', e => { e.preventDefault(); run(); });
+$('#f').addEventListener('submit', e => { e.preventDefault(); run(); setTimeout(() => $('#res').scrollIntoView({ behavior: 'smooth' }), 60); });
+$('#moreF').addEventListener('click', () => { const f = $('#filters'); f.hidden = !f.hidden; $('#moreF').setAttribute('aria-expanded', !f.hidden); $('#moreF span').textContent = f.hidden ? L.moreF : L.lessF; });
+const toHow = () => { if (isRights()) { location.hash = lang; setTimeout(() => $('#how').scrollIntoView({ behavior: 'smooth' }), 80); } else $('#how').scrollIntoView({ behavior: 'smooth' }); };
+$('#navHow').addEventListener('click', toHow); $('#down').addEventListener('click', toHow);
+$('#res').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('xtra')) state.xtra = e.target.open; }, true);
 $('#swap').addEventListener('click', () => { const a = $('#from').value; $('#from').value = $('#to').value; $('#to').value = a; });
 $('#min').addEventListener('input', () => { syncMin(); if (last && !busy && view === 'list') { state.shown = 8; render(); } });
 $('#short').addEventListener('change', () => last && !busy && view === 'list' && render());
@@ -672,6 +692,7 @@ $('#chips').addEventListener('click', e => { const b = e.target.closest('button'
 $('#res').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if ('relive' in b.dataset) { run(); return; }
+  if (b.dataset.det !== undefined && view === 'list') { const v = +b.dataset.det; state.det = v < 0 || state.det === v ? null : v; render(); const el = state.det != null ? $('#det') : $('#res .circles'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if ('todemo' in b.dataset) { src = 'demo'; save({ src: 'demo' }); syncSrc(); run(); return; }
   if (view === 'walk') {
     if ('back' in b.dataset) { view = 'list'; render(); dock(); return; }
@@ -694,6 +715,7 @@ $('#res').addEventListener('click', e => {
   else if (b.dataset.pick) { const i = +b.dataset.pick; state.sel = state.sel === i ? null : i; render(); dock(); }
 });
 applyStatic(); route();
+const firstRun = () => { if (!trips.out) run(); };
 try {
   const cmp = $('#cmp');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) cmp.classList.add('in');
@@ -701,7 +723,6 @@ try {
 } catch (e) { }
 try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { const a = $('#jAnim'); a.pauseAnimations(); a.setCurrentTime(8.5); } } catch (e) { }
 $('#via').value = S.via || '';
-run();
 (async () => {
   if (window.claude && window.claude.use) {
     try { mcp = await window.claude.use('mcp'); } catch (e) { mcp = null; }
@@ -710,6 +731,6 @@ run();
   }
   if (!liveOK()) return;
   $('#srcBox').hidden = false; syncSrc();
-  if (S.src === 'live') { src = 'live'; syncSrc(); run(); }
+  if (S.src === 'live') { src = 'live'; syncSrc(); if (trips.out) run(); }
 })();
 }
