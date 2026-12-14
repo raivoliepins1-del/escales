@@ -192,8 +192,9 @@ const stopText = (it, H) => it.stopK === 'ist20' ? L.ist20 : it.stopK === 'ist6'
 function code(v) {
   v = (v || '').trim(); const m = v.match(/\(([A-Z]{3})\)/); if (m && A(m[1])) return m[1];
   const u = v.toUpperCase(); if (A(u)) return u;
-  const n = v.toLowerCase(), all = Escale.list();
-  const f = all.find(a => a.city.toLowerCase() === n || a.cityEN.toLowerCase() === n) || all.find(a => a.city.toLowerCase().startsWith(n) || a.cityEN.toLowerCase().startsWith(n));
+  const N = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), n = N(v), all = Escale.list();
+  if (!n) return null;
+  const f = all.find(a => N(a.city) === n || N(a.cityEN) === n) || all.filter(a => N(a.city).startsWith(n) || N(a.cityEN).startsWith(n)).sort((x, y) => y.sz - x.sz)[0];
   return f ? f.c : null;
 }
 const DEMOS = [['CDG', 'HND'], ['CDG', 'JFK'], ['BER', 'YUL'], ['CDG', 'BKK'], ['LYS', 'GIG'], ['RIX', 'HND']];
@@ -204,12 +205,12 @@ function applyStatic() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(el => { const v = L[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
   document.querySelectorAll('[data-ta]').forEach(el => el.setAttribute('aria-label', L[el.dataset.ta]));
-  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang)); $('.lang').dataset.l = lang;
   $('.skip').textContent = L.skip;
   $('#navR').href = lang === 'en' ? '#rights' : '#droits'; $('#home').href = '#' + lang; $('#moreF span').textContent = $('#filters').hidden ? L.moreF : L.lessF; $('#backR').href = '#' + lang;
   syncSrc();
   const sorted = Escale.list().slice().sort((a, b) => cn(a).localeCompare(cn(b), LOC()));
-  $('#aps').innerHTML = sorted.map(a => `<option value="${esc(label(a))}">`).join('');
+  try { syncDates(); } catch (e) { }
   const v = $('#via').value;
   $('#via').innerHTML = `<option value="">${esc(L.viaAny)}</option>` + sorted.filter(a => a.car).map(a => `<option value="${a.c}">${esc(cn(a))}</option>`).join('');
   $('#via').value = v;
@@ -330,7 +331,7 @@ function run() {
   $('#from').value = label(A(o)); $('#to').value = label(A(d));
   let rs = $('#ret').value; if (rs && rs < ds) { rs = ''; $('#ret').value = ''; }
   save({ from: $('#from').value, to: $('#to').value, date: ds, ret: rs, pass: $('#pass').value, min: $('#min').value, serene: $('#serene').checked, via: $('#via').value });
-  share(o, d, ds, rs);
+  share(o, d, ds, rs); try { remember(o, d); } catch (e) { }
   if (src === 'live' && liveOK()) { runLive(o, d, ds, rs); return; }
   reqId++; busy = false; $('#go').disabled = false;
   trips = { out: mk(o, d, ds) }; if (rs) trips.ret = mk(d, o, rs); view = 'list'; syncCur();
@@ -346,6 +347,7 @@ function tripTabs() {
   return `<div class="trip" role="group" aria-label="${esc(L.tripAria)}">${['out', 'ret'].map(k => { const x = trips[k], s = x.st.sel !== null ? x.items[x.st.sel] : null; return `<button data-trip="${k}" aria-pressed="${cur === k}"><small>${k === 'out' ? L.outL : L.retL} · ${esc(dfmt({ day: 'numeric', month: 'long' }, x.ds))}</small><b>${esc(cn(x.O))} → ${esc(cn(x.D))}</b><em>${s ? esc(L.chosen(cn(A(s.hub)), nb(hm(s.explore)))) : L.toChoose}</em></button>`; }).join('')}</div>`;
 }
 function render() {
+  try { syncDates(); } catch (e) { }
   hideTip(); syncCur();
   last = trips[cur]; state = last.st; const strip = last.strip;
   const r = last, O = r.O, D = r.D, min = $('#min').value * 60, short = $('#short').checked;
@@ -669,10 +671,31 @@ addEventListener('scroll', hideTip, { passive: true }); addEventListener('resize
 // ---------- events ----------
 function setLang(l) {
   if (l === lang) return;
-  lang = l; L = T[lang]; save({ lang });
-  if (isRights()) { try { history.replaceState(null, '', location.pathname + location.search + (lang === 'en' ? '#rights' : '#droits')); } catch (e) { } }
-  else { try { history.replaceState(null, '', location.pathname + location.search + '#' + lang); } catch (e) { location.hash = lang; } }
-  applyStatic(); show();
+  const swap = () => {
+    lang = l; L = T[lang]; save({ lang });
+    const pin = anchorNow();
+    if (isRights()) { try { history.replaceState(null, '', location.pathname + location.search + (lang === 'en' ? '#rights' : '#droits')); } catch (e) { } }
+    else { try { history.replaceState(null, '', location.pathname + location.search + '#' + lang); } catch (e) { location.hash = lang; } }
+    document.body.classList.add('lswap'); try { sugClose(); calClose(); } catch (e) { }
+    const ae = document.activeElement, fid = ae && ae.id;
+    applyStatic(); show();
+    if (pin) { const el = document.querySelectorAll(pin.s)[pin.i]; if (el) { const y = el.getBoundingClientRect().top; if (Math.abs(y - pin.y) > 1) window.scrollBy(0, y - pin.y); } }
+    if (fid && document.activeElement !== $('#' + fid) && $('#' + fid)) $('#' + fid).focus({ preventScroll: true });
+    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('lswap')));
+  };
+  $('.lang').dataset.l = l;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (calm) { swap(); return; }
+  if (document.startViewTransition) { try { document.startViewTransition(swap); return; } catch (e) { } }
+  document.body.classList.add('lfade'); setTimeout(() => { swap(); requestAnimationFrame(() => document.body.classList.remove('lfade')); }, 160);
+}
+function anchorNow() {
+  const sels = ['.circ', '.detail', '#res .head', '.kpi', '.card', '.step', '.hcenter', '.hiw h2', '.rights h2', 'section', 'footer'];
+  for (const y of [90, 140, 220, 320]) {
+    const e = document.elementFromPoint(innerWidth / 2, y); if (!e) continue;
+    for (const s of sels) { const el = e.closest(s); if (el) { const i = [...document.querySelectorAll(s)].indexOf(el); if (i >= 0) return { s, i, y: el.getBoundingClientRect().top }; } }
+  }
+  return null;
 }
 document.querySelector('.lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLang(b.dataset.lang); });
 window.addEventListener('hashchange', () => { route(); if (location.hash === '#en' || location.hash === '#fr') setLang(location.hash.slice(1)); });
@@ -728,8 +751,9 @@ try {
   else new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { cmp.classList.add('in'); o.disconnect(); } }), { threshold: .35 }).observe(cmp);
 } catch (e) { }
 try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { const a = $('#jAnim'); a.pauseAnimations(); a.setCurrentTime(8.5); } } catch (e) { }
+/*@pick*/
 $('#via').value = S.via || '';
-const QP = (() => { try { const q = new URLSearchParams(location.search), o = (q.get('o') || '').toUpperCase(), d = (q.get('d') || '').toUpperCase(); if (!A(o) || !A(d) || o === d) return null; $('#from').value = label(A(o)); $('#to').value = label(A(d)); const dt = q.get('dt'); if (dt && /^\d{4}-\d{2}-\d{2}$/.test(dt) && dt >= today()) $('#date').value = dt; const rt = q.get('rt'); if (rt && /^\d{4}-\d{2}-\d{2}$/.test(rt) && rt >= $('#date').value) $('#ret').value = rt; return true; } catch (e) { return null; } })();
+const QP = (() => { try { const q = new URLSearchParams(location.search), o = (q.get('o') || '').toUpperCase(), d = (q.get('d') || '').toUpperCase(); if (!A(o) || !A(d) || o === d) return null; $('#from').value = label(A(o)); $('#to').value = label(A(d)); const dt = q.get('dt'); if (dt && /^\d{4}-\d{2}-\d{2}$/.test(dt) && dt >= today()) $('#date').value = dt; const rt = q.get('rt'); if (rt && /^\d{4}-\d{2}-\d{2}$/.test(rt) && rt >= $('#date').value) $('#ret').value = rt; try { syncDates(); } catch (e) { } return true; } catch (e) { return null; } })();
 (async () => {
   if (window.claude && window.claude.use) {
     try { mcp = await window.claude.use('mcp'); } catch (e) { mcp = null; }

@@ -38,7 +38,7 @@ main#res{padding-top:36px;padding-bottom:64px}
  <div class="hbg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
  <div class="wrap hnav">
   <a class="brand" href="#" id="home">LayGo<b>.</b></a>
-  <nav class="tr" aria-label="Menu"><button type="button" class="navr" id="navHow" data-t="navHow">Comment ça marche</button><a class="navr" id="navR" href="#droits" data-t="navRights">Tes droits</a><div class="lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></nav>
+  <nav class="tr" aria-label="Menu"><button type="button" class="navr" id="navHow" data-t="navHow">Comment ça marche</button><a class="navr" id="navR" href="#droits" data-t="navRights">Tes droits</a><div class="lang" role="group" aria-label="Langue / Language" data-l="fr"><i aria-hidden="true"></i><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></nav>
  </div>
  <div class="wrap hcenter">
   <h1 class="hero" data-t="heroH">Va jusqu’à ta destination, mais explore plus.</h1>
@@ -456,5 +456,54 @@ body.p-rights .herov{min-height:0}body.p-rights .hcenter,body.p-rights .down,bod
 .skel .circ{cursor:default}.skel .ring{border-radius:50%;border:7px solid var(--line);box-sizing:border-box}.skel .sb{width:90px;height:14px;border-radius:8px;background:var(--line)}.skel .sb.s{width:60px}
 .skel .ring,.skel .sb{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){.skel .ring,.skel .sb{animation:none}}
+/* smooth language switch */
+.lang{position:relative;isolation:isolate}
+.lang i{position:absolute;z-index:-1;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:999px;background:var(--ink);transition:transform .38s cubic-bezier(.3,.8,.2,1);view-transition-name:lpill}
+.lang[data-l=en] i{transform:translateX(100%)}
+.lang button,.lang button[aria-pressed=true]{background:transparent;position:relative;transition:color .3s}
+.lang button[aria-pressed=true]{color:var(--bg)}
+.hnav{view-transition-name:hnav}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+::view-transition-old(hnav),::view-transition-new(hnav){animation-duration:.32s}
+::view-transition-group(lpill){animation-duration:.38s;animation-timing-function:cubic-bezier(.3,.8,.2,1)}
+.lswap .ring .rg{animation:none!important}
+.lfade .hcenter,.lfade #res,.lfade #how,.lfade #rightsPage,.lfade footer,.lfade .navr{opacity:0}
+.hcenter,#res,#how,#rightsPage,footer,.navr{transition:opacity .16s ease}
+@media (prefers-reduced-motion:reduce){.lang i,.hcenter,#res,#how,#rightsPage,footer,.navr{transition:none}}
+/* airport suggestions */
+.sug,.cal{position:absolute;z-index:60;background:light-dark(rgba(255,255,255,.86),rgba(28,28,28,.88));-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);border:1px solid light-dark(rgba(0,0,0,.07),rgba(255,255,255,.12));border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.14);padding:8px;color:var(--ink);animation:popIn .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes popIn{from{opacity:0;transform:translateY(-6px) scale(.985)}}
+.sug{max-height:min(420px,60vh);overflow:auto}
+.sgh{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:10px 12px 6px}
+.sgo{display:flex;align-items:center;gap:12px;padding:9px 10px;border-radius:14px;cursor:pointer}
+.sgo[aria-selected=true]{background:light-dark(rgba(0,0,0,.055),rgba(255,255,255,.08))}
+.sgi{width:34px;height:34px;border-radius:11px;background:var(--panel);display:grid;place-items:center;flex:none;color:var(--mute)}.sgi svg{width:17px;height:17px}
+.sgt{display:flex;flex-direction:column;min-width:0;flex:1}.sgt b{font-size:15px;font-weight:600}.sgt small{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sgc{font-size:12px;font-weight:700;letter-spacing:.04em;padding:4px 8px;border-radius:8px;border:1px solid var(--line);color:var(--mute)}
+.sgn{padding:16px 12px;font-size:14px;color:var(--mute)}
+/* date button + calendar */
+.dbtn{height:48px;width:100%;display:flex;align-items:center;gap:10px;padding:0 14px;border-radius:14px;border:1px solid light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12));background:light-dark(rgba(255,255,255,.72),rgba(0,0,0,.35));color:var(--ink);font:inherit;font-size:16px;font-weight:600;cursor:pointer;text-align:left;position:relative}
+.dbtn svg{width:18px;height:18px;color:var(--mute);flex:none}.dbtn span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dbtn .ph{color:var(--mute);font-weight:500}
+.dbtn[aria-expanded=true],.dbtn:focus-visible{border-color:var(--ink);outline:none}
+.dclr{font-style:normal;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:var(--mute);font-size:16px}.dclr:hover{background:var(--panel);color:var(--ink)}
+.cal{padding:14px 16px 12px}
+.cnav{position:absolute;top:12px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none}
+.cnb{pointer-events:auto;width:34px;height:34px;border-radius:50%;border:0;background:transparent;color:var(--ink);font-size:22px;line-height:1;cursor:pointer}.cnb:hover{background:var(--panel)}.cnb:disabled{opacity:.25;cursor:default;background:transparent}
+.cms{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px}
+.cmh{text-align:center;font-weight:600;font-size:15px;height:34px;line-height:34px;text-transform:capitalize}
+.cwk,.cgrid{display:grid;grid-template-columns:repeat(7,1fr)}
+.cwk span{font-size:11px;font-weight:600;color:var(--mute);text-align:center;padding:8px 0 4px;text-transform:uppercase}
+.cgrid button{aspect-ratio:1;border:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:500;border-radius:50%;cursor:pointer;position:relative;font-variant-numeric:tabular-nums;max-height:40px}
+.cgrid button:hover:not(:disabled):not(.sel){background:var(--panel)}
+.cgrid button:disabled{color:light-dark(rgba(0,0,0,.22),rgba(255,255,255,.22));cursor:default}
+.cgrid button.tod::after{content:'';position:absolute;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:currentColor}
+.cgrid button.rng{background:var(--panel);border-radius:0}
+.cgrid button.rs{border-radius:50% 0 0 50%;background:var(--panel)}.cgrid button.re{border-radius:0 50% 50% 0;background:var(--panel)}
+.cgrid button.anc{outline:1.5px dashed var(--mute);outline-offset:-3px}
+.cgrid button.sel{background:var(--ink);color:var(--bg);font-weight:700;border-radius:50%}
+.cgrid button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.cft{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);margin-top:10px;padding-top:10px;font-size:13px;color:var(--mute)}
+.cbt{border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer}.cbt:hover{background:var(--panel)}
+@media (prefers-reduced-motion:reduce){.sug,.cal{animation:none}}
 </style>
 
