@@ -3,7 +3,7 @@
 Your layover isn't a wait any more. It's a city. LayGo finds flights whose connection leaves you real time to explore the layover city, then an AI guide plans a walk that gets you back to the airport on time.
 
 Intuit Lab, Master 1 UX/UI design sprint.
-Live site: https://escale-layovers.netlify.app
+Live site: https://laygo-app.netlify.app
 
 ## How it works
 
