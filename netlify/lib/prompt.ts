@@ -3,7 +3,7 @@ const JSONFMT = '{"titre":"…","depart":"…","budget_estime":"…","etapes":[{
 export function promptFor(c: any, lang: string) {
   const bagFr = c.bag === null ? '{bagage : oui ou non}' : c.bag ? 'Il porte un bagage cabine : évite les lieux qui refusent les bagages ou propose une consigne au départ.' : 'Il voyage sans bagage.';
   const bagEn = c.bag === null ? '{luggage: yes or no}' : c.bag ? 'They carry hand luggage: avoid places that refuse bags, or suggest left luggage at the start.' : 'They travel without luggage.';
-  if (lang === 'en') return `You are the guide of Escale, an app that turns long flight connections into city visits. Suggest a route on foot and by public transport through central ${c.city} for a traveller on a layover.
+  if (lang === 'en') return `You are the guide of LayGo, an app that turns long flight connections into city visits. Suggest a route on foot and by public transport through central ${c.city} for a traveller on a layover.
 
 Context:
 - Date: ${c.date}. They reach the centre at ${c.s0} (local time) coming from airport ${c.code}, and must leave the centre by ${c.s1} at the latest.
@@ -19,7 +19,7 @@ Rules:
 
 Reply only with this JSON, no text around it (keep the keys exactly as written):
 ${JSONFMT}`;
-  return `Tu es le guide d’Escale, une application qui transforme les longues correspondances en visites de ville. Propose un parcours à pied et en transports dans le centre de ${c.city} pour un voyageur en escale.
+  return `Tu es le guide de LayGo, une application qui transforme les longues correspondances en visites de ville. Propose un parcours à pied et en transports dans le centre de ${c.city} pour un voyageur en escale.
 
 Contexte :
 - Date : ${c.date}. Il arrive dans le centre à ${c.s0} (heure locale) en venant de l’aéroport ${c.code}, et doit quitter le centre à ${c.s1} au plus tard.

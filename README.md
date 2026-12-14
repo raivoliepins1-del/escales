@@ -1,6 +1,6 @@
-# Escale
+# LayGo
 
-Your layover isn't a wait any more. It's a city. Escale finds flights whose connection leaves you real time to explore the layover city, then an AI guide plans a walk that gets you back to the airport on time.
+Your layover isn't a wait any more. It's a city. LayGo finds flights whose connection leaves you real time to explore the layover city, then an AI guide plans a walk that gets you back to the airport on time.
 
 Intuit Lab, Master 1 UX/UI design sprint.
 Live site: https://escale-layovers.netlify.app
@@ -8,8 +8,8 @@ Live site: https://escale-layovers.netlify.app
 ## How it works
 
 1. **Flights.** Real flights from Kiwi.com's public flight search (or Duffel if a live `DUFFEL_TOKEN` is set). Demo mode uses simulated schedules on the real hub network.
-2. **Time in town.** For each connection Escale takes off the exit and border time, the trip to the centre and back, and the margin before the next flight (security included). Only hours between 7:00 and 23:00 count, and daylight is worked out from the sun for that date.
-3. **AI walk.** Claude picks real places for your tastes, pace and budget. Escale then places each stop on the clock and drops anything that would make you miss the flight.
+2. **Time in town.** For each connection LayGo takes off the exit and border time, the trip to the centre and back, and the margin before the next flight (security included). Only hours between 7:00 and 23:00 count, and daylight is worked out from the sun for that date.
+3. **AI walk.** Claude picks real places for your tastes, pace and budget. LayGo then places each stop on the clock and drops anything that would make you miss the flight.
 
 ## Project layout
 
