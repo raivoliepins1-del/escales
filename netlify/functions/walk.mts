@@ -1,0 +1,82 @@
+import type { Config } from "@netlify/functions"
+import Anthropic from "@anthropic-ai/sdk"
+import DATA from "../../src/data.json"
+import { promptFor } from "../lib/prompt.ts"
+
+// AI city walk. The page sends structured choices only; the prompt is built here,
+// so this endpoint can't be used as an open proxy to the model.
+
+const HM = /^([01]\d|2[0-3]):[0-5]\d$/
+const DAY = /^\d{4}-\d{2}-\d{2}$/
+const LABELS: Record<string, any> = {
+  fr: {
+    ints: { must: "Incontournables", food: "Food", art: "Art et musées", arch: "Architecture", shop: "Shopping", nature: "Nature", quirky: "Insolite", views: "Vues" },
+    paces: { slow: "Tranquille", normal: "Normal", brisk: "Sportif" },
+    buds: { low: "Petit", mid: "Moyen", high: "Large" },
+    and: ", ", none: "aucune", locale: "fr-FR",
+  },
+  en: {
+    ints: { must: "Must sees", food: "Food", art: "Art and museums", arch: "Architecture", shop: "Shopping", nature: "Nature", quirky: "Offbeat", views: "Views" },
+    paces: { slow: "Relaxed", normal: "Normal", brisk: "Brisk" },
+    buds: { low: "Low", mid: "Medium", high: "High" },
+    and: ", ", none: "none", locale: "en-GB",
+  },
+}
+
+export default async (req: Request) => {
+  if (!(Netlify.env.get("ANTHROPIC_API_KEY") || Netlify.env.get("ANTHROPIC_BASE_URL")))
+    return Response.json({ error: "not_configured" }, { status: 503 })
+
+  let b: any
+  try { b = await req.json() } catch { return Response.json({ error: "bad_request" }, { status: 400 }) }
+  const lang = b?.lang === "en" ? "en" : "fr"
+  const T = LABELS[lang]
+  const hub = (DATA as any[]).find((a) => a.c === String(b?.hub || "").toUpperCase())
+  const avail = parseInt(b?.avail, 10)
+  const days: string[][] = Array.isArray(b?.days) ? b.days.slice(0, 3) : []
+  const ints: string[] = Array.isArray(b?.ints) ? b.ints.filter((k: string) => k in T.ints).slice(0, 8) : []
+  if (!hub || !DAY.test(String(b?.day)) || !HM.test(String(b?.s0)) || !HM.test(String(b?.s1)) || !(avail >= 20 && avail <= 1440) ||
+      !days.every((d) => Array.isArray(d) && d.length === 2 && HM.test(String(d[0])) && HM.test(String(d[1]))))
+    return Response.json({ error: "bad_request" }, { status: 400 })
+
+  const date = new Intl.DateTimeFormat(T.locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(b.day + "T12:00:00Z"))
+  const prompt = promptFor({
+    city: lang === "en" ? hub.cityEN : hub.city,
+    code: hub.c,
+    date,
+    s0: b.s0,
+    s1: b.s1,
+    avail,
+    days: days.map(([x, y]) => (lang === "en" ? `${x} to ${y}` : `${x} à ${y}`)).join(T.and) || T.none,
+    ints: (ints.length ? ints : ["must"]).map((k) => T.ints[k]).join(", "),
+    pace: T.paces[b?.pace] || T.paces.normal,
+    budget: T.buds[b?.budget] || T.buds.mid,
+    bag: !!b?.bag,
+  }, lang)
+
+  const anthropic = new Anthropic()
+  const ask = (extra: Record<string, unknown>) => anthropic.messages.create({
+    model: Netlify.env.get("WALK_MODEL") || "claude-sonnet-5-5",
+    max_tokens: 8000,
+    messages: [{ role: "user", content: prompt }],
+    ...extra,
+  } as any)
+  try {
+    let msg: any
+    // Sonnet 5.5 thinks up front by default; "between_tools" turns that off so the answer comes quickly.
+    try { msg = await ask({ thinking: { type: "between_tools" }, output_config: { effort: "medium" } }) }
+    catch (e: any) { if (e?.status === 400) msg = await ask({ output_config: { effort: "low" } }); else throw e }
+    const text = (msg?.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("")
+    if (!text) return Response.json({ error: "empty", stop: msg?.stop_reason, blocks: (msg?.content || []).map((c: any) => c.type) }, { status: 502 })
+    return Response.json({ text }, { headers: { "Cache-Control": "no-store" } })
+  } catch (e: any) {
+    const status = e?.status === 429 ? 429 : 502
+    return Response.json({ error: status === 429 ? "rate_limited" : "model_error", detail: String(e?.status || "") }, { status })
+  }
+}
+
+export const config: Config = {
+  path: "/api/walk",
+  method: "POST",
+  rateLimit: { action: "rate_limit", aggregateBy: ["ip", "domain"], windowSize: 60, windowLimit: 5 },
+}

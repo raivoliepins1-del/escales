@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escale</title>
+<meta name="claude:search" content="Escale est un prototype d'application de recherche de vols qui trouve les correspondances longues permettant de visiter la ville d'escale. On saisit un départ, une arrivée et une date, et l'outil calcule le temps réellement disponible en ville, les heures de jour et les formalités d'entrée. Après avoir choisi une escale, un guide IA propose un parcours à pied dans la ville, recalé sur l’heure de départ. Interface en français et en anglais (switch FR / EN, lien #en), mode vols réels via le connecteur Kiwi.com, bandeau bleu cobalt, frises chronologiques des trajets. Comparable à un comparateur de vols façon Google Flights centré sur les escales.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0f1f);--ink:light-dark(#0e1222,#eef0fa);--mute:light-dark(#5a6078,#a3a9c2);--line:light-dark(#e3e5ee,#232a45);--panel:light-dark(#f5f6fa,#131a33);--band:light-dark(#1f3bd1,#14204f);--bandInk:#ffffff;--acc:light-dark(#d9381a,#ff7a5c);--accN:light-dark(#7d2210,#a83a22);--accSoft:light-dark(#ffe6de,#3a1e1a);--ok:light-dark(#0f7a4a,#5fd39a);--warn:light-dark(#a35a00,#ffbe5c);--fly:light-dark(#c9cede,#3a4366);--air:light-dark(#e8eaf2,#1e2645);--tr:light-dark(#8ea0f0,#5b6fd6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#res">Aller aux résultats</a>
+<div id="live" class="sr" aria-live="polite"></div>
+<style>
+.skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:10px;z-index:9;font-weight:700}
+.skip:focus{top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.band{background:var(--band);color:var(--bandInk);padding:28px 0 34px}
+.top{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.brand{font-size:44px;font-weight:800;letter-spacing:-.03em}
+.brand b{color:#ffb7a5}
+.pitch{font-size:18px;opacity:.9;max-width:520px;margin:6px 0 0}
+.demo{font-size:13px;opacity:.75}
+form{margin-top:24px;background:var(--bg);color:var(--ink);border-radius:18px;padding:16px;display:grid;grid-template-columns:minmax(0,1.3fr) 44px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end;box-shadow:0 18px 40px rgba(0,0,30,.25)}
+label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
+input,select{height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background:var(--bg);font-size:16px;font-weight:600;width:100%}
+input:focus,select:focus{border-color:var(--band)}
+.swap{height:48px;width:44px;border:0;border-radius:12px;background:var(--panel);cursor:pointer;font-size:18px}
+.go{height:48px;border:0;border-radius:12px;background:#ff5a36;color:#fff;font-weight:800;padding:0 22px;cursor:pointer;font-size:16px}
+.opts{display:flex;flex-wrap:wrap;gap:18px;align-items:center;grid-column:1/-1;padding-top:4px;font-size:14px}
+.opts label{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:600;flex-wrap:wrap}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:9px;padding:0 12px;min-height:38px;font-weight:700;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.opts input[type=range]{width:180px;height:auto;accent-color:var(--acc);border:0;padding:0}
+.opts input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.opts output{font-weight:800;color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chips button{border:1.5px solid rgba(255,255,255,.45);background:transparent;color:#fff;border-radius:999px;padding:10px 14px;cursor:pointer;font-weight:600;font-size:14px;min-height:44px}
+.chips button:hover{background:rgba(255,255,255,.12)}
+@media(max-width:900px){form{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr)}form .wide{grid-column:span 3}form #dL{grid-column:1/2}form #rL{grid-column:2/4}.go{grid-column:1/-1}}
+@media(max-width:520px){.brand{font-size:36px}}
+</style>

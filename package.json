@@ -1,0 +1,9 @@
+{
+  "name": "escale",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "@netlify/functions": "^7.0.0"
+  }
+}

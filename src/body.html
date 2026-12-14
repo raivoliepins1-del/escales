@@ -1,0 +1,237 @@
+<style>
+.tr{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.lang{display:inline-flex;border:1.5px solid rgba(255,255,255,.5);border-radius:12px;padding:2px;gap:2px}
+.lang button{border:0;background:transparent;color:#fff;font-weight:800;border-radius:9px;min-width:44px;min-height:38px;cursor:pointer;font-size:14px}
+.lang button[aria-pressed=true]{background:#fff;color:#1f3bd1}
+.demo.live{opacity:1;font-weight:800;background:#fff;color:#1f3bd1;border-radius:999px;padding:6px 12px}
+#srcBox[hidden]{display:none}
+#srcSeg button[data-src=live]::after{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-left:8px;vertical-align:middle}
+.acts a{display:inline-flex;align-items:center;min-height:44px;border-radius:12px;padding:0 16px;font-weight:700;border:1.5px solid var(--acc);color:var(--acc);text-decoration:none}
+.acts a:hover{background:var(--accSoft)}
+.livenote{font-size:14px;color:var(--mute);margin:-4px 0 14px}
+.loading{background:var(--panel);border-radius:16px;padding:28px;font-size:17px;display:flex;gap:14px;align-items:center}
+.loading i{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:spin 1s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.loading i{animation:none}}
+.empty .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.leg small{color:var(--mute)}
+main#res{padding-top:36px;padding-bottom:64px}
+.tip{text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:4px;cursor:help;border-radius:4px}
+.tip:focus-visible,.kpi[data-tip]:focus-visible,.pill[data-tip]:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.kpi[data-tip]{cursor:help}
+.kpi[data-tip]>span:first-child::after{content:'i';display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1.5px solid currentColor;font-size:10px;font-weight:800;margin-left:6px;vertical-align:1px;font-style:normal;opacity:.8}
+.pill[data-tip],.track [data-tip]{cursor:help}
+.price .tip{display:block;width:fit-content;margin-inline-start:auto}
+@media(max-width:640px){.price .tip{margin-inline-start:0}}
+.track div:hover{filter:brightness(1.08)}
+.head .hint{font-size:14px;margin-top:6px;opacity:.8}
+#tip{position:fixed;z-index:50;max-width:min(330px,calc(100vw - 16px));background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.4;box-shadow:0 10px 30px rgba(0,0,0,.25);pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s;visibility:hidden}
+#tip.on{opacity:1;transform:none;visibility:visible}
+#tip strong{display:block;font-size:13px;margin-bottom:6px}
+#tip p{margin:4px 0 0}
+#tip .tp-r{display:flex;justify-content:space-between;gap:18px;padding:2px 0}
+#tip .tp-r b{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+#tip .tp-r.tot{border-top:1px solid color-mix(in srgb,currentColor 35%,transparent);margin-top:4px;padding-top:5px;font-weight:800}
+@media (prefers-reduced-motion:reduce){#tip{transition:none}}
+</style>
+<header class="band">
+ <div class="wrap">
+  <div class="top"><div><div class="brand">Escale<b>.</b></div><p class="pitch" data-t="pitch">Ton escale n’est plus une attente. C’est une ville. Escale trouve le vol qui te laisse le temps de la découvrir.</p></div>
+  <div class="tr"><div class="lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div><div class="demo" data-t="demo">Prototype · horaires et prix simulés</div></div></div>
+  <form id="f" autocomplete="off">
+   <label><span data-t="from">Départ</span><input id="from" list="aps" required placeholder="Paris (CDG)"></label>
+   <button type="button" class="swap" id="swap" data-ta="swap" aria-label="Inverser départ et arrivée">⇄</button>
+   <label><span data-t="to">Arrivée</span><input id="to" list="aps" required placeholder="Tokyo (HND)"></label>
+   <label class="wide" id="dL"><span data-t="outDate">Aller</span><input id="date" type="date" required></label>
+   <label class="wide" id="rL"><span data-t="retDate">Retour (facultatif)</span><input id="ret" type="date"></label>
+   <label class="wide"><span data-t="pass">Passeport</span><select id="pass"><option value="eu" data-t="passEU">UE / Schengen</option><option value="other" data-t="passOther">Autre passeport</option></select></label>
+   <button class="go" id="go" data-t="go">Trouver mes escales</button>
+   <div class="opts">
+    <label><span data-t="atLeast">Au moins</span> <input id="min" type="range" min="1" max="10" step="0.5" value="3"><output id="minO">3 h</output> <span data-t="inTownS">en ville</span></label>
+    <label><input id="serene" type="checkbox"> <span data-t="serene">Mode serein (30 min de marge en plus)</span></label>
+    <span class="seg" id="nightSeg" role="group" data-ta="segAria" aria-label="Type d’escale"><button type="button" data-night="0" aria-pressed="true" data-t="dayMode">En journée</button><button type="button" data-night="1" aria-pressed="false" data-t="nightMode">Avec une nuit</button></span>
+    <label><span data-t="viaL">Escale souhaitée</span> <select id="via" style="height:40px;width:auto"></select></label>
+    <span id="srcBox" hidden><span class="seg" id="srcSeg" role="group" data-ta="srcAria" aria-label="Source"><button type="button" data-src="demo" aria-pressed="true" data-t="srcDemo">Démo</button><button type="button" data-src="live" aria-pressed="false" data-t="srcLive">Vols réels</button></span></span>
+    <label><input id="short" type="checkbox"> <span data-t="short">Correspondances courtes aussi</span></label>
+   </div>
+  </form>
+  <datalist id="aps"></datalist>
+  <div class="chips" id="chips"></div>
+ </div>
+</header>
+
+
+<style>
+main{padding:30px 0 60px}
+.head h2{font-size:clamp(28px,4vw,44px);max-width:900px}
+.head p{color:var(--mute);margin:10px 0 0;max-width:70ch}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:24px 0}
+.kpi{background:var(--panel);border-radius:16px;padding:16px}
+.kpi span{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.kpi strong{display:block;font-size:26px;font-weight:800;line-height:1.15;margin-top:4px}
+.kpi em{font-style:normal;font-size:14px;color:var(--mute)}
+.kpi.hot{background:var(--acc);color:light-dark(#fff,#2a0d06)}.kpi.hot span,.kpi.hot em{color:inherit;opacity:.9}
+@media(max-width:800px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:8px 0 14px}
+.tabs,.hubs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs button,.hubs button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:600;font-size:14px}
+.tabs button[aria-pressed=true],.hubs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hubs{margin-bottom:18px}
+.hubs small{font-weight:500;opacity:.7;margin-left:4px}
+@media(max-width:640px){.tabs,.hubs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-20px;padding-inline:20px}.tabs button,.hubs button{flex:none}}
+.ref{border:1.5px dashed var(--line);border-radius:14px;padding:12px 16px;margin-bottom:14px;font-size:15px;color:var(--mute)}
+.ref b{color:var(--ink)}
+.empty{background:var(--panel);border-radius:16px;padding:28px;font-size:17px}
+.trip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:22px}
+.trip button{border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:10px 14px;text-align:start;cursor:pointer;min-height:56px}
+.trip button[aria-pressed=true]{background:var(--band);border-color:var(--band);color:#fff}
+.trip small{display:block;font-size:13px;opacity:.8;font-weight:600}
+.trip b{font-size:17px}
+.trip em{font-style:normal;font-size:13px;font-weight:700;display:block}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:18px 0 6px}
+.days button{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 6px;cursor:pointer;text-align:center;min-height:44px;line-height:1.25}
+.days button[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 2px var(--accSoft)}
+.days small{display:block;font-size:12px;color:var(--mute);font-weight:600}
+.days b{display:block;font-size:16px;color:var(--acc)}
+.days i{display:block;font-style:normal;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.days em{display:block;font-style:normal;font-size:12px;font-weight:700}
+.days .none b{color:var(--mute)}
+.dlab{font-size:14px;color:var(--mute);font-weight:600}
+@media(max-width:640px){.days{grid-template-columns:repeat(7,minmax(64px,1fr));overflow-x:auto;scroll-snap-type:x mandatory}.days button{scroll-snap-align:start}}
+</style>
+
+<main class="wrap" id="res" tabindex="-1" data-ta="resAria" aria-label="Résultats"></main>
+
+
+<style>
+.card{border:1.5px solid var(--line);border-radius:20px;padding:20px;margin-bottom:14px;background:var(--bg)}
+.card.sel{border-color:var(--acc);box-shadow:0 0 0 3px var(--accSoft)}
+.c1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+.city{font-size:30px;font-weight:800;line-height:1.05}
+.tag{color:var(--mute);font-size:15px;margin-top:4px}
+.big{font-size:20px;font-weight:800;margin-top:10px}
+.big b{color:var(--acc)}
+.why{font-size:15px;margin-top:6px;max-width:62ch}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--accSoft);color:var(--acc);vertical-align:middle;margin-left:8px}
+.pill.low{background:var(--air);color:var(--mute)}
+.price{text-align:end}
+.price strong{font-size:28px;font-weight:800;display:block;line-height:1.1}
+.price span{font-size:14px;color:var(--mute);display:block}
+.price .cheap{color:var(--ok);font-weight:700}
+.tl{margin:14px 0 6px}
+.lab{position:relative;height:22px;font-size:13px;font-weight:700;color:var(--acc)}
+.lab span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.s-n{background:var(--accN);color:#fff}
+.track{display:flex;height:34px;border-radius:10px;overflow:hidden;gap:2px}
+.track div{min-width:3px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden}
+.s-f{background:var(--fly);color:var(--ink);font-weight:600}.s-a{background:var(--air)}.s-t{background:var(--tr)}.s-c{background:var(--acc);color:light-dark(#fff,#2a0d06)}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px;gap:8px}
+.ticks b{color:var(--ink);font-weight:700}
+
+.ticks .r{text-align:end}
+.legs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.leg{background:var(--panel);border-radius:12px;padding:10px 12px;font-size:14px}
+.leg b{font-size:15px}
+.leg span{color:var(--mute)}
+@media(max-width:640px){.legs{grid-template-columns:minmax(0,1fr)}.c1{grid-template-columns:minmax(0,1fr)}.price{text-align:start}}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.badge{font-size:13px;font-weight:600;padding:6px 10px;border-radius:8px;background:var(--panel)}
+.badge.ok{color:var(--ok)}.badge.warn{color:var(--warn)}.badge.star{background:var(--accSoft);color:var(--acc)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.acts button{min-height:44px;border-radius:12px;padding:0 16px;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:var(--bg)}
+.acts .pick{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.calc{margin-top:12px;background:var(--panel);border-radius:12px;padding:12px 14px;font-size:14px}
+.calc div{display:flex;justify-content:space-between;gap:10px;padding:3px 0}
+.calc .tot{border-top:1.5px solid var(--line);margin-top:4px;padding-top:6px;font-weight:800}
+.calc p{margin:8px 0 0;color:var(--mute)}
+.more{display:block;margin:6px auto 0;min-height:44px;border-radius:12px;padding:0 20px;font-weight:700;border:1.5px solid var(--line);background:var(--bg);cursor:pointer}
+</style>
+
+<style>
+.dock{position:sticky;bottom:0;background:var(--ink);color:var(--bg);padding:14px 0;display:none;z-index:5}
+.dock.on{display:block}
+.dock .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.dock strong{font-size:17px}
+.dock button{min-height:44px;border:0;border-radius:12px;padding:0 18px;font-weight:800;background:var(--acc);color:#fff;cursor:pointer}
+.dock button:disabled{opacity:.6;cursor:default}
+.dock .btns{display:flex;gap:8px;flex-wrap:wrap}
+.dock .ghost{background:transparent;color:var(--bg);border:1.5px solid currentColor}
+@media(max-width:640px){.dock{padding:10px 0}.dock strong{font-size:15px}.dock .btns button{min-height:40px;padding:0 12px}.dock #copy{display:none}}
+</style>
+
+<div class="dock" id="dock" role="status"><div class="wrap"><div><strong id="dockT"></strong><div id="dockS" style="font-size:14px;opacity:.85"></div></div><div class="btns"><button class="ghost" id="nextT" hidden></button><button class="ghost" id="copy" data-t="copy">Copier le résumé</button><button id="walkBtn" data-t="walkBtn">Préparer mon parcours en ville →</button></div></div></div>
+
+
+<style>
+.back{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;min-height:44px;padding:0 16px;font-weight:700;cursor:pointer;margin-bottom:18px}
+.wk h2{font-size:clamp(28px,4vw,44px)}
+.wk .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
+@media(max-width:700px){.wk .sum{grid-template-columns:minmax(0,1fr)}}
+.prefs{background:var(--panel);border-radius:18px;padding:18px;display:grid;gap:14px}
+.prefs .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.prefs .row>span{font-weight:700;font-size:14px;min-width:90px}
+@media(max-width:640px){.prefs .row>span{flex-basis:100%}.wk .sum .kpi strong{font-size:22px}}
+.prefs button.c{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;min-height:44px;padding:0 14px;font-weight:600;cursor:pointer}
+.prefs button.c[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gen{min-height:52px;border:0;border-radius:14px;background:var(--acc);color:light-dark(#fff,#2a0d06);font-weight:800;font-size:17px;padding:0 24px;cursor:pointer;justify-self:start}
+.gen:disabled{opacity:.6;cursor:progress}
+.note{font-size:14px;color:var(--mute)}
+.plan{margin-top:24px}
+.plan h3{font-size:26px;margin-bottom:4px}
+.st{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1.5px solid var(--line)}
+.st time{font-weight:800;font-size:18px}
+.st .nm{font-size:19px;font-weight:800}
+.st .ty{font-size:12px;font-weight:700;color:var(--acc);margin-left:6px}
+.st p{margin:4px 0 0}
+.st .tip{color:var(--mute);font-size:14px}
+.mv{font-size:14px;color:var(--mute);padding:6px 0 6px 78px}
+.st.end{background:var(--ink);color:var(--bg);border-radius:14px;padding:14px;border:0;margin-top:8px}
+.st.end time{color:light-dark(#ffb7a5,#b3301a)}
+.st.cur{background:var(--accSoft);border-radius:12px;padding-inline:10px}
+.dark{font-size:12px;font-weight:700;color:var(--warn)}
+.sim{margin-top:24px;background:var(--band);color:#fff;border-radius:18px;padding:18px}
+.sim input{width:100%;accent-color:#ffb7a5;height:auto;border:0;padding:0}
+.sim .big2{font-size:clamp(24px,4vw,36px);font-weight:800;line-height:1.1;margin:8px 0}
+.sim .sig{display:inline-block;padding:6px 12px;border-radius:999px;font-weight:800;font-size:14px;background:#fff;color:#14204f}
+.sim .sig.w{background:#ffd27a}.sim .sig.r{background:#ff5a36;color:#fff}
+</style>
+
+<style>
+footer{background:var(--panel);padding:40px 0 50px}
+footer h3{font-size:24px;margin-bottom:14px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.how div{font-size:15px}
+.how b{display:block;font-size:16px;margin-bottom:4px}
+.fine{margin-top:24px;font-size:13px;color:var(--mute);max-width:90ch}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0 18px}
+.flow div{background:var(--bg);border-radius:14px;padding:12px;font-size:14px;border:1.5px solid var(--line)}
+.flow div b{display:block;font-size:15px;margin-bottom:2px}
+.flow .ai{border-color:var(--acc)}.flow .ai b{color:var(--acc)}
+@media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr)}}
+details{margin-top:10px;background:var(--bg);border-radius:14px;border:1.5px solid var(--line);padding:12px 14px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+details pre{white-space:pre-wrap;font-size:13px;line-height:1.5;margin:10px 0 0;max-height:420px;overflow:auto}
+.cp{min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);font-weight:700;padding:0 14px;cursor:pointer;margin-top:10px}
+@media(max-width:800px){.how{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<footer>
+ <div class="wrap">
+  <h3 data-t="howT">Comment Escale calcule ton temps en ville</h3>
+  <div class="how">
+   <div><b data-t="how1t">1. On part de la correspondance</b><span data-t="how1">Durée entre l’arrivée du premier vol et le départ du second, sur un même billet : si le premier vol a du retard, la compagnie te replace.</span></div>
+   <div><b data-t="how2t">2. On retire tout ce qui n’est pas la ville</b><span data-t="how2">Sortie de l’avion et contrôle aux frontières (20 min en Schengen, 30 à 60 min ailleurs), trajet entre l’aéroport et le centre à l’aller et au retour, puis la marge avant le vol suivant (1 h 15 en Schengen, 1 h 40 à l’international, 2 h 10 vers les États-Unis).</span></div>
+   <div><b data-t="how3t">3. On garde les heures qui comptent</b><span data-t="how3">Seules les heures entre 7 h et 23 h comptent comme temps à explorer. On indique aussi les heures de jour (lever et coucher du soleil calculés pour la date) et les formalités pour sortir de l’aéroport. Le classement pèse temps en ville, lumière, prix, temps perdu et attrait touristique de la ville.</span></div>
+  </div>
+  <h3 style="margin-top:34px" data-t="hoodT">Sous le capot</h3>
+  <div class="flow">
+   <div><b data-t="f1t">1. Toi</b><span data-t="f1">Trajet, dates, passeport, goûts, rythme, budget, bagage.</span></div>
+   <div><b data-t="f2t">2. Moteur Escale</b><span data-t="f2">51 hubs réels, fuseaux horaires, horaires et prix simulés, règles d’entrée.</span></div>
+   <div><b data-t="f3t">3. Temps utile</b><span data-t="f3">Frontière, trajet vers le centre, marge, heures de jour calculées au soleil près.</span></div>
+   <div class="ai"><b data-t="f4t">4. Guide IA</b><span data-t="f4">Choisit des lieux réels, l’ordre, les conseils, selon tes goûts et la lumière.</span></div>
+   <div><b data-t="f5t">5. Escale vérifie</b><span data-t="f5">Place chaque étape sur l’horloge, retire ce qui ferait rater le vol.</span></div>
+  </div>
+  <details><summary data-t="seePrompt">Voir le prompt du guide IA</summary><pre id="tpl"></pre><button class="cp" id="cpT" type="button" data-t="copyPrompt">Copier le prompt</button></details>
+  <p class="fine" data-t="fine">Prototype de démonstration. Les aéroports, fuseaux horaires, compagnies et hubs sont réels ; les horaires et les prix sont simulés de façon déterministe à partir des distances. En production, la recherche se branche sur une API de vols (Duffel, Ignav ou résultats Google Flights). Règles d’entrée indicatives pour les passeports de l’UE, à vérifier avant de réserver. Temps de trajet entre l’aéroport et le centre estimés.</p>
+ </div>
+</footer>

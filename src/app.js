@@ -1,0 +1,681 @@
+{
+Escale.init(DATA);
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const A = c => Escale.get(c);
+const S = (() => { try { return JSON.parse(localStorage.getItem('escale') || '{}'); } catch (e) { return {}; } })();
+const save = o => { try { localStorage.setItem('escale', JSON.stringify(Object.assign(S, o))); } catch (e) { } };
+let lang = location.hash === '#en' ? 'en' : location.hash === '#fr' ? 'fr' : (S.lang === 'en' ? 'en' : 'fr');
+
+// French grammar helpers
+const aV = c => c.startsWith('Le ') ? 'au ' + c.slice(3) : 'à ' + c;
+const deV = c => c.startsWith('Le ') ? 'du ' + c.slice(3) : /^[AEIOUÉÈÊÂHaeiouéh]/.test(c) ? 'd’' + c : 'de ' + c;
+
+const T = {
+ fr: {
+  skip: 'Aller aux résultats', pitch: 'Ton escale n’est plus une attente. C’est une ville. Escale trouve le vol qui te laisse le temps de la découvrir.', demo: 'Prototype · horaires et prix simulés',
+  from: 'Départ', to: 'Arrivée', outDate: 'Aller', retDate: 'Retour (facultatif)', pass: 'Passeport', passEU: 'UE / Schengen', passOther: 'Autre passeport', go: 'Trouver mes escales',
+  atLeast: 'Au moins', inTownS: 'en ville', serene: 'Mode serein (30 min de marge en plus)', dayMode: 'En journée', nightMode: 'Avec une nuit', segAria: 'Type d’escale', viaL: 'Escale souhaitée', viaAny: 'Peu importe', short: 'Correspondances courtes aussi', swap: 'Inverser départ et arrivée', resAria: 'Résultats',
+  copy: 'Copier le résumé', walkBtn: 'Préparer mon parcours en ville →', copied: 'Copié ✓', copyFail: 'Copie impossible', copyPrompt: 'Copier le prompt', seePrompt: 'Voir le prompt du guide IA',
+  howT: 'Comment Escale calcule ton temps en ville', how1t: '1. On part de la correspondance', how1: 'Durée entre l’arrivée du premier vol et le départ du second, sur un même billet : si le premier vol a du retard, la compagnie te replace.',
+  how2t: '2. On retire tout ce qui n’est pas la ville', how2: 'Sortie de l’avion et contrôle aux frontières (20 min en Schengen, 30 à 60 min ailleurs), trajet entre l’aéroport et le centre à l’aller et au retour, puis la marge avant le vol suivant (1 h 15 en Schengen, 1 h 40 à l’international, 2 h 10 vers les États-Unis).',
+  how3t: '3. On garde les heures qui comptent', how3: 'Seules les heures entre 7 h et 23 h comptent comme temps à explorer. On indique aussi les heures de jour (lever et coucher du soleil calculés pour la date) et les formalités pour sortir de l’aéroport. Le classement pèse temps en ville, lumière, prix, temps perdu et attrait touristique de la ville.',
+  hoodT: 'Sous le capot', f1t: '1. Toi', f1: 'Trajet, dates, passeport, goûts, rythme, budget, bagage.', f2t: '2. Moteur Escale', f2: '51 hubs réels, fuseaux horaires, horaires et prix simulés, règles d’entrée.', f3t: '3. Temps utile', f3: 'Frontière, trajet vers le centre, marge, heures de jour calculées au soleil près.', f4t: '4. Guide IA', f4: 'Choisit des lieux réels, l’ordre, les conseils, selon tes goûts et la lumière.', f5t: '5. Escale vérifie', f5: 'Place chaque étape sur l’horloge, retire ce qui ferait rater le vol.',
+  fine: 'Prototype de démonstration. Les aéroports, fuseaux horaires, compagnies et hubs sont réels ; les horaires et les prix sont simulés de façon déterministe à partir des distances. En production, la recherche se branche sur une API de vols (Duffel, Ignav ou résultats Google Flights). Règles d’entrée indicatives pour les passeports de l’UE, à vérifier avant de réserver. Temps de trajet entre l’aéroport et le centre estimés.',
+  noDep: 'Je ne trouve pas la ville de départ. Choisis une ville dans la liste.', noArr: 'Je ne trouve pas la ville d’arrivée. Choisis une ville dans la liste.', same: 'Départ et arrivée identiques.',
+  noRoute: (o, d, dir) => `<b>${o} → ${d}</b> : aucune escale pertinente sur ce trajet. ${dir ? 'Le vol direct reste la meilleure option.' : 'Le trajet est trop court pour passer par un hub.'}`,
+  viaHead: (o, d, v) => `${o} → ${d} via ${v}`, viaSame: v => `${v} est déjà ton point de départ ou d’arrivée.`, viaNoCar: (car, v) => `${car || 'Aucune compagnie basée ' + aV(v)} ne relie pas ces deux villes via ${v}.`, viaDetour: (v, p) => `Passer par ${v} rallonge le trajet de ${p} % : trop de détour pour être proposé.`,
+  viaShort: (v, h) => `les correspondances ${aV(v)} à cette date laissent moins de ${h} en ville. Essaie une date voisine ou baisse le curseur.`, viaNone: v => `aucun vol ne passe par ${v} à cette date.`, seeAll: 'Voir toutes les escales', nearVia: v => `Dates voisines via ${v}`,
+  title: (o, d) => `${o} → ${d}`, titleBest: (h, c) => ` : ${h} ${aV(c)}`, titleSave: e => `, et ${e} de moins que le direct`, titleNone: h => ` : pas d’escale de ${h} à cette date`,
+  headP: (n, h, m) => `${n} ${n > 1 ? 'itinéraires te laissent' : 'itinéraire te laisse'} au moins ${h} en ville, dans ${m} ${m > 1 ? 'villes' : 'ville'} d’escale. Temps calculé porte à porte : frontières, trajet vers le centre et marge de retour déjà déduits.`,
+  kBest: 'Meilleure escale', kBestSub: (h, e) => `${h} à explorer, ${e}`, kNoneF: 'Aucune', kNoneM: 'Aucun', kLower: 'Baisse le temps minimum', kCheap: 'Escale la moins chère', kCheapSub: (c, h) => `${c}, ${h} en ville`, kDirect: 'Vol direct', kDirectSub: h => `${h} de vol`, kConn: 'Correspondance obligatoire', kSave: 'Économie maximale', kSaveSub: c => `en passant par ${c}`, kFast: 'Le plus rapide', kFastVia: c => `via ${c}`, kFastDirect: 'vol direct',
+  ref: (car, a, b, d, p) => `Repère : vol direct <b>${car}</b> ${a} → ${b}, <b>${d}</b>, <b>${p}</b>. Aucune ville en route.`,
+  otherDates: 'Autres dates : meilleure escale par jour', datesAria: 'Dates voisines', sortAria: 'Trier', sorts: { best: 'Meilleure escale', city: 'Plus de temps en ville', price: 'Moins cher', fast: 'Plus rapide' }, hubsAria: 'Villes d’escale', all: 'Toutes',
+  emptyList: (h, inCity) => `Aucune escale d’au moins ${h} ${inCity ? 'dans cette ville' : 'à cette date'}. Baisse le curseur ou essaie une autre date.`, more: n => `Voir ${n} ${n > 1 ? 'autres itinéraires' : 'autre itinéraire'}`,
+  tripAria: 'Trajet affiché', outL: 'Aller', retL: 'Retour', chosen: (c, h) => `Escale choisie : ${c}, ${h}`, toChoose: 'Escale à choisir', dayNone: 'aucune',
+  leads: ['Une vraie journée', 'De belles heures', 'Le temps d’un quartier et d’un bon repas', 'Juste de quoi prendre l’air', 'Pas le temps de sortir'],
+  whyBody: (lead, c, a, b) => `${lead} ${aV(c)} : tu atterris à ${a} et tu redécolles à ${b}`, whySave: e => `, pour ${e} de moins que le direct`, whyDark: ' Attention, il fera nuit une bonne partie du temps.', whyNight: ' Tu dors sur place.',
+  verdict: { great: 'Belle escale', express: 'Escapade express', coffee: 'Un café en ville', stay: 'Reste à l’aéroport' },
+  toExplore: h => `<b>${h}</b> à explorer`, ofDay: h => `dont ${h} de jour`, lessDirect: e => `${e} de moins que le direct`, moreDirect: e => `${e} de plus que le direct`, journey: h => `${h} de trajet`, moreFast: h => ` · ${h} de plus que le plus rapide`,
+  tlCity: (r, c) => `${r} ${aV(c)}`, atAirport: h => `${h} à l’aéroport`, tlAria: (a, m, b) => `Frise : vol de ${a}, ${m}, puis vol de ${b}`, inTown: h => `${h} en ville`,
+  segDay: 'jour', segNight: 'nuit', segT: { f1: 'Vol 1', exit: 'Sortie et frontière', airport: 'Aéroport', toC: 'Trajet vers le centre', dayT: 'En ville, de jour', nightT: 'En ville, de nuit', back: 'Retour à l’aéroport', margin: 'Marge avant le vol, sécurité comprise', f2: 'Vol 2' },
+  flightOf: (car, h) => `${car} · ${h} de vol`, layoverOf: h => ` · escale ${h}`,
+  bSame: 'Même billet : correspondance protégée', bHotel: 'Nuit sur place : hôtel à prévoir', bDark: 'Surtout de nuit : peu de lumière', ist20: 'Turkish Airlines : hôtel offert (escale de 20 h et plus) ou visite Touristanbul, au choix', ist6: 'Touristanbul : visite guidée gratuite de la ville pendant ton escale', checkPass: 'Règles d’entrée à vérifier pour ton passeport',
+  pick: 'Choisir cette escale', picked: 'Escale choisie ✓', walkPlan: 'Préparer mon parcours →', showCalc: 'Voir le calcul', hideCalc: 'Masquer le calcul',
+  calc: ['Correspondance', 'Sortie de l’avion et frontière', 'Trajet vers le centre, aller et retour', 'Marge avant le vol suivant, sécurité comprise', 'Temps en ville', 'Dont entre 7 h et 23 h', 'Dont de jour'], calcNote: (c, h) => `Heures locales ${deV(c)}. Trajet entre l’aéroport et le centre estimé à ${h}.`,
+  live: (o, d, n) => `${o} vers ${d} : ${n} ${n > 1 ? 'escales trouvées' : 'escale trouvée'}.`,
+  dOut: 'Aller : ', dRet: 'Retour : ', dEsc: 'Escale : ', dSoFar: (e, other) => `${e} pour l’instant · choisis aussi ton escale ${other === 'ret' ? 'retour' : 'aller'}`, dRT: 'pour l’aller et le retour', bonus2: '2 villes en bonus', nextRet: 'Choisir l’escale retour', nextOut: 'Choisir l’escale aller',
+  sOut: 'Aller', sRet: 'Retour', sFlight: 'Vol', sLine: (k, ds, o, d, v, h, a, b, car, p) => `${k} ${ds} · ${o} → ${d} via ${v} : ${h} en ville (${a} à ${b}), ${car}, ${p}`, sWalk: c => `Parcours ${aV(c)} :`, sLeave: 'départ vers l’aéroport', sTotal: e => `Total : ${e}`,
+  back: '← Retour aux vols', wTitle: c => `Ton parcours ${aV(c)}`, wNote: (o, d, dt, c) => `${o} → ${d}, ${dt}. Heures locales ${deV(c)}.`, wIn: 'Tu es en ville', wTotal: h => `${h} au total`, wDay: 'Il fait jour', wNoDay: 'Pas de jour', wLight: h => `${h} de lumière`, wLeave: 'Quitte le centre au plus tard', wFlight: tm => `vol à ${tm}, marge comprise`, range: (a, b) => `${a} à ${b}`, and: ' et ',
+  prefsAria: 'Tes préférences', likes: 'Tu aimes', paceL: 'Rythme', budL: 'Budget', bagL: 'Bagage', bagC: 'J’ai un bagage cabine',
+  ints: { must: 'Incontournables', food: 'Food', art: 'Art et musées', arch: 'Architecture', shop: 'Shopping', nature: 'Nature', quirky: 'Insolite', views: 'Vues' }, paces: { slow: 'Tranquille', normal: 'Normal', brisk: 'Sportif' }, buds: { low: 'Petit', mid: 'Moyen', high: 'Large' },
+  genBusy: 'Ton guide prépare le parcours…', genAgain: 'Générer un autre parcours', gen: 'Générer mon parcours', wHint: 'Le guide IA choisit les lieux. Escale garde la main sur l’horloge : aucune étape ne dépasse ton heure de départ.',
+  wYour: 'Ton parcours', startPt: 'Point de départ : ', center: 'centre ville', budEst: ' · Budget estimé : ', onFoot: 'à pied', dark: 'il fera nuit', free: h => `Temps libre : ${h} avant de repartir`, headAir: 'Départ vers l’aéroport', transport: 'Transport vers l’aéroport', retLine: (m, f, h, tm) => `${m}${f ? ' depuis ' + f : ''}, environ ${h}. Ton vol décolle à ${tm}.`,
+  cut: l => `Retiré pour ne pas rater ton vol : ${l}.`, aiNote: 'Lieux proposés par le guide IA d’Escale : vérifie les horaires d’ouverture avant d’y aller. Les heures de passage et l’heure de départ sont calculées par Escale.',
+  simL: 'Simuler ton escale en direct', simBig: (tm, h) => `${tm} · il te reste ${h}`, atStop: n => `Tu es à : ${n}`, toStop: n => `En route vers : ${n}`, endWalk: 'Fin du parcours, direction l’aéroport', sig: ['Profite, tu as le temps', 'Termine tranquillement, le retour approche', 'Pars maintenant vers l’aéroport', 'Tu devrais déjà être en route'],
+  errNA: 'Le guide IA n’est pas disponible dans cette vue. Ouvre la page dans Claude pour générer ton parcours.', errNG: 'Le guide IA n’a pas été autorisé pour cette page.', errRL: 'Trop de demandes d’un coup, réessaie dans un instant.', errFail: 'Le guide n’a pas réussi à préparer le parcours. Réessaie.', think: 'Ton guide réfléchit…', found: n => `Ton guide a trouvé ${n} ${n > 1 ? 'étapes' : 'étape'}…`,
+  tipHint: 'Survole ou touche un chiffre souligné pour voir son calcul.',
+  tBestH: 'Comment on choisit la meilleure escale', tBest: ['Temps à explorer, surtout de jour', 'Prix du billet', 'Heures perdues par rapport au trajet le plus rapide', 'Attrait de la ville et visite offerte', 'Formalités d’entrée'],
+  tCheapH: 'Escale la moins chère', tCheap: h => `Le billet le moins cher parmi les itinéraires qui te laissent au moins ${h} en ville.`,
+  tDirectH: 'Vol direct', tDirect: (live, p) => live ? `Le vol sans escale le moins cher ce jour-là sur ${p}, pour comparer.` : 'Le vol sans escale le moins cher ce jour-là (prix simulé), pour comparer.', tNoDirect: 'Aucun vol sans escale sur ce trajet ce jour-là.',
+  tSaveH: 'Économie maximale', tSaveC: c => `Escale la moins chère (${c})`, tFastH: 'Le plus rapide', tFast: 'Durée du trajet le plus court, du premier décollage au dernier atterrissage.',
+  tExpH: 'Comment on calcule ton temps à explorer', tExpNight: 'Les heures entre 23 h et 7 h ne comptent pas.',
+  tDayH: 'Lumière du jour', tDay: x => `Soleil levé pendant ton temps en ville : ${x}.`, tNoDayT: 'Il fera nuit pendant tout ton temps en ville.',
+  tPriceH: 'Prix du billet', tPrice: (live, tm, p) => live ? `Total pour 1 adulte, relevé sur ${p} à ${tm}.` : 'Total pour 1 adulte, en euros. Prix simulé à partir de la distance, de la compagnie et du jour.',
+  tDeltaH: 'Comparé au vol direct', tThis: 'Ce billet', tLess: 'Tu économises', tMoreP: 'Tu paies en plus',
+  tDurH: 'Durée totale du trajet', tLay: c => `Escale ${aV(c)}`, tTot: 'Trajet complet', tFastest: 'Le plus rapide', tMore: 'En plus',
+  tVerdictH: 'Le badge dépend du temps à explorer', tVerdict: ['Belle escale : 5 h ou plus', 'Escapade express : 3 à 5 h', 'Un café en ville : 1 h 30 à 3 h', 'Reste à l’aéroport : moins de 1 h 30'],
+  tLocal: c => `Heures locales ${deV(c)}`, tLand: 'Atterrissage', tTake: 'Décollage', tInC: 'Dans le centre', tOutC: 'Quitte le centre au plus tard',
+  tHub: c => `Le plus de temps à explorer en passant par ${c}. Clique pour ne garder que ${c}.`, tDayCell: 'Meilleure escale ce jour-là : temps à explorer, ville et prix. Clique pour changer de date.',
+  srcAria: 'Source des vols', srcDemo: 'Démo', srcLive: 'Vols réels', demoLive: p => `Vols réels · ${p}`,
+  loading: (o, d, p) => `Recherche des vols réels ${o} → ${d} sur ${p}…`, loadingRT: 'Aller et retour en cours…',
+  liveNote: (tm, p) => `Prix et horaires réels ${p}, relevés à ${tm}. Les prix peuvent changer jusqu’à la réservation.`, skipNote: l => ` Aussi trouvé via ${l}, des villes qu’Escale ne couvre pas encore.`,
+  book: 'Réserver sur Kiwi.com ↗', bookAria: 'Réserver ce vol sur Kiwi.com (nouvel onglet)',
+  eNotConn: 'Kiwi.com n’est pas connecté à ton compte. Ajoute-le dans claude.ai, Réglages → Connecteurs, puis réessaie.', eReauth: 'La connexion à Kiwi.com a expiré. Reconnecte-le dans claude.ai, Réglages → Connecteurs.', eDenied: 'Escale n’a pas l’autorisation d’utiliser Kiwi.com sur cette page.', eApproval: 'Escale a besoin de ton accord pour interroger Kiwi.com.', eDown: 'Kiwi.com ne répond pas pour l’instant.', eTool: (m, p) => `${p} a renvoyé une erreur : ${m}`, eConf: 'La recherche de vols réels n’est pas encore configurée sur ce site.', eTest: tm => `Mode test Duffel : ce ne sont pas de vrais vols (relevé à ${tm}).`, eOther: 'La recherche de vols réels a échoué.', eNA: 'Les vols réels ne sont pas disponibles dans cette vue. Voici la démo.',
+  noLive: (o, d, p) => `<b>${o} → ${d}</b> : ${p} ne trouve aucune correspondance avec une escale assez longue à cette date. Essaie une autre date ou baisse le temps minimum.`,
+  retry: 'Réessayer', allow: 'Autoriser et chercher', toDemo: 'Voir la démo', bookNote: 'Prix réel',
+  tplPh: { city: '{ville}', code: '{aéroport}', date: '{date}', s0: '{arrivée en centre}', s1: '{départ du centre}', avail: '{minutes disponibles}', days: '{heures de jour}', ints: '{intérêts}', pace: '{rythme}', budget: '{budget}' }, noDays: 'aucune'
+ },
+ en: {
+  skip: 'Skip to results', pitch: 'Your layover isn’t a wait any more. It’s a city. Escale finds the flight that gives you time to discover it.', demo: 'Prototype · simulated schedules and prices',
+  from: 'From', to: 'To', outDate: 'Outbound', retDate: 'Return (optional)', pass: 'Passport', passEU: 'EU / Schengen', passOther: 'Other passport', go: 'Find my layovers',
+  atLeast: 'At least', inTownS: 'in town', serene: 'Relaxed mode (30 min extra margin)', dayMode: 'Daytime', nightMode: 'With a night', segAria: 'Layover type', viaL: 'Preferred layover', viaAny: 'Any', short: 'Short connections too', swap: 'Swap departure and arrival', resAria: 'Results',
+  copy: 'Copy summary', walkBtn: 'Plan my walk in town →', copied: 'Copied ✓', copyFail: 'Copy failed', copyPrompt: 'Copy the prompt', seePrompt: 'See the AI guide’s prompt',
+  howT: 'How Escale works out your time in town', how1t: '1. We start from the connection', how1: 'The time between the first flight landing and the second taking off, on a single ticket: if the first flight is late, the airline rebooks you.',
+  how2t: '2. We take out everything that isn’t the city', how2: 'Getting off the plane and through the border (20 min within Schengen, 30 to 60 min elsewhere), the trip between the airport and the centre both ways, then the margin before the next flight (1h 15m within Schengen, 1h 40m international, 2h 10m to the United States).',
+  how3t: '3. We keep the hours that count', how3: 'Only the hours between 7:00 and 23:00 count as time to explore. We also show the daylight hours (sunrise and sunset worked out for the date) and the formalities to leave the airport. The ranking weighs time in town, daylight, price, time lost and the city’s appeal to visitors.',
+  hoodT: 'Under the hood', f1t: '1. You', f1: 'Route, dates, passport, tastes, pace, budget, luggage.', f2t: '2. Escale engine', f2: '51 real hubs, time zones, simulated schedules and prices, entry rules.', f3t: '3. Usable time', f3: 'Border, trip to the centre, margin, daylight worked out from the sun.', f4t: '4. AI guide', f4: 'Picks real places, the order and the tips, based on your tastes and the light.', f5t: '5. Escale checks', f5: 'Puts every stop on the clock and drops anything that would make you miss the flight.',
+  fine: 'Demo prototype. Airports, time zones, airlines and hubs are real; schedules and prices are simulated deterministically from distances. In production, search plugs into a flight API (Duffel, Ignav or Google Flights results). Entry rules are indicative for EU passports, check before booking. Airport to centre travel times are estimates.',
+  noDep: 'I can’t find the departure city. Pick a city from the list.', noArr: 'I can’t find the arrival city. Pick a city from the list.', same: 'Departure and arrival are the same.',
+  noRoute: (o, d, dir) => `<b>${o} → ${d}</b>: no worthwhile layover on this route. ${dir ? 'The direct flight is still the best option.' : 'The trip is too short to go through a hub.'}`,
+  viaHead: (o, d, v) => `${o} → ${d} via ${v}`, viaSame: v => `${v} is already your departure or arrival.`, viaNoCar: (car, v) => `${car || 'No airline based in ' + v} doesn’t connect these two cities via ${v}.`, viaDetour: (v, p) => `Going via ${v} makes the trip ${p}% longer: too much of a detour to suggest.`,
+  viaShort: (v, h) => `connections in ${v} on this date leave less than ${h} in town. Try a nearby date or lower the slider.`, viaNone: v => `no flight goes through ${v} on this date.`, seeAll: 'See all layovers', nearVia: v => `Nearby dates via ${v}`,
+  title: (o, d) => `${o} → ${d}`, titleBest: (h, c) => `: ${h} in ${c}`, titleSave: e => `, and ${e} less than the direct flight`, titleNone: h => `: no ${h} layover on this date`,
+  headP: (n, h, m) => `${n} ${n === 1 ? 'itinerary gives' : 'itineraries give'} you at least ${h} in town, across ${m} layover ${m === 1 ? 'city' : 'cities'}. Worked out door to door: border, trip to the centre and return margin already taken off.`,
+  kBest: 'Best layover', kBestSub: (h, e) => `${h} to explore, ${e}`, kNoneF: 'None', kNoneM: 'None', kLower: 'Lower the minimum time', kCheap: 'Cheapest layover', kCheapSub: (c, h) => `${c}, ${h} in town`, kDirect: 'Direct flight', kDirectSub: h => `${h} flight`, kConn: 'Connection required', kSave: 'Biggest saving', kSaveSub: c => `by stopping in ${c}`, kFast: 'Fastest', kFastVia: c => `via ${c}`, kFastDirect: 'direct flight',
+  ref: (car, a, b, d, p) => `Benchmark: direct flight <b>${car}</b> ${a} → ${b}, <b>${d}</b>, <b>${p}</b>. No city on the way.`,
+  otherDates: 'Other dates: best layover per day', datesAria: 'Nearby dates', sortAria: 'Sort', sorts: { best: 'Best layover', city: 'Most time in town', price: 'Cheapest', fast: 'Fastest' }, hubsAria: 'Layover cities', all: 'All',
+  emptyList: (h, inCity) => `No layover of at least ${h} ${inCity ? 'in this city' : 'on this date'}. Lower the slider or try another date.`, more: n => `See ${n} more ${n === 1 ? 'itinerary' : 'itineraries'}`,
+  tripAria: 'Trip shown', outL: 'Outbound', retL: 'Return', chosen: (c, h) => `Layover chosen: ${c}, ${h}`, toChoose: 'Layover to choose', dayNone: 'none',
+  leads: ['A proper day', 'A few good hours', 'Time for one neighbourhood and a good meal', 'Just enough for some fresh air', 'No time to go out'],
+  whyBody: (lead, c, a, b) => `${lead} in ${c}: you land at ${a} and take off again at ${b}`, whySave: e => `, for ${e} less than the direct flight`, whyDark: ' Heads up, it will be dark for much of it.', whyNight: ' You sleep there.',
+  verdict: { great: 'Great layover', express: 'Express escape', coffee: 'Coffee in town', stay: 'Stay at the airport' },
+  toExplore: h => `<b>${h}</b> to explore`, ofDay: h => `${h} in daylight`, lessDirect: e => `${e} less than direct`, moreDirect: e => `${e} more than direct`, journey: h => `${h} journey`, moreFast: h => ` · ${h} longer than the fastest`,
+  tlCity: (r, c) => `${r} in ${c}`, atAirport: h => `${h} at the airport`, tlAria: (a, m, b) => `Timeline: ${a} flight, ${m}, then ${b} flight`, inTown: h => `${h} in town`,
+  segDay: 'day', segNight: 'night', segT: { f1: 'Flight 1', exit: 'Exit and border', airport: 'Airport', toC: 'To the centre', dayT: 'In town, daytime', nightT: 'In town, at night', back: 'Back to the airport', margin: 'Margin before the flight, security included', f2: 'Flight 2' },
+  flightOf: (car, h) => `${car} · ${h} flight`, layoverOf: h => ` · layover ${h}`,
+  bSame: 'Single ticket: protected connection', bHotel: 'Night there: book a hotel', bDark: 'Mostly dark: little daylight', ist20: 'Turkish Airlines: free hotel (layovers of 20h or more) or a Touristanbul tour, your choice', ist6: 'Touristanbul: free guided city tour during your layover', checkPass: 'Entry rules to check for your passport',
+  pick: 'Choose this layover', picked: 'Layover chosen ✓', walkPlan: 'Plan my walk →', showCalc: 'Show the maths', hideCalc: 'Hide the maths',
+  calc: ['Connection', 'Leaving the plane and border', 'To the centre and back', 'Margin before the next flight, security included', 'Time in town', 'Of which 7:00 to 23:00', 'Of which in daylight'], calcNote: (c, h) => `Local time in ${c}. Airport to centre trip estimated at ${h}.`,
+  live: (o, d, n) => `${o} to ${d}: ${n} ${n === 1 ? 'layover' : 'layovers'} found.`,
+  dOut: 'Outbound: ', dRet: 'Return: ', dEsc: 'Layover: ', dSoFar: (e, other) => `${e} so far · now choose your ${other === 'ret' ? 'return' : 'outbound'} layover`, dRT: 'for the round trip', bonus2: '2 bonus cities', nextRet: 'Choose the return layover', nextOut: 'Choose the outbound layover',
+  sOut: 'Outbound', sRet: 'Return', sFlight: 'Flight', sLine: (k, ds, o, d, v, h, a, b, car, p) => `${k} ${ds} · ${o} → ${d} via ${v}: ${h} in town (${a} to ${b}), ${car}, ${p}`, sWalk: c => `Walk in ${c}:`, sLeave: 'head to the airport', sTotal: e => `Total: ${e}`,
+  back: '← Back to flights', wTitle: c => `Your walk in ${c}`, wNote: (o, d, dt, c) => `${o} → ${d}, ${dt}. Local time in ${c}.`, wIn: 'You’re in town', wTotal: h => `${h} in total`, wDay: 'Daylight', wNoDay: 'No daylight', wLight: h => `${h} of light`, wLeave: 'Leave the centre by', wFlight: tm => `flight at ${tm}, margin included`, range: (a, b) => `${a} to ${b}`, and: ' and ',
+  prefsAria: 'Your preferences', likes: 'You like', paceL: 'Pace', budL: 'Budget', bagL: 'Luggage', bagC: 'I have hand luggage',
+  ints: { must: 'Must sees', food: 'Food', art: 'Art and museums', arch: 'Architecture', shop: 'Shopping', nature: 'Nature', quirky: 'Offbeat', views: 'Views' }, paces: { slow: 'Relaxed', normal: 'Normal', brisk: 'Brisk' }, buds: { low: 'Low', mid: 'Medium', high: 'High' },
+  genBusy: 'Your guide is planning the walk…', genAgain: 'Generate another walk', gen: 'Generate my walk', wHint: 'The AI guide picks the places. Escale keeps control of the clock: no stop runs past your departure time.',
+  wYour: 'Your walk', startPt: 'Starting point: ', center: 'city centre', budEst: ' · Estimated budget: ', onFoot: 'on foot', dark: 'it will be dark', free: h => `Free time: ${h} before you leave`, headAir: 'Head to the airport', transport: 'Transport to the airport', retLine: (m, f, h, tm) => `${m}${f ? ' from ' + f : ''}, about ${h}. Your flight takes off at ${tm}.`,
+  cut: l => `Dropped so you don’t miss your flight: ${l}.`, aiNote: 'Places suggested by Escale’s AI guide: check opening hours before you go. Stop times and the departure time are worked out by Escale.',
+  simL: 'Simulate your layover live', simBig: (tm, h) => `${tm} · ${h} left`, atStop: n => `You’re at: ${n}`, toStop: n => `On your way to: ${n}`, endWalk: 'End of the walk, head to the airport', sig: ['Enjoy, you have time', 'Wrap up calmly, time to head back soon', 'Leave now for the airport', 'You should already be on your way'],
+  errNA: 'The AI guide isn’t available in this view. Open the page in Claude to generate your walk.', errNG: 'The AI guide wasn’t allowed for this page.', errRL: 'Too many requests at once, try again in a moment.', errFail: 'The guide couldn’t plan the walk. Try again.', think: 'Your guide is thinking…', found: n => `Your guide found ${n} ${n === 1 ? 'stop' : 'stops'}…`,
+  tipHint: 'Hover or tap an underlined number to see how it’s worked out.',
+  tBestH: 'How we pick the best layover', tBest: ['Time to explore, daylight counts more', 'Ticket price', 'Hours lost compared with the fastest trip', 'How appealing the city is, free tour included', 'Entry formalities'],
+  tCheapH: 'Cheapest layover', tCheap: h => `The cheapest ticket among itineraries that give you at least ${h} in town.`,
+  tDirectH: 'Direct flight', tDirect: (live, p) => live ? `The cheapest nonstop flight that day on ${p}, for comparison.` : 'The cheapest nonstop flight that day (simulated price), for comparison.', tNoDirect: 'No nonstop flight on this route that day.',
+  tSaveH: 'Biggest saving', tSaveC: c => `Cheapest layover (${c})`, tFastH: 'Fastest', tFast: 'Length of the shortest trip, from first takeoff to last landing.',
+  tExpH: 'How we work out your time to explore', tExpNight: 'Hours between 23:00 and 7:00 don’t count.',
+  tDayH: 'Daylight', tDay: x => `Sun up during your time in town: ${x}.`, tNoDayT: 'It will be dark for all your time in town.',
+  tPriceH: 'Ticket price', tPrice: (live, tm, p) => live ? `Total for 1 adult, fetched from ${p} at ${tm}.` : 'Total for 1 adult, in euros. Simulated from distance, airline and day.',
+  tDeltaH: 'Compared with the direct flight', tThis: 'This ticket', tLess: 'You save', tMoreP: 'You pay extra',
+  tDurH: 'Total journey time', tLay: c => `Layover in ${c}`, tTot: 'Whole trip', tFastest: 'Fastest', tMore: 'Extra',
+  tVerdictH: 'The badge depends on time to explore', tVerdict: ['Great layover: 5h or more', 'Express escape: 3 to 5h', 'Coffee in town: 1h 30m to 3h', 'Stay at the airport: under 1h 30m'],
+  tLocal: c => `Local time in ${c}`, tLand: 'Landing', tTake: 'Takeoff', tInC: 'In the centre', tOutC: 'Leave the centre by',
+  tHub: c => `Most time to explore via ${c}. Click to show only ${c}.`, tDayCell: 'Best layover that day: time to explore, city and price. Click to change date.',
+  srcAria: 'Flight source', srcDemo: 'Demo', srcLive: 'Real flights', demoLive: p => `Real flights · ${p}`,
+  loading: (o, d, p) => `Searching real flights ${o} → ${d} on ${p}…`, loadingRT: 'Outbound and return in progress…',
+  liveNote: (tm, p) => `Real ${p} prices and schedules, fetched at ${tm}. Prices can change until you book.`, skipNote: l => ` Also found via ${l}, cities Escale doesn’t cover yet.`,
+  book: 'Book on Kiwi.com ↗', bookAria: 'Book this flight on Kiwi.com (new tab)',
+  eNotConn: 'Kiwi.com isn’t connected to your account. Add it in claude.ai Settings → Connectors, then try again.', eReauth: 'Your Kiwi.com connection expired. Reconnect it in claude.ai Settings → Connectors.', eDenied: 'Escale isn’t allowed to use Kiwi.com on this page.', eApproval: 'Escale needs your OK to search Kiwi.com.', eDown: 'Kiwi.com isn’t answering right now.', eTool: (m, p) => `${p} returned an error: ${m}`, eConf: 'Real flight search isn’t set up on this site yet.', eTest: tm => `Duffel test mode: these aren’t real flights (fetched at ${tm}).`, eOther: 'The real flight search failed.', eNA: 'Real flights aren’t available in this view. Here’s the demo.',
+  noLive: (o, d, p) => `<b>${o} → ${d}</b>: ${p} finds no connection with a long enough layover on this date. Try another date or lower the minimum time.`,
+  retry: 'Try again', allow: 'Allow and search', toDemo: 'Show the demo', bookNote: 'Real price',
+  tplPh: { city: '{city}', code: '{airport}', date: '{date}', s0: '{arrival in centre}', s1: '{leave centre by}', avail: '{minutes available}', days: '{daylight hours}', ints: '{interests}', pace: '{pace}', budget: '{budget}' }, noDays: 'none'
+ }
+};
+let L = T[lang];
+const LOC = () => lang === 'en' ? 'en-GB' : 'fr-FR';
+const cn = a => lang === 'en' ? a.cityEN : a.city;
+const label = a => `${cn(a)} (${a.c})`;
+const nb = s => String(s).replace(/ /g, ' ');
+const hm = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60;
+  if (lang === 'en') return h ? `${h}h${r ? ' ' + String(r).padStart(2, '0') + 'm' : ''}` : `${r} min`;
+  return h ? `${h} h${r ? ' ' + String(r).padStart(2, '0') : ''}` : `${r} min`; };
+const FT = {};
+const t = (tz, ms) => { const k = lang + tz; return (FT[k] || (FT[k] = new Intl.DateTimeFormat(LOC(), { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }))).format(new Date(ms)); };
+const plus = (tz, ms, ds) => { const d = Escale.localDate(tz, ms); const n = Math.round((Date.parse(d) - Date.parse(ds)) / 86400000); return n > 0 ? `<sup>+${n}</sup>` : ''; };
+let CUR = 'EUR'; const NF = {};
+const eur = n => { const k = lang + CUR; let f = NF[k]; if (!f) { try { f = new Intl.NumberFormat(LOC(), { style: 'currency', currency: CUR, minimumFractionDigits: 0, maximumFractionDigits: 0 }); } catch (e) { f = new Intl.NumberFormat(LOC(), { maximumFractionDigits: 0 }); } NF[k] = f; } return f.format(n); };
+const syncCur = () => { CUR = (trips && trips.out && trips.out.cur) || 'EUR'; };
+const dfmt = (o, d) => new Intl.DateTimeFormat(LOC(), Object.assign({ timeZone: 'UTC' }, o)).format(new Date(d + 'T00:00:00Z'));
+const TP = (...ls) => esc(ls.flat().filter(x => x !== null && x !== undefined && x !== false && x !== '').join('\n'));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const entryText = (it, H, pass) => pass === 'other' ? L.checkPass : (lang === 'en' ? H.entTEN : H.entT);
+const stopText = (it, H) => it.stopK === 'ist20' ? L.ist20 : it.stopK === 'ist6' ? L.ist6 : it.stopK === 'hub' ? (lang === 'en' ? H.stopEN : H.stop) : null;
+
+function code(v) {
+  v = (v || '').trim(); const m = v.match(/\(([A-Z]{3})\)/); if (m && A(m[1])) return m[1];
+  const u = v.toUpperCase(); if (A(u)) return u;
+  const n = v.toLowerCase(), all = Escale.list();
+  const f = all.find(a => a.city.toLowerCase() === n || a.cityEN.toLowerCase() === n) || all.find(a => a.city.toLowerCase().startsWith(n) || a.cityEN.toLowerCase().startsWith(n));
+  return f ? f.c : null;
+}
+const DEMOS = [['CDG', 'HND'], ['CDG', 'JFK'], ['BER', 'YUL'], ['CDG', 'BKK'], ['LYS', 'GIG'], ['RIX', 'HND']];
+
+function applyStatic() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-t]').forEach(el => { const v = L[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
+  document.querySelectorAll('[data-ta]').forEach(el => el.setAttribute('aria-label', L[el.dataset.ta]));
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  $('.skip').textContent = L.skip;
+  syncSrc();
+  const sorted = Escale.list().slice().sort((a, b) => cn(a).localeCompare(cn(b), LOC()));
+  $('#aps').innerHTML = sorted.map(a => `<option value="${esc(label(a))}">`).join('');
+  const v = $('#via').value;
+  $('#via').innerHTML = `<option value="">${esc(L.viaAny)}</option>` + sorted.filter(a => a.car).map(a => `<option value="${a.c}">${esc(cn(a))}</option>`).join('');
+  $('#via').value = v;
+  $('#chips').innerHTML = DEMOS.map(([o, d]) => `<button type="button" data-o="${o}" data-d="${d}">${esc(cn(A(o)))} → ${esc(cn(A(d)))}</button>`).join('');
+  ['#from', '#to'].forEach(s => { const c = code($(s).value); if (c) $(s).value = label(A(c)); });
+  $('#tpl').textContent = promptFor(Object.assign({ bag: null }, L.tplPh));
+  syncMin();
+}
+
+let state = null, last = null, night = false, trips = {}, cur = 'out';
+let src = 'demo', mcp = null, api = null, reqId = 0, busy = false;
+const prov = () => mcp ? 'Kiwi.com' : api && api.provider === 'duffel' ? (api.mode === 'test' ? 'Duffel (test)' : 'Duffel') : 'Kiwi.com';
+const liveOK = () => !!(mcp || (api && api.flights));
+const KIWI = 'Kiwi.com';
+function syncSrc() {
+  const live = src === 'live';
+  $('.demo').textContent = live ? L.demoLive(prov()) : L.demo; $('.demo').classList.toggle('live', live);
+  document.querySelectorAll('#srcSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.src === src));
+}
+const dmy = ds => ds.split('-').reverse().join('/');
+const qmin = () => Math.min(12, Math.max(3, Math.floor(+$('#min').value) + 2));
+async function kiwi(input) {
+  const r = await mcp.callTool(KIWI, 'search-flight', input, { cache: { staleTime: 10 * 60000, gcTime: 30 * 60000 } });
+  let p = r && r.payload;
+  if (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) { p = null; } }
+  if (p && p.error) throw { code: 'tool_error', message: String(p.error) };
+  if (!p || !Array.isArray(p.itineraries)) {
+    const t = (r && r.content || []).filter(c => c && c.type === 'text').map(c => c.text).join('');
+    try { p = JSON.parse(t); } catch (e) { throw { code: 'tool_error', message: 'format' }; }
+  }
+  return { list: Array.isArray(p.itineraries) ? p.itineraries : [], at: r && r.cache ? r.cache.storedAt : Date.now() };
+}
+async function kiwiRetry(input) {
+  try { return await kiwi(input); }
+  catch (e) {
+    if (e && e.retryable) { await new Promise(r => setTimeout(r, Math.min(e.retryAfterMs || 0, 8000) || 1200 + Math.random() * 1200)); return kiwi(input); }
+    throw e;
+  }
+}
+async function apiTrip(o, d, ds) {
+  const q = qmin();
+  let res, j = null;
+  try { res = await fetch(`/api/flights?from=${o}&to=${d}&date=${ds}&min=${q}`); } catch (e) { throw { code: 'server_unavailable', retryable: true }; }
+  try { j = await res.json(); } catch (e) { j = null; }
+  if (res.status === 429) throw { code: 'rate_limited' };
+  if (res.status === 503 && j && j.error === 'not_configured') throw { code: 'not_configured' };
+  if (res.status === 504) throw { code: 'server_unavailable' };
+  if (!res.ok || !j) throw { code: 'tool_error', message: (j && (j.message || j.error)) || String(res.status) };
+  const r = Escale.fromReal(o, d, j.conn || [], j.direct || [], opts());
+  r.ds = ds; r.pass = $('#pass').value; r.strip = []; r.qmin = q; r.at = j.at || Date.now(); r.cur = j.currency || 'EUR'; r.test = j.mode === 'test';
+  r.st = { sort: 'best', hub: null, sel: null, shown: 8, open: null };
+  return r;
+}
+async function liveTrip(o, d, ds) {
+  if (!mcp) return apiTrip(o, d, ds);
+  const O = A(o), D = A(d), via = $('#via').value || null, q = qmin();
+  const baseQ = { flyFrom: O.cityEN, flyTo: D.cityEN, departureDate: dmy(ds), adults: 1, currency: 'EUR', locale: lang, max_sector_stopovers: 1, allow_self_transfer: false, allow_diff_airport_connection: false, stopover_from: q, stopover_to: 24 };
+  if (via) baseQ.stopover_airports = via;
+  const calls = [kiwiRetry(Object.assign({}, baseQ, { sort: 'price' })), kiwiRetry(Object.assign({}, baseQ, { sort: 'quality' })),
+    kiwiRetry({ flyFrom: O.cityEN, flyTo: D.cityEN, departureDate: dmy(ds), adults: 1, currency: 'EUR', locale: lang, max_sector_stopovers: 0, sort: 'price' }).catch(() => ({ list: [], at: Date.now() }))];
+  const [a, b, c] = await Promise.all(calls);
+  const r = Escale.fromReal(o, d, [...a.list, ...b.list], c.list, opts());
+  r.ds = ds; r.pass = $('#pass').value; r.strip = []; r.qmin = q; r.at = Math.min(a.at, b.at);
+  r.st = { sort: 'best', hub: null, sel: null, shown: 8, open: null };
+  if (via && !r.items.some(i => i.hub === via)) r.viaNote = null;
+  return r;
+}
+function liveError(e) {
+  const c = e && e.code;
+  if (['not_granted', 'capability_disabled', 'capability_removed'].includes(c) || (c === 'held_export' && !e.message)) return { msg: L.eNA, demo: true };
+  if (c === 'held_export') return { msg: String(e.message), demo: true };
+  if (c === 'server_not_connected' || c === 'selection_required' || c === 'server_not_found') return { msg: L.eNotConn };
+  if (c === 'needs_reauth') return { msg: L.eReauth };
+  if (c === 'approval_required') return { msg: L.eApproval, allow: true };
+  if (c === 'not_in_manifest' || c === 'blocked_by_policy') return { msg: L.eDenied };
+  if (c === 'server_unavailable' || c === 'rate_limited') return { msg: L.eDown, retry: true };
+  if (c === 'not_configured') return { msg: L.eConf };
+  if (c === 'tool_error') return { msg: L.eTool(String(e.message || '').slice(0, 200), prov()), retry: true };
+  return { msg: L.eOther, retry: true };
+}
+async function runLive(o, d, ds, rs) {
+  const id = ++reqId; busy = true;
+  $('#res').innerHTML = `<div class="loading" role="status"><i></i><div><b>${esc(L.loading(cn(A(o)), cn(A(d)), prov()))}</b>${rs ? `<br><span style="color:var(--mute)">${esc(L.loadingRT)}</span>` : ''}</div></div>`;
+  $('#go').disabled = true;
+  try {
+    const [out, ret] = await Promise.all([liveTrip(o, d, ds), rs ? liveTrip(d, o, rs) : null]);
+    if (id !== reqId) return;
+    trips = { out }; if (ret) trips.ret = ret; if (!trips[cur]) cur = 'out'; syncCur();
+    save({ src: 'live' });
+    view = 'list'; dock(); render();
+    const n = out.items.filter(i => i.explore >= $('#min').value * 60 && !i.overnight).length;
+    $('#live').textContent = L.live(cn(out.O), cn(out.D), n);
+  } catch (e) {
+    if (id !== reqId) return;
+    const x = liveError(e);
+    if (x.demo) { mcp = null; $('#srcBox').hidden = true; src = 'demo'; syncSrc(); }
+    if (['server_not_connected', 'needs_reauth', 'not_in_manifest', 'blocked_by_policy'].includes(e && e.code)) save({ src: 'demo' });
+    if (x.demo) { run(); const m = document.createElement('p'); m.className = 'livenote'; m.textContent = x.msg; $('#res').prepend(m); return; }
+    $('#res').innerHTML = `<div class="empty" role="alert">${esc(x.msg)}<div class="btns">${x.allow ? `<button class="more" data-relive style="margin:0">${esc(L.allow)}</button>` : x.retry ? `<button class="more" data-relive style="margin:0">${esc(L.retry)}</button>` : ''}<button class="more" data-todemo style="margin:0">${esc(L.toDemo)}</button></div></div>`;
+  } finally { if (id === reqId) { $('#go').disabled = false; busy = false; } }
+}
+const opts = () => ({ passport: $('#pass').value, serene: $('#serene').checked, via: $('#via').value || null });
+function mk(o, d, ds) { const r = Escale.search(o, d, ds, opts()); r.ds = ds; r.pass = $('#pass').value; r.strip = Escale.scan(o, d, ds, opts(), 3); r.st = { sort: 'best', hub: null, sel: null, shown: 8, open: null }; return r; }
+
+$('#from').value = S.from || 'Paris (CDG)'; $('#to').value = S.to || 'Tokyo (HND)';
+const d0 = new Date(); d0.setDate(d0.getDate() + 21);
+$('#date').value = S.date && S.date >= today() ? S.date : `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`;
+$('#date').min = today(); $('#ret').min = today(); if (S.ret && S.ret >= $('#date').value) $('#ret').value = S.ret;
+$('#pass').value = S.pass || 'eu'; $('#min').value = S.min || 3; $('#serene').checked = !!S.serene;
+const syncMin = () => $('#minO').textContent = hm($('#min').value * 60);
+
+function run() {
+  const o = code($('#from').value), d = code($('#to').value), ds = $('#date').value;
+  if (!o || !d) { $('#res').innerHTML = `<div class="empty">${esc(!o ? L.noDep : L.noArr)}</div>`; return; }
+  if (o === d) { $('#res').innerHTML = `<div class="empty">${esc(L.same)}</div>`; return; }
+  $('#from').value = label(A(o)); $('#to').value = label(A(d));
+  let rs = $('#ret').value; if (rs && rs < ds) { rs = ''; $('#ret').value = ''; }
+  save({ from: $('#from').value, to: $('#to').value, date: ds, ret: rs, pass: $('#pass').value, min: $('#min').value, serene: $('#serene').checked, via: $('#via').value });
+  if (src === 'live' && liveOK()) { runLive(o, d, ds, rs); return; }
+  reqId++; busy = false; $('#go').disabled = false;
+  trips = { out: mk(o, d, ds) }; if (rs) trips.ret = mk(d, o, rs); view = 'list'; syncCur();
+  if (!trips[cur]) cur = 'out';
+  dock(); render();
+  const x = trips.out, n = x.items.filter(i => i.explore >= $('#min').value * 60 && !i.overnight).length;
+  $('#live').textContent = L.live(cn(x.O), cn(x.D), n);
+}
+function show() { if (!trips.out || busy) return; if (view === 'walk' && walk) renderWalk(); else render(); dock(); }
+
+function tripTabs() {
+  if (!trips.ret) return '';
+  return `<div class="trip" role="group" aria-label="${esc(L.tripAria)}">${['out', 'ret'].map(k => { const x = trips[k], s = x.st.sel !== null ? x.items[x.st.sel] : null; return `<button data-trip="${k}" aria-pressed="${cur === k}"><small>${k === 'out' ? L.outL : L.retL} · ${esc(dfmt({ day: 'numeric', month: 'long' }, x.ds))}</small><b>${esc(cn(x.O))} → ${esc(cn(x.D))}</b><em>${s ? esc(L.chosen(cn(A(s.hub)), nb(hm(s.explore)))) : L.toChoose}</em></button>`; }).join('')}</div>`;
+}
+function render() {
+  hideTip(); syncCur();
+  last = trips[cur]; state = last.st; const strip = last.strip;
+  const r = last, O = r.O, D = r.D, min = $('#min').value * 60, short = $('#short').checked;
+  if (!r.items.length) { $('#res').innerHTML = tripTabs() + `<div class="empty">${r.live ? L.noLive(esc(cn(O)), esc(cn(D)), esc(prov())) : L.noRoute(esc(cn(O)), esc(cn(D)), r.direct.length)}</div>`; return; }
+  const ok = i => i.explore >= min && (night ? true : !i.overnight);
+  const sc = i => i.score + (night && i.overnight ? 10 : 0);
+  const via = $('#via').value || null;
+  const good = r.items.filter(ok).filter(i => !via || i.hub === via);
+  if (via && !good.length) {
+    const V = A(via), any = r.items.some(i => i.hub === via), vn = r.viaNote;
+    const msg = vn ? (vn.code === 'same' ? L.viaSame(cn(V)) : vn.code === 'nocar' ? L.viaNoCar(vn.car, cn(V)) : L.viaDetour(cn(V), vn.pct)) : any ? L.viaShort(cn(V), nb(hm(min))) : L.viaNone(cn(V));
+    $('#res').innerHTML = tripTabs() + `<div class="empty"><b>${esc(L.viaHead(cn(O), cn(D), cn(V)))}</b>${lang === 'en' ? ':' : ' :'} ${esc(msg)}<div style="margin-top:14px"><button class="more" data-clearvia style="margin:0">${esc(L.seeAll)}</button></div></div>${vn || !strip.length ? '' : `<div class="dlab" style="margin-top:18px">${esc(L.nearVia(cn(V)))}</div><div class="days">${strip.map(dayCell).join('')}</div>`}`;
+    return;
+  }
+  let list = (short ? r.items.filter(i => !via || i.hub === via) : good).filter(i => !state.hub || i.hub === state.hub);
+  const key = { best: (a, b) => sc(b) - sc(a), price: (a, b) => a.price - b.price, fast: (a, b) => a.dur - b.dur, city: (a, b) => b.explore - a.explore }[state.sort];
+  list.sort(key);
+  if (state.sort === 'best' || state.sort === 'city') list = mix(list);
+  const best = good.slice().sort((a, b) => sc(b) - sc(a))[0];
+  const dmin = r.direct.length ? Math.min(...r.direct.map(x => x.price)) : null;
+  const cheapGood = good.slice().sort((a, b) => a.price - b.price)[0];
+  const saver = cheapGood, save_ = dmin && saver ? dmin - saver.price : 0;
+  let title = L.title(cn(O), cn(D));
+  if (best) { title += L.titleBest(hm(best.explore), cn(A(best.hub))); if (dmin && best.price < dmin) title += L.titleSave(eur(dmin - best.price)); }
+  else title += L.titleNone(hm(min));
+  const hubsCount = {};
+  good.forEach(i => hubsCount[i.hub] = Math.max(hubsCount[i.hub] || 0, i.explore));
+  const hubList = Object.entries(hubsCount).sort((a, b) => b[1] - a[1]);
+  if (state.hub && !hubsCount[state.hub]) { state.hub = null; list = (short ? r.items : good).sort(key); if (state.sort === 'best' || state.sort === 'city') list = mix(list); }
+  const ref = r.direct.length ? (() => { const x = r.direct.slice().sort((a, b) => a.price - b.price)[0], l = x.legs[0]; return `<div class="ref">${L.ref(esc(l.car + (l.fn ? ' ' + l.fn : '')), t(O.tz, l.dep), t(D.tz, l.arr) + plus(D.tz, l.arr, r.ds), hm(x.dur), eur(x.price))}</div>`; })() : '';
+  $('#res').innerHTML = tripTabs() + `
+   <div class="head"><h2>${esc(title)}</h2><p>${esc(L.headP(good.length, nb(hm(min)), hubList.length))}</p><p class="hint">${esc(L.tipHint)}</p></div>
+   <div class="kpis">
+    <div class="kpi hot" tabindex="0" data-tip="${TP(L.tBestH, L.tBest.map(x => '• ' + x), best ? `${cn(A(best.hub))}\t${hm(best.explore)} · ${eur(best.price)}` : '')}"><span>${L.kBest}</span><strong>${best ? esc(cn(A(best.hub))) : L.kNoneF}</strong><em>${best ? L.kBestSub(hm(best.explore), eur(best.price)) : L.kLower}</em></div>
+    <div class="kpi" tabindex="0" data-tip="${TP(L.tCheapH, L.tCheap(hm(min)))}"><span>${L.kCheap}</span><strong>${cheapGood ? eur(cheapGood.price) : '–'}</strong><em>${cheapGood ? L.kCheapSub(esc(cn(A(cheapGood.hub))), hm(cheapGood.explore)) : ''}</em></div>
+    <div class="kpi" tabindex="0" data-tip="${TP(L.tDirectH, r.direct.length ? L.tDirect(!!r.live, prov()) : L.tNoDirect)}"><span>${L.kDirect}</span><strong>${dmin ? eur(dmin) : L.kNoneM}</strong><em>${r.direct.length ? L.kDirectSub(hm(r.direct[0].dur)) : L.kConn}</em></div>
+    ${dmin && save_ > 0 ? `<div class="kpi" tabindex="0" data-tip="${TP(L.tSaveH, `${L.kDirect}\t${eur(dmin)}`, `${L.tSaveC(cn(A(saver.hub)))}\t− ${eur(saver.price)}`, `= ${L.tLess}\t${eur(save_)}`)}"><span>${L.kSave}</span><strong>${eur(save_)}</strong><em>${L.kSaveSub(esc(cn(A(saver.hub))))}</em></div>` : `<div class="kpi" tabindex="0" data-tip="${TP(L.tFastH, L.tFast)}"><span>${L.kFast}</span><strong>${hm(r.fastest.dur)}</strong><em>${r.fastest.hub ? L.kFastVia(esc(cn(A(r.fastest.hub)))) : L.kFastDirect}</em></div>`}
+   </div>
+   ${ref}
+   ${r.live ? `<p class="livenote">${r.test ? `<b>${esc(L.eTest(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at)))}</b>` : esc(L.liveNote(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at), prov()))}${r.skipped && r.skipped.length ? esc(L.skipNote(r.skipped.slice(0, 4).join(', '))) : ''}</p>` : ''}
+   ${strip.length ? `<div class="dlab">${L.otherDates}</div>
+   <div class="days" role="group" aria-label="${esc(L.datesAria)}">${strip.map(dayCell).join('')}</div>` : ''}
+   <div class="bar"><div class="tabs" role="group" aria-label="${esc(L.sortAria)}">${['best', 'city', 'price', 'fast'].map(k => `<button data-sort="${k}" aria-pressed="${state.sort === k}">${L.sorts[k]}</button>`).join('')}</div></div>
+   <div class="hubs" role="group" aria-label="${esc(L.hubsAria)}" ${via ? 'hidden' : ''}><button data-hub="" aria-pressed="${!state.hub}">${L.all}</button>${hubList.map(([h, m]) => `<button data-hub="${h}" aria-pressed="${state.hub === h}" data-tip="${TP(L.tHub(cn(A(h))))}">${esc(cn(A(h)))}<small>${hm(m)}</small></button>`).join('')}</div>
+   ${list.length ? list.slice(0, state.shown).map(card).join('') : `<div class="empty">${esc(L.emptyList(nb(hm(min)), !!state.hub))}</div>`}
+   ${list.length > state.shown ? `<button class="more" data-more>${L.more(list.length - state.shown)}</button>` : ''}`;
+}
+function mix(list) {
+  const g = {}, order = [];
+  list.forEach(i => { if (!g[i.hub]) { g[i.hub] = []; order.push(i.hub); } g[i.hub].push(i); });
+  const out = []; let k = 0;
+  while (out.length < list.length) { order.forEach(h => { if (g[h][k]) out.push(g[h][k]); }); k++; }
+  return out;
+}
+function dayCell({ d, r }) {
+  const min = $('#min').value * 60, via = $('#via').value || null;
+  const g = r.items.filter(i => i.explore >= min && (night || !i.overnight) && (!via || i.hub === via)).sort((a, b) => b.explore - a.explore)[0];
+  return `<button data-day="${d}" aria-pressed="${d === last.ds}" class="${g ? '' : 'none'}" data-tip="${TP(L.tDayCell)}"><small>${esc(dfmt({ weekday: 'short', day: 'numeric', month: 'short' }, d))}</small><b>${g ? hm(g.explore) : '–'}</b><i>${g ? esc(cn(A(g.hub))) : L.dayNone}</i>${g ? `<em>${eur(g.price)}</em>` : ''}</button>`;
+}
+function why(it, H, delta) {
+  const x = it.explore, lead = L.leads[x >= 480 ? 0 : x >= 300 ? 1 : x >= 180 ? 2 : x >= 90 ? 3 : 4];
+  let s = esc(L.whyBody(lead, cn(H), t(H.tz, it.legs[0].arr), t(H.tz, it.legs[1].dep)));
+  if (delta !== null && delta < 0) s += L.whySave(eur(-delta));
+  s += '.';
+  if (it.dark) s += L.whyDark; else if (it.overnight) s += L.whyNight;
+  return s;
+}
+function card(it) {
+  const r = last, O = r.O, D = r.D, H = A(it.hub), [l1, l2] = it.legs, tot = l2.arr - l1.dep, id = r.items.indexOf(it), ST = L.segT;
+  const seg = (cls, ms, txt = '', tip = '') => `<div class="${cls}" style="flex:${Math.max(ms, 1)} 1 0" data-tip="${tip}">${txt}</div>`;
+  const tz = H.tz, rng = (a, b) => `${t(tz, a)} → ${t(tz, b)}`, C = L.calc;
+  const fnum = l => l.car + (l.fn ? ' ' + l.fn : '');
+  const cityMs = it.city * 60000, trMs = it.tr * 60000, exMs = it.exit * 60000, air1 = it.city ? exMs : (l2.dep - l1.arr);
+  let citySegs = '';
+  if (it.city) {
+    const cuts = [it.s0]; it.days.forEach(([x, y]) => cuts.push(x, y)); cuts.push(it.s1);
+    const pts = [...new Set(cuts)].sort((a, b) => a - b);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1]; if (b - a < 60000) continue;
+      const lit = it.days.some(([x, y]) => a >= x - 1000 && b <= y + 1000);
+      citySegs += seg(lit ? 's-c' : 's-n', b - a, (b - a) / tot > .1 ? (lit ? L.segDay : L.segNight) : '', TP(lit ? ST.dayT : ST.nightT, `${rng(a, b)}\t${hm((b - a) / 60000)}`));
+    }
+  }
+  const mid = it.city ? Math.min(78, Math.max(22, ((it.s0 + it.s1) / 2 - l1.dep) / tot * 100)) : 50;
+  const fl = l => (l.arr - l.dep) / tot > .13 ? `✈ ${hm(l.dur)}` : (l.arr - l.dep) / tot > .05 ? '✈' : '';
+  const xA = l1.arr + exMs, bA = it.s1 + trMs;
+  const track = [seg('s-f', l1.arr - l1.dep, fl(l1), TP(`${ST.f1} · ${fnum(l1)}`, `${t(O.tz, l1.dep)} ${l1.a} → ${t(tz, l1.arr)} ${l1.b}\t${hm(l1.dur)}`)),
+    seg('s-a', air1, '', it.city ? TP(ST.exit, `${rng(l1.arr, xA)}\t${hm(it.exit)}`) : TP(ST.airport, `${rng(l1.arr, l2.dep)}\t${hm(it.lay)}`)),
+    it.city ? seg('s-t', trMs, '', TP(ST.toC, `${rng(xA, it.s0)}\t${hm(it.tr)}`)) : '', citySegs,
+    it.city ? seg('s-t', trMs, '', TP(ST.back, `${rng(it.s1, bA)}\t${hm(it.tr)}`)) : '', it.city ? seg('s-a', it.buf * 60000, '', TP(ST.margin, `${rng(bA, l2.dep)}\t${hm(it.buf)}`)) : '',
+    seg('s-f', l2.arr - l2.dep, fl(l2), TP(`${ST.f2} · ${fnum(l2)}`, `${t(tz, l2.dep)} ${l2.a} → ${t(D.tz, l2.arr)} ${l2.b}\t${hm(l2.dur)}`))].join('');
+  const dayTxt = it.days.map(([a, b]) => rng(a, b)).join(L.and);
+  const tipExp = TP(L.tExpH, `${C[0]}\t${hm(it.lay)}`, `${C[1]}\t− ${hm(it.exit)}`, `${C[2]}\t− ${hm(it.tr * 2)}`, `${C[3]}\t− ${hm(it.buf)}`, `= ${C[4]}\t${hm(it.city)}`, it.explore < it.city ? [`${C[5]}\t${hm(it.explore)}`, L.tExpNight] : '', L.tLocal(cn(H)));
+  const tipDay = TP(L.tDayH, dayTxt ? L.tDay(dayTxt) : L.tNoDayT);
+  const fd = r.fastest, tipDur = TP(L.tDurH, `${ST.f1}\t${hm(l1.dur)}`, `${L.tLay(cn(H))}\t${hm(it.lay)}`, `${ST.f2}\t${hm(l2.dur)}`, `= ${L.tTot}\t${hm(it.dur)}`, it.extra > 0 ? [`${L.tFastest} (${fd.hub ? L.kFastVia(cn(A(fd.hub))) : L.kFastDirect})\t${hm(fd.dur)}`, `= ${L.tMore}\t${hm(it.extra)}`] : '');
+  const tipLab = it.city ? TP(L.tLocal(cn(H)), `${L.tInC}\t${t(tz, it.s0)}`, `${L.tOutC}\t${t(tz, it.s1)}`) : '';
+  const dmin = r.direct.length ? Math.min(...r.direct.map(x => x.price)) : null, delta = dmin ? it.price - dmin : null;
+  const ent = it.ent === 'ok' && r.pass !== 'other', stp = stopText(it, H);
+  const badges = [`<span class="badge ${ent ? 'ok' : 'warn'}">${ent ? '✓ ' : '! '}${esc(entryText(it, H, r.pass))}</span>`,
+    stp ? `<span class="badge star">★ ${esc(stp)}</span>` : '',
+    `<span class="badge">${L.bSame}</span>`,
+    it.overnight ? `<span class="badge warn">${L.bHotel}</span>` : '',
+    it.explore && it.dark ? `<span class="badge warn">${L.bDark}</span>` : ''].join('');
+  const open = state.open === id;
+  return `<article class="card${state.sel === id ? ' sel' : ''}">
+   <div class="c1"><div><h3 class="city">${esc(cn(H))}<span class="pill${it.explore < 180 ? ' low' : ''}" tabindex="0" data-tip="${TP(L.tVerdictH, L.tVerdict.map(x => '• ' + x))}">${esc(L.verdict[it.vk])}</span></h3><div class="tag">${esc(lang === 'en' ? H.tagEN : H.tag)}</div>
+     <div class="big"><span class="tip" tabindex="0" data-tip="${tipExp}">${L.toExplore(hm(it.explore))}</span>${it.explore ? `, <span class="tip" tabindex="0" data-tip="${tipDay}">${L.ofDay(hm(Math.min(it.day, it.explore)))}</span>` : ''}</div><div class="why">${why(it, H, delta)}</div></div>
+    <div class="price">${it.real && !r.test ? `<span>${L.bookNote}</span>` : ''}<strong class="tip" tabindex="0" data-tip="${TP(L.tPriceH, L.tPrice(!!r.live, r.live ? t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at) : '', prov()))}">${eur(it.price)}</strong>${delta !== null ? `<span class="tip${delta < 0 ? ' cheap' : ''}" tabindex="0" data-tip="${TP(L.tDeltaH, `${L.kDirect}\t${eur(dmin)}`, `${L.tThis}\t${eur(it.price)}`, `= ${delta < 0 ? L.tLess : L.tMoreP}\t${eur(Math.abs(delta))}`)}">${delta < 0 ? L.lessDirect(eur(-delta)) : L.moreDirect(eur(delta))}</span>` : ''}<span class="tip" tabindex="0" data-tip="${tipDur}">${L.journey(hm(it.dur))}${it.extra > 0 ? L.moreFast(hm(it.extra)) : ''}</span></div></div>
+   <div class="tl"><div class="lab"><span style="left:${mid}%" ${tipLab ? `class="tip" tabindex="0" data-tip="${tipLab}"` : ''}>${it.city ? esc(L.tlCity(`${t(H.tz, it.s0)} → ${t(H.tz, it.s1)}`, cn(H))) + plus(H.tz, it.s1, Escale.localDate(H.tz, it.s0)) : L.atAirport(hm(it.lay))}</span></div><div class="track" role="img" aria-label="${esc(nb(L.tlAria(hm(l1.dur), it.city ? L.inTown(hm(it.city)) : L.atAirport(hm(it.lay)), hm(l2.dur))))}">${track}</div>
+    <div class="ticks"><div><b>${t(O.tz, l1.dep)}</b> ${esc(l1.a)}</div><div class="r"><b>${t(D.tz, l2.arr)}</b>${plus(D.tz, l2.arr, r.ds)} ${esc(l2.b)}</div></div></div>
+   <div class="legs">
+    <div class="leg"><b>${t(O.tz, l1.dep)} ${esc(l1.a)} → ${t(H.tz, l1.arr)}${plus(H.tz, l1.arr, r.ds)} ${esc(l1.b)}</b><br><span>${esc(L.flightOf(l1.car + (l1.fn ? ' ' + l1.fn : ''), hm(l1.dur)))}</span></div>
+    <div class="leg"><b>${t(H.tz, l2.dep)}${plus(H.tz, l2.dep, r.ds)} ${esc(l2.a)} → ${t(D.tz, l2.arr)}${plus(D.tz, l2.arr, r.ds)} ${esc(l2.b)}</b><br><span>${esc(L.flightOf(l2.car + (l2.fn ? ' ' + l2.fn : ''), hm(l2.dur)) + L.layoverOf(hm(it.lay)))}</span></div>
+   </div>
+   <div class="badges">${badges}</div>
+   <div class="acts"><button class="pick" data-pick="${id}">${state.sel === id ? L.picked : L.pick}</button>${state.sel === id && it.city >= 60 ? `<button data-walk>${L.walkPlan}</button>` : ''}<button data-calc="${id}" aria-expanded="${open}">${open ? L.hideCalc : L.showCalc}</button>${it.book ? `<a href="${esc(it.book)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(L.bookAria)}">${L.book}</a>` : ''}</div>
+   ${open ? `<div class="calc"><div><span>${C[0]}</span><b>${hm(it.lay)}</b></div><div><span>${C[1]}</span><span>− ${hm(it.exit)}</span></div><div><span>${C[2]}</span><span>− ${hm(it.tr * 2)}</span></div><div><span>${C[3]}</span><span>− ${hm(it.buf)}</span></div><div class="tot"><span>${C[4]}</span><span>${hm(it.city)}</span></div><div><span>${C[5]}</span><b>${hm(it.explore)}</b></div><div><span>${C[6]}</span><span>${hm(Math.min(it.day, it.city))}</span></div><p>${esc(nb(L.calcNote(cn(H), hm(it.tr))))}</p></div>` : ''}
+  </article>`;
+}
+
+function picks() { return ['out', 'ret'].filter(k => trips[k] && trips[k].st.sel !== null).map(k => ({ k, x: trips[k], it: trips[k].items[trips[k].st.sel] })); }
+function dock() {
+  const p = picks(), on = p.length > 0 && view !== 'walk'; $('#dock').classList.toggle('on', on); if (!on) return;
+  $('#dockT').textContent = nb(p.map(({ k, it }) => `${trips.ret ? (k === 'out' ? L.dOut : L.dRet) : L.dEsc}${cn(A(it.hub))}, ${hm(it.explore)}`).join(' · '));
+  const tot = p.reduce((n, { it }) => n + it.price, 0), need = trips.ret && p.length < 2;
+  $('#dockS').textContent = nb(need ? L.dSoFar(eur(tot), p[0].k === 'out' ? 'ret' : 'out') : `${eur(tot)} ${trips.ret ? L.dRT : ''} · ${p.length > 1 ? L.bonus2 : cn(trips.out.O) + ' → ' + cn(trips.out.D)}`);
+  $('#nextT').hidden = !need; $('#nextT').textContent = p[0] && p[0].k === 'out' ? L.nextRet : L.nextOut;
+}
+function summary() {
+  const lines = picks().map(({ k, x, it }) => { const H = A(it.hub); return nb(L.sLine(trips.ret ? (k === 'out' ? L.sOut : L.sRet) : L.sFlight, x.ds, cn(x.O), cn(x.D), cn(H), hm(it.explore), t(H.tz, it.s0), t(H.tz, it.s1), it.legs[0].car, eur(it.price))); });
+  const wl = Object.entries(plans).flatMap(([key, pl_]) => { const [k] = key.split('|'); const pk = picks().find(x => x.k === k && wkey(k, x.it) === key); if (!pk) return []; const H = A(pk.it.hub); const Ly = layout(pl_, pk.it); return [L.sWalk(cn(H)), ...Ly.out.map(z => `  ${t(H.tz, z.a)} ${z.e.nom}`), `  ${t(H.tz, pk.it.s1)} ${L.sLeave}`]; });
+  return ['Escale', ...lines, ...wl, nb(L.sTotal(eur(picks().reduce((n, p) => n + p.it.price, 0))))].join('\n');
+}
+
+// ---------- city walk (AI) ----------
+let view = 'list', walk = null, sampler; const plans = {};
+const wkey = (k, it) => `${k}|${it.hub}|${it.legs[0].dep}|${it.legs[1].dep}`;
+const W = (() => { try { return JSON.parse(localStorage.getItem('escale_walk') || '{}'); } catch (e) { return {}; } })();
+const OLD = { 'Incontournables': 'must', 'Food': 'food', 'Art et musées': 'art', 'Architecture': 'arch', 'Shopping': 'shop', 'Nature': 'nature', 'Insolite': 'quirky', 'Vues': 'views', 'Tranquille': 'slow', 'Normal': 'normal', 'Sportif': 'brisk', 'Petit': 'low', 'Moyen': 'mid', 'Large': 'high' };
+const keyOf = v => OLD[v] || v;
+const wp = { ints: (W.ints || ['must', 'food']).map(keyOf).filter(k => T.fr.ints[k]), pace: keyOf(W.pace || 'normal'), budget: keyOf(W.budget || 'mid'), bag: W.bag ?? true };
+const getSampler = async () => { if (sampler !== undefined) return sampler; try { sampler = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch (e) { sampler = null; } return sampler; };
+function openWalk() {
+  const p = picks(); if (!p.length) return;
+  const pk = p.find(x => x.k === cur) || p[0];
+  walk = { k: pk.k, it: pk.it, plan: plans[wkey(pk.k, pk.it)] || null, err: null, busy: false, sim: 0 };
+  view = 'walk'; dock(); renderWalk(); $('#res').focus(); $('#res').scrollIntoView({ behavior: 'smooth' });
+}
+function renderWalk() {
+  hideTip(); syncCur();
+  const it = walk.it, H = A(it.hub), x = trips[walk.k], tz = H.tz;
+  const days = it.days.map(([a, b]) => L.range(t(tz, a), t(tz, b))).join(L.and);
+  const chip = (g, k, txt, on) => `<button class="c" data-${g}="${esc(k)}" aria-pressed="${on}">${esc(txt)}</button>`;
+  $('#res').innerHTML = `<div class="wk">
+   <button class="back" data-back>${L.back}</button>
+   <h2>${esc(L.wTitle(cn(H)))}</h2>
+   <p class="note">${esc(L.wNote(cn(x.O), cn(x.D), dfmt({ day: 'numeric', month: 'long' }, x.ds), cn(H)))}</p>
+   <div class="sum">
+    <div class="kpi hot" tabindex="0" data-tip="${TP(L.tLocal(cn(H)), `${L.tLand}\t${t(tz, it.legs[0].arr)}`, `+ ${L.calc[1]}\t${hm(it.exit)}`, `+ ${L.segT.toC}\t${hm(it.tr)}`, `= ${L.tInC}\t${t(tz, it.s0)}`)}"><span>${L.wIn}</span><strong>${t(tz, it.s0)} → ${t(tz, it.s1)}</strong><em>${L.wTotal(hm(it.city))}</em></div>
+    <div class="kpi" tabindex="0" data-tip="${TP(L.tDayH, days ? L.tDay(days) : L.tNoDayT)}"><span>${L.wDay}</span><strong>${days ? esc(days) : L.wNoDay}</strong><em>${L.wLight(hm(Math.min(it.day, it.city)))}</em></div>
+    <div class="kpi" tabindex="0" data-tip="${TP(L.tLocal(cn(H)), `${L.tTake}\t${t(tz, it.legs[1].dep)}`, `− ${L.segT.margin}\t${hm(it.buf)}`, `− ${L.segT.back}\t${hm(it.tr)}`, `= ${L.tOutC}\t${t(tz, it.s1)}`)}"><span>${L.wLeave}</span><strong>${t(tz, it.s1)}</strong><em>${L.wFlight(t(tz, it.legs[1].dep))}</em></div>
+   </div>
+   <div class="prefs" aria-label="${esc(L.prefsAria)}">
+    <div class="row"><span>${L.likes}</span>${Object.keys(L.ints).map(k => chip('int', k, L.ints[k], wp.ints.includes(k))).join('')}</div>
+    <div class="row"><span>${L.paceL}</span>${Object.keys(L.paces).map(k => chip('pace', k, L.paces[k], wp.pace === k)).join('')}</div>
+    <div class="row"><span>${L.budL}</span>${Object.keys(L.buds).map(k => chip('bud', k, L.buds[k], wp.budget === k)).join('')}</div>
+    <div class="row"><span>${L.bagL}</span>${chip('bag', '1', L.bagC, wp.bag)}</div>
+    <button class="gen" data-gen ${walk.busy ? 'disabled' : ''}>${walk.busy ? L.genBusy : walk.plan ? L.genAgain : L.gen}</button>
+    <div class="note" id="wstat">${walk.err ? esc(walk.err) : walk.busy ? esc(walk.prog || '') : L.wHint}</div>
+   </div>
+   ${walk.plan ? planHtml() : ''}
+  </div>`;
+}
+function layout(plan, itx) {
+  const it = itx || walk.it; let tt = it.s0; const out = [], cut = [];
+  const lim = it.s1 - 10 * 60000;
+  for (const e of plan.etapes || []) {
+    const mv = Math.max(0, +((e.trajet_avant || {}).minutes) || 0), du = Math.max(10, +e.duree || 30);
+    const a = tt + mv * 60000, b = a + du * 60000;
+    if (b > lim) { cut.push(e.nom); continue; }
+    const lit = it.days.reduce((n, [x, y]) => n + Math.max(0, Math.min(b, y) - Math.max(a, x)), 0) >= (b - a) / 2;
+    out.push({ e, mv, a, b, lit }); tt = b;
+  }
+  return { out, cut, free: Math.round((it.s1 - tt) / 60000) };
+}
+function planHtml() {
+  const it = walk.it, H = A(it.hub), tz = H.tz, p = walk.plan, Ly = layout(p);
+  const now = it.s0 + walk.sim * 60000, left = Math.round((it.s1 - now) / 60000);
+  const curI = Ly.out.findIndex(s => now >= s.a && now < s.b), nxt = Ly.out.find(s => s.a > now);
+  const sig = left > 60 ? ['', L.sig[0]] : left > 20 ? ['w', L.sig[1]] : left > 0 ? ['r', L.sig[2]] : ['r', L.sig[3]];
+  const doing = curI >= 0 ? L.atStop(Ly.out[curI].e.nom) : nxt ? L.toStop(nxt.e.nom) : L.endWalk;
+  const ret = p.retour || {};
+  return `<div class="plan">
+   <h3>${esc(p.titre || L.wYour)}</h3>
+   <p class="note">${L.startPt}${esc(p.depart || L.center)}${p.budget_estime ? L.budEst + esc(p.budget_estime) : ''}</p>
+   ${Ly.out.map((s, i) => `${s.mv ? `<div class="mv">${s.mv} min ${esc((s.e.trajet_avant || {}).mode || L.onFoot)}</div>` : ''}<div class="st${i === curI ? ' cur' : ''}"><time>${t(tz, s.a)}</time><div><span class="nm">${esc(s.e.nom)}</span><span class="ty">${s.e.type ? esc(s.e.type) + ' · ' : ''}${hm((s.b - s.a) / 60000)}</span>${!s.lit && !s.e.interieur ? ` <span class="dark">${L.dark}</span>` : ''}<p>${esc(s.e.pourquoi || '')}</p>${s.e.conseil ? `<p class="tip">${esc(s.e.conseil)}</p>` : ''}</div></div>`).join('')}
+   ${Ly.free > 15 ? `<div class="mv">${L.free(hm(Ly.free - 10))}</div>` : ''}
+   <div class="st end"><time>${t(tz, it.s1)}</time><div><span class="nm">${L.headAir}</span><p>${esc(nb(L.retLine(ret.mode || L.transport, ret.depuis, hm(it.tr), t(tz, it.legs[1].dep))))}</p></div></div>
+   ${Ly.cut.length ? `<p class="note">${esc(L.cut(Ly.cut.join(', ')))}</p>` : ''}
+   <p class="note">${L.aiNote}</p>
+   <div class="sim"><label for="simR" style="color:#fff;font-weight:700">${L.simL}</label>
+    <input id="simR" type="range" min="0" max="${Math.round(it.city)}" step="5" value="${walk.sim}">
+    <div class="big2">${L.simBig(t(tz, now), hm(Math.max(left, 0)))}</div>
+    <div>${esc(doing)}</div><div style="margin-top:10px"><span class="sig ${sig[0]}">${esc(sig[1])}</span></div></div>
+  </div>`;
+}
+const JSONFMT = '{"titre":"…","depart":"…","budget_estime":"…","etapes":[{"nom":"…","type":"…","duree":45,"trajet_avant":{"minutes":10,"mode":"…"},"pourquoi":"…","conseil":"…","interieur":false}],"retour":{"depuis":"…","mode":"…"}}';
+function promptFor(c) {
+  const bagFr = c.bag === null ? '{bagage : oui ou non}' : c.bag ? 'Il porte un bagage cabine : évite les lieux qui refusent les bagages ou propose une consigne au départ.' : 'Il voyage sans bagage.';
+  const bagEn = c.bag === null ? '{luggage: yes or no}' : c.bag ? 'They carry hand luggage: avoid places that refuse bags, or suggest left luggage at the start.' : 'They travel without luggage.';
+  if (lang === 'en') return `You are the guide of Escale, an app that turns long flight connections into city visits. Suggest a route on foot and by public transport through central ${c.city} for a traveller on a layover.
+
+Context:
+- Date: ${c.date}. They reach the centre at ${c.s0} (local time) coming from airport ${c.code}, and must leave the centre by ${c.s1} at the latest.
+- Time available for the stops and the moves between them: ${c.avail} minutes at most, no more.
+- Daylight hours: ${c.days}. Favour outdoor places in daylight and covered places after dark.
+- Interests: ${c.ints}. Pace: ${c.pace}. Budget: ${c.budget}. ${bagEn}
+
+Rules:
+- Only real, well known places, easy to reach from where the airport transport arrives. Invent nothing. Take usual opening days and hours for that day and season into account.
+- The total of durations and moves must not exceed ${c.avail} minutes. Finish near where transport to the airport leaves.
+- Include at least one stop to eat or drink something typical.
+- 3 to 7 stops. Short sentences in English, friendly tone.
+
+Reply only with this JSON, no text around it (keep the keys exactly as written):
+${JSONFMT}`;
+  return `Tu es le guide d’Escale, une application qui transforme les longues correspondances en visites de ville. Propose un parcours à pied et en transports dans le centre de ${c.city} pour un voyageur en escale.
+
+Contexte :
+- Date : ${c.date}. Il arrive dans le centre à ${c.s0} (heure locale) en venant de l’aéroport ${c.code}, et doit quitter le centre à ${c.s1} au plus tard.
+- Temps disponible pour les étapes et les trajets entre elles : ${c.avail} minutes au maximum, pas plus.
+- Heures de jour : ${c.days}. Privilégie le plein air de jour et les lieux couverts à la nuit tombée.
+- Intérêts : ${c.ints}. Rythme : ${c.pace}. Budget : ${c.budget}. ${bagFr}
+
+Règles :
+- Uniquement des lieux réels et connus, faciles d’accès depuis l’arrivée des transports de l’aéroport. N’invente rien. Tiens compte des jours et horaires d’ouverture habituels pour ce jour et cette saison.
+- La somme des durées et des trajets ne dépasse pas ${c.avail} minutes. Termine près du point de départ des transports vers l’aéroport.
+- Inclus au moins une étape pour manger ou boire quelque chose de typique.
+- 3 à 7 étapes. Phrases courtes en français, tutoiement.
+
+Réponds uniquement avec ce JSON, sans texte autour (garde les clés exactement) :
+${JSONFMT}`;
+}
+async function genWalk() {
+  const it = walk.it, H = A(it.hub), tz = H.tz;
+  const s = await getSampler();
+  if (!s && !(api && api.ai)) { walk.err = L.errNA; renderWalk(); return; }
+  walk.busy = true; walk.err = null; walk.prog = L.think; renderWalk();
+  const wd = new Intl.DateTimeFormat(LOC(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: tz }).format(new Date(it.s0));
+  const avail = Math.round(it.city) - 10;
+  const prompt = promptFor({ city: cn(H), code: H.c, date: wd, s0: t(tz, it.s0), s1: t(tz, it.s1), avail, days: it.days.map(([a, b]) => L.range(t(tz, a), t(tz, b))).join(', ') || L.noDays, ints: wp.ints.map(k => L.ints[k]).join(', ') || L.ints.must, pace: L.paces[wp.pace], budget: L.buds[wp.budget], bag: wp.bag });
+  try {
+    let text = '';
+    if (s) {
+      const r = await s(prompt, { modelTier: 'default', onText: ({ text }) => { const n = (text.match(/"nom"/g) || []).length; const el = $('#wstat'); if (el) el.textContent = n ? L.found(n) : L.think; } });
+      text = r.text || '';
+    } else {
+      const body = { lang, hub: H.c, day: Escale.localDate(tz, it.s0), s0: t(tz, it.s0), s1: t(tz, it.s1), avail, days: it.days.map(([a, b]) => [t(tz, a), t(tz, b)]), ints: wp.ints, pace: wp.pace, budget: wp.budget, bag: !!wp.bag };
+      let res; try { res = await fetch('/api/walk', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch (e) { throw {}; }
+      if (res.status === 429) throw { code: 'rate_limited' };
+      const j = await res.json().catch(() => null); if (!res.ok || !j) throw {};
+      text = j.text || '';
+    }
+    const m = text.match(/\{[\s\S]*\}/);
+    const plan = m ? JSON.parse(m[0]) : null;
+    if (!plan || !Array.isArray(plan.etapes) || !plan.etapes.length) throw { message: 'format' };
+    const str = (v, n) => String(v == null ? '' : v).slice(0, n);
+    plan.etapes = plan.etapes.slice(0, 8).filter(e => e && e.nom).map(e => ({ nom: str(e.nom, 80), type: str(e.type, 20), duree: Math.min(240, Math.max(10, parseInt(e.duree, 10) || 30)), trajet_avant: { minutes: Math.min(60, Math.max(0, parseInt((e.trajet_avant || {}).minutes, 10) || 0)), mode: str((e.trajet_avant || {}).mode || L.onFoot, 30) }, pourquoi: str(e.pourquoi, 220), conseil: str(e.conseil, 160), interieur: e.interieur === true }));
+    ['titre', 'depart', 'budget_estime'].forEach(k => plan[k] = str(plan[k], 90));
+    plan.retour = { depuis: str((plan.retour || {}).depuis, 60), mode: str((plan.retour || {}).mode, 80) };
+    if (!plan.etapes.length) throw { message: 'format' };
+    walk.plan = plan; walk.sim = 0; plans[wkey(walk.k, walk.it)] = plan;
+  } catch (e) {
+    walk.err = e && e.code === 'not_granted' ? L.errNG : e && e.code === 'rate_limited' ? L.errRL : L.errFail;
+  }
+  walk.busy = false; renderWalk();
+}
+const saveW = () => { try { localStorage.setItem('escale_walk', JSON.stringify(wp)); } catch (e) { } };
+
+// ---------- tooltips: how each number is worked out ----------
+const tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.setAttribute('role', 'tooltip'); document.body.append(tipEl);
+let tipOn = null;
+function hideTip() { if (tipOn) tipOn.removeAttribute('aria-describedby'); tipOn = null; tipEl.classList.remove('on'); }
+function showTip(el) {
+  const src_ = el.getAttribute('data-tip'); if (!src_) { hideTip(); return; }
+  if (tipOn === el) return; hideTip();
+  const parts_ = src_.split('\n'); tipEl.replaceChildren();
+  parts_.forEach((ln, i) => {
+    if (ln.includes('\t')) {
+      const [a, b] = ln.split('\t'), row = document.createElement('div'), x = document.createElement('span'), y = document.createElement('b');
+      row.className = 'tp-r' + (a.startsWith('= ') ? ' tot' : ''); x.textContent = a.replace(/^= /, ''); y.textContent = b; row.append(x, y); tipEl.append(row);
+    } else { const p = document.createElement(i === 0 && parts_.length > 1 ? 'strong' : 'p'); p.textContent = ln; tipEl.append(p); }
+  });
+  tipEl.classList.add('on'); tipOn = el; el.setAttribute('aria-describedby', 'tip');
+  const r = el.getBoundingClientRect(), w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+  let top = r.top - h - 10; if (top < 8) top = r.bottom + 10;
+  const left = Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8);
+  tipEl.style.top = top + 'px'; tipEl.style.left = left + 'px';
+}
+document.addEventListener('pointerover', e => { if (e.pointerType === 'touch') return; const el = e.target.closest('[data-tip]'); if (el && el.getAttribute('data-tip')) showTip(el); else if (tipOn && !(document.activeElement && document.activeElement === tipOn)) hideTip(); });
+document.addEventListener('pointerup', e => { if (e.pointerType !== 'touch') return; const el = e.target.closest('[data-tip]'); if (el && !el.closest('button') && el.getAttribute('data-tip')) { if (tipOn === el) hideTip(); else showTip(el); } else hideTip(); });
+document.addEventListener('focusin', e => { const el = e.target.closest && e.target.closest('[data-tip]'); if (el && !el.matches('button') && el.getAttribute('data-tip')) showTip(el); else hideTip(); });
+document.addEventListener('focusout', e => { if (e.target === tipOn) hideTip(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); });
+addEventListener('scroll', hideTip, { passive: true }); addEventListener('resize', hideTip);
+
+// ---------- events ----------
+function setLang(l) {
+  if (l === lang) return;
+  lang = l; L = T[lang]; save({ lang });
+  try { history.replaceState(null, '', '#' + lang); } catch (e) { location.hash = lang; }
+  applyStatic(); show();
+}
+document.querySelector('.lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLang(b.dataset.lang); });
+window.addEventListener('hashchange', () => { if (location.hash === '#en' || location.hash === '#fr') setLang(location.hash.slice(1)); });
+$('#f').addEventListener('submit', e => { e.preventDefault(); run(); });
+$('#swap').addEventListener('click', () => { const a = $('#from').value; $('#from').value = $('#to').value; $('#to').value = a; });
+$('#min').addEventListener('input', () => { syncMin(); if (last && !busy && view === 'list') { state.shown = 8; render(); } });
+$('#short').addEventListener('change', () => last && !busy && view === 'list' && render());
+$('#nightSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; night = b.dataset.night === '1'; document.querySelectorAll('#nightSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (last && !busy && view === 'list') { state.shown = 8; render(); } });
+$('#srcSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.src === src) return; src = b.dataset.src; if (src === 'demo') save({ src: 'demo' }); syncSrc(); run(); });
+$('#min').addEventListener('change', () => { if (src === 'live' && liveOK() && last && last.live && qmin() !== last.qmin) run(); });
+['#pass', '#serene', '#date', '#ret', '#via'].forEach(s => $(s).addEventListener('change', () => last && run()));
+$('#walkBtn').addEventListener('click', openWalk);
+$('#cpT').addEventListener('click', async () => { const b = $('#cpT'); try { await navigator.clipboard.writeText($('#tpl').textContent); b.textContent = L.copied; } catch (e) { b.textContent = L.copyFail; } setTimeout(() => b.textContent = L.copyPrompt, 1800); });
+$('#res').addEventListener('input', e => { if (e.target.id === 'simR' && walk) { walk.sim = +e.target.value; const y = window.scrollY; renderWalk(); window.scrollTo(0, y); const r = $('#simR'); if (r) r.focus(); } });
+$('#nextT').addEventListener('click', () => { cur = picks()[0].k === 'out' ? 'ret' : 'out'; render(); $('#res').scrollIntoView({ behavior: 'smooth' }); });
+$('#copy').addEventListener('click', async () => { const b = $('#copy'); try { await navigator.clipboard.writeText(summary()); b.textContent = L.copied; } catch (e) { b.textContent = L.copyFail; } setTimeout(() => b.textContent = L.copy, 1800); });
+$('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#from').value = label(A(b.dataset.o)); $('#to').value = label(A(b.dataset.d)); run(); $('#res').scrollIntoView({ behavior: 'smooth' }); });
+$('#res').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if ('relive' in b.dataset) { run(); return; }
+  if ('todemo' in b.dataset) { src = 'demo'; save({ src: 'demo' }); syncSrc(); run(); return; }
+  if (view === 'walk') {
+    if ('back' in b.dataset) { view = 'list'; render(); dock(); return; }
+    if ('gen' in b.dataset) { genWalk(); return; }
+    if (b.dataset.int) { const v = b.dataset.int; wp.ints = wp.ints.includes(v) ? wp.ints.filter(x => x !== v) : [...wp.ints, v]; }
+    else if (b.dataset.pace) wp.pace = b.dataset.pace;
+    else if (b.dataset.bud) wp.budget = b.dataset.bud;
+    else if (b.dataset.bag) wp.bag = !wp.bag;
+    else return;
+    saveW(); renderWalk(); return;
+  }
+  if (b.dataset.day) { const k = cur, x = trips[k]; $(k === 'out' ? '#date' : '#ret').value = b.dataset.day; trips[k] = mk(x.O.c, x.D.c, b.dataset.day); if (k === 'out' && trips.ret && trips.ret.ds < b.dataset.day) { delete trips.ret; $('#ret').value = ''; } dock(); render(); return; }
+  if ('walk' in b.dataset) { openWalk(); return; }
+  if ('clearvia' in b.dataset) { $('#via').value = ''; run(); return; }
+  if (b.dataset.trip) { cur = b.dataset.trip; render(); $('#res').scrollIntoView({ behavior: 'smooth' }); return; }
+  if (b.dataset.sort) { state.sort = b.dataset.sort; render(); }
+  else if ('hub' in b.dataset) { state.hub = b.dataset.hub || null; state.shown = 8; render(); }
+  else if ('more' in b.dataset) { state.shown += 8; render(); }
+  else if (b.dataset.calc) { const i = +b.dataset.calc; state.open = state.open === i ? null : i; render(); }
+  else if (b.dataset.pick) { const i = +b.dataset.pick; state.sel = state.sel === i ? null : i; render(); dock(); }
+});
+applyStatic();
+$('#via').value = S.via || '';
+run();
+(async () => {
+  if (window.claude && window.claude.use) {
+    try { mcp = await window.claude.use('mcp'); } catch (e) { mcp = null; }
+  } else if (/^https?:$/.test(location.protocol)) {
+    try { const r = await fetch('/api/health', { cache: 'no-store' }); if (r.ok) api = await r.json(); } catch (e) { api = null; }
+  }
+  if (!liveOK()) return;
+  $('#srcBox').hidden = false; syncSrc();
+  if (S.src === 'live') { src = 'live'; syncSrc(); run(); }
+})();
+}
