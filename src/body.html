@@ -667,6 +667,17 @@ body .herov .hcenter{justify-content:flex-start;padding-top:20px;padding-bottom:
 .need{margin:10px 0 0;font-size:14px;font-weight:600;color:var(--ink);text-align:center}.need[hidden]{display:none}
 .shake{animation:shake .4s ease}@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 @media(max-width:760px){body.searched .hcap{display:none}}
+/* readable values, slim date row, one line caption */
+.glass input{color:var(--ink);font-weight:600}.glass input::placeholder{color:var(--mute);font-weight:500;opacity:1}
+.dpre{display:none}
+@media(min-width:761px){
+.herov #dL>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.herov #dL{position:relative}
+.herov .glass .frow #dL input,.herov .dbtn{height:44px}
+.herov .dpre{display:inline;font-style:normal;color:var(--mute);font-weight:500;margin-right:6px}
+.herov .glass .frow{row-gap:10px}
+.herov .hcap{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:2px 10px;min-height:1.5em;align-items:baseline}
+}
 /* results reveal */
 .head.anim h2,.head.anim p{animation:upIn .6s cubic-bezier(.2,.8,.2,1) both}.head.anim p{animation-delay:.08s}
 .circles.anim .cc{animation:upIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 70ms + .1s)}

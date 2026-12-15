@@ -78,7 +78,7 @@ function storyMount(box, cfg) {
     [inC, inBg, inRing].forEach(c => { if (c) c.setAttribute('r', r.toFixed(1)); });
     if (inset) inset.style.display = r > .5 ? '' : 'none';
     const w = fr('w', e), walking = e >= T.w[0] && e < T.ic[0];
-    if (townT) { op(townT, e >= T.w[0] ? 1 : 0); townT.textContent = `${stH(w * WI.town)} ${s.inTown}`; }
+    if (townT) { op(townT, e >= T.io[0] ? 1 : 0); townT.textContent = `${stH(w * WI.town)} ${s.inTown}`; }
     if (r > .5 && walk && walker) { const g = at(walk, w); walker.setAttribute('cx', g.x.toFixed(1)); walker.setAttribute('cy', g.y.toFixed(1)); op(walker, walking ? 1 : 0); }
     stops.forEach((g, i) => g.classList.toggle('lit', e >= T.w[0] && w >= stopF[i] - .02));
     const pulse = [T.g2[1], T.i2[1]].map(t => (e - t) / 700).find(k => k >= 0 && k < 1);

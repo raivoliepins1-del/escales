@@ -89,7 +89,7 @@ function dLabel(v) { return v ? dfmt({ weekday: 'short', day: 'numeric', month: 
 function syncDates() {
   [['#date', '#dateB'], ['#ret', '#retB']].forEach(([i, b]) => {
     const inp = $(i), btn = $(b); if (!btn) return; const v = inp.value;
-    btn.innerHTML = `${CAL}<span class="${v ? '' : 'ph'}">${esc(v ? dLabel(v) : i === '#date' ? L.pickDate : PL().addRet)}</span>${i === '#ret' && v ? `<i class="dclr" role="button" tabindex="-1" aria-label="${esc(PL().noRet)}">×</i>` : ''}`;
+    btn.innerHTML = `${CAL}<span class="${v ? '' : 'ph'}">${i === '#date' && v ? `<em class="dpre">${esc(L.outDate)}</em>` : ''}${esc(v ? dLabel(v) : i === '#date' ? L.pickDate : PL().addRet)}</span>${i === '#ret' && v ? `<i class="dclr" role="button" tabindex="-1" aria-label="${esc(PL().noRet)}">×</i>` : ''}`;
     btn.setAttribute('aria-label', `${(btn.closest('label').querySelector('[data-t]') || {}).textContent || ''} ${v ? dfmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, v) : i === '#date' ? L.pickDate : PL().addRet}`);
   });
 }
