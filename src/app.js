@@ -16,7 +16,7 @@ const T = {
   howH: 'Comment ça marche', howLead: 'LayGo fait les calculs que personne ne fait, pour que ta correspondance devienne une visite.',
   s1t: 'Tu cherches ton vol', s1: 'Départ, arrivée, date. LayGo compare les vrais vols avec escale.', s2t: 'Ton vrai temps en ville', s2: 'Frontière, trajet, marge de sécurité, heures de jour : tout est déduit.', s3t: 'L’IA prépare ta balade', s3: 'Des lieux réels selon tes goûts, calés sur ton horloge.', s4t: 'Tu repars à l’heure', s4: 'Un signal te dit quand rentrer. Ta correspondance reste protégée.',
   cmpT: 'La même escale de 16 h 50 à Bangkok', cmpS: 'Paris → Tokyo, vols réels Kiwi.com', cWoT: 'Sans LayGo', cWo: 'Tu attends à la porte, tu ne vois rien.', cWoBar: '16 h 50 à l’aéroport', cWiT: 'Avec LayGo', cWi: 'Tu sors, tu explores, tu rentres avec de la marge.', cWiBar: '13 h 10 à Bangkok', lgA: 'Aéroport et frontière', lgT: 'Trajet vers le centre', lgC: 'En ville', st1: 'en ville', st2: 'par rapport au vol direct', st3: 'calcul à faire toi même',
-  navHow: 'Comment ça marche', moreF: 'Plus de filtres', lessF: 'Moins de filtres', downT: 'Découvrir', citiesOn: (n, d) => `${n} ${n > 1 ? 'villes' : 'ville'} sur ta route vers ${d}.`, whichOne: 'Laquelle veux-tu découvrir ?',  calEst: 'Prix LayGo estimés par jour, le moins cher en vert', calHint: 'Choisis départ et arrivée pour voir les prix', fromPh: 'Ville ou aéroport', toPh: 'Où vas-tu ?', pickDate: 'Choisis une date', needFrom: 'Choisis d’abord ta ville de départ.', needTo: 'Choisis ta destination.', needDate: 'Choisis ta date de départ.', downRes: 'Voir tes escales', downAria: 'Découvrir comment LayGo fonctionne',
+  navHow: 'Comment ça marche', moreF: 'Plus de filtres', lessF: 'Moins de filtres', downT: 'Découvrir', likesQ: 'Tu aimes quoi ?', likesAria: 'Tes goûts, pour classer les villes et préparer ta balade', forYou: { food: 'Top pour la food', art: 'Top pour l’art', arch: 'Belle architecture', nature: 'Top pour la nature', shop: 'Top pour le shopping', views: 'Belles vues', quirky: 'Top pour l’insolite' }, forYouS: l => `Classées selon tes goûts : ${l}.`, forYouC: 'pour toi', citiesOn: (n, d) => `${n} ${n > 1 ? 'villes' : 'ville'} sur ta route vers ${d}.`, whichOne: 'Laquelle veux-tu découvrir ?',  calEst: 'Prix LayGo estimés par jour, le moins cher en vert', calHint: 'Choisis départ et arrivée pour voir les prix', fromPh: 'Ville ou aéroport', toPh: 'Où vas-tu ?', pickDate: 'Choisis une date', needFrom: 'Choisis d’abord ta ville de départ.', needTo: 'Choisis ta destination.', needDate: 'Choisis ta date de départ.', downRes: 'Voir tes escales', downAria: 'Découvrir comment LayGo fonctionne',
   usualH: 'Le trajet habituel', usualS: 'Ce que proposent les comparateurs classiques', uDirect: 'Vol direct', uShort: (h, c) => `Escale de ${h} à ${c}`, uNoCity: '😴 Aucune ville en route', uGate: h => `🪑 ${h} à l’aéroport`, laygoH: '✨ Avec LayGo : une ville en plus', laygoS: 'Même destination, avec des heures pour visiter une ville en route.', vsLess: (e, k) => `−${e} vs ${k === 'direct' ? 'le direct' : 'le plus rapide'}`, vsMore: (e, k) => `+${e} vs ${k === 'direct' ? 'le direct' : 'le plus rapide'}`, vsSame: k => `même prix que ${k === 'direct' ? 'le direct' : 'le plus rapide'}`, tot: 'au total', 
   cTown: 'en ville', photoCred: 'Crédits photos', cDay: 'de jour', cDusk: 'en partie de nuit', cWin: (a, b) => `${a} → ${b} sur place`, share: 'Copier le lien', shared: 'Lien copié', searching: 'On cherche tes escales…', cSaved: e => `${e} économisés`, cExtra: e => `+${e} vs direct`, cAria: (c, h, m) => `${c} : ${h} en ville, ${m}. Voir le détail`, cHint: 'Touche une ville pour voir le détail.', closeDet: 'Fermer', moreInfo: 'Comparer les dates, le vol direct et les villes',
   navRights: 'Tes droits', navRightsS: 'Droits', navHowS: 'Le concept', backRights: '← Retour à la recherche',
@@ -95,7 +95,7 @@ const T = {
   howH: 'How it works', howLead: 'LayGo does the maths nobody does, so your connection becomes a visit.',
   s1t: 'You search a flight', s1: 'From, to, date. LayGo compares real flights with a layover.', s2t: 'Your real time in town', s2: 'Border, transfer, security margin, daylight: all taken into account.', s3t: 'AI plans your walk', s3: 'Real places for your tastes, set to your clock.', s4t: 'You leave on time', s4: 'A signal tells you when to head back. Your connection stays protected.',
   cmpT: 'The same 16h 50m layover in Bangkok', cmpS: 'Paris → Tokyo, real Kiwi.com flights', cWoT: 'Without LayGo', cWo: 'You wait at the gate and see nothing.', cWoBar: '16h 50m at the airport', cWiT: 'With LayGo', cWi: 'You go out, explore, and get back with margin to spare.', cWiBar: '13h 10m in Bangkok', lgA: 'Airport and border', lgT: 'To the centre', lgC: 'In town', st1: 'in town', st2: 'compared with the direct flight', st3: 'calculations for you to do',
-  navHow: 'How it works', moreF: 'More filters', lessF: 'Fewer filters', downT: 'Discover', citiesOn: (n, d) => `${n} ${n === 1 ? 'city' : 'cities'} on your way to ${d}.`, whichOne: 'Which one do you want to see?',  calEst: 'Estimated LayGo price per day, cheapest in green', calHint: 'Pick both cities to see prices', fromPh: 'City or airport', toPh: 'Where to?', pickDate: 'Pick a date', needFrom: 'Pick your departure city first.', needTo: 'Pick your destination.', needDate: 'Pick your departure date.', downRes: 'See your layovers', downAria: 'Discover how LayGo works',
+  navHow: 'How it works', moreF: 'More filters', lessF: 'Fewer filters', downT: 'Discover', likesQ: 'What do you like?', likesAria: 'Your tastes, used to rank cities and plan your walk', forYou: { food: 'Great for food', art: 'Great for art', arch: 'Great architecture', nature: 'Great for nature', shop: 'Great for shopping', views: 'Great views', quirky: 'Great for offbeat finds' }, forYouS: l => `Ranked for what you like: ${l}.`, forYouC: 'for you', citiesOn: (n, d) => `${n} ${n === 1 ? 'city' : 'cities'} on your way to ${d}.`, whichOne: 'Which one do you want to see?',  calEst: 'Estimated LayGo price per day, cheapest in green', calHint: 'Pick both cities to see prices', fromPh: 'City or airport', toPh: 'Where to?', pickDate: 'Pick a date', needFrom: 'Pick your departure city first.', needTo: 'Pick your destination.', needDate: 'Pick your departure date.', downRes: 'See your layovers', downAria: 'Discover how LayGo works',
   usualH: 'The usual way', usualS: 'What regular flight search shows you', uDirect: 'Direct flight', uShort: (h, c) => `${h} layover in ${c}`, uNoCity: '😴 No city on the way', uGate: h => `🪑 ${h} at the airport`, laygoH: '✨ With LayGo: one more city', laygoS: 'Same destination, with hours to explore a city on the way.', vsLess: (e, k) => `${e} less than ${k === 'direct' ? 'direct' : 'the fastest'}`, vsMore: (e, k) => `+${e} vs ${k === 'direct' ? 'direct' : 'the fastest'}`, vsSame: k => `same price as ${k === 'direct' ? 'direct' : 'the fastest'}`, tot: 'total', 
   cTown: 'in town', photoCred: 'Photo credits', cDay: 'in daylight', cDusk: 'partly after dark', cWin: (a, b) => `${a} → ${b} local time`, share: 'Copy link', shared: 'Link copied', searching: 'Finding your layovers…', cSaved: e => `${e} saved`, cExtra: e => `+${e} vs direct`, cAria: (c, h, m) => `${c}: ${h} in town, ${m}. Show details`, cHint: 'Tap a city to see the details.', closeDet: 'Close', moreInfo: 'Compare dates, the direct flight and cities',
   navRights: 'Your rights', navRightsS: 'Rights', navHowS: 'How it works', backRights: '← Back to search',
@@ -208,6 +208,7 @@ function applyStatic() {
   document.querySelectorAll('[data-t]').forEach(el => { const v = L[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
   document.querySelectorAll('[data-ta]').forEach(el => el.setAttribute('aria-label', L[el.dataset.ta]));
   document.querySelectorAll('[data-tp]').forEach(el => el.setAttribute('placeholder', L[el.dataset.tp]));
+  try { renderLikes(); } catch (e) { }
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang)); $('.lang').dataset.l = lang;
   $('.skip').textContent = L.skip;
   $('#navR').href = lang === 'en' ? '#rights' : '#droits'; $('#home').href = '#' + lang; $('#moreF span').textContent = $('#filters').hidden ? L.moreF : L.lessF; $('#backR').href = '#' + lang;
@@ -376,7 +377,7 @@ function render() {
   const r = last, O = r.O, D = r.D, min = $('#min').value * 60, short = $('#short').checked;
   if (!r.items.length) { $('#res').innerHTML = tripTabs() + `<div class="empty">${r.live ? L.noLive(esc(cn(O)), esc(cn(D)), esc(prov())) : L.noRoute(esc(cn(O)), esc(cn(D)), r.direct.length)}</div>`; return; }
   const ok = i => i.explore >= min && (night ? true : !i.overnight);
-  const sc = i => i.score + (night && i.overnight ? 10 : 0);
+  const sc = i => i.score + (night && i.overnight ? 10 : 0) + likeB(i.hub);
   const via = $('#via').value || null;
   const good = r.items.filter(ok).filter(i => !via || i.hub === via);
   if (via && !good.length) {
@@ -417,13 +418,13 @@ function render() {
     const money = `<span class="cprice"><b>${eur(it.price)}</b>${delta === null ? '' : `<em class="${delta < 0 ? 'save' : delta > 0 ? 'dear' : ''}">${esc(delta < 0 ? L.vsLess(eur(-delta), base.k) : delta > 0 ? L.vsMore(eur(delta), base.k) : L.vsSame(base.k))}</em>`}</span>`;
     const ph = PHOTOS[H.cityEN], tag = lang === 'en' ? H.stEN : H.st, emo = (tag.match(/(\p{Extended_Pictographic}\uFE0F?)\s*$/u) || [, '✈️'])[1];
     const pp = (Math.max(0.03, Math.min(1, it.explore / Math.max(it.lay, 1))) * 94.25).toFixed(1);
-    return `<button class="cc${ph ? '' : ' nop'}" style="--i:${ci}" data-det="${id}" aria-pressed="${state.det === id}" aria-label="${esc(nb(L.cAria(cn(H), hm(it.explore) + (ticket(it).k === 'mix' ? ', ' + XL().tkRisk : ''), eur(it.price) + (delta === null ? '' : ', ' + (delta < 0 ? L.vsLess(eur(-delta), base.k) : delta > 0 ? L.vsMore(eur(delta), base.k) : L.vsSame(base.k))))))}"><span class="cc-ph">${ph ? `<img src="${esc(ph.u)}" alt="" loading="lazy" decoding="async">` : `<i class="cc-emo" aria-hidden="true">${emo}</i>`}<span class="cc-time"><svg class="cc-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="bgc" cx="18" cy="18" r="15"/><circle class="rg" cx="18" cy="18" r="15" style="--p:${pp}"/></svg><b>${hm(it.explore)}</b> ${esc(L.cTown)}</span>${ticket(it).k === 'mix' ? '<span class="crisk" aria-hidden="true">!</span>' : ''}<span class="cc-top"><span class="cn">${esc(cn(H))}</span><span class="cs">${esc(tag)}</span></span></span><span class="cc-body"><span class="cw">${esc(L.cWin(t(H.tz, it.s0), t(H.tz, it.s1)))}</span>${money}<span class="cv"><span>${esc(L.verdict[it.vk])}</span><span class="cair">${alPair(it)}</span></span></span></button>`;
+    return `<button class="cc${ph ? '' : ' nop'}" style="--i:${ci}" data-det="${id}" aria-pressed="${state.det === id}" aria-label="${esc(nb(L.cAria(cn(H), hm(it.explore) + (ticket(it).k === 'mix' ? ', ' + XL().tkRisk : ''), eur(it.price) + (delta === null ? '' : ', ' + (delta < 0 ? L.vsLess(eur(-delta), base.k) : delta > 0 ? L.vsMore(eur(delta), base.k) : L.vsSame(base.k))))))}"><span class="cc-ph">${ph ? `<img src="${esc(ph.u)}" alt="" loading="lazy" decoding="async">` : `<i class="cc-emo" aria-hidden="true">${emo}</i>`}<span class="cc-time"><svg class="cc-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="bgc" cx="18" cy="18" r="15"/><circle class="rg" cx="18" cy="18" r="15" style="--p:${pp}"/></svg><b>${hm(it.explore)}</b> ${esc(L.cTown)}</span>${ticket(it).k === 'mix' ? '<span class="crisk" aria-hidden="true">!</span>' : ''}<span class="cc-top"><span class="cn">${esc(cn(H))}</span><span class="cs">${esc(tag)}</span></span></span><span class="cc-body"><span class="cw">${esc(L.cWin(t(H.tz, it.s0), t(H.tz, it.s1)))}</span>${money}<span class="cv"><span>${(f => f ? `<b class="fy">${LKE[f]} ${esc(L.forYou[f])}</b>` : esc(L.verdict[it.vk]))(likeTop(H))}</span><span class="cair">${alPair(it)}</span></span></span></button>`;
   };
   $('#res').innerHTML = tripTabs() + `
    <div class="head${anim ? ' anim' : ''}"><button class="shr" data-share>${esc(L.share)}</button><h2>${hubList.length ? `${esc(L.citiesOn(hubList.length, cn(D)))} <span class="q">${esc(L.whichOne)}</span>` : esc(title)}</h2><p>${esc(L.headP(good.length, nb(hm(min)), hubList.length))}</p></div>
    ${r.live ? `<p class="livenote">${r.test ? `<b>${esc(L.eTest(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at)))}</b>` : esc(L.liveNote(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at), prov()))}${r.skipped && r.skipped.length ? esc(L.skipNote(r.skipped.slice(0, 4).join(', '))) : ''}</p>` : ''}
    ${usual}
-   ${list.length ? `<div class="lgh"><h3 class="allh">${esc(L.laygoH)}</h3><span>${esc(L.laygoS)}</span></div>` : ''}
+   ${list.length ? `<div class="lgh"><h3 class="allh">${esc(L.laygoH)}</h3><span>${esc(liked().length ? L.forYouS(liked().map(k => L.ints[k]).join(', ')) : L.laygoS)}</span></div>` : ''}
    <div class="rtop"><div class="tabs" role="group" aria-label="${esc(L.sortAria)}">${['best', 'city', 'price', 'fast'].map(k => `<button data-sort="${k}" aria-pressed="${state.sort === k}">${L.sorts[k]}</button>`).join('')}</div><span class="hint">${esc(L.cHint)}</span></div>
    ${list.length ? `<div class="circles${anim ? ' anim' : ''}">${shown.map(circ).join('')}</div>${credits(shown)}` : `<div class="empty">${esc(L.emptyList(nb(hm(min)), !!state.hub))}</div>`}
    ${list.length > state.shown ? `<button class="more" data-more>${L.more(list.length - state.shown)}</button>` : ''}
@@ -536,7 +537,7 @@ const wkey = (k, it) => `${k}|${it.hub}|${it.legs[0].dep}|${it.legs[1].dep}`;
 const W = (() => { try { return JSON.parse(localStorage.getItem('escale_walk') || '{}'); } catch (e) { return {}; } })();
 const OLD = { 'Incontournables': 'must', 'Food': 'food', 'Art et musées': 'art', 'Architecture': 'arch', 'Shopping': 'shop', 'Nature': 'nature', 'Insolite': 'quirky', 'Vues': 'views', 'Tranquille': 'slow', 'Normal': 'normal', 'Sportif': 'brisk', 'Petit': 'low', 'Moyen': 'mid', 'Large': 'high' };
 const keyOf = v => OLD[v] || v;
-const wp = { ints: (W.ints || ['must', 'food']).map(keyOf).filter(k => T.fr.ints[k]), pace: keyOf(W.pace || 'normal'), budget: keyOf(W.budget || 'mid'), bag: W.bag ?? true };
+const wp = { ints: (W.ints || ['must']).map(keyOf).filter(k => T.fr.ints[k]), pace: keyOf(W.pace || 'normal'), budget: keyOf(W.budget || 'mid'), bag: W.bag ?? true };
 const getSampler = async () => { if (sampler !== undefined) return sampler; try { sampler = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch (e) { sampler = null; } return sampler; };
 function openWalk() {
   const p = picks(); if (!p.length) return;
@@ -682,6 +683,25 @@ async function genWalk() {
   walk.busy = false; renderWalk();
 }
 const saveW = () => { try { localStorage.setItem('escale_walk', JSON.stringify(wp)); } catch (e) { } };
+/* tastes: shared by the search row, the ranking, the cards, the ready plan and the AI walk */
+const LKK = ['food', 'art', 'arch', 'nature', 'shop', 'views', 'quirky'];
+const LKE = { food: '🍜', art: '🎨', arch: '🏛️', nature: '🌳', shop: '🛍️', views: '🌆', quirky: '🎭' };
+const liked = () => LKK.filter(k => wp.ints.includes(k));
+const hubLk = h => { const s = (h && h.lk) || ''; return k => +(s[LKK.indexOf(k)] || 1); };
+const likeB = hub => { const ks = liked(); if (!ks.length) return 0; const g = hubLk(Escale.get(hub)); return ks.reduce((t, k) => t + (g(k) - 1.5), 0) / ks.length * 18; };
+const likeTop = H => { const ks = liked(), g = hubLk(H); let best = null, bv = 2; ks.forEach(k => { if (g(k) > bv) { bv = g(k); best = k; } }); return best; };
+function renderLikes() {
+  const el = $('#likes'); if (!el) return;
+  el.setAttribute('aria-label', L.likesAria);
+  el.innerHTML = `<span class="lkq">✨ ${esc(L.likesQ)}</span><span class="lkc">${LKK.map(k => `<button type="button" data-like="${k}" aria-pressed="${wp.ints.includes(k)}">${LKE[k]} ${esc(L.ints[k])}</button>`).join('')}</span>`;
+}
+$('#likes').addEventListener('click', e => {
+  const b = e.target.closest('button[data-like]'); if (!b) return;
+  const k = b.dataset.like; wp.ints = wp.ints.includes(k) ? wp.ints.filter(x => x !== k) : [...wp.ints, k];
+  saveW(); renderLikes();
+  if (trips && trips[cur] && document.body.classList.contains('searched')) { render(); const h = document.querySelector('#res .lgh'); if (h) { h.classList.remove('flash'); void h.offsetWidth; h.classList.add('flash'); } }
+});
+renderLikes();
 
 // ---------- tooltips: how each number is worked out ----------
 const tipEl = document.createElement('div'); tipEl.id = 'tip'; tipEl.setAttribute('role', 'tooltip'); document.body.append(tipEl);

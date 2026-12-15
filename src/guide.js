@@ -13,7 +13,7 @@ const GL = {
     day: (a, b) => `En ville de ${a} à ${b}, en pleine journée : la plupart des sites et musées sont ouverts.`,
     leave: tm => ` Repars du centre à ${tm} au plus tard.`,
     maps: 'Ouvrir dans Maps ↗',
-    readyT: 'Ton plan prêt, sans formulaire', readyS: h => `Calé sur tes ${h} en ville, avec les lieux les plus aimés et proches les uns des autres.`, custom: 'Personnaliser avec l’IA →', route: 'Itinéraire dans Maps ↗',
+    readyT: 'Ton plan prêt, sans formulaire', readyS: h => `Calé sur tes ${h} en ville, avec les lieux les plus aimés et proches les uns des autres.`, readyL: (h, l) => `Calé sur tes ${h} en ville et sur tes goûts : ${l}.`, custom: 'Personnaliser avec l’IA →', route: 'Itinéraire dans Maps ↗',
     start: 'Arrivée dans le centre', meals: { lunch: 'Déjeuner : goûte un plat local dans le coin', dinner: 'Dîner : goûte un plat local dans le coin', coffee: 'Pause café ou snack local' }, end: 'Repars vers l’aéroport', walk: m => `🚶 ${m} à pied`, transit: m => `🚇 ${m} en transports`, stay: m => `${m} sur place`, free: m => `⏳ ${m} de marge en plus`, noPlan: 'Pas assez de temps pour un vrai parcours : profite d’un café près de la gare.'
   },
   en: {
@@ -29,7 +29,7 @@ const GL = {
     day: (a, b) => `In town from ${a} to ${b}, in full daytime: most sights and museums are open.`,
     leave: tm => ` Leave the centre by ${tm} at the latest.`,
     maps: 'Open in Maps ↗',
-    readyT: 'Your ready plan, no form to fill', readyS: h => `Set to your ${h} in town, with the best loved places close to each other.`, custom: 'Personalise with AI →', route: 'Route in Maps ↗',
+    readyT: 'Your ready plan, no form to fill', readyS: h => `Set to your ${h} in town, with the best loved places close to each other.`, readyL: (h, l) => `Set to your ${h} in town and what you like: ${l}.`, custom: 'Personalise with AI →', route: 'Route in Maps ↗',
     start: 'Arrive in the centre', meals: { lunch: 'Lunch: try a local dish nearby', dinner: 'Dinner: try a local dish nearby', coffee: 'Coffee or a local snack' }, end: 'Head back to the airport', walk: m => `🚶 ${m} walk`, transit: m => `🚇 ${m} by public transport`, stay: m => `${m} there`, free: m => `⏳ ${m} of extra margin`, noPlan: 'Not enough time for a real route: enjoy a coffee near the station.'
   }
 };
@@ -57,9 +57,20 @@ const gIco = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${GI[k] || GI.pin
 /* Instant plan: the guide's best loved sights, ordered so each next one is close, timed to the layover. No AI, no form. */
 const gVisit = s => /museum|musée|museo|gallery|galerie|palace|palais|castle|château|fort|cité interdite|forbidden city/i.test(s.n) ? 75 : /park|parc|garden|jardin|market|marché|souk|bazaar|square|place|street|rue|quarter|quartier|bridge|pont/i.test(s.n) ? 40 : 45;
 const gMove = k => k <= 1.5 ? Math.max(5, Math.round(k / 4.5 * 60)) : Math.round(10 + k * 3.2);
+const GCAT = {
+  art: /museum|musée|museo|museu|gallery|galerie|galleria|kunst|art\b|arts\b|pinacoth|louvre|modern/i,
+  arch: /cathedral|cathédrale|catedral|duomo|basilica|basilique|church|église|iglesia|chapel|mosque|mosquée|temple|palace|palais|palacio|castle|château|castell|tower|tour\b|torre|bridge|pont|abbey|abbaye|synagogue|hall|opera|opéra|old town|vieille ville|monument|fort/i,
+  nature: /park|parc|parque|garden|jardin|jardim|botanic|lake|lac|beach|plage|playa|river|rivière|forest|forêt|hill|colline|mount|mont|island|île|zoo|aquarium/i,
+  shop: /market|marché|mercado|bazaar|bazar|souk|shopping|mall|street|rue|avenue|boulevard|arcade|galleria|store|department/i,
+  views: /view|vue|panorama|lookout|belvedere|belvédère|observ|tower|tour\b|hill|colline|rooftop|skyline|mirador|miradouro|summit|sommet|deck/i,
+  food: /market|marché|mercado|food|halles|hall|cafe|café|bakery|brewery|tasting|chocolate|chocolat/i,
+  quirky: /quirky|insolite|curious|curiosit|street art|graffiti|flea|puces|cemetery|cimetière|underground|souterrain|catacomb|miniature|toy|design/i
+};
+const gLikeK = s => { const txt = s.n + ' ' + (s.d || ''); return liked().find(k => GCAT[k] && GCAT[k].test(txt)) || null; };
+const gLike = s => { const ks = liked(); if (!ks.length) return 0; const txt = s.n + ' ' + (s.d || ''); return ks.reduce((t, k) => t + (GCAT[k] && GCAT[k].test(txt) ? 1 : 0), 0); };
 function gPlan(d, it, H) {
   const C = CEN[H.cityEN] || [H.lat, H.lon], km_ = (a, b) => Escale.km({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] });
-  const S = d.sights.filter(s => s.lat != null && s.km != null && s.km <= 9 && s.kind !== 'do').slice(0, 10);
+  const S0 = d.sights.filter(s => s.lat != null && s.km != null && s.km <= 9 && s.kind !== 'do'), S = liked().length ? S0.slice(0, 10).concat(S0.slice(10).filter(s => gLike(s) > 0).slice(0, 4)) : S0.slice(0, 10);
   const end = it.s1, out = [], used = new Set(), lh = ms => { const [h, m] = t(H.tz, ms).split(':').map(Number); return h + m / 60; }; let tm = it.s0, pos = C, ate = false;
   for (;;) {
     let best = null, bs = -1e9;
@@ -68,7 +79,7 @@ function gPlan(d, it, H) {
       const k = km_(pos, [s.lat, s.lon]), mv = gMove(k), v = gVisit(s), back = gMove(km_([s.lat, s.lon], C));
       const arrive = tm + mv * 60000, leave = arrive + v * 60000;
       if (leave + back * 60000 > end) return;
-      const sc = (S.length - i) - mv / 8 - (v >= 75 && lh(arrive) < 9 ? 6 : 0); if (sc > bs) { bs = sc; best = { s, k, mv, v, arrive, leave, i }; }
+      const sc = (S.length - i) - mv / 8 - (v >= 75 && lh(arrive) < 9 ? 6 : 0) + gLike(s) * 4; if (sc > bs) { bs = sc; best = { s, k, mv, v, arrive, leave, i }; }
     });
     if (!best) break;
     used.add(best.i); out.push({ type: 'sight', ...best }); tm = best.leave; pos = [best.s.lat, best.s.lon];
@@ -88,9 +99,9 @@ function gPlanHtml(d, it, id, H) {
   const mv = (m, k) => k <= 1.5 ? g.walk(hm(m)) : g.transit(hm(m));
   const row = x => x.type === 'meal'
     ? `<li class="gp-s meal"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${x.kind === 'coffee' ? '☕' : '🍜'}</span><div><b>${esc(g.meals[x.kind])}</b><small>${esc(g.stay(hm(x.dur)))}</small></div></li>`
-    : `<li class="gp-s"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${x.s.img ? `<img src="${esc(x.s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin')}</span><div><b>${esc(x.s.n)}</b><small>${esc(mv(x.mv, x.k))} · ${esc(g.stay(hm(x.v)))}</small></div></li>`;
+    : `<li class="gp-s"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${x.s.img ? `<img src="${esc(x.s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin')}</span><div><b>${esc(x.s.n)}${(k => k ? ` <em class="gp-fy">${LKE[k]} ${esc(L.forYouC)}</em>` : '')(gLikeK(x.s))}</b><small>${esc(mv(x.mv, x.k))} · ${esc(g.stay(hm(x.v)))}</small></div></li>`;
   const spare = it.s1 - P.home;
-  return `<div class="gp"><div class="gp-h"><div><b>✨ ${esc(g.readyT)}</b><span>${esc(g.readyS(nb(hm(it.city))))}</span></div><div class="gp-a"><a class="gp-map" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">${esc(g.route)}</a>${id != null ? `<button type="button" class="gp-ai" data-gplan="${id}">${esc(g.custom)}</button>` : ''}</div></div>
+  return `<div class="gp"><div class="gp-h"><div><b>✨ ${esc(g.readyT)}</b><span>${esc(liked().length ? g.readyL(nb(hm(it.city)), liked().map(k => L.ints[k]).join(', ')) : g.readyS(nb(hm(it.city))))}</span></div><div class="gp-a"><a class="gp-map" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">${esc(g.route)}</a>${id != null ? `<button type="button" class="gp-ai" data-gplan="${id}">${esc(g.custom)}</button>` : ''}</div></div>
    <ol class="gp-l">
     <li class="gp-s edge"><span class="gp-t">${t(tz, it.s0)}</span><span class="gp-im">🏁</span><div><b>${esc(g.start)}</b></div></li>
     ${P.steps.map(row).join('')}

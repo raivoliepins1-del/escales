@@ -52,6 +52,7 @@ main#res{padding-top:36px;padding-bottom:64px}
      <button type="button" class="morebtn" id="moreF" aria-expanded="false" aria-controls="filters"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span data-t="moreF">Plus de filtres</span></button>
      <label class="wide" id="dL"><span data-t="outDate">Aller</span><input id="date" type="date" required></label>
     </div>
+    <div class="likes" id="likes" role="group"></div>
     <div class="filters" id="filters" hidden>
      <div class="frow2"><label class="wide" id="rL"><span data-t="retDate">Retour (facultatif)</span><input id="ret" type="date"></label><label class="wide"><span data-t="pass">Passeport</span><select id="pass"><option value="eu" data-t="passEU">UE / Schengen</option><option value="other" data-t="passOther">Autre passeport</option></select></label></div>
      <div class="opts">
@@ -943,5 +944,19 @@ body.mopen{overflow:hidden}
 .cc .cprice b{flex:none}
 .cc .cprice em{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
 @media(max-width:640px){.cc .cprice{flex-wrap:wrap;row-gap:6px}.cc .cprice em{overflow:visible}}
+/* tastes row */
+.likes{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);flex-wrap:wrap;justify-content:center}
+.likes .lkq{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
+.likes .lkc{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.likes button{border:1px solid var(--line);background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.04));color:var(--ink);font:inherit;font-size:13px;font-weight:600;border-radius:999px;padding:6px 12px;min-height:34px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.likes button:hover{border-color:var(--ink)}
+.likes button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cv .fy{font-weight:700;color:var(--ink)}
+.lgh.flash span{animation:lkFlash 1s ease}
+@keyframes lkFlash{0%{color:var(--ink)}100%{color:inherit}}
+@media(max-width:760px){.likes{flex-direction:column;align-items:flex-start;gap:8px;margin-top:10px;padding-top:12px}.likes .lkc{width:calc(100% + 36px);margin:0 -18px;padding:0 18px 2px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.likes .lkc::-webkit-scrollbar{display:none}.likes button{flex:none;white-space:nowrap}}
+@media(min-width:761px) and (max-height:780px){.likes{margin-top:8px;padding-top:8px;gap:8px}.likes button{min-height:28px;padding:4px 10px;font-size:12.5px}}
+.gp-fy{font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--ink);color:var(--bg);margin-left:6px;vertical-align:2px;white-space:nowrap}
+@media(min-width:761px) and (max-height:780px){.herov .hero{font-size:clamp(30px,3vw,42px);margin-bottom:6px}.herov #fromW label>span,.herov #toW label>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.herov #fromW label,.herov #toW label{position:relative}.herov .glass{padding-top:12px}}
 </style>
 
