@@ -41,23 +41,18 @@ function routeMap(r, list, dmin, anim) {
   }).join('');
   const sel = r.items[state.rsel];
   return `<section class="rmap${anim ? ' anim' : ''}${vert ? ' vert' : ''}" aria-label="${esc(x.mapAria)}">
-   <div class="rstage" style="aspect-ratio:${g.W}/${g.H}">
-    <div class="rend" style="${pct(g.O)}"><span>${esc(O.c)}</span><small><b>${esc(cn(O))}</b>${t(O.tz, l1.dep)}</small></div>
-    <div class="rend" style="${pct(g.D)}"><span>${esc(D.c)}</span><small><b>${esc(cn(D))}</b><i class="rarr">${t(D.tz, sel.legs[1].arr)}${plus(D.tz, sel.legs[1].arr, r.ds)}</i></small></div>
-    ${nodes}
-   </div>
-   <div class="rbar" aria-live="polite">${rBar(r, sel, dmin)}</div>
+   <div class="rchips" role="group" aria-label="${esc(x.mapAria)}">${P.map((it, i) => { const H = A(it.hub), ph = PHOTOS[H.cityEN]; return `<button class="rchip${ids[i] === state.rsel ? ' sel' : ''}" data-rsel="${ids[i]}" style="--c:${RCOL[i]};--i:${i}" aria-pressed="${ids[i] === state.rsel}"><span class="rcd"${ph ? ` style="background-image:url('${esc(ph.u)}')"` : ''}>${ph ? '' : esc(H.c)}</span><span><b>${esc(cn(H))}</b><small>${it.city > 0 ? hm(it.explore) + ' ' + L.cTown : x.noTown}</small></span></button>`; }).join('')}</div>
    <div id="fmapPh"></div>
+   <div class="rbar" aria-live="polite">${rBar(r, sel, dmin)}</div>
   </section>`;
 }
 /** Changes the highlighted route in place, so the sizes and colours animate instead of the page redrawing. */
 function rSelect(id) {
   const r = last; if (!r || !r.items[id]) return;
   state.rsel = id;
-  document.querySelectorAll('.rnode').forEach(n => { const on = +n.dataset.rsel === id; n.classList.toggle('sel', on); n.setAttribute('aria-pressed', on); });
+  document.querySelectorAll('[data-rsel]').forEach(n => { const on = +n.dataset.rsel === id; n.classList.toggle('sel', on); n.setAttribute('aria-pressed', on); });
   document.querySelectorAll('.rpath').forEach(p => p.classList.toggle('sel', +p.dataset.rp === id));
   const dmin = r.direct.length ? Math.min(...r.direct.map(x => x.price)) : null, bar = document.querySelector('.rbar');
-  const ra = document.querySelector('.rarr'), l2 = r.items[id].legs[1]; if (ra) ra.innerHTML = t(r.D.tz, l2.arr) + plus(r.D.tz, l2.arr, r.ds);
   if (FM && FM.m) FM.set(r.items[id]);
   if (bar) { bar.innerHTML = rBar(r, r.items[id], dmin); bar.classList.remove('flash'); void bar.offsetWidth; bar.classList.add('flash'); }
 }
