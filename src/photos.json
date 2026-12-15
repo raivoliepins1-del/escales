@@ -1,50 +1,524 @@
 {
-"Atlanta": {
-"u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/A2ATL20250614-0721_%28cropped%29.jpg/500px-A2ATL20250614-0721_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-"a": "AtlChampion",
-"l": "CC BY-SA 4.0",
-"p": "https://commons.wikimedia.org/wiki/File:A2ATL20250614-0721_(cropped).jpg"
-},
-"Bali": {
-"u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Aerial_view_of_Bajra_Sandhi_Monument_Denpasar_Bali_Indonesia.jpg/500px-Aerial_view_of_Bajra_Sandhi_Monument_Denpasar_Bali_Indonesia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-"a": "trezy humanoiz from Denpasar, indonesia",
-"l": "CC BY 2.0",
-"p": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Bajra_Sandhi_Monument_Denpasar_Bali_Indonesia.jpg"
-},
-"Bangkok": {
-"u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/4Y1A1159_Bangkok_%2833536795515%29.jpg/500px-4Y1A1159_Bangkok_%2833536795515%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-"a": "Ninara from Helsinki, Finland",
-"l": "CC BY 2.0",
-"p": "https://commons.wikimedia.org/wiki/File:4Y1A1159_Bangkok_(33536795515).jpg"
-},
-"Barcelona": {
-"u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Evening_light_over_Barcelona.jpg/500px-Evening_light_over_Barcelona.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-"a": "M McBey",
-"l": "CC BY 2.0",
-"p": "https://commons.wikimedia.org/wiki/File:Evening_light_over_Barcelona.jpg"
-},
-"Beijing": {
-"u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Skyline_of_Beijing_CBD_with_B-5906_approaching_%2820211016171955%29_%281%29.jpg/500px-Skyline_of_Beijing_CBD_with_B-5906_approaching_%2820211016171955%29_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-"a": "N509FZ",
-"l": "CC BY 4.0",
-"p": "https://commons.wikimedia.org/wiki/File:Skyline_of_Beijing_CBD_with_B-5906_approaching_(20211016171955)_(1).jpg"
-},
-"Bogotá": {
-"u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Bogota%2C_Colombia_%2836668708290%29.jpg/500px-Bogota%2C_Colombia_%2836668708290%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-"a": "Pedro Szekely from Los Angeles, USA",
-"l": "CC BY-SA 2.0",
-"p": "https://commons.wikimedia.org/wiki/File:Bogota,_Colombia_(36668708290).jpg"
-},
-"Brussels": {
-"u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Grand_Place_Bruselas_2.jpg/500px-Grand_Place_Bruselas_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-"a": "Francisco Conde Sánchez",
-"l": "CC BY-SA 3.0",
-"p": "https://commons.wikimedia.org/wiki/File:Grand_Place_Bruselas_2.jpg"
-},
-"Abu Dhabi": {
-"u": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Abu_dhabi_skylines_2014.jpg/500px-Abu_dhabi_skylines_2014.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-"a": "Wadiia",
-"l": "CC BY-SA 4.0",
-"p": "https://commons.wikimedia.org/wiki/File:Abu_dhabi_skylines_2014.jpg"
-}
+ "Abu Dhabi": {
+  "u": "/img/c/500px-abu-dhabi.jpg",
+  "a": "Wadiia",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Abu_dhabi_skylines_2014.jpg"
+ },
+ "Addis Ababa": {
+  "u": "/img/c/500px-addis-ababa.jpg",
+  "a": "Abshewaga",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Addis_in_night.jpg"
+ },
+ "Amsterdam": {
+  "u": "/img/c/500px-amsterdam.jpg",
+  "a": "Andrés Barrios",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Imagen_de_los_canales_conc%C3%A9ntricos_en_%C3%81msterdam.png"
+ },
+ "Athens": {
+  "u": "/img/c/500px-athens.jpg",
+  "a": "Andrew Parlette",
+  "l": "CC BY 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Athens_Acropolis_at_Daybreak.jpg"
+ },
+ "Atlanta": {
+  "u": "/img/c/500px-atlanta.jpg",
+  "a": "AtlChampion",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:A2ATL20250614-0721_(cropped).jpg"
+ },
+ "Auckland": {
+  "u": "/img/c/500px-auckland.jpg",
+  "a": "elpinto007",
+  "l": "CC BY-SA 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Auckland_skyline_-_May_2024_(2).jpg"
+ },
+ "Bali": {
+  "u": "/img/c/500px-bali.jpg",
+  "a": "trezy humanoiz from Denpasar, indonesia",
+  "l": "CC BY 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Bajra_Sandhi_Monument_Denpasar_Bali_Indonesia.jpg"
+ },
+ "Bangkok": {
+  "u": "/img/c/500px-bangkok.jpg",
+  "a": "Ninara from Helsinki, Finland",
+  "l": "CC BY 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:4Y1A1159_Bangkok_(33536795515).jpg"
+ },
+ "Barcelona": {
+  "u": "/img/c/500px-barcelona.jpg",
+  "a": "M McBey",
+  "l": "CC BY 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Evening_light_over_Barcelona.jpg"
+ },
+ "Beijing": {
+  "u": "/img/c/500px-beijing.jpg",
+  "a": "N509FZ",
+  "l": "CC BY 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Skyline_of_Beijing_CBD_with_B-5906_approaching_(20211016171955)_(1).jpg"
+ },
+ "Berlin": {
+  "u": "/img/c/500px-berlin.jpg",
+  "a": "File:Museumsinsel Berlin Juli 2021 1 (cropped).jpg: Kasa Fue derivative work: Ge",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Museumsinsel_Berlin_Juli_2021_1_(cropped)_b.jpg"
+ },
+ "Bogotá": {
+  "u": "/img/c/500px-bogot.jpg",
+  "a": "Pedro Szekely from Los Angeles, USA",
+  "l": "CC BY-SA 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Bogota,_Colombia_(36668708290).jpg"
+ },
+ "Bordeaux": {
+  "u": "/img/c/500px-bordeaux.jpg",
+  "a": "Phillip Maiwald (Nikopol)",
+  "l": "CC BY-SA 3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Bordeaux_place_de_la_bourse_with_tram.JPG"
+ },
+ "Boston": {
+  "u": "/img/c/500px-boston.jpg",
+  "a": "Ajay Suresh from New York, NY, USA",
+  "l": "CC BY 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Boston_-Massachusetts_State_House_(48718911666).jpg"
+ },
+ "Brussels": {
+  "u": "/img/c/500px-brussels.jpg",
+  "a": "Francisco Conde Sánchez",
+  "l": "CC BY-SA 3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Grand_Place_Bruselas_2.jpg"
+ },
+ "Budapest": {
+  "u": "/img/c/500px-budapest.jpg",
+  "a": "Visions of Domino",
+  "l": "CC BY 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:View_from_Gell%C3%A9rt_Hill_to_the_Danube,_Hungary_-_Budapest_(28493220635).jpg"
+ },
+ "Buenos Aires": {
+  "u": "/img/c/500px-buenos-aires.jpg",
+  "a": "Deensel",
+  "l": "CC BY 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Puerto_Madero,_Buenos_Aires_(40689219792)_(cropped).jpg"
+ },
+ "Cairo": {
+  "u": "/img/c/500px-cairo.jpg",
+  "a": "Wael El Sisi",
+  "l": "CC BY-SA 3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Cairo_From_Tower_(cropped).jpg"
+ },
+ "Cancún": {
+  "u": "/img/c/500px-canc-n.jpg",
+  "a": "dronepicr",
+  "l": "CC BY 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Cancun_Strand_Luftbild_(22143397586).jpg"
+ },
+ "Cape Town": {
+  "u": "/img/c/500px-cape-town.jpg",
+  "a": "Der Berzerker from Washington, DC, USA",
+  "l": "CC BY-SA 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Camps_bay_(53460319478)_(cropped).jpg"
+ },
+ "Casablanca": {
+  "u": "/img/c/500px-casablanca.jpg",
+  "a": "Chah.salah",
+  "l": "CC0",
+  "p": "https://commons.wikimedia.org/wiki/File:Casa_finance_city_6_(cropped).jpg"
+ },
+ "Chicago": {
+  "u": "/img/c/500px-chicago.jpg",
+  "a": "File:Chicago River ferry.jpg: John Picken derivative work: Georgfotoart",
+  "l": "CC BY 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Chicago_River_ferry_b.jpg"
+ },
+ "Copenhagen": {
+  "u": "/img/c/500px-copenhagen.jpg",
+  "a": "Moahim",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:2018_-_Christiansborg_from_the_Marble_Bridge.jpg"
+ },
+ "Delhi": {
+  "u": "/img/c/500px-delhi.jpg",
+  "a": "Marcin Białek",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Jama_Masjid_2011.jpg"
+ },
+ "Doha": {
+  "u": "/img/c/500px-doha.jpg",
+  "a": "Alex Sergeev (www.asergeev.com)",
+  "l": "CC BY-SA 3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:The_Pearl_Marina_in_Nov_2013.jpg"
+ },
+ "Dublin": {
+  "u": "/img/c/500px-dublin.jpg",
+  "a": "瑞丽江的河水",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Dublin_-_aerial_-_2025-07-07_01.jpg"
+ },
+ "Edinburgh": {
+  "u": "/img/c/500px-edinburgh.jpg",
+  "a": "Andrew Colin",
+  "l": "CC BY 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Skyline_of_Edinburgh.jpg"
+ },
+ "Frankfurt": {
+  "u": "/img/c/500px-frankfurt.jpg",
+  "a": "Dr. Thomas Liptak",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Frankfurt_am_Main,_Central_business_district_(2024).jpg"
+ },
+ "Geneva": {
+  "u": "/img/c/500px-geneva.jpg",
+  "a": "fr:Utilisateur:Stéphane_Pecorini",
+  "l": "CC BY-SA 2.0 fr",
+  "p": "https://commons.wikimedia.org/wiki/File:Geneve_2005_001_Ork.ch.jpg"
+ },
+ "Hamburg": {
+  "u": "/img/c/500px-hamburg.jpg",
+  "a": "Dietmar Rabich",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Hamburg,_Landungsbr%C3%BCcken_--_2016_--_3131-7.jpg"
+ },
+ "Helsinki": {
+  "u": "/img/c/500px-helsinki.jpg",
+  "a": "Michal Pise, Michal.Pise",
+  "l": "CC BY 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Suomenlinna_(cropped).jpg"
+ },
+ "Istanbul": {
+  "u": "/img/c/500px-istanbul.jpg",
+  "a": "Hunanuk",
+  "l": "CC0",
+  "p": "https://commons.wikimedia.org/wiki/File:Historical_peninsula_and_modern_skyline_of_Istanbul.jpg"
+ },
+ "Johannesburg": {
+  "u": "/img/c/500px-johannesburg.jpg",
+  "a": "Mark Hillary",
+  "l": "CC BY 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Johannesburg_skyline_2017.jpg"
+ },
+ "Kuala Lumpur": {
+  "u": "/img/c/500px-kuala-lumpur.jpg",
+  "a": "Renek78",
+  "l": "CC0",
+  "p": "https://commons.wikimedia.org/wiki/File:Bukit_Bintang_junction_in_2024_2.jpg"
+ },
+ "Lima": {
+  "u": "/img/c/500px-lima.jpg",
+  "a": "David Felipe Ruiz Hoyos",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Bas%C3%ADlica_Catedral_Metropolitana_de_Lima_(cropped).jpg"
+ },
+ "Lisbon": {
+  "u": "/img/c/500px-lisbon.jpg",
+  "a": "Deensel",
+  "l": "CC BY 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Lisbon_(36831596786)_(cropped).jpg"
+ },
+ "London": {
+  "u": "/img/c/500px-london.jpg",
+  "a": "Ilya Grigorik",
+  "l": "CC BY-SA 3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:London_Skyline_(125508655).jpeg"
+ },
+ "Los Angeles": {
+  "u": "/img/c/500px-los-angeles.jpg",
+  "a": "Gnaphron",
+  "l": "CC BY-SA 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Hollywood_sign_(8485145044).jpg"
+ },
+ "Lyon": {
+  "u": "/img/c/500px-lyon.jpg",
+  "a": "Aldg692VX",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Lyon-part-dieu-2023.jpg"
+ },
+ "Madrid": {
+  "u": "/img/c/500px-madrid.jpg",
+  "a": "Zarateman",
+  "l": "CC0",
+  "p": "https://commons.wikimedia.org/wiki/File:Madrid_-_Sky_Bar_360%C2%BA_(Hotel_Riu_Plaza_Espa%C3%B1a),_vistas_19.jpg"
+ },
+ "Malé": {
+  "u": "/img/c/500px-mal.jpg",
+  "a": "Shahee Ilyas",
+  "l": "CC BY-SA 3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Mal%C3%A9.jpg"
+ },
+ "Manchester": {
+  "u": "/img/c/500px-manchester.jpg",
+  "a": "David Dixon",
+  "l": "CC BY-SA 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Tower_Blocks_over_Knott_Mill,_geograph_6866152_by_David_Dixon.jpg"
+ },
+ "Marrakech": {
+  "u": "/img/c/500px-marrakech.jpg",
+  "a": "Holger Uwe Schmitt",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:%22Ein_lebendiger_Ort,_der_von_Touristen_und_Einheimischen_gleicherma%C3%9Fen_gesch%C3%A4tzt_wird%22._08.jpg"
+ },
+ "Marseille": {
+  "u": "/img/c/500px-marseille.jpg",
+  "a": "Benh LIEU SONG",
+  "l": "CC BY-SA 3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Notre_Dame_de_la_Garde.jpg"
+ },
+ "Mauritius": {
+  "u": "/img/c/500px-mauritius.jpg",
+  "a": "Thierry",
+  "l": "CC BY-SA 3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Port_Louis_Skyline.JPG"
+ },
+ "Melbourne": {
+  "u": "/img/c/500px-melbourne.jpg",
+  "a": "Melbpal",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Melbourne_skyline_sor.jpg"
+ },
+ "Mexico City": {
+  "u": "/img/c/500px-mexico-city.jpg",
+  "a": "Gobierno CDMX",
+  "l": "CC0",
+  "p": "https://commons.wikimedia.org/wiki/File:Sobrevuelos_CDMX_HJ2A4913_(25514321687)_(cropped).jpg"
+ },
+ "Miami": {
+  "u": "/img/c/500px-miami.jpg",
+  "a": "Sharon Hahn Darlin",
+  "l": "CC BY 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Little_Havana,_Miami,_Florida_2021_-_Welcome.jpg"
+ },
+ "Milan": {
+  "u": "/img/c/500px-milan.jpg",
+  "a": "Jiuguang Wang",
+  "l": "CC BY-SA 3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Milan_Cathedral_from_Piazza_del_Duomo.jpg"
+ },
+ "Montreal": {
+  "u": "/img/c/500px-montreal.jpg",
+  "a": "Quintin Soloviev",
+  "l": "CC BY 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Montreal,_Quebec_skyline.jpg"
+ },
+ "Munich": {
+  "u": "/img/c/500px-munich.jpg",
+  "a": "Martin Falbisoner",
+  "l": "CC BY-SA 3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Frauenkirche_and_Neues_Rathaus_Munich_March_2013.JPG"
+ },
+ "Nairobi": {
+  "u": "/img/c/500px-nairobi.jpg",
+  "a": "Daniel Case",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Nairobi_skyline_from_Gem_Hotel.jpg"
+ },
+ "Nantes": {
+  "u": "/img/c/500px-nantes.jpg",
+  "a": "Eric Brosselin",
+  "l": "CC BY-SA 3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Panorama_depuis_Butte_Sainte-Anne.jpg"
+ },
+ "New York": {
+  "u": "/img/c/500px-new-york.jpg",
+  "a": "Dllu",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:View_of_Empire_State_Building_from_Rockefeller_Center_New_York_City_dllu_(cropped).jpg"
+ },
+ "Nice": {
+  "u": "/img/c/500px-nice.jpg",
+  "a": "Alexander Migl",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Promenade_des_Anglais_Nice_IMG_1255.jpg"
+ },
+ "Osaka": {
+  "u": "/img/c/500px-osaka.jpg",
+  "a": "663highland",
+  "l": "CC BY 2.5",
+  "p": "https://commons.wikimedia.org/wiki/File:Osaka_Castle_03bs3200.jpg"
+ },
+ "Oslo": {
+  "u": "/img/c/500px-oslo.jpg",
+  "a": "Orjanarvola",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Nationaltheatret_evening.jpg"
+ },
+ "Panama City": {
+  "u": "/img/c/500px-panama-city.jpg",
+  "a": "Dronepicr",
+  "l": "CC BY 3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Panama_Papers_(148830809).jpeg"
+ },
+ "Paris": {
+  "u": "/img/c/500px-paris.jpg",
+  "a": "Yann Caradec from Paris, France",
+  "l": "CC BY-SA 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques,_Paris_ao%C3%BBt_2014_(2).jpg"
+ },
+ "Paris Orly": {
+  "u": "/img/c/500px-paris-orly.jpg",
+  "a": "Yann Caradec from Paris, France",
+  "l": "CC BY-SA 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques,_Paris_ao%C3%BBt_2014_(2).jpg"
+ },
+ "Porto": {
+  "u": "/img/c/500px-porto.jpg",
+  "a": "Diego Delso",
+  "l": "CC BY-SA 3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Puente_Don_Luis_I,_Oporto,_Portugal,_2012-05-09,_DD_13.JPG"
+ },
+ "Prague": {
+  "u": "/img/c/500px-prague.jpg",
+  "a": "Moyan Brenn from Italy",
+  "l": "CC BY 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Prague_(6365119737).jpg"
+ },
+ "Reykjavik": {
+  "u": "/img/c/500px-reykjavik.jpg",
+  "a": "Olga Ernst",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Reykjav%C3%ADk,_view_from_Hallgr%C3%ADmskirkja_(2).jpg"
+ },
+ "Riga": {
+  "u": "/img/c/500px-riga.jpg",
+  "a": "Jorge Franganillo from Barcelona, Spain",
+  "l": "CC BY 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Riga_(33844464828).jpg"
+ },
+ "Rio de Janeiro": {
+  "u": "/img/c/500px-rio-de-janeiro.jpg",
+  "a": "Rafael Rabello de Barros",
+  "l": "CC BY-SA 3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Cidade_Maravilhosa.jpg"
+ },
+ "Rome": {
+  "u": "/img/c/500px-rome.jpg",
+  "a": "Anil Öztas",
+  "l": "CC BY 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Rom_(IT),_Kolosseum_--_2024_--_0610.jpg"
+ },
+ "Réunion": {
+  "u": "/img/c/500px-r-union.jpg",
+  "a": "B.navez",
+  "l": "CC BY-SA 3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:SaintDenisReunion005.JPG"
+ },
+ "San Francisco": {
+  "u": "/img/c/500px-san-francisco.jpg",
+  "a": "Craig Howell from San Carlos, CA, USA",
+  "l": "CC BY 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Zeppelin-ride-020100925-195_(5029394846).jpg"
+ },
+ "Santiago": {
+  "u": "/img/c/500px-santiago.jpg",
+  "a": "Miguel hernandez",
+  "l": "CC BY-SA 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Palacio_de_La_Moneda_-_miguelreflex.jpg"
+ },
+ "Seattle": {
+  "u": "/img/c/500px-seattle.jpg",
+  "a": "Jeffery Hayes",
+  "l": "CC BY-SA 3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Seattle_Center_as_night_falls.jpg"
+ },
+ "Seoul": {
+  "u": "/img/c/500px-seoul.jpg",
+  "a": "Eunmi Park",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:%EC%A4%91%ED%99%94%EC%A0%84%EC%9D%98_%EB%82%AE.jpg"
+ },
+ "Shanghai": {
+  "u": "/img/c/500px-shanghai.jpg",
+  "a": "xiquinhosilva",
+  "l": "CC BY 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Huangpu_Park_20124-Shanghai_(32208802494).jpg"
+ },
+ "Stockholm": {
+  "u": "/img/c/500px-stockholm.jpg",
+  "a": "OleNeitzel",
+  "l": "CC BY 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Munkbroleden_with_Kornhamstorg_at_Gamla_Stan,_Stockholm,_Sweden_01.jpg"
+ },
+ "Sydney": {
+  "u": "/img/c/500px-sydney.jpg",
+  "a": "Benh LIEU SONG (Flickr)",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Sydney_Opera_House_and_Harbour_Bridge_Dusk_(2)_2019-06-21.jpg"
+ },
+ "São Paulo": {
+  "u": "/img/c/500px-s-o-paulo.jpg",
+  "a": "Agent010",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Marginal_Pinheiros_e_Jockey_Club.jpg"
+ },
+ "Taipei": {
+  "u": "/img/c/500px-taipei.jpg",
+  "a": "毛貓大少爺",
+  "l": "CC BY-SA 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Taipei_Skyline_2022.06.29.jpg"
+ },
+ "Tokyo": {
+  "u": "/img/c/500px-tokyo.jpg",
+  "a": "Morio",
+  "l": "CC BY-SA 3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Skyscrapers_of_Shinjuku_2009_January.jpg"
+ },
+ "Toronto": {
+  "u": "/img/c/500px-toronto.jpg",
+  "a": "Dillan Payne",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Toronto_Skyline_from_Snake_Island,_September_11_2026_(01).jpg"
+ },
+ "Toulouse": {
+  "u": "/img/c/500px-toulouse.jpg",
+  "a": "Frédéric Neupont",
+  "l": "CC0",
+  "p": "https://commons.wikimedia.org/wiki/File:Toulouse_-_vue_du_Vieux_Toulouse_depuis_St_Sernin_06.jpg"
+ },
+ "Vancouver": {
+  "u": "/img/c/500px-vancouver.jpg",
+  "a": "Quintin Soloviev",
+  "l": "CC BY 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Skyline_of_Vancouver,_Canada.jpg"
+ },
+ "Vienna": {
+  "u": "/img/c/500px-vienna.jpg",
+  "a": "Kasa Fue",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Palais_Schwarzenberg_Wien_Sept_2020_1.jpg"
+ },
+ "Warsaw": {
+  "u": "/img/c/500px-warsaw.jpg",
+  "a": "Emptywords",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Aleja_Niepdleglosci_Warsaw_2022_aerial_(cropped).jpg"
+ },
+ "Washington": {
+  "u": "/img/c/500px-washington.jpg",
+  "a": "Ralf Roletschek (talk) - Infos über Fahrräder auf fahrradmonteur.de Wikis in der",
+  "l": "CC BY-SA 3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:12-07-13-washington-by-RalfR-08.jpg"
+ },
+ "Zurich": {
+  "u": "/img/c/500px-zurich.jpg",
+  "a": "Thomas Wolf, www.foto-tw.de",
+  "l": "CC BY-SA 3.0 de",
+  "p": "https://commons.wikimedia.org/wiki/File:Altstadt_Z%C3%BCrich_2015.jpg"
+ },
+ "Dubai": {
+  "u": "/img/c/500px-dubai.jpg",
+  "a": "Norlando Pobre",
+  "l": "CC BY 2.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Dubai_Marina_Skyline.jpg"
+ },
+ "Hong Kong": {
+  "u": "/img/c/500px-hong-kong.jpg",
+  "a": "momo from Hong Kong",
+  "l": "CC BY 3.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Hong_Kong_Island_Skyline_201108.jpg"
+ },
+ "Singapore": {
+  "u": "/img/c/500px-singapore.jpg",
+  "a": "Bijay Chaurasia",
+  "l": "CC BY-SA 4.0",
+  "p": "https://commons.wikimedia.org/wiki/File:Marina_Bay_Singapore-3499.jpg"
+ }
 }

@@ -369,7 +369,7 @@ const alPair = it => { const a = it.legs[0], b = it.legs[1]; return alLogo(a, 's
 document.addEventListener('error', e => { const t = e.target, p = t && t.parentNode; if (t && t.tagName === 'IMG' && p && p.classList && p.classList.contains('alw')) p.classList.add('x'); }, true);
 const phead = it => { const H = A(it.hub), ph = PHOTOS[H.cityEN], big = ph ? ph.u.replace(/\/(\d+)px-/, '/960px-') : '';
   return `<figure class="phd${ph ? '' : ' nop'}">${ph ? `<img class="phd-i" src="${esc(big)}" data-fb="${esc(ph.u)}" alt="">` : ''}<figcaption><small>${esc(cn(H))}</small><b>${esc(lang === 'en' ? H.stEN : H.st)}</b></figcaption><div class="phs" id="phStrip"></div>${ph ? `<a class="phc" href="${esc(ph.p || '#')}" target="_blank" rel="noopener noreferrer">${esc(ph.a)} · ${esc(ph.l)}</a>` : ''}</figure>`; };
-document.addEventListener('error', e => { const t = e.target; if (t && t.classList && t.classList.contains('phd-i')) { const fb = t.dataset.fb; if (fb && t.src !== fb) { t.src = fb; t.dataset.fb = ''; } else t.remove(); } }, true);
+document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.dataset && t.dataset.fb && !t.classList.contains('phd-i')) { const fb = t.dataset.fb; t.dataset.fb = ''; if (t.src !== fb) { t.dataset.fbd = '1'; t.src = fb; return; } } if (t && t.classList && t.classList.contains('phd-i')) { const fb = t.dataset.fb; if (fb && t.src !== fb) { t.src = fb; t.dataset.fb = ''; } else t.remove(); } }, true);
 function render() {
   try { syncDates(); } catch (e) { }
   hideTip(); syncCur();

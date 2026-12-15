@@ -57,6 +57,9 @@ const gIco = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${GI[k] || GI.pin
 /* Instant plan: the guide's best loved sights, ordered so each next one is close, timed to the layover. No AI, no form. */
 const gVisit = s => /museum|musée|museo|gallery|galerie|palace|palais|castle|château|fort|cité interdite|forbidden city/i.test(s.n) ? 75 : /park|parc|garden|jardin|market|marché|souk|bazaar|square|place|street|rue|quarter|quartier|bridge|pont/i.test(s.n) ? 40 : 45;
 const gMove = k => k <= 1.5 ? Math.max(5, Math.round(k / 4.5 * 60)) : Math.round(10 + k * 3.2);
+/* sight photos go through Netlify's image cache, so Wikimedia sees one request per photo, not one per visitor */
+const gim = u => u && /^https:\/\/(commons|upload)\.wikimedia\.org\//.test(u) ? `${IMG0}/.netlify/images?url=${encodeURIComponent(u)}&w=480&q=72` : u;
+const gErr = (i, f) => i.addEventListener('error', () => { if (i.dataset.fbd === '1' && !i._fb2) { i._fb2 = 1; return; } f(); });
 const GCAT = {
   art: /museum|musée|museo|museu|gallery|galerie|galleria|kunst|art\b|arts\b|pinacoth|louvre|modern/i,
   arch: /cathedral|cathédrale|catedral|duomo|basilica|basilique|church|église|iglesia|chapel|mosque|mosquée|temple|palace|palais|palacio|castle|château|castell|tower|tour\b|torre|bridge|pont|abbey|abbaye|synagogue|hall|opera|opéra|old town|vieille ville|monument|fort/i,
@@ -99,7 +102,7 @@ function gPlanHtml(d, it, id, H) {
   const mv = (m, k) => k <= 1.5 ? g.walk(hm(m)) : g.transit(hm(m));
   const row = x => x.type === 'meal'
     ? `<li class="gp-s meal"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${x.kind === 'coffee' ? '☕' : '🍜'}</span><div><b>${esc(g.meals[x.kind])}</b><small>${esc(g.stay(hm(x.dur)))}</small></div></li>`
-    : `<li class="gp-s"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${x.s.img ? `<img src="${esc(x.s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin')}</span><div><b>${esc(x.s.n)}${(k => k ? ` <em class="gp-fy">${LKE[k]} ${esc(L.forYouC)}</em>` : '')(gLikeK(x.s))}</b><small>${esc(mv(x.mv, x.k))} · ${esc(g.stay(hm(x.v)))}</small></div></li>`;
+    : `<li class="gp-s"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${x.s.img ? `<img src="${esc(gim(x.s.img))}" data-fb="${esc(x.s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin')}</span><div><b>${esc(x.s.n)}${(k => k ? ` <em class="gp-fy">${LKE[k]} ${esc(L.forYouC)}</em>` : '')(gLikeK(x.s))}</b><small>${esc(mv(x.mv, x.k))} · ${esc(g.stay(hm(x.v)))}</small></div></li>`;
   const spare = it.s1 - P.home;
   return `<div class="gp"><div class="gp-h"><div><b>✨ ${esc(g.readyT)}</b><span>${esc(liked().length ? g.readyL(nb(hm(it.city)), liked().map(k => L.ints[k]).join(', ')) : g.readyS(nb(hm(it.city))))}</span></div><div class="gp-a"><a class="gp-map" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">${esc(g.route)}</a>${id != null ? `<button type="button" class="gp-ai" data-gplan="${id}">${esc(g.custom)}</button>` : ''}</div></div>
    <ol class="gp-l">
@@ -111,8 +114,8 @@ function gPlanHtml(d, it, id, H) {
 function gStrip(d) {
   const el = document.getElementById('phStrip'); if (!el) return;
   const S = d && d !== 'err' ? d.sights.map((s, i) => ({ s, i })).filter(x => x.s.img).slice(0, 6) : [];
-  el.innerHTML = S.map(({ s, i }) => `<button type="button" class="phs-i" data-gx="${i}" title="${esc(s.n)}" aria-label="${esc(s.n)}"><img src="${esc(s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>`).join('');
-  el.querySelectorAll('img').forEach(i => i.addEventListener('error', () => i.parentNode.remove(), { once: true }));
+  el.innerHTML = S.map(({ s, i }) => `<button type="button" class="phs-i" data-gx="${i}" title="${esc(s.n)}" aria-label="${esc(s.n)}"><img src="${esc(gim(s.img))}" data-fb="${esc(s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>`).join('');
+  el.querySelectorAll('img').forEach(i => gErr(i, () => i.parentNode && i.parentNode.remove()));
 }
 function guideHtml(d, it, id, H) {
   const g = GL[lang], tz = H.tz, a = t(tz, it.s0), b = t(tz, it.s1), h0 = +a.slice(0, 2), h1 = +b.slice(0, 2);
@@ -121,7 +124,7 @@ function guideHtml(d, it, id, H) {
   const other = ok && d.textLang !== lang ? ` <em class="gd-lang">${esc(g.en)}</em>` : '';
   let sights = '';
   if (loading) sights = `<div class="gd-row" aria-busy="true" aria-label="${esc(g.load)}">${'<div class="gd-c gd-sk"><div class="gd-im"></div><div class="gd-tx"><b></b><small></small></div></div>'.repeat(3)}</div>`;
-  else if (ok && d.sights.length) sights = `<div class="gd-row">${d.sights.map(s => `<article class="gd-c"><button type="button" class="gd-in" aria-expanded="false"><span class="gd-im">${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin')}</span><span class="gd-tx"><b>${esc(s.n)}</b>${s.km != null ? `<small>${esc(g.km(s.km))}</small>` : ''}${s.d ? `<span class="gd-d">${esc(gCap(s.d))}</span>` : ''}</span></button>${s.lat != null ? `<a class="gd-go" href="https://www.google.com/maps/search/?api=1&amp;query=${(+s.lat).toFixed(5)},${(+s.lon).toFixed(5)}" target="_blank" rel="noopener noreferrer">${esc(g.maps)}</a>` : ''}</article>`).join('')}</div>`;
+  else if (ok && d.sights.length) sights = `<div class="gd-row">${d.sights.map(s => `<article class="gd-c"><button type="button" class="gd-in" aria-expanded="false"><span class="gd-im">${s.img ? `<img src="${esc(gim(s.img))}" data-fb="${esc(s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin')}</span><span class="gd-tx"><b>${esc(s.n)}</b>${s.km != null ? `<small>${esc(g.km(s.km))}</small>` : ''}${s.d ? `<span class="gd-d">${esc(gCap(s.d))}</span>` : ''}</span></button>${s.lat != null ? `<a class="gd-go" href="https://www.google.com/maps/search/?api=1&amp;query=${(+s.lat).toFixed(5)},${(+s.lon).toFixed(5)}" target="_blank" rel="noopener noreferrer">${esc(g.maps)}</a>` : ''}</article>`).join('')}</div>`;
   else if (ok) sights = `<p class="gd-note">${esc(g.noSights)}</p>`;
   const T = [];
   T.push(['air', g.airC(nb(hm(it.tr))) + (ok && d.tips.air ? ' ' + d.tips.air : '')]);
@@ -143,8 +146,8 @@ function guideMount(ph, it, id) {
   if (!ready) guideLoad(H.c).then(d => { const el = document.getElementById('guidePh'); if (el && el.dataset.hub === H.c && gKey(H.c) === k) { el.innerHTML = guideHtml(d, it, id, H); gWire(el); gStrip(d); } });
 }
 function gWire(el) {
-  el.querySelectorAll('.gp-im img').forEach(i => i.addEventListener('error', () => { const s = i.parentNode; i.remove(); s.innerHTML = gIco('pin'); }, { once: true }));
-  el.querySelectorAll('.gd-im img').forEach(i => i.addEventListener('error', () => { const s = i.parentNode; i.remove(); s.innerHTML = gIco('pin'); }, { once: true }));
+  el.querySelectorAll('.gp-im img').forEach(i => gErr(i, () => { const s = i.parentNode; if (!s) return; i.remove(); s.innerHTML = gIco('pin'); }));
+  el.querySelectorAll('.gd-im img').forEach(i => gErr(i, () => { const s = i.parentNode; if (!s) return; i.remove(); s.innerHTML = gIco('pin'); }));
 }
 document.addEventListener('click', e => {
   const x = e.target.closest && e.target.closest('[data-gx]');

@@ -64,7 +64,8 @@ function wxFetch(H, s0, s1) {
   } else {
     url = `https://api.open-meteo.com/v1/forecast?${ll}&start_date=${ymd(a)}&end_date=${ymd(b)}&hourly=temperature_2m,precipitation_probability,weather_code`;
   }
-  const p = fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined }).then(r => r.ok ? r.json() : null).then(j => {
+  const wk = 'laygo_wx:' + url; let hit = null; try { const c = JSON.parse(localStorage.getItem(wk) || 'null'); if (c && Date.now() - c.t < 3 * 36e5) hit = c.j; } catch (e) { }
+  const p = (hit ? Promise.resolve(hit) : fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined }).then(r => r.ok ? r.json() : null).then(j => { if (j) { try { localStorage.setItem(wk, JSON.stringify({ t: Date.now(), j })); } catch (e) { } } return j; })).then(j => {
     const h = j && j.hourly; if (!h || !Array.isArray(h.time)) return null;
     const rows = h.time.map((tm, i) => ({ ms: Date.parse(tm + ':00Z'), t: h.temperature_2m[i], c: h.weather_code[i], p: (h.precipitation_probability || [])[i], mm: (h.precipitation || [])[i] }))
       .filter(r => r.ms >= a - 18e5 && r.ms <= b + 18e5 && typeof r.t === 'number');
@@ -183,10 +184,13 @@ function mapMount(ph, it, plan) {
 })();
 
 /* ---------- 5. city photos (Wikimedia Commons, fetched by the visitor's browser, cached 30 days) ---------- */
-const PH_KEY = 'laygo_photos_v1', PH_TTL = 30 * 864e5;
+/* city photos are hosted on the LayGo site itself; the artifact copy loads them from there */
+const IMG0 = /(^|\.)netlify\.app$|^localhost$|^127\./.test(location.hostname) ? '' : 'https://laygo-app.netlify.app';
+for (const k in PHOTOS) if (PHOTOS[k].u && PHOTOS[k].u[0] === '/') PHOTOS[k].u = IMG0 + PHOTOS[k].u;
+const PH_KEY = 'laygo_photos_v2', PH_TTL = 30 * 864e5;
 const PH_TITLE = { 'New York': 'New York City', 'Washington': 'Washington, D.C.', 'Paris Orly': 'Paris', 'Bali': 'Denpasar', 'Réunion': 'Saint-Denis, Réunion', 'Mauritius': 'Port Louis' };
 const phMiss = new Set();
-(() => { try { const c = JSON.parse(localStorage.getItem(PH_KEY) || '{}'); for (const k in c) if (c[k] && Date.now() - (c[k].t || 0) < PH_TTL) PHOTOS[k] = c[k]; } catch (e) { } })();
+(() => { try { const c = JSON.parse(localStorage.getItem(PH_KEY) || '{}'); for (const k in c) if (c[k] && !PHOTOS[k] && Date.now() - (c[k].t || 0) < PH_TTL) PHOTOS[k] = c[k]; } catch (e) { } })();
 const phSave = () => { try { const o = {}; for (const k in PHOTOS) if (PHOTOS[k].t) o[k] = PHOTOS[k]; localStorage.setItem(PH_KEY, JSON.stringify(o)); } catch (e) { } };
 const phClean = s => { const d = document.createElement('div'); d.innerHTML = String(s || ''); return (d.textContent || '').trim(); };
 const wq = p => fetch('https://en.wikipedia.org/w/api.php?' + new URLSearchParams({ ...p, format: 'json', formatversion: '2', origin: '*' }), { signal: AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined }).then(r => r.ok ? r.json() : null);
