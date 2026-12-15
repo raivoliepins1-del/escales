@@ -45,9 +45,9 @@ const T = {
   verdict: { great: 'Belle escale', express: 'Escapade express', coffee: 'Un café en ville', stay: 'Reste à l’aéroport' },
   toExplore: h => `<b>${h}</b> à explorer`, ofDay: h => `dont ${h} de jour`, lessDirect: e => `${e} de moins que le direct`, moreDirect: e => `${e} de plus que le direct`, journey: h => `${h} de trajet`, moreFast: h => ` · ${h} de plus que le plus rapide`,
   tlCity: (r, c) => `${r} ${aV(c)}`, atAirport: h => `${h} à l’aéroport`, tlAria: (a, m, b) => `Frise : vol de ${a}, ${m}, puis vol de ${b}`, inTown: h => `${h} en ville`,
-  segDay: 'jour', segNight: 'nuit', segT: { f1: 'Vol 1', exit: 'Sortie et frontière', airport: 'Aéroport', toC: 'Trajet vers le centre', dayT: 'En ville, de jour', nightT: 'En ville, de nuit', back: 'Retour à l’aéroport', margin: 'Marge avant le vol, sécurité comprise', f2: 'Vol 2' },
+  segCity: 'en ville', segDay: 'jour', segNight: 'nuit', segT: { cityT: 'En ville', f1: 'Vol 1', exit: 'Sortie et frontière', airport: 'Aéroport', toC: 'Trajet vers le centre', dayT: 'En ville, de jour', nightT: 'En ville, de nuit', back: 'Retour à l’aéroport', margin: 'Marge avant le vol, sécurité comprise', f2: 'Vol 2' },
   flightOf: (car, h) => `${car} · ${h} de vol`, layoverOf: h => ` · escale ${h}`,
-  bSame: 'Même billet : correspondance protégée', bHotel: 'Nuit sur place : hôtel à prévoir', bDark: 'Surtout de nuit : peu de lumière', ist20: 'Turkish Airlines : hôtel offert (escale de 20 h et plus) ou visite Touristanbul, au choix', ist6: 'Touristanbul : visite guidée gratuite de la ville pendant ton escale', checkPass: 'Règles d’entrée à vérifier pour ton passeport',
+  bSame: 'Même billet : correspondance protégée', bHotel: 'Nuit sur place : hôtel à prévoir', bDark: 'Surtout de nuit : peu de lumière', bDayT: '☀ En journée', bEve: '☾ Plutôt en soirée', ist20: 'Turkish Airlines : hôtel offert (escale de 20 h et plus) ou visite Touristanbul, au choix', ist6: 'Touristanbul : visite guidée gratuite de la ville pendant ton escale', checkPass: 'Règles d’entrée à vérifier pour ton passeport',
   pick: 'Choisir cette escale', picked: 'Escale choisie ✓', walkPlan: 'Préparer mon parcours →', showCalc: 'Voir le calcul', hideCalc: 'Masquer le calcul',
   calc: ['Correspondance', 'Sortie de l’avion et frontière', 'Trajet vers le centre, aller et retour', 'Marge avant le vol suivant, sécurité comprise', 'Temps en ville', 'Dont entre 7 h et 23 h', 'Dont de jour'], calcNote: (c, h) => `Heures locales ${deV(c)}. Trajet entre l’aéroport et le centre estimé à ${h}.`,
   live: (o, d, n) => `${o} vers ${d} : ${n} ${n > 1 ? 'escales trouvées' : 'escale trouvée'}.`,
@@ -123,9 +123,9 @@ const T = {
   verdict: { great: 'Great layover', express: 'Express escape', coffee: 'Coffee in town', stay: 'Stay at the airport' },
   toExplore: h => `<b>${h}</b> to explore`, ofDay: h => `${h} in daylight`, lessDirect: e => `${e} less than direct`, moreDirect: e => `${e} more than direct`, journey: h => `${h} journey`, moreFast: h => ` · ${h} longer than the fastest`,
   tlCity: (r, c) => `${r} in ${c}`, atAirport: h => `${h} at the airport`, tlAria: (a, m, b) => `Timeline: ${a} flight, ${m}, then ${b} flight`, inTown: h => `${h} in town`,
-  segDay: 'day', segNight: 'night', segT: { f1: 'Flight 1', exit: 'Exit and border', airport: 'Airport', toC: 'To the centre', dayT: 'In town, daytime', nightT: 'In town, at night', back: 'Back to the airport', margin: 'Margin before the flight, security included', f2: 'Flight 2' },
+  segCity: 'in town', segDay: 'day', segNight: 'night', segT: { cityT: 'In town', f1: 'Flight 1', exit: 'Exit and border', airport: 'Airport', toC: 'To the centre', dayT: 'In town, daytime', nightT: 'In town, at night', back: 'Back to the airport', margin: 'Margin before the flight, security included', f2: 'Flight 2' },
   flightOf: (car, h) => `${car} · ${h} flight`, layoverOf: h => ` · layover ${h}`,
-  bSame: 'Single ticket: protected connection', bHotel: 'Night there: book a hotel', bDark: 'Mostly dark: little daylight', ist20: 'Turkish Airlines: free hotel (layovers of 20h or more) or a Touristanbul tour, your choice', ist6: 'Touristanbul: free guided city tour during your layover', checkPass: 'Entry rules to check for your passport',
+  bSame: 'Single ticket: protected connection', bHotel: 'Night there: book a hotel', bDark: 'Mostly dark: little daylight', bDayT: '☀ Daytime', bEve: '☾ Mostly evening', ist20: 'Turkish Airlines: free hotel (layovers of 20h or more) or a Touristanbul tour, your choice', ist6: 'Touristanbul: free guided city tour during your layover', checkPass: 'Entry rules to check for your passport',
   pick: 'Choose this layover', picked: 'Layover chosen ✓', walkPlan: 'Plan my walk →', showCalc: 'Show the maths', hideCalc: 'Hide the maths',
   calc: ['Connection', 'Leaving the plane and border', 'To the centre and back', 'Margin before the next flight, security included', 'Time in town', 'Of which 7:00 to 23:00', 'Of which in daylight'], calcNote: (c, h) => `Local time in ${c}. Airport to centre trip estimated at ${h}.`,
   live: (o, d, n) => `${o} to ${d}: ${n} ${n === 1 ? 'layover' : 'layovers'} found.`,
@@ -391,10 +391,10 @@ function render() {
     const delta = dmin ? it.price - dmin : null;
     const money = delta === null ? `<span class="cm">${eur(it.price)}</span>` : delta < 0 ? `<span class="cm save">${esc(L.cSaved(eur(-delta)))}</span>` : `<span class="cm">${esc(L.cExtra(eur(delta)))}</span>`;
     const dl = it.city > 0 && it.day >= Math.min(it.city, it.explore) * .7;
-    const ico = it.city <= 0 ? '' : dl ? `<svg class="dn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>` : `<svg class="dn" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>`;
+    const ico = '';
     const col = it.explore >= 180 ? 'var(--ink)' : 'var(--mute)';
     const ph = PHOTOS[H.cityEN];
-    return `<button class="circ${ph ? ' ph' : ''}" style="--i:${ci}${ph ? `;--img:url('${esc(ph.u)}')` : ''}" data-det="${id}" aria-pressed="${state.det === id}" aria-label="${esc(nb(L.cAria(cn(H), hm(it.explore) + (it.city > 0 ? ', ' + (dl ? L.cDay : L.cDusk) : '') + (ticket(it).k === 'mix' ? ', ' + XL().tkRisk : ''), delta === null ? eur(it.price) : delta < 0 ? L.cSaved(eur(-delta)) : L.cExtra(eur(delta)))))}"><span class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="5"/><circle class="rg" cx="50" cy="50" r="44" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" style="--p:${p.toFixed(1)}"/></svg><span class="rc">${ico}<b>${hm(it.explore)}</b><small>${L.cTown}</small></span>${ticket(it).k === 'mix' ? '<span class="crisk" aria-hidden="true">!</span>' : ''}</span><span class="cn">${esc(cn(H))}</span><span class="cw" title="${esc(dl ? L.cDay : L.cDusk)}">${esc(L.cWin(t(H.tz, it.s0), t(H.tz, it.s1)))}</span>${money}<span class="cv">${esc(L.verdict[it.vk])}</span></button>`;
+    return `<button class="circ${ph ? ' ph' : ''}" style="--i:${ci}${ph ? `;--img:url('${esc(ph.u)}')` : ''}" data-det="${id}" aria-pressed="${state.det === id}" aria-label="${esc(nb(L.cAria(cn(H), hm(it.explore) + (ticket(it).k === 'mix' ? ', ' + XL().tkRisk : ''), delta === null ? eur(it.price) : delta < 0 ? L.cSaved(eur(-delta)) : L.cExtra(eur(delta)))))}"><span class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="5"/><circle class="rg" cx="50" cy="50" r="44" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" style="--p:${p.toFixed(1)}"/></svg><span class="rc">${ico}<b>${hm(it.explore)}</b><small>${L.cTown}</small></span>${ticket(it).k === 'mix' ? '<span class="crisk" aria-hidden="true">!</span>' : ''}</span><span class="cn">${esc(cn(H))}</span><span class="cw" title="${esc(dl ? L.cDay : L.cDusk)}">${esc(L.cWin(t(H.tz, it.s0), t(H.tz, it.s1)))}</span>${money}<span class="cv">${esc(L.verdict[it.vk])}</span></button>`;
   };
   $('#res').innerHTML = tripTabs() + `
    <div class="head${anim ? ' anim' : ''}"><button class="shr" data-share>${esc(L.share)}</button><h2>${nP ? `${esc(RX.n[nP])} ${esc(RX.to(cn(D)))} <span class="q">${esc(RX.q)}</span>` : esc(title)}</h2><p>${esc(L.headP(good.length, nb(hm(min)), hubList.length))}</p></div>
@@ -453,13 +453,7 @@ function card(it) {
   const cityMs = it.city * 60000, trMs = it.tr * 60000, exMs = it.exit * 60000, air1 = it.city ? exMs : (l2.dep - l1.arr);
   let citySegs = '';
   if (it.city) {
-    const cuts = [it.s0]; it.days.forEach(([x, y]) => cuts.push(x, y)); cuts.push(it.s1);
-    const pts = [...new Set(cuts)].sort((a, b) => a - b);
-    for (let i = 0; i < pts.length - 1; i++) {
-      const a = pts[i], b = pts[i + 1]; if (b - a < 60000) continue;
-      const lit = it.days.some(([x, y]) => a >= x - 1000 && b <= y + 1000);
-      citySegs += seg(lit ? 's-c' : 's-n', b - a, (b - a) / tot > .1 ? (lit ? L.segDay : L.segNight) : '', TP(lit ? ST.dayT : ST.nightT, `${rng(a, b)}\t${hm((b - a) / 60000)}`));
-    }
+    citySegs = seg('s-c', it.s1 - it.s0, (it.s1 - it.s0) / tot > .1 ? L.segCity : '', TP(ST.cityT, `${rng(it.s0, it.s1)}\t${hm(it.city)}`));
   }
   const mid = it.city ? Math.min(78, Math.max(22, ((it.s0 + it.s1) / 2 - l1.dep) / tot * 100)) : 50;
   const fl = l => (l.arr - l.dep) / tot > .13 ? `✈ ${hm(l.dur)}` : (l.arr - l.dep) / tot > .05 ? '✈' : '';
@@ -480,11 +474,11 @@ function card(it) {
     stp ? `<span class="badge star">★ ${esc(stp)}</span>` : '',
     tkBadge(it),
     it.overnight ? `<span class="badge warn">${L.bHotel}</span>` : '',
-    it.explore && it.dark ? `<span class="badge warn">${L.bDark}</span>` : ''].join('');
+    it.explore ? `<span class="badge tip" tabindex="0" data-tip="${tipDay}">${it.day >= Math.min(it.city, it.explore) * .7 ? L.bDayT : L.bEve}</span>` : ''].join('');
   const open = state.open === id;
   return `<article class="card${state.sel === id ? ' sel' : ''}">
    <div class="c1"><div><h3 class="city">${esc(cn(H))}<span class="pill${it.explore < 180 ? ' low' : ''}" tabindex="0" data-tip="${TP(L.tVerdictH, L.tVerdict.map(x => '• ' + x))}">${esc(L.verdict[it.vk])}</span></h3><div class="tag">${esc(lang === 'en' ? H.tagEN : H.tag)}</div>
-     <div class="big"><span class="tip" tabindex="0" data-tip="${tipExp}">${L.toExplore(hm(it.explore))}</span>${it.explore ? `, <span class="tip" tabindex="0" data-tip="${tipDay}">${L.ofDay(hm(Math.min(it.day, it.explore)))}</span>` : ''}</div><div class="why">${why(it, H, delta)}</div></div>
+     <div class="big"><span class="tip" tabindex="0" data-tip="${tipExp}">${L.toExplore(hm(it.explore))}</span></div><div class="why">${why(it, H, delta)}</div></div>
     <div class="price">${it.real && !r.test ? `<span>${L.bookNote}</span>` : ''}<strong class="tip" tabindex="0" data-tip="${TP(L.tPriceH, L.tPrice(!!r.live, r.live ? t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at) : '', prov()))}">${eur(it.price)}</strong>${delta !== null ? `<span class="tip${delta < 0 ? ' cheap' : ''}" tabindex="0" data-tip="${TP(L.tDeltaH, `${L.kDirect}\t${eur(dmin)}`, `${L.tThis}\t${eur(it.price)}`, `= ${delta < 0 ? L.tLess : L.tMoreP}\t${eur(Math.abs(delta))}`)}">${delta < 0 ? L.lessDirect(eur(-delta)) : L.moreDirect(eur(delta))}</span>` : ''}<span class="tip" tabindex="0" data-tip="${tipDur}">${L.journey(hm(it.dur))}${it.extra > 0 ? L.moreFast(hm(it.extra)) : ''}</span></div></div>
    <div class="tl"><div class="lab"><span style="left:${mid}%" ${tipLab ? `class="tip" tabindex="0" data-tip="${tipLab}"` : ''}>${it.city ? esc(L.tlCity(`${t(H.tz, it.s0)} → ${t(H.tz, it.s1)}`, cn(H))) + plus(H.tz, it.s1, Escale.localDate(H.tz, it.s0)) : L.atAirport(hm(it.lay))}</span></div><div class="track" role="img" aria-label="${esc(nb(L.tlAria(hm(l1.dur), it.city ? L.inTown(hm(it.city)) : L.atAirport(hm(it.lay)), hm(l2.dur))))}">${track}</div>
     <div class="ticks"><div><b>${t(O.tz, l1.dep)}</b> ${esc(l1.a)}</div><div class="r"><b>${t(D.tz, l2.arr)}</b>${plus(D.tz, l2.arr, r.ds)} ${esc(l2.b)}</div></div></div>
@@ -494,7 +488,7 @@ function card(it) {
    </div>
    <div class="badges">${badges}</div>
    <div class="acts"><button class="pick" data-pick="${id}">${state.sel === id ? L.picked : L.pick}</button>${state.sel === id && it.city >= 60 ? `<button data-walk>${L.walkPlan}</button>` : ''}<button data-calc="${id}" aria-expanded="${open}">${open ? L.hideCalc : L.showCalc}</button>${it.book ? `<a href="${esc(it.book)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(L.bookAria)}">${L.book}</a>` : ''}</div>
-   ${open ? `<div class="calc"><div><span>${C[0]}</span><b>${hm(it.lay)}</b></div><div><span>${C[1]}</span><span>− ${hm(it.exit)}</span></div><div><span>${C[2]}</span><span>− ${hm(it.tr * 2)}</span></div><div><span>${C[3]}</span><span>− ${hm(it.buf)}</span></div><div class="tot"><span>${C[4]}</span><span>${hm(it.city)}</span></div><div><span>${C[5]}</span><b>${hm(it.explore)}</b></div><div><span>${C[6]}</span><span>${hm(Math.min(it.day, it.city))}</span></div><p>${esc(nb(L.calcNote(cn(H), hm(it.tr))))}</p></div>` : ''}
+   ${open ? `<div class="calc"><div><span>${C[0]}</span><b>${hm(it.lay)}</b></div><div><span>${C[1]}</span><span>− ${hm(it.exit)}</span></div><div><span>${C[2]}</span><span>− ${hm(it.tr * 2)}</span></div><div><span>${C[3]}</span><span>− ${hm(it.buf)}</span></div><div class="tot"><span>${C[4]}</span><span>${hm(it.city)}</span></div><div><span>${C[5]}</span><b>${hm(it.explore)}</b></div><p>${esc(nb(L.calcNote(cn(H), hm(it.tr))))}</p></div>` : ''}
   </article>`;
 }
 
