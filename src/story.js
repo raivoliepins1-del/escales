@@ -128,8 +128,8 @@ const HV = {
   const at = (p, f) => { const L = len(p), a = p.getPointAtLength(L * f), b = p.getPointAtLength(Math.min(L, L * f + 1)), c = p.getPointAtLength(Math.max(0, L * f - 1)); const r = f >= 1 ? Math.atan2(a.y - c.y, a.x - c.x) : Math.atan2(b.y - a.y, b.x - a.x); return { x: a.x, y: a.y, r: r * 180 / Math.PI }; };
   const put = (el, g, sc) => el.setAttribute('transform', `translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${g.r.toFixed(1)}) scale(${sc})`);
   const trail = (p, f) => { const L = len(p); p.style.strokeDasharray = `${L} ${L}`; p.style.strokeDashoffset = (L * (1 - f)).toFixed(1); };
-  const T = { in: [0, 600], g1: [600, 2600], gw: [2600, 3900], g2: [3900, 5000], l1: [5400, 6600], win: [6300, 7200], cnt: [7600, 11400], l2: [11600, 12600], fin: [12800, 13500], out: [16300, 17000] }, END = 17000;
-  const CAP = [0, 5400, 7600, 12800], CHIP = [8000, 8800, 9600, 10400], TIMES = ['09:30', '11:00', '13:00', '15:00'];
+  const T = { in: [0, 500], g1: [500, 1900], gw: [1900, 3000], g2: [3000, 3900], l1: [4200, 5300], win: [5100, 5900], cnt: [6200, 9600], l2: [9800, 10700], fin: [10900, 11600], out: [13800, 14500] }, END = 14500;
+  const CAP = [0, 4200, 6200, 10900], CHIP = [6600, 7300, 8000, 8700], TIMES = ['09:30', '11:00', '13:00', '15:00'];
   const fr = (k, e) => cl((e - T[k][0]) / (T[k][1] - T[k][0]));
   const HUBS = ['AMS', 'IST', 'HEL', 'LIS', 'ZRH', 'CPH'];
   let hi = 0, H = null, step = -1, lastE = 0;
@@ -169,7 +169,7 @@ const HV = {
     op(E.pWi, e >= T.l1[0] + 300 ? 1 : 0);
     const R = 140 * back(fr('win', e));
     [E.clip, E.ringbg, E.ring].forEach(c => c.setAttribute('r', Math.max(0, R).toFixed(1)));
-    op(E.city, cl((e - 6900) / 400) * (1 - cl((e - T.fin[0]) / 300)));
+    op(E.city, cl((e - T.win[0] - 500) / 400) * (1 - cl((e - T.fin[0]) / 300)));
     /* beat 3: planned for you */
     const showCnt = e >= T.cnt[0];
     op(E.cnt, showCnt ? cl((e - T.cnt[0]) / 300) : 0);
@@ -182,14 +182,19 @@ const HV = {
     const pulse = [T.g2[1], T.l2[1]].map(t => (e - t) / 700).find(k => k >= 0 && k < 1);
     if (pulse !== undefined) { E.burst.setAttribute('r', (12 + 34 * pulse).toFixed(1)); op(E.burst, 1 - pulse); } else op(E.burst, 0);
     let st = 0; CAP.forEach((t, i) => { if (e >= t) st = i; });
-    if (st !== step) { step = st; const c = $('#hcap'), h = box._caps[st]; if (c && h) c.innerHTML = `<span class="ht"><b>${st + 1}/4</b>${esc(h[0])}</span><span class="hd">${esc(h[1])}</span>`; }
+    if (st !== step) { step = st; const c = $('#hcap .hcx'), h = box._caps[st]; if (c && h) c.innerHTML = `<span class="ht"><b>${st + 1}/4</b>${esc(h[0])}</span><span class="hd">${esc(h[1])}</span>`; }
   }
-  box._redraw = () => { dress(); frame(lastE); };
+  box._redraw = () => { dress(); frame(lastE); if (box._pLab) box._pLab(); };
   let t0 = 0, raf = 0, loopN = -1;
   const loop = now => { if (!t0) t0 = now; const el = now - t0, n = Math.floor(el / END); if (n !== loopN) { loopN = n; hi = n; dress(); } frame(el % END); raf = requestAnimationFrame(loop); };
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const start = () => { if (raf) return; if (reduced()) { dress(); frame(14200); return; } t0 = 0; loopN = -1; raf = requestAnimationFrame(loop); };
+  const start = () => { if (raf) return; if (reduced()) { dress(); frame(12400); return; } t0 = 0; loopN = -1; raf = requestAnimationFrame(loop); };
   const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  let paused = false, pausedAt = 0, vis = false;
+  const pb = $('#hvPause');
+  const pLab = () => { if (!pb) return; const en = lang === 'en'; pb.setAttribute('aria-label', paused ? (en ? 'Play the animation' : 'Lancer l’animation') : (en ? 'Pause the animation' : 'Mettre l’animation en pause')); pb.classList.toggle('on', paused); };
+  if (pb) pb.addEventListener('click', () => { paused = !paused; if (paused) { pausedAt = lastE; stop(); } else if (vis) { t0 = performance.now() - pausedAt - loopN * END; raf = requestAnimationFrame(loop); } pLab(); });
+  box._pLab = pLab;
   const phone = () => innerWidth <= 760;
   const home = box.parentNode, next = box.nextSibling;
   const vb = () => {
@@ -200,7 +205,8 @@ const HV = {
   };
   vb(); addEventListener('resize', vb);
   dress(); frame(0);
-  try { new IntersectionObserver(es => es.forEach(x => x.isIntersecting ? start() : stop()), { threshold: .15 }).observe(box); } catch (e) { start(); }
+  try { new IntersectionObserver(es => es.forEach(x => { vis = x.isIntersecting; if (vis && !paused) start(); else stop(); }), { threshold: .15 }).observe(box); } catch (e) { start(); }
+  pLab();
 })();
 
 (() => {

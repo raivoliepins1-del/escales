@@ -71,7 +71,7 @@ main#res{padding-top:36px;padding-bottom:64px}
    <li data-t="v2">💶 Souvent moins cher que le direct</li>
    <li data-t="v3">⏱️ Toujours à l’heure pour ton vol</li>
   </ul>
-  <p class="hcap" id="hcap" aria-hidden="true"></p>
+  <div class="hcap" id="hcap"><span class="hcx" aria-hidden="true"></span><button type="button" class="hv-pause" id="hvPause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pz" d="M8 5v14M16 5v14"/><path class="pl" d="M8 5l11 7-11 7z"/></svg></button></div>
   <div class="chips" id="chips"></div>
   <div class="demo" data-t="demo">Prototype · horaires et prix simulés</div>
   <datalist id="aps"></datalist>
@@ -995,5 +995,10 @@ footer .hwd>summary,footer details>summary{cursor:pointer;font-weight:600;font-s
 footer .hwd .how{margin-top:6px}
 @media(max-width:760px){#story .sty-sc{padding:4px 14px 16px;font-size:15px}#story .sc-row{grid-template-columns:minmax(0,1fr) 64px 84px;gap:8px}#story .sc-row em{font-size:15.5px}
 #how .steps{grid-template-columns:1fr 1fr;gap:10px}#how .steps li{padding:16px 14px;min-height:0}#how .steps li span{font-size:13.5px}#how .steps li b{font-size:15px}}
+.hcap .hcx{display:contents}
+.hv-pause{flex:none;align-self:center;width:28px;height:28px;margin-left:4px;padding:0;border-radius:50%;border:1px solid var(--line);background:light-dark(rgba(255,255,255,.7),rgba(20,20,20,.6));color:var(--ink);display:grid;place-items:center;cursor:pointer;pointer-events:auto;opacity:.55;transition:opacity .2s}
+.hv-pause:hover,.hv-pause:focus-visible{opacity:1}
+.hv-pause svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.hv-pause .pl{display:none;fill:currentColor;stroke-width:1.5}.hv-pause.on .pl{display:block}.hv-pause.on .pz{display:none}
 </style>
 
