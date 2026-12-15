@@ -42,7 +42,6 @@ function routeMap(r, list, dmin, anim) {
   const sel = r.items[state.rsel];
   return `<section class="rmap${anim ? ' anim' : ''}${vert ? ' vert' : ''}" aria-label="${esc(x.mapAria)}">
    <div class="rchips" role="group" aria-label="${esc(x.mapAria)}">${P.map((it, i) => { const H = A(it.hub), ph = PHOTOS[H.cityEN]; return `<button class="rchip${ids[i] === state.rsel ? ' sel' : ''}" data-rsel="${ids[i]}" style="--c:${RCOL[i]};--i:${i}" aria-pressed="${ids[i] === state.rsel}"><span class="rcd"${ph ? ` style="background-image:url('${esc(ph.u)}')"` : ''}>${ph ? '' : esc(H.c)}</span><span><b>${esc(cn(H))}</b><small>${it.city > 0 ? hm(it.explore) + ' ' + L.cTown : x.noTown}</small></span></button>`; }).join('')}</div>
-   <div id="fmapPh"></div>
    <div class="rbar" aria-live="polite">${rBar(r, sel, dmin)}</div>
   </section>`;
 }

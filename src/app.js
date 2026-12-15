@@ -211,6 +211,7 @@ function applyStatic() {
   syncSrc();
   const sorted = Escale.list().slice().sort((a, b) => cn(a).localeCompare(cn(b), LOC()));
   try { syncDates(); } catch (e) { }
+  try { storyText(); } catch (e) { }
   const v = $('#via').value;
   $('#via').innerHTML = `<option value="">${esc(L.viaAny)}</option>` + sorted.filter(a => a.car).map(a => `<option value="${a.c}">${esc(cn(a))}</option>`).join('');
   $('#via').value = v;
@@ -418,7 +419,6 @@ function render() {
    </details>`;
   document.body.classList.toggle('mopen', !!det); const wasEnter = mEnter; mEnter = false;
   if (det) { try { wxFill($('#wxBox'), det); mapMount($('#mapPh'), det, plans[wkey(cur, det)]); if (wasEnter) setTimeout(() => { if (MAP && MAP.m) MAP.m.invalidateSize(); }, 420); } catch (e) { } }
-  try { const fp = $('#fmapPh'); if (fp && r.items[state.rsel]) flightMount(fp, r, r.items[state.rsel]); } catch (e) { }
   try { photosFor([...new Set(shown.map(i => (A(i.hub) || {}).cityEN))]).then(ch => { if (ch && view !== 'walk' && last === r) show(); }); } catch (e) { }
 }
 function credits(items) {
@@ -777,6 +777,7 @@ try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { const a = $(
 /*@pick*/
 /*@extras*/
 /*@routemap*/
+/*@story*/
 $('#via').value = S.via || '';
 const QP = (() => { try { const q = new URLSearchParams(location.search), o = (q.get('o') || '').toUpperCase(), d = (q.get('d') || '').toUpperCase(); if (!A(o) || !A(d) || o === d) return null; $('#from').value = label(A(o)); $('#to').value = label(A(d)); const dt = q.get('dt'); if (dt && /^\d{4}-\d{2}-\d{2}$/.test(dt) && dt >= today()) $('#date').value = dt; const rt = q.get('rt'); if (rt && /^\d{4}-\d{2}-\d{2}$/.test(rt) && rt >= $('#date').value) $('#ret').value = rt; try { syncDates(); } catch (e) { } return true; } catch (e) { return null; } })();
 (async () => {
