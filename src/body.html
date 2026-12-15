@@ -42,26 +42,16 @@ main#res{padding-top:36px;padding-bottom:64px}
  </div>
  <div class="wrap hcenter">
   <h1 class="hero" data-t="heroH">Va jusqu’à ta destination, mais explore plus.</h1>
-  <p class="pitch" data-t="heroS">Ton escale n’est plus une attente, c’est une ville.</p>
+  <p class="pitch" data-t="heroS">LayGo trouve des vols avec une longue escale dans une belle ville : même destination, souvent moins cher, et des heures pour la visiter.</p>
   <div class="stage">
-   <div class="journey" aria-hidden="true">
-   <svg id="jAnim" viewBox="0 0 1200 150" preserveAspectRatio="none">
-    <path d="M40,100 L600,100 C560,30 720,6 704,62 C694,95 640,112 600,100 L1160,100" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="2 8" stroke-linecap="round"/>
-    <path class="jprog" pathLength="1000" d="M40,100 L600,100 C560,30 720,6 704,62 C694,95 640,112 600,100 L1160,100" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1000" stroke-dashoffset="1000"><animate attributeName="stroke-dashoffset" values="1000;0;0" keyTimes="0;0.85;1" dur="9s" repeatCount="indefinite"/></path>
-    <circle cx="40" cy="100" r="6" fill="currentColor"/><circle cx="1160" cy="100" r="6" fill="currentColor"/>
-    <circle cx="600" cy="100" r="10" fill="#d3c9b1"><animate attributeName="r" values="10;14;10" dur="1.8s" repeatCount="indefinite"/></circle>
-    <g><path d="M-9,-6 L11,0 L-9,6 L-5,0 Z" fill="currentColor"/><animateMotion path="M40,100 L600,100 C560,30 720,6 704,62 C694,95 640,112 600,100 L1160,100" dur="9s" keyPoints="0;1;1" keyTimes="0;0.85;1" calcMode="linear" rotate="auto" repeatCount="indefinite"/></g>
-   </svg>
-   </div>
    <form id="f" class="glass" autocomplete="off">
     <div class="frow">
-     <label><span data-t="from">Départ</span><input id="from" list="aps" required placeholder="Paris (CDG)"></label>
-     <button type="button" class="swap" id="swap" data-ta="swap" aria-label="Inverser départ et arrivée">⇄</button>
-     <label><span data-t="to">Arrivée</span><input id="to" list="aps" required placeholder="Tokyo (HND)"></label>
+     <div class="ff" id="fromW"><label><span data-t="from">Départ</span><input id="from" list="aps" required placeholder="Paris (CDG)"></label><button type="button" class="swap" id="swap" data-ta="swap" aria-label="Inverser départ et arrivée"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></button></div>
+     <button class="go" id="go"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16l20-6-20-6 3 6zM5 10h9"/></svg><span data-t="go">Trouver mon escale</span></button>
+     <div class="ff" id="toW"><label><span data-t="to">Arrivée</span><input id="to" list="aps" required placeholder="Tokyo (HND)"></label></div>
+     <button type="button" class="morebtn" id="moreF" aria-expanded="false" aria-controls="filters"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span data-t="moreF">Plus de filtres</span></button>
      <label class="wide" id="dL"><span data-t="outDate">Aller</span><input id="date" type="date" required></label>
-     <button class="go" id="go" data-t="go">Trouver mes escales</button>
     </div>
-    <button type="button" class="morebtn" id="moreF" aria-expanded="false" aria-controls="filters"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span data-t="moreF">Plus de filtres</span></button>
     <div class="filters" id="filters" hidden>
      <div class="frow2"><label class="wide" id="rL"><span data-t="retDate">Retour (facultatif)</span><input id="ret" type="date"></label><label class="wide"><span data-t="pass">Passeport</span><select id="pass"><option value="eu" data-t="passEU">UE / Schengen</option><option value="other" data-t="passOther">Autre passeport</option></select></label></div>
      <div class="opts">
@@ -75,9 +65,59 @@ main#res{padding-top:36px;padding-bottom:64px}
     </div>
    </form>
   </div>
+  <ul class="vals" aria-label="LayGo">
+   <li data-t="v1">🏙️ Une ville en plus sur ta route</li>
+   <li data-t="v2">💶 Souvent moins cher que le direct</li>
+   <li data-t="v3">⏱️ Toujours à l’heure pour ton vol</li>
+  </ul>
+  <p class="hcap" id="hcap" aria-hidden="true"></p>
   <div class="chips" id="chips"></div>
   <div class="demo" data-t="demo">Prototype · horaires et prix simulés</div>
   <datalist id="aps"></datalist>
+ </div>
+ <div class="hmap" id="hmap" aria-hidden="true">
+  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="h-svg" focusable="false">
+   <defs>
+    <pattern id="hDots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="2.4" class="s-dot"/></pattern>
+    <clipPath id="hInClip"><circle data-s="inC" cx="520" cy="160" r="0"/></clipPath>
+    <mask id="hMg1" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900"><path data-s="mk1" d="M230 610 Q290 830 520 845" fill="none" stroke="#fff" stroke-width="18"/></mask>
+    <mask id="hMg2" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900"><path data-s="mk2" d="M520 845 Q1060 905 1380 640" fill="none" stroke="#fff" stroke-width="18"/></mask>
+   </defs>
+   <g class="s-land" fill="url(#hDots)"><path transform="translate(-30 250) scale(1.4)" d="M40 250C60 150 200 110 300 140C380 165 420 230 400 300C385 360 330 420 240 440C150 460 60 400 45 330Z"/><path transform="translate(640 -40) scale(1.35)" d="M360 120C420 60 560 50 640 90C700 120 690 200 630 230C570 260 470 250 420 220C370 190 330 160 360 120Z"/><path transform="translate(250 320) scale(1.18)" d="M430 360C470 330 580 340 620 380C650 420 610 480 540 485C470 490 420 440 430 360Z"/><path transform="translate(480 300) scale(1.2)" d="M640 260C680 200 800 170 900 200C970 222 985 300 950 360C910 430 800 450 720 420C650 395 610 320 640 260Z"/></g>
+   <path d="M230 610 Q290 830 520 845" class="s-tr s-trg" mask="url(#hMg1)"/>
+   <path d="M520 845 Q1060 905 1380 640" class="s-tr s-trg" mask="url(#hMg2)"/>
+   <path data-s="r1" d="M230 610 Q600 170 1420 215" class="s-tr s-tri"/>
+   <path data-s="r2" d="M1420 215 Q1560 430 1380 640" class="s-tr s-tri"/>
+   <g class="s-pin s-pg" transform="translate(520 845)"><circle r="9"/></g>
+   <text x="546" y="853" text-anchor="start" class="s-lab s-mute" data-sl="hub"></text>
+   <g class="s-pin" transform="translate(230 610)"><circle r="11"/></g>
+   <text x="230" y="660" text-anchor="middle" class="s-lab" data-sl="dep"></text>
+   <g class="s-pin s-pc" transform="translate(1420 215)"><circle r="13"/></g>
+   <text x="1420" y="173" text-anchor="middle" class="s-lab" data-sl="city"></text>
+   <g class="s-pin" transform="translate(1380 640)"><circle r="11"/></g>
+   <circle data-s="burst" cx="1380" cy="640" r="10" class="s-burst"/>
+   <text x="1380" y="690" text-anchor="middle" class="s-lab" data-sl="dest"></text>
+   <g data-s="inset"><g transform="translate(900 55)">
+    <circle data-s="inBg" cx="520" cy="160" r="0" class="s-inbg"/>
+    <g clip-path="url(#hInClip)">
+     <g class="s-street"><path d="M380 70h280M380 130h280M380 190h280M380 250h280M430 20v300M500 20v300M570 20v300M630 20v300"/></g>
+     <path d="M380 270C440 250 470 280 520 262S610 230 660 246" class="s-river"/>
+     <path data-s="walk" d="M470 230C430 190 430 140 450 120C480 95 540 90 575 105C620 125 615 190 585 215C555 240 500 245 470 230" class="s-walk"/>
+     <g class="s-stop" data-st="0" transform="translate(450 120)"><circle r="17"/><path d="M-7 -4h11v6a5 5 0 0 1 -5 5h-1a5 5 0 0 1 -5 -5zM4 -2h3a2 2 0 0 1 0 5h-3" class="s-ico"/></g>
+     <g class="s-stop" data-st="1" transform="translate(575 105)"><circle r="17"/><path d="M-8 7h16M-6 4v-7M0 4v-7M6 4v-7M-9 -4l9 -6 9 6z" class="s-ico"/></g>
+     <g class="s-stop" data-st="2" transform="translate(585 215)"><circle r="17"/><path d="M0 9v-6M-7 3a7 8 0 1 1 14 0z" class="s-ico"/></g>
+     <g class="s-sta" transform="translate(470 230)"><rect x="-13" y="-10" width="26" height="20" rx="5"/><path d="M-6 10l-4 5M6 10l4 5" class="s-ico"/></g>
+     <text x="450" y="160" text-anchor="middle" class="s-sm" data-sl="cafe"></text>
+     <text x="575" y="80" text-anchor="middle" class="s-sm" data-sl="museum"></text>
+     <text x="585" y="252" text-anchor="middle" class="s-sm" data-sl="park"></text>
+     <text x="470" y="266" text-anchor="middle" class="s-sm" data-sl="station"></text>
+     <circle data-s="walker" r="8" class="s-walker"/>
+    </g>
+    <circle data-s="inRing" cx="520" cy="160" r="0" class="s-inring"/>
+   </g></g>
+   <g data-s="pg" class="s-planeg"><path d="M-26 0c0-4 6-6 12-6h30c6 0 12 3 12 6s-6 6-12 6h-30c-6 0-12-2-12-6zM-2 -6l-10-14h8l16 14zM-2 6l-10 14h8l16-14zM-24 -5l-6-9h5l9 9z"/></g>
+   <g data-s="pi" class="s-planei"><path d="M-26 0c0-4 6-6 12-6h30c6 0 12 3 12 6s-6 6-12 6h-30c-6 0-12-2-12-6zM-2 -6l-10-14h8l16 14zM-2 6l-10 14h8l16-14zM-24 -5l-6-9h5l9 9z"/></g>
+  </svg>
  </div>
  <button type="button" class="down" id="down" data-ta="downAria" aria-label="Découvrir comment LayGo fonctionne"><span data-t="downT">Découvrir</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 </header>
@@ -140,9 +180,9 @@ main{padding:30px 0 60px}
    <title id="styT">LayGo</title>
    <defs>
     <pattern id="sDots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="2.3" class="s-dot"/></pattern>
-    <clipPath id="sInClip"><circle id="sInC" cx="520" cy="160" r="0"/></clipPath>
-    <mask id="sMg1" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="520"><path id="sMk1" d="M140 320 Q 330 420 530 410" fill="none" stroke="#fff" stroke-width="14"/></mask>
-    <mask id="sMg2" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="520"><path id="sMk2" d="M530 410 Q 720 400 850 300" fill="none" stroke="#fff" stroke-width="14"/></mask>
+    <clipPath id="sInClip"><circle id="sInC" data-s="inC" cx="520" cy="160" r="0"/></clipPath>
+    <mask id="sMg1" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="520"><path id="sMk1" data-s="mk1" d="M140 320 Q 330 420 530 410" fill="none" stroke="#fff" stroke-width="14"/></mask>
+    <mask id="sMg2" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="520"><path id="sMk2" data-s="mk2" d="M530 410 Q 720 400 850 300" fill="none" stroke="#fff" stroke-width="14"/></mask>
    </defs>
    <g class="s-land" fill="url(#sDots)">
     <path d="M40 250C60 150 200 110 300 140C380 165 420 230 400 300C385 360 330 420 240 440C150 460 60 400 45 330Z"/>
@@ -152,26 +192,26 @@ main{padding:30px 0 60px}
    </g>
    <path d="M140 320 Q 330 420 530 410" class="s-tr s-trg" mask="url(#sMg1)"/>
    <path d="M530 410 Q 720 400 850 300" class="s-tr s-trg" mask="url(#sMg2)"/>
-   <path id="sR1" d="M140 320 Q 300 150 520 160" class="s-tr s-tri"/>
-   <path id="sR2" d="M520 160 Q 740 160 850 300" class="s-tr s-tri"/>
+   <path id="sR1" data-s="r1" d="M140 320 Q 300 150 520 160" class="s-tr s-tri"/>
+   <path id="sR2" data-s="r2" d="M520 160 Q 740 160 850 300" class="s-tr s-tri"/>
    <g class="s-pin s-pg" transform="translate(530 410)"><circle r="8"/></g>
    <text x="530" y="450" text-anchor="middle" class="s-lab s-mute" data-sl="hub"></text>
-   <text id="sGate" x="530" y="388" text-anchor="middle" class="s-lab s-gate"></text>
+   <text id="sGate" data-s="gate" x="530" y="388" text-anchor="middle" class="s-lab s-gate"></text>
    <g class="s-pin" transform="translate(140 320)"><circle r="9"/></g>
    <text x="140" y="360" text-anchor="middle" class="s-lab" data-sl="dep"></text>
    <g class="s-pin s-pc" transform="translate(520 160)"><circle r="11"/></g>
    <text x="520" y="122" text-anchor="middle" class="s-lab" data-sl="city"></text>
    <g class="s-pin" transform="translate(850 300)"><circle r="9"/></g>
-   <circle id="sBurst" cx="850" cy="300" r="10" class="s-burst"/>
+   <circle id="sBurst" data-s="burst" cx="850" cy="300" r="10" class="s-burst"/>
    <text x="850" y="340" text-anchor="middle" class="s-lab" data-sl="dest"></text>
-   <text id="sTagWo" x="330" y="448" text-anchor="middle" class="s-tag s-mute"></text>
-   <text id="sTagWi" x="292" y="196" text-anchor="middle" class="s-tag"></text>
-   <g id="sInset">
-    <circle id="sInBg" cx="520" cy="160" r="0" class="s-inbg"/>
+   <text id="sTagWo" data-s="tagWo" x="330" y="448" text-anchor="middle" class="s-tag s-mute"></text>
+   <text id="sTagWi" data-s="tagWi" x="292" y="196" text-anchor="middle" class="s-tag"></text>
+   <g id="sInset" data-s="inset">
+    <circle id="sInBg" data-s="inBg" cx="520" cy="160" r="0" class="s-inbg"/>
     <g clip-path="url(#sInClip)">
      <g class="s-street"><path d="M380 70h280M380 130h280M380 190h280M380 250h280M430 20v300M500 20v300M570 20v300M630 20v300"/></g>
      <path d="M380 270C440 250 470 280 520 262S610 230 660 246" class="s-river"/>
-     <path id="sWalk" d="M470 230C430 190 430 140 450 120C480 95 540 90 575 105C620 125 615 190 585 215C555 240 500 245 470 230" class="s-walk"/>
+     <path id="sWalk" data-s="walk" d="M470 230C430 190 430 140 450 120C480 95 540 90 575 105C620 125 615 190 585 215C555 240 500 245 470 230" class="s-walk"/>
      <g class="s-stop" data-st="0" transform="translate(450 120)"><circle r="17"/><path d="M-7 -4h11v6a5 5 0 0 1 -5 5h-1a5 5 0 0 1 -5 -5zM4 -2h3a2 2 0 0 1 0 5h-3" class="s-ico"/></g>
      <g class="s-stop" data-st="1" transform="translate(575 105)"><circle r="17"/><path d="M-8 7h16M-6 4v-7M0 4v-7M6 4v-7M-9 -4l9 -6 9 6z" class="s-ico"/></g>
      <g class="s-stop" data-st="2" transform="translate(585 215)"><circle r="17"/><path d="M0 9v-6M-7 3a7 8 0 1 1 14 0z" class="s-ico"/></g>
@@ -180,12 +220,12 @@ main{padding:30px 0 60px}
      <text x="575" y="80" text-anchor="middle" class="s-sm" data-sl="museum"></text>
      <text x="585" y="252" text-anchor="middle" class="s-sm" data-sl="park"></text>
      <text x="470" y="266" text-anchor="middle" class="s-sm" data-sl="station"></text>
-     <circle id="sWalker" r="8" class="s-walker"/>
+     <circle id="sWalker" data-s="walker" r="8" class="s-walker"/>
     </g>
-    <circle id="sInRing" cx="520" cy="160" r="0" class="s-inring"/>
+    <circle id="sInRing" data-s="inRing" cx="520" cy="160" r="0" class="s-inring"/>
    </g>
-   <g id="sPg" class="s-planeg"><path d="M-26 0c0-4 6-6 12-6h30c6 0 12 3 12 6s-6 6-12 6h-30c-6 0-12-2-12-6zM-2 -6l-10-14h8l16 14zM-2 6l-10 14h8l16-14zM-24 -5l-6-9h5l9 9z"/></g>
-   <g id="sPi" class="s-planei"><path d="M-26 0c0-4 6-6 12-6h30c6 0 12 3 12 6s-6 6-12 6h-30c-6 0-12-2-12-6zM-2 -6l-10-14h8l16 14zM-2 6l-10 14h8l16-14zM-24 -5l-6-9h5l9 9z"/></g>
+   <g id="sPg" data-s="pg" class="s-planeg"><path d="M-26 0c0-4 6-6 12-6h30c6 0 12 3 12 6s-6 6-12 6h-30c-6 0-12-2-12-6zM-2 -6l-10-14h8l16 14zM-2 6l-10 14h8l16-14zM-24 -5l-6-9h5l9 9z"/></g>
+   <g id="sPi" data-s="pi" class="s-planei"><path d="M-26 0c0-4 6-6 12-6h30c6 0 12 3 12 6s-6 6-12 6h-30c-6 0-12-2-12-6zM-2 -6l-10-14h8l16 14zM-2 6l-10 14h8l16-14zM-24 -5l-6-9h5l9 9z"/></g>
   </svg>
   <div class="sty-sc">
    <div class="sc-row sc-h"><span></span><b data-sl="wo"></b><b data-sl="wi" class="sc-wi"></b></div>
@@ -263,7 +303,7 @@ main{padding:30px 0 60px}
 
 
 <style>
-.back{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;min-height:44px;padding:0 16px;font-weight:700;cursor:pointer;margin-bottom:18px}
+.back{position:sticky;top:76px;z-index:30;border:1.5px solid var(--line);background:var(--bg);border-radius:999px;min-height:44px;padding:0 18px;font-weight:700;cursor:pointer;margin-bottom:18px;box-shadow:0 6px 20px light-dark(rgba(0,0,0,.08),rgba(0,0,0,.4))}
 .wk h2{font-size:clamp(28px,4vw,44px)}
 .wk .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0}
 @media(max-width:700px){.wk .sum{grid-template-columns:minmax(0,1fr)}}
@@ -461,8 +501,17 @@ body.p-rights .hiw{display:none}
 .glass{position:relative;z-index:1;margin:0;display:flex;flex-direction:column;align-items:stretch;gap:12px;text-align:left;background:light-dark(rgba(255,255,255,.5),rgba(24,24,24,.45));-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border:1px solid light-dark(rgba(255,255,255,.85),rgba(255,255,255,.14));box-shadow:0 24px 70px rgba(0,0,0,.08),inset 0 1px 0 light-dark(rgba(255,255,255,.95),rgba(255,255,255,.1)),inset 0 -1px 0 rgba(0,0,0,.04);border-radius:32px;padding:18px}
 .glass input,.glass select{background:light-dark(rgba(255,255,255,.72),rgba(0,0,0,.35));border-color:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.12))}
 .glass .swap{background:light-dark(rgba(255,255,255,.72),rgba(0,0,0,.35))}
-.frow{display:grid;grid-template-columns:minmax(0,1.3fr) 44px minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:end}
-.glass .frow #dL{grid-column:auto}.glass .go{grid-column:auto}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-areas:"from go to" "more date .";gap:12px 14px;align-items:end}
+#fromW{grid-area:from}#toW{grid-area:to}.glass .frow #dL{grid-area:date}.glass .go{grid-area:go}.glass .frow .morebtn{grid-area:more;align-self:center;justify-self:start}
+.ff{position:relative;min-width:0}.ff label{gap:6px}
+.glass .frow input{height:62px;font-size:19px;padding:0 18px;border-radius:18px}
+.glass .frow label>span{font-size:13px;letter-spacing:.02em;padding-left:4px}
+.glass .go{height:62px;border-radius:999px;padding:0 30px;font-size:18px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;box-shadow:0 10px 30px light-dark(rgba(0,0,0,.18),rgba(0,0,0,.5));transition:transform .15s ease,box-shadow .15s ease}
+.glass .go:hover{transform:translateY(-1px);box-shadow:0 14px 34px light-dark(rgba(0,0,0,.22),rgba(0,0,0,.55))}
+.glass .go .ico{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round}
+#fromW .swap{position:absolute;right:-20px;bottom:13px;z-index:2;width:36px;height:36px;border-radius:50%;display:none;place-items:center;padding:0;border:1px solid light-dark(rgba(0,0,0,.08),rgba(255,255,255,.14))}
+#fromW .swap .ico{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.herov .glass{padding:22px 22px 14px;border-radius:36px}
 .frow2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
 .glass .frow2 #rL{grid-column:auto}
 .morebtn{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;border:0;background:transparent;cursor:pointer;font-weight:600;font-size:14px;padding:6px 8px;border-radius:999px;color:var(--ink)}
@@ -472,38 +521,29 @@ body.p-rights .hiw{display:none}
 .herov .demo{margin-top:12px;font-size:12px;padding:6px 12px}
 .down{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;color:var(--mute);font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:44px;animation:bob 2.4s ease-in-out infinite}
 .down .ico{width:24px;height:24px}
+.hmap{position:absolute;inset:0;z-index:-1;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 46% 42% at 50% 50%,rgba(0,0,0,.07),rgba(0,0,0,.28) 62%,#000 100%);mask-image:radial-gradient(ellipse 46% 42% at 50% 50%,rgba(0,0,0,.07),rgba(0,0,0,.28) 62%,#000 100%)}
+.h-svg{position:absolute;inset:0;width:100%;height:100%;color:var(--ink)}
+.h-svg .s-lab{font-size:24px;stroke:var(--bg)}.h-svg .s-sm{font-size:17px}
+.h-svg .s-trg{stroke-width:3.5}.h-svg .s-tri{stroke-width:4.5}
+.vals{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;margin:22px 0 0;padding:0}
+.vals li{font-size:15px;font-weight:600;padding:9px 16px;border-radius:999px;background:light-dark(rgba(255,255,255,.62),rgba(20,20,20,.55));border:1px solid light-dark(rgba(255,255,255,.9),rgba(255,255,255,.1));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.hcap{margin:14px 0 0;font-size:14px;color:var(--mute);min-height:1.4em}.hcap b{color:var(--ink);font-variant-numeric:tabular-nums;margin-right:4px}
+body.searched .hmap,body.searched .vals,body.searched .hcap{display:none}
+@media(max-width:760px){.hmap{position:relative;inset:auto;z-index:0;-webkit-mask-image:none;mask-image:none;margin:-10px 0 64px}.h-svg{position:static;display:block;width:100%;height:auto;aspect-ratio:1600/900}.h-svg .s-lab{font-size:50px;stroke-width:12px}.h-svg .s-sm{font-size:30px}.vals li{font-size:13.5px;padding:8px 12px}.hcenter{padding-bottom:20px}}
 @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
 #res:empty{display:none}
 body.p-rights .herov{min-height:0}body.p-rights .hcenter,body.p-rights .down,body.p-rights .hbg{display:none}
-@media(max-width:760px){.frow{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr)}.glass .frow #dL,.glass .go{grid-column:1/-1}.frow2{grid-template-columns:minmax(0,1fr)}.navr#navHow{display:none}.herov .hero{font-size:clamp(36px,10vw,52px)}.stage .journey{display:none}.hcenter{padding-top:10px}}
+@media(max-width:760px){.frow{grid-template-columns:minmax(0,1fr);grid-template-areas:"from" "to" "date" "go" "more";gap:10px}#fromW .swap{display:grid;right:14px;bottom:-23px}.glass .frow input{height:56px;font-size:17px}.glass .go{width:100%}.frow2{grid-template-columns:minmax(0,1fr)}.navr#navHow{display:none}.herov .hero{font-size:clamp(36px,10vw,52px)}.stage .journey{display:none}.hcenter{padding-top:10px}}
 /* results as circles */
 .rtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 8px}
 .circles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px 14px;margin-top:18px}
-.circ{border:0;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 6px;border-radius:24px;color:var(--ink);font:inherit}
-.circ:hover{background:var(--panel)}.circ[aria-pressed=true]{background:var(--panel);outline:1.5px solid var(--ink)}
-.ring{position:relative;width:168px;height:168px}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring .rg{stroke-dasharray:var(--p) 276.5}
-.circles.anim .ring .rg{animation:ringIn 1.1s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 70ms + .25s)}
-@keyframes ringIn{from{stroke-dasharray:0 276.5}}
-.ring .rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.ring .rc b{font-size:30px;font-weight:300;letter-spacing:-.03em;line-height:1}.ring .rc small{font-size:12px;color:var(--mute);margin-top:4px}
-.circ .cn{font-size:19px;font-weight:600}
-.circ .cm{font-size:14px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--panel)}
-.circ .cm.save{background:light-dark(#e3f1e8,#14301f);color:var(--ok)}
-.circ .cv{font-size:12px;color:var(--mute);margin-top:-6px}
 .detail{margin-top:22px}
 .dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
 .detail .x{border:1px solid var(--line);background:var(--bg);border-radius:999px;min-height:40px;padding:0 14px;font-weight:600;cursor:pointer}
 .rtop .hint{font-size:13px;color:var(--mute)}
 .xtra{margin-top:30px;border-top:1px solid var(--line);padding-top:16px}
-@media(max-width:520px){.circles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ring{width:128px;height:128px}.ring .rc b{font-size:24px}.circ .cn{font-size:16px}.circ .cm{font-size:12px}}
 .xtra summary{cursor:pointer;font-weight:600;padding:8px 0;list-style-position:inside}
-.circ .rc .dn{width:16px;height:16px;color:var(--mute);margin-bottom:2px}
-.circ .cw{font-size:12px;color:var(--mute);margin-top:-6px;font-variant-numeric:tabular-nums}
 .head{position:relative}.shr{float:right;margin:4px 0 10px 12px;border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer}.shr:hover{background:var(--panel)}
-.skel .circ{cursor:default}.skel .ring{border-radius:50%;border:7px solid var(--line);box-sizing:border-box}.skel .sb{width:90px;height:14px;border-radius:8px;background:var(--line)}.skel .sb.s{width:60px}
-.skel .ring,.skel .sb{animation:pulse 1.2s ease-in-out infinite}@keyframes pulse{50%{opacity:.45}}
 @media (prefers-reduced-motion:reduce){.skel .ring,.skel .sb{animation:none}}
 /* smooth language switch */
 .lang{position:relative;isolation:isolate}
@@ -515,7 +555,6 @@ body.p-rights .herov{min-height:0}body.p-rights .hcenter,body.p-rights .down,bod
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
 ::view-transition-old(hnav),::view-transition-new(hnav){animation-duration:.32s}
 ::view-transition-group(lpill){animation-duration:.38s;animation-timing-function:cubic-bezier(.3,.8,.2,1)}
-.lswap .ring .rg{animation:none!important}
 .lfade .hcenter,.lfade #res,.lfade #how,.lfade #rightsPage,.lfade footer,.lfade .navr{opacity:0}
 .hcenter,#res,#how,#rightsPage,footer,.navr{transition:opacity .16s ease}
 @media (prefers-reduced-motion:reduce){.lang i,.hcenter,#res,#how,#rightsPage,footer,.navr{transition:none}}
@@ -555,7 +594,6 @@ body.p-rights .herov{min-height:0}body.p-rights .hcenter,body.p-rights .down,bod
 .cbt{border:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer}.cbt:hover{background:var(--panel)}
 @media (prefers-reduced-motion:reduce){.sug,.cal{animation:none}}
 /* ticket risk on circle */
-.ring{position:relative}.crisk{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:#e0a100;color:#1a1300;font-size:13px;font-weight:800;display:grid;place-items:center;box-shadow:0 0 0 3px var(--bg)}
 /* weather + map in the detail panel */
 .xpl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:14px;margin-top:14px;align-items:start}
 #wxBox:empty{display:none}
@@ -590,16 +628,7 @@ html{scroll-padding-top:76px}
 @media(max-width:760px){.herov{padding-top:78px}}
 @media (prefers-reduced-motion:reduce){.hnav,.hnav .brand{transition:none}}
 /* city photo behind each circle */
-.circ.ph{position:relative;isolation:isolate;overflow:hidden;background:var(--panel);border:1px solid var(--line)}
-.circ.ph::before{content:'';position:absolute;inset:0;z-index:-2;background:var(--img) center 30%/cover no-repeat;transition:transform .6s ease}
-.circ.ph::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 8%,transparent) 0%,color-mix(in srgb,var(--bg) 35%,transparent) 38%,color-mix(in srgb,var(--panel) 90%,transparent) 64%,var(--panel) 80%)}
-.circ.ph:hover{background:var(--panel)}.circ.ph:hover::before{transform:scale(1.05)}
-.circ.ph[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-2px}
-.circ.ph .ring::before{content:'';position:absolute;inset:4px;border-radius:50%;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%)}
-.circ.ph .ring svg,.circ.ph .ring .rc{position:relative}.circ.ph .ring .rc{position:absolute}
-.circ.ph .cm{background:color-mix(in srgb,var(--panel) 80%,transparent)}
 .pcred{margin-top:10px;font-size:12px;color:var(--mute)}.pcred summary{cursor:pointer;width:max-content}.pcred p{margin:6px 0 0;line-height:1.6}.pcred a{color:inherit}
-@media (prefers-reduced-motion:reduce){.circ.ph::before{transition:none}}
 /* hero shrinks when results arrive: no jump down the page */
 .herov{transition:min-height .7s cubic-bezier(.2,.8,.2,1)}
 body.searched .herov{min-height:0}
@@ -610,7 +639,7 @@ body.searched .herov .pitch,body.searched #chips,body.searched .herov .demo,body
 body.searched .hcenter{padding-top:0}
 /* results reveal */
 .head.anim h2,.head.anim p{animation:upIn .6s cubic-bezier(.2,.8,.2,1) both}.head.anim p{animation-delay:.08s}
-.circles.anim .circ{animation:upIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 70ms + .1s)}
+.circles.anim .cc{animation:upIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 70ms + .1s)}
 @keyframes upIn{from{opacity:0;transform:translateY(18px) scale(.97)}}
 .head h2 .q{color:var(--mute)}
 .allh{font-size:20px;font-weight:600;margin:34px 0 4px}
@@ -672,7 +701,7 @@ body.mopen{overflow:hidden}
 #tip{z-index:90}
 .mpanel>.card{border:0;box-shadow:none;background:none;padding:4px 2px 0}
 .rend small i{font-style:normal}
-@media (prefers-reduced-motion:reduce){.herov,.rpath,.rdot,.rlab b{transition:none}.rmap.anim *,.circles.anim .circ,.head.anim *,.modal *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.herov,.rpath,.rdot,.rlab b{transition:none}.rmap.anim *,.circles.anim .cc,.head.anim *,.modal *{animation:none!important}}
 .hiw h2,.hiw h3,.steps b,.clab b,.cmph h3,.rights h2{text-wrap:balance}
 .steps b{font-size:clamp(16px,1.45vw,18px)}
 /* flight animation map */
@@ -692,6 +721,89 @@ body.mopen{overflow:hidden}
 .rchip b{display:block;font-size:15px;font-weight:600;line-height:1.2}.rchip small{display:block;font-size:12px;color:var(--mute)}
 .rmap.anim .rchip{animation:upIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 70ms + .1s)}
 /* bigger flight map details; 1px tile overlap hides seams at fractional zoom */
+/* city first result cards */
+.circles{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:16px;margin-top:18px}
+.cc{position:relative;display:flex;flex-direction:column;padding:0;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .2s ease,box-shadow .2s ease}
+.cc:hover{transform:translateY(-3px);box-shadow:0 16px 40px light-dark(rgba(0,0,0,.10),rgba(0,0,0,.5))}
+.cc[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-2px}
+.cc-ph{position:relative;display:block;aspect-ratio:4/3.2;background:linear-gradient(140deg,var(--accSoft),var(--panel) 70%);overflow:hidden}
+.cc-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s ease}
+.cc:hover .cc-ph img{transform:scale(1.05)}
+.cc:not(.nop) .cc-ph::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.22) 0%,rgba(0,0,0,0) 28%,rgba(0,0,0,.06) 48%,rgba(0,0,0,.74) 100%)}
+.cc-emo{position:absolute;inset:0 0 30% 0;display:grid;place-items:center;font-style:normal;font-size:60px}
+.cc-top{position:absolute;left:14px;right:14px;bottom:12px;z-index:1;display:flex;flex-direction:column;gap:4px;color:#fff;text-shadow:0 1px 14px rgba(0,0,0,.4)}
+.cc-top .cn{font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1.02}
+.cc-top .cs{font-size:13.5px;line-height:1.3;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cc.nop .cc-top{color:var(--ink);text-shadow:none}
+.cc-time{position:absolute;top:10px;left:10px;z-index:1;display:inline-flex;align-items:center;gap:6px;padding:4px 11px 4px 5px;border-radius:999px;background:rgba(255,255,255,.88);color:#111;font-size:12.5px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.cc-time b{font-size:14px;font-variant-numeric:tabular-nums}
+.cc-ring{width:22px;height:22px;transform:rotate(-90deg)}
+.cc-ring circle{fill:none;stroke-width:4.5}.cc-ring .bgc{stroke:rgba(0,0,0,.12)}.cc-ring .rg{stroke:#111;stroke-linecap:round;stroke-dasharray:var(--p) 94.25}
+.circles.anim .cc-ring .rg{animation:ringIn 1.1s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 70ms + .3s)}
+@keyframes ringIn{from{stroke-dasharray:0 94.25}}
+.cc .crisk{position:absolute;top:10px;right:10px;z-index:1;width:24px;height:24px;border-radius:50%;background:#e0a100;color:#1a1300;font-size:13px;font-weight:800;display:grid;place-items:center}
+.cc-body{display:flex;flex-direction:column;gap:8px;padding:12px 14px 14px}
+.cc .cw{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.cc .cprice{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.cc .cprice b{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums}
+.cc .cprice em{font-style:normal;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--panel);color:var(--mute)}
+.cc .cprice em.save{background:light-dark(#e3f1e8,#14301f);color:var(--ok)}
+.cc .cv{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--mute)}
+.skel .cc{cursor:default}.skel .cc-ph,.skel .sb{animation:pulse 1.2s ease-in-out infinite}.skel .sb{display:block;width:70%;height:14px;border-radius:8px;background:var(--line)}.skel .sb.s{width:45%}@keyframes pulse{50%{opacity:.45}}
+.lswap .cc-ring .rg{animation:none!important}
+@media(max-width:560px){.cc-emo{font-size:38px;inset:0 0 48% 0}.circles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cc-top .cn{font-size:20px}.cc-top .cs{font-size:11.5px}.cc-time{font-size:11px;padding:3px 8px 3px 4px}.cc-time b{font-size:12.5px}.cc-ring{width:18px;height:18px}.cc .cprice b{font-size:17px}.cc .cprice em{font-size:11px}.cc-body{padding:10px 11px 12px}.cc .cv{font-size:11.5px}}
+@media (prefers-reduced-motion:reduce){.cc,.cc-ph img,.skel .cc-ph,.skel .sb{transition:none;animation:none}}
+/* usual way baseline, prices, airline logos */
+.usual{margin:26px 0 8px;padding:16px 18px;border-radius:22px;background:var(--panel);color:var(--mute)}
+.uh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.uh h3{margin:0;font-size:18px;font-weight:600;color:var(--mute)}.uh span{font-size:13px}
+.urow{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto auto;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.urow .ui b{display:block;color:var(--mute);font-size:15px}.urow .ui small{font-size:13px}
+.urow .ud{font-variant-numeric:tabular-nums}.urow .ut{font-size:13px}
+.urow .up{font-size:18px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums;min-width:80px;text-align:right}
+.urow .alw{filter:grayscale(1);opacity:.7}
+.lgh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:26px}.lgh .allh{margin:0}.lgh span{color:var(--mute);font-size:15px}
+.alw{position:relative;flex:none;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;overflow:hidden;background:#fff;border:1px solid var(--line)}
+.alw img{width:100%;height:100%;object-fit:contain;display:block}
+.alw i{display:none;font-style:normal;font-size:11px;font-weight:800;color:#222;letter-spacing:.02em}
+.alw.x img{display:none}.alw.x i{display:block}
+.alw.sm{width:22px;height:22px;border-radius:6px}.alw.sm i{font-size:8.5px}
+.leg{display:flex;align-items:center;gap:12px}
+.cair{display:inline-flex;gap:3px}
+@media(max-width:640px){.urow{grid-template-columns:auto minmax(0,1fr) auto;row-gap:4px}.urow .ud{grid-column:2;font-size:13px}.urow .ut{grid-column:2/4;grid-row:3}.urow .up{grid-row:1/3;grid-column:3}}
+/* popup: photo header, back and close */
+.dhead .hint{font-size:13px;color:var(--mute);flex:1;text-align:center}
+.dhead .bk{font-weight:700}
+.dhead .xx{width:40px;padding:0;display:grid;place-items:center;font-size:16px}
+.phd{position:relative;margin:4px 0 18px;border-radius:24px;overflow:hidden;aspect-ratio:16/6.2;min-height:190px;background:linear-gradient(140deg,var(--accSoft),var(--panel) 75%);isolation:isolate}
+.phd-i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.phd:not(.nop)::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.68) 100%)}
+.phd figcaption{position:absolute;left:22px;right:22px;bottom:18px;display:flex;flex-direction:column;gap:4px;color:#fff;text-shadow:0 1px 16px rgba(0,0,0,.45)}
+.phd.nop figcaption{color:var(--ink);text-shadow:none}
+.phd figcaption small{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.9}
+.phd figcaption b{font-size:clamp(22px,3vw,34px);font-weight:700;letter-spacing:-.02em;line-height:1.1;max-width:22ch}
+.phs{position:absolute;right:16px;bottom:16px;display:flex;gap:8px}
+.phs-i{width:58px;height:58px;padding:0;border:2px solid rgba(255,255,255,.9);border-radius:14px;overflow:hidden;cursor:pointer;background:rgba(255,255,255,.3);transition:transform .15s}
+.phs-i:hover{transform:translateY(-2px)}.phs-i img{width:100%;height:100%;object-fit:cover;display:block}
+.phc{position:absolute;top:10px;right:14px;font-size:10.5px;color:rgba(255,255,255,.85);text-decoration:none;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.mpanel .card .tag{display:none}
+@media(max-width:640px){.phd{aspect-ratio:4/3.4;min-height:0}.phs{left:16px;right:auto;top:16px;bottom:auto}.phs-i{width:46px;height:46px;border-radius:12px}.phs-i:nth-child(n+5){display:none}.dhead .hint{display:none}}
+/* instant ready plan */
+.gp{border-radius:22px;padding:18px;background:var(--panel);border:1px solid light-dark(rgba(255,255,255,.85),rgba(255,255,255,.08))}
+.gp-h{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.gp-h b{font-size:17px}.gp-h span{display:block;font-size:13.5px;color:var(--mute);margin-top:3px;max-width:56ch}
+.gp-a{display:flex;gap:8px;flex-wrap:wrap}
+.gp-map{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;background:var(--bg)}
+.gp-ai{min-height:40px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.gp-l{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column}
+.gp-s{position:relative;display:grid;grid-template-columns:54px 46px minmax(0,1fr);gap:12px;align-items:center;padding:8px 0}
+.gp-s+.gp-s::before{content:'';position:absolute;left:88px;top:-8px;height:16px;border-left:2px dotted var(--line)}
+.gp-t{font-weight:700;font-variant-numeric:tabular-nums;font-size:14.5px}
+.gp-im{width:46px;height:46px;border-radius:12px;overflow:hidden;display:grid;place-items:center;background:var(--bg);font-size:22px}
+.gp-im img{width:100%;height:100%;object-fit:cover;display:block}.gp-im svg{width:22px;height:22px;fill:none;stroke:var(--mute);stroke-width:1.8}
+.gp-s b{display:block;font-size:15px;line-height:1.25}.gp-s small{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+.gp-s.edge b{font-weight:600;color:var(--mute)}.gp-s.meal b{font-weight:600}
+@media(max-width:640px){.gp-s{grid-template-columns:46px 40px minmax(0,1fr);gap:10px}.gp-im{width:40px;height:40px}.gp-s+.gp-s::before{left:75px}.gp-a{width:100%}.gp-map,.gp-ai{flex:1;justify-content:center}}
 /* city guide in the layover popup */
 .gd{margin-top:22px}
 .gd:empty{display:none}

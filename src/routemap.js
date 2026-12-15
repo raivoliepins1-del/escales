@@ -60,8 +60,9 @@ addEventListener('resize', () => { const v = rVert(); if (v !== rWasVert) { rWas
 /* ---------- popup ---------- */
 let mEnter = false, mFrom = null;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-function openDet(id, from) { mFrom = from || null; mEnter = true; state.det = id; render(); const x = document.querySelector('.modal .x'); if (x) x.focus({ preventScroll: true }); }
-function closeDet() {
+function openDet(id, from) { mFrom = from || null; mEnter = true; state.det = id; render(); try { if (!history.state || history.state.lg !== 'det') history.pushState({ lg: 'det' }, ''); } catch (e) { } const x = document.querySelector('.modal .x'); if (x) x.focus({ preventScroll: true }); }
+function closeDet() { try { if (history.state && history.state.lg === 'det') { history.back(); return; } } catch (e) { } closeDetNow(); }
+function closeDetNow() {
   const m = document.querySelector('.modal'); if (!m || m.classList.contains('leave')) return;
   const done = () => { state.det = null; render(); const f = mFrom && document.querySelector(`[data-det="${mFrom}"],[data-rsel="${mFrom}"]`); if (f) f.focus({ preventScroll: true }); };
   if (calm()) { done(); return; }

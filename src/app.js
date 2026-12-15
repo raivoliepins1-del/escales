@@ -17,11 +17,12 @@ const T = {
   s1t: 'Tu cherches ton vol', s1: 'Départ, arrivée, date. LayGo compare les vrais vols avec escale.', s2t: 'Ton vrai temps en ville', s2: 'Frontière, trajet, marge de sécurité, heures de jour : tout est déduit.', s3t: 'L’IA prépare ta balade', s3: 'Des lieux réels selon tes goûts, calés sur ton horloge.', s4t: 'Tu repars à l’heure', s4: 'Un signal te dit quand rentrer. Ta correspondance reste protégée.',
   cmpT: 'La même escale de 16 h 50 à Bangkok', cmpS: 'Paris → Tokyo, vols réels Kiwi.com', cWoT: 'Sans LayGo', cWo: 'Tu attends à la porte, tu ne vois rien.', cWoBar: '16 h 50 à l’aéroport', cWiT: 'Avec LayGo', cWi: 'Tu sors, tu explores, tu rentres avec de la marge.', cWiBar: '13 h 10 à Bangkok', lgA: 'Aéroport et frontière', lgT: 'Trajet vers le centre', lgC: 'En ville', st1: 'en ville', st2: 'par rapport au vol direct', st3: 'calcul à faire toi même',
   navHow: 'Comment ça marche', moreF: 'Plus de filtres', lessF: 'Moins de filtres', downT: 'Découvrir', downAria: 'Découvrir comment LayGo fonctionne',
+  usualH: 'Le trajet habituel', usualS: 'Ce que proposent les comparateurs classiques', uDirect: 'Vol direct', uShort: (h, c) => `Escale de ${h} à ${c}`, uNoCity: '😴 Aucune ville en route', uGate: h => `🪑 ${h} à l’aéroport`, laygoH: '✨ Avec LayGo : une ville en plus', laygoS: 'Même destination, avec des heures pour visiter une ville en route.', vsLess: (e, k) => `${e} de moins que ${k === 'direct' ? 'le direct' : 'le plus rapide'}`, vsMore: (e, k) => `+${e} vs ${k === 'direct' ? 'le direct' : 'le plus rapide'}`, vsSame: k => `même prix que ${k === 'direct' ? 'le direct' : 'le plus rapide'}`, tot: 'au total', 
   cTown: 'en ville', photoCred: 'Crédits photos', cDay: 'de jour', cDusk: 'en partie de nuit', cWin: (a, b) => `${a} → ${b} sur place`, share: 'Copier le lien', shared: 'Lien copié', searching: 'On cherche tes escales…', cSaved: e => `${e} économisés`, cExtra: e => `+${e} vs direct`, cAria: (c, h, m) => `${c} : ${h} en ville, ${m}. Voir le détail`, cHint: 'Touche une ville pour voir le détail.', closeDet: 'Fermer', moreInfo: 'Comparer les dates, le vol direct et les villes',
   navRights: 'Tes droits', backRights: '← Retour à la recherche',
-  heroH: 'Va jusqu’à ta destination, mais explore plus.', heroS: 'Ton escale n’est plus une attente, c’est une ville.', j1: 'Départ', j2: 'Escale : la ville en bonus', j3: 'Destination',
+  heroH: 'Va jusqu’à ta destination, mais explore plus.', heroS: 'LayGo trouve des vols avec une longue escale dans une belle ville : même destination, souvent moins cher, et des heures pour la visiter.', v1: '🏙️ Une ville en plus sur ta route', v2: '💶 Souvent moins cher que le direct', v3: '⏱️ Toujours à l’heure pour ton vol', j1: 'Départ', j2: 'Escale : la ville en bonus', j3: 'Destination',
   skip: 'Aller aux résultats', pitch: 'Ton escale n’est plus une attente. C’est une ville. LayGo trouve le vol qui te laisse le temps de la découvrir.', demo: 'Prototype · horaires et prix simulés',
-  from: 'Départ', to: 'Arrivée', outDate: 'Aller', retDate: 'Retour (facultatif)', pass: 'Passeport', passEU: 'UE / Schengen', passOther: 'Autre passeport', go: 'Trouver mes escales',
+  from: 'Départ', to: 'Arrivée', outDate: 'Aller', retDate: 'Retour (facultatif)', pass: 'Passeport', passEU: 'UE / Schengen', passOther: 'Autre passeport', go: 'Trouver mon escale',
   atLeast: 'Au moins', inTownS: 'en ville', serene: 'Mode serein (30 min de marge en plus)', dayMode: 'En journée', nightMode: 'Avec une nuit', segAria: 'Type d’escale', viaL: 'Escale souhaitée', viaAny: 'Peu importe', short: 'Correspondances courtes aussi', swap: 'Inverser départ et arrivée', resAria: 'Résultats',
   copy: 'Copier le résumé', walkBtn: 'Préparer mon parcours en ville →', copied: 'Copié ✓', copyFail: 'Copie impossible', copyPrompt: 'Copier le prompt', seePrompt: 'Voir le prompt du guide IA',
   howT: 'Comment LayGo calcule ton temps en ville', how1t: '1. On part de la correspondance', how1: 'Durée entre l’arrivée du premier vol et le départ du second, sur un même billet : si le premier vol a du retard, la compagnie te replace.',
@@ -42,7 +43,7 @@ const T = {
   tripAria: 'Trajet affiché', outL: 'Aller', retL: 'Retour', chosen: (c, h) => `Escale choisie : ${c}, ${h}`, toChoose: 'Escale à choisir', dayNone: 'aucune',
   leads: ['Une vraie journée', 'De belles heures', 'Le temps d’un quartier et d’un bon repas', 'Juste de quoi prendre l’air', 'Pas le temps de sortir'],
   whyBody: (lead, c, a, b) => `${lead} ${aV(c)} : tu atterris à ${a} et tu redécolles à ${b}`, whySave: e => `, pour ${e} de moins que le direct`, whyDark: ' Attention, il fera nuit une bonne partie du temps.', whyNight: ' Tu dors sur place.',
-  verdict: { great: 'Belle escale', express: 'Escapade express', coffee: 'Un café en ville', stay: 'Reste à l’aéroport' },
+  verdict: { great: '✨ Belle escale', express: '⚡ Escapade express', coffee: '☕ Un café en ville', stay: '🛋️ Reste à l’aéroport' },
   toExplore: h => `<b>${h}</b> à explorer`, ofDay: h => `dont ${h} de jour`, lessDirect: e => `${e} de moins que le direct`, moreDirect: e => `${e} de plus que le direct`, journey: h => `${h} de trajet`, moreFast: h => ` · ${h} de plus que le plus rapide`,
   tlCity: (r, c) => `${r} ${aV(c)}`, atAirport: h => `${h} à l’aéroport`, tlAria: (a, m, b) => `Frise : vol de ${a}, ${m}, puis vol de ${b}`, inTown: h => `${h} en ville`,
   segCity: 'en ville', segDay: 'jour', segNight: 'nuit', segT: { cityT: 'En ville', f1: 'Vol 1', exit: 'Sortie et frontière', airport: 'Aéroport', toC: 'Trajet vers le centre', dayT: 'En ville, de jour', nightT: 'En ville, de nuit', back: 'Retour à l’aéroport', margin: 'Marge avant le vol, sécurité comprise', f2: 'Vol 2' },
@@ -68,7 +69,7 @@ const T = {
   r4t: 'Sortir, c’est entrer dans le pays', r4: 'Visa, ETA, ESTA, carte d’arrivée : les règles dépendent de ton passeport. LayGo affiche celles des passeports de l’UE à titre indicatif. Vérifie toujours sur le site officiel du pays avant de réserver.',
   r5t: 'Ce que LayGo fait, et ne fait pas', r5: 'LayGo calcule et propose, mais ne vend pas de billets : tu réserves chez Kiwi.com, qui est le vendeur. Le parcours est généré par une IA : vérifie les horaires d’ouverture. Tes préférences restent dans ton navigateur.',
   rFine: 'Informations générales, pas un conseil juridique. Les règles exactes dépendent de chaque compagnie et de chaque pays.',
-  tipHint: 'Survole ou touche un chiffre souligné pour voir son calcul.',
+  tipHint: 'Survole ou touche un chiffre souligné pour voir son calcul.', backRes: '← Résultats',
   tBestH: 'Comment on choisit la meilleure escale', tBest: ['Temps à explorer, surtout de jour', 'Prix du billet', 'Heures perdues par rapport au trajet le plus rapide', 'Attrait de la ville et visite offerte', 'Formalités d’entrée'],
   tCheapH: 'Escale la moins chère', tCheap: h => `Le billet le moins cher parmi les itinéraires qui te laissent au moins ${h} en ville.`,
   tDirectH: 'Vol direct', tDirect: (live, p) => live ? `Le vol sans escale le moins cher ce jour-là sur ${p}, pour comparer.` : 'Le vol sans escale le moins cher ce jour-là (prix simulé), pour comparer.', tNoDirect: 'Aucun vol sans escale sur ce trajet ce jour-là.',
@@ -95,11 +96,12 @@ const T = {
   s1t: 'You search a flight', s1: 'From, to, date. LayGo compares real flights with a layover.', s2t: 'Your real time in town', s2: 'Border, transfer, security margin, daylight: all taken into account.', s3t: 'AI plans your walk', s3: 'Real places for your tastes, set to your clock.', s4t: 'You leave on time', s4: 'A signal tells you when to head back. Your connection stays protected.',
   cmpT: 'The same 16h 50m layover in Bangkok', cmpS: 'Paris → Tokyo, real Kiwi.com flights', cWoT: 'Without LayGo', cWo: 'You wait at the gate and see nothing.', cWoBar: '16h 50m at the airport', cWiT: 'With LayGo', cWi: 'You go out, explore, and get back with margin to spare.', cWiBar: '13h 10m in Bangkok', lgA: 'Airport and border', lgT: 'To the centre', lgC: 'In town', st1: 'in town', st2: 'compared with the direct flight', st3: 'calculations for you to do',
   navHow: 'How it works', moreF: 'More filters', lessF: 'Fewer filters', downT: 'Discover', downAria: 'Discover how LayGo works',
+  usualH: 'The usual way', usualS: 'What regular flight search shows you', uDirect: 'Direct flight', uShort: (h, c) => `${h} layover in ${c}`, uNoCity: '😴 No city on the way', uGate: h => `🪑 ${h} at the airport`, laygoH: '✨ With LayGo: one more city', laygoS: 'Same destination, with hours to explore a city on the way.', vsLess: (e, k) => `${e} less than ${k === 'direct' ? 'direct' : 'the fastest'}`, vsMore: (e, k) => `+${e} vs ${k === 'direct' ? 'direct' : 'the fastest'}`, vsSame: k => `same price as ${k === 'direct' ? 'direct' : 'the fastest'}`, tot: 'total', 
   cTown: 'in town', photoCred: 'Photo credits', cDay: 'in daylight', cDusk: 'partly after dark', cWin: (a, b) => `${a} → ${b} local time`, share: 'Copy link', shared: 'Link copied', searching: 'Finding your layovers…', cSaved: e => `${e} saved`, cExtra: e => `+${e} vs direct`, cAria: (c, h, m) => `${c}: ${h} in town, ${m}. Show details`, cHint: 'Tap a city to see the details.', closeDet: 'Close', moreInfo: 'Compare dates, the direct flight and cities',
   navRights: 'Your rights', backRights: '← Back to search',
-  heroH: 'Go to your destination, but explore more.', heroS: 'Your layover isn’t a wait any more, it’s a city.', j1: 'Departure', j2: 'Layover: a bonus city', j3: 'Destination',
+  heroH: 'Go to your destination, but explore more.', heroS: 'LayGo finds flights with a long stop in a great city: same destination, often cheaper, and hours to explore it.', v1: '🏙️ One more city on your way', v2: '💶 Often cheaper than direct', v3: '⏱️ Always back in time for your flight', j1: 'Departure', j2: 'Layover: a bonus city', j3: 'Destination',
   skip: 'Skip to results', pitch: 'Your layover isn’t a wait any more. It’s a city. LayGo finds the flight that gives you time to discover it.', demo: 'Prototype · simulated schedules and prices',
-  from: 'From', to: 'To', outDate: 'Outbound', retDate: 'Return (optional)', pass: 'Passport', passEU: 'EU / Schengen', passOther: 'Other passport', go: 'Find my layovers',
+  from: 'From', to: 'To', outDate: 'Outbound', retDate: 'Return (optional)', pass: 'Passport', passEU: 'EU / Schengen', passOther: 'Other passport', go: 'Find my layover',
   atLeast: 'At least', inTownS: 'in town', serene: 'Relaxed mode (30 min extra margin)', dayMode: 'Daytime', nightMode: 'With a night', segAria: 'Layover type', viaL: 'Preferred layover', viaAny: 'Any', short: 'Short connections too', swap: 'Swap departure and arrival', resAria: 'Results',
   copy: 'Copy summary', walkBtn: 'Plan my walk in town →', copied: 'Copied ✓', copyFail: 'Copy failed', copyPrompt: 'Copy the prompt', seePrompt: 'See the AI guide’s prompt',
   howT: 'How LayGo works out your time in town', how1t: '1. We start from the connection', how1: 'The time between the first flight landing and the second taking off, on a single ticket: if the first flight is late, the airline rebooks you.',
@@ -120,7 +122,7 @@ const T = {
   tripAria: 'Trip shown', outL: 'Outbound', retL: 'Return', chosen: (c, h) => `Layover chosen: ${c}, ${h}`, toChoose: 'Layover to choose', dayNone: 'none',
   leads: ['A proper day', 'A few good hours', 'Time for one neighbourhood and a good meal', 'Just enough for some fresh air', 'No time to go out'],
   whyBody: (lead, c, a, b) => `${lead} in ${c}: you land at ${a} and take off again at ${b}`, whySave: e => `, for ${e} less than the direct flight`, whyDark: ' Heads up, it will be dark for much of it.', whyNight: ' You sleep there.',
-  verdict: { great: 'Great layover', express: 'Express escape', coffee: 'Coffee in town', stay: 'Stay at the airport' },
+  verdict: { great: '✨ Great layover', express: '⚡ Express escape', coffee: '☕ Coffee in town', stay: '🛋️ Stay at the airport' },
   toExplore: h => `<b>${h}</b> to explore`, ofDay: h => `${h} in daylight`, lessDirect: e => `${e} less than direct`, moreDirect: e => `${e} more than direct`, journey: h => `${h} journey`, moreFast: h => ` · ${h} longer than the fastest`,
   tlCity: (r, c) => `${r} in ${c}`, atAirport: h => `${h} at the airport`, tlAria: (a, m, b) => `Timeline: ${a} flight, ${m}, then ${b} flight`, inTown: h => `${h} in town`,
   segCity: 'in town', segDay: 'day', segNight: 'night', segT: { cityT: 'In town', f1: 'Flight 1', exit: 'Exit and border', airport: 'Airport', toC: 'To the centre', dayT: 'In town, daytime', nightT: 'In town, at night', back: 'Back to the airport', margin: 'Margin before the flight, security included', f2: 'Flight 2' },
@@ -146,7 +148,7 @@ const T = {
   r4t: 'Leaving the airport means entering the country', r4: 'Visa, ETA, ESTA, arrival card: the rules depend on your passport. LayGo shows those for EU passports as a guide. Always check the country’s official website before you book.',
   r5t: 'What LayGo does, and doesn’t', r5: 'LayGo works out and suggests, but doesn’t sell tickets: you book with Kiwi.com, which is the seller. The walk is AI generated: check opening hours. Your preferences stay in your browser.',
   rFine: 'General information, not legal advice. Exact rules depend on each airline and each country.',
-  tipHint: 'Hover or tap an underlined number to see how it’s worked out.',
+  tipHint: 'Hover or tap an underlined number to see how it’s worked out.', backRes: '← Results',
   tBestH: 'How we pick the best layover', tBest: ['Time to explore, daylight counts more', 'Ticket price', 'Hours lost compared with the fastest trip', 'How appealing the city is, free tour included', 'Entry formalities'],
   tCheapH: 'Cheapest layover', tCheap: h => `The cheapest ticket among itineraries that give you at least ${h} in town.`,
   tDirectH: 'Direct flight', tDirect: (live, p) => live ? `The cheapest nonstop flight that day on ${p}, for comparison.` : 'The cheapest nonstop flight that day (simulated price), for comparison.', tNoDirect: 'No nonstop flight on this route that day.',
@@ -293,8 +295,8 @@ function liveError(e) {
   if (c === 'tool_error') return { msg: L.eTool(String(e.message || '').slice(0, 200), prov()), retry: true };
   return { msg: L.eOther, retry: true };
 }
-const skel = () => `<div class="circles skel" aria-hidden="true">${'<div class="circ"><span class="ring"></span><span class="sb"></span><span class="sb s"></span></div>'.repeat(4)}</div>`;
-const share = (o, d, ds, rs) => { try { const u = new URL(location.href); u.search = ''; u.searchParams.set('o', o); u.searchParams.set('d', d); u.searchParams.set('dt', ds); if (rs) u.searchParams.set('rt', rs); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch (e) { } };
+const skel = () => `<div class="circles skel" aria-hidden="true">${'<div class="cc"><span class="cc-ph"></span><span class="cc-body"><span class="sb"></span><span class="sb s"></span></span></div>'.repeat(4)}</div>`;
+const share = (o, d, ds, rs) => { try { const u = new URL(location.href); u.search = ''; u.searchParams.set('o', o); u.searchParams.set('d', d); u.searchParams.set('dt', ds); if (rs) u.searchParams.set('rt', rs); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) { } };
 async function runLive(o, d, ds, rs) {
   const id = ++reqId; busy = true;
   $('#res').innerHTML = `<div class="loading" role="status"><i></i><div><b>${esc(L.loading(cn(A(o)), cn(A(d)), prov()))}</b>${rs ? `<br><span style="color:var(--mute)">${esc(L.loadingRT)}</span>` : ''}</div></div>` + skel();
@@ -350,6 +352,15 @@ function tripTabs() {
   if (!trips.ret) return '';
   return `<div class="trip" role="group" aria-label="${esc(L.tripAria)}">${['out', 'ret'].map(k => { const x = trips[k], s = x.st.sel !== null ? x.items[x.st.sel] : null; return `<button data-trip="${k}" aria-pressed="${cur === k}"><small>${k === 'out' ? L.outL : L.retL} · ${esc(dfmt({ day: 'numeric', month: 'long' }, x.ds))}</small><b>${esc(cn(x.O))} → ${esc(cn(x.D))}</b><em>${s ? esc(L.chosen(cn(A(s.hub)), nb(hm(s.explore)))) : L.toChoose}</em></button>`; }).join('')}</div>`;
 }
+/* airline logos (Kiwi.com's public logo CDN); the code comes from the flight number, else from the airline's name */
+const ALC = { 'Aegean': 'A3', 'Aer Lingus': 'EI', 'Aeroméxico': 'AM', 'Air Canada': 'AC', 'Air France': 'AF', 'Air India': 'AI', 'American Airlines': 'AA', 'Austrian': 'OS', 'Avianca': 'AV', 'British Airways': 'BA', 'Brussels Airlines': 'SN', 'Cathay Pacific': 'CX', 'China Eastern': 'MU', 'Copa Airlines': 'CM', 'Delta': 'DL', 'EVA Air': 'BR', 'EgyptAir': 'MS', 'Emirates': 'EK', 'Ethiopian Airlines': 'ET', 'Etihad': 'EY', 'Finnair': 'AY', 'ITA Airways': 'AZ', 'Iberia': 'IB', 'Icelandair': 'FI', 'Japan Airlines': 'JL', 'KLM': 'KL', 'Kenya Airways': 'KQ', 'Korean Air': 'KE', 'LATAM': 'LA', 'LOT': 'LO', 'Lufthansa': 'LH', 'Malaysia Airlines': 'MH', 'Qantas': 'QF', 'Qatar Airways': 'QR', 'Royal Air Maroc': 'AT', 'SAS': 'SK', 'Singapore Airlines': 'SQ', 'South African Airways': 'SA', 'Swiss': 'LX', 'TAP Air Portugal': 'TP', 'Thai Airways': 'TG', 'Turkish Airlines': 'TK', 'United': 'UA', 'Vueling': 'VY', 'airBaltic': 'BT', 'Air China': 'CA', 'ANA': 'NH', 'China Southern': 'CZ', 'Hainan Airlines': 'HU', 'easyJet': 'U2', 'Ryanair': 'FR', 'Wizz Air': 'W6', 'Norwegian': 'DY', 'Transavia': 'HV', 'Pegasus': 'PC', 'flydubai': 'FZ', 'Saudia': 'SV', 'Oman Air': 'WY', 'Gulf Air': 'GF', 'Air Europa': 'UX', 'Asiana Airlines': 'OZ', 'Vietnam Airlines': 'VN', 'Philippine Airlines': 'PR', 'Garuda Indonesia': 'GA', 'IndiGo': '6E', 'Air Astana': 'KC', 'Air Arabia': 'G9', 'Eurowings': 'EW', 'Condor': 'DE', 'Air Serbia': 'JU' };
+const alCode = l => { const m = String(l && l.fn || '').toUpperCase().match(/^([A-Z0-9]{2})(?=\s?\d)/); return m ? m[1] : (ALC[l && l.car] || ''); };
+const alLogo = (l, cls = '') => { const c = alCode(l); if (!c) return ''; return `<span class="alw ${cls}" title="${esc(l.car || c)}"><img src="https://images.kiwi.com/airlines/64/${c}.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><i aria-hidden="true">${c}</i></span>`; };
+const alPair = it => { const a = it.legs[0], b = it.legs[1]; return alLogo(a, 'sm') + (b && alCode(b) !== alCode(a) ? alLogo(b, 'sm') : ''); };
+document.addEventListener('error', e => { const t = e.target, p = t && t.parentNode; if (t && t.tagName === 'IMG' && p && p.classList && p.classList.contains('alw')) p.classList.add('x'); }, true);
+const phead = it => { const H = A(it.hub), ph = PHOTOS[H.cityEN], big = ph ? ph.u.replace(/\/(\d+)px-/, '/960px-') : '';
+  return `<figure class="phd${ph ? '' : ' nop'}">${ph ? `<img class="phd-i" src="${esc(big)}" data-fb="${esc(ph.u)}" alt="">` : ''}<figcaption><small>${esc(cn(H))}</small><b>${esc(lang === 'en' ? H.stEN : H.st)}</b></figcaption><div class="phs" id="phStrip"></div>${ph ? `<a class="phc" href="${esc(ph.p || '#')}" target="_blank" rel="noopener noreferrer">${esc(ph.a)} · ${esc(ph.l)}</a>` : ''}</figure>`; };
+document.addEventListener('error', e => { const t = e.target; if (t && t.classList && t.classList.contains('phd-i')) { const fb = t.dataset.fb; if (fb && t.src !== fb) { t.src = fb; t.dataset.fb = ''; } else t.remove(); } }, true);
 function render() {
   try { syncDates(); } catch (e) { }
   hideTip(); syncCur();
@@ -386,24 +397,29 @@ function render() {
   const anim = animNext || r !== prevR; prevR = r; animNext = false;
   const nP = routePicks(list).length, RX = RM[lang];
   const det = state.det != null && r.items[state.det] ? r.items[state.det] : null;
+  const dBest = r.direct.length ? r.direct.slice().sort((x, y) => x.price - y.price)[0] : null;
+  const shortOne = r.items.filter(i => i.lay <= 240).sort((x, y) => x.dur - y.dur)[0] || r.items.filter(i => i.explore < 90).sort((x, y) => x.lay - y.lay)[0] || null;
+  const base = dBest ? { k: 'direct', price: dBest.price } : shortOne ? { k: 'fast', price: shortOne.price } : null;
+  const uRow = (x, isDirect) => { const l = x.legs[0], l2 = x.legs[x.legs.length - 1], H = isDirect ? null : A(x.hub);
+    return `<div class="urow">${isDirect ? alLogo(l) : alPair(x)}<div class="ui"><b>${esc(isDirect ? L.uDirect : L.uShort(hm(x.lay), cn(H)))}</b><small>${esc(l.car)}${!isDirect && l2.car !== l.car ? ' + ' + esc(l2.car) : ''} · ${t(O.tz, l.dep)} → ${t(D.tz, l2.arr)}${plus(D.tz, l2.arr, r.ds)}</small></div><span class="ud">${hm(x.dur)}</span><span class="ut">${esc(isDirect ? L.uNoCity : L.uGate(hm(x.lay)))}</span><span class="up">${eur(x.price)}</span></div>`; };
+  const usual = dBest || shortOne ? `<section class="usual" aria-label="${esc(L.usualH)}"><div class="uh"><h3>${esc(L.usualH)}</h3><span>${esc(L.usualS)}</span></div>${dBest ? uRow(dBest, true) : ''}${shortOne ? uRow(shortOne, false) : ''}</section>` : '';
   const circ = (it, ci) => {
-    const id = r.items.indexOf(it), H = A(it.hub), p = Math.max(0.02, Math.min(1, it.explore / Math.max(it.lay, 1))) * 276.5;
-    const delta = dmin ? it.price - dmin : null;
-    const money = delta === null ? `<span class="cm">${eur(it.price)}</span>` : delta < 0 ? `<span class="cm save">${esc(L.cSaved(eur(-delta)))}</span>` : `<span class="cm">${esc(L.cExtra(eur(delta)))}</span>`;
-    const dl = it.city > 0 && it.day >= Math.min(it.city, it.explore) * .7;
-    const ico = '';
-    const col = it.explore >= 180 ? 'var(--ink)' : 'var(--mute)';
-    const ph = PHOTOS[H.cityEN];
-    return `<button class="circ${ph ? ' ph' : ''}" style="--i:${ci}${ph ? `;--img:url('${esc(ph.u)}')` : ''}" data-det="${id}" aria-pressed="${state.det === id}" aria-label="${esc(nb(L.cAria(cn(H), hm(it.explore) + (ticket(it).k === 'mix' ? ', ' + XL().tkRisk : ''), delta === null ? eur(it.price) : delta < 0 ? L.cSaved(eur(-delta)) : L.cExtra(eur(delta)))))}"><span class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="5"/><circle class="rg" cx="50" cy="50" r="44" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" style="--p:${p.toFixed(1)}"/></svg><span class="rc">${ico}<b>${hm(it.explore)}</b><small>${L.cTown}</small></span>${ticket(it).k === 'mix' ? '<span class="crisk" aria-hidden="true">!</span>' : ''}</span><span class="cn">${esc(cn(H))}</span><span class="cw" title="${esc(dl ? L.cDay : L.cDusk)}">${esc(L.cWin(t(H.tz, it.s0), t(H.tz, it.s1)))}</span>${money}<span class="cv">${esc(L.verdict[it.vk])}</span></button>`;
+    const id = r.items.indexOf(it), H = A(it.hub);
+    const delta = base ? it.price - base.price : null;
+    const money = `<span class="cprice"><b>${eur(it.price)}</b>${delta === null ? '' : `<em class="${delta < 0 ? 'save' : delta > 0 ? 'more' : ''}">${esc(delta < 0 ? L.vsLess(eur(-delta), base.k) : delta > 0 ? L.vsMore(eur(delta), base.k) : L.vsSame(base.k))}</em>`}</span>`;
+    const ph = PHOTOS[H.cityEN], tag = lang === 'en' ? H.stEN : H.st, emo = (tag.match(/(\p{Extended_Pictographic}\uFE0F?)\s*$/u) || [, '✈️'])[1];
+    const pp = (Math.max(0.03, Math.min(1, it.explore / Math.max(it.lay, 1))) * 94.25).toFixed(1);
+    return `<button class="cc${ph ? '' : ' nop'}" style="--i:${ci}" data-det="${id}" aria-pressed="${state.det === id}" aria-label="${esc(nb(L.cAria(cn(H), hm(it.explore) + (ticket(it).k === 'mix' ? ', ' + XL().tkRisk : ''), eur(it.price) + (delta === null ? '' : ', ' + (delta < 0 ? L.vsLess(eur(-delta), base.k) : delta > 0 ? L.vsMore(eur(delta), base.k) : L.vsSame(base.k))))))}"><span class="cc-ph">${ph ? `<img src="${esc(ph.u)}" alt="" loading="lazy" decoding="async">` : `<i class="cc-emo" aria-hidden="true">${emo}</i>`}<span class="cc-time"><svg class="cc-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="bgc" cx="18" cy="18" r="15"/><circle class="rg" cx="18" cy="18" r="15" style="--p:${pp}"/></svg><b>${hm(it.explore)}</b> ${esc(L.cTown)}</span>${ticket(it).k === 'mix' ? '<span class="crisk" aria-hidden="true">!</span>' : ''}<span class="cc-top"><span class="cn">${esc(cn(H))}</span><span class="cs">${esc(tag)}</span></span></span><span class="cc-body"><span class="cw">${esc(L.cWin(t(H.tz, it.s0), t(H.tz, it.s1)))}</span>${money}<span class="cv"><span>${esc(L.verdict[it.vk])}</span><span class="cair">${alPair(it)}</span></span></span></button>`;
   };
   $('#res').innerHTML = tripTabs() + `
    <div class="head${anim ? ' anim' : ''}"><button class="shr" data-share>${esc(L.share)}</button><h2>${nP ? `${esc(RX.n[nP])} ${esc(RX.to(cn(D)))} <span class="q">${esc(RX.q)}</span>` : esc(title)}</h2><p>${esc(L.headP(good.length, nb(hm(min)), hubList.length))}</p></div>
    ${r.live ? `<p class="livenote">${r.test ? `<b>${esc(L.eTest(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at)))}</b>` : esc(L.liveNote(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at), prov()))}${r.skipped && r.skipped.length ? esc(L.skipNote(r.skipped.slice(0, 4).join(', '))) : ''}</p>` : ''}
-   ${list.length ? `<h3 class="allh">${esc(RX.all)}</h3>` : ''}
+   ${usual}
+   ${list.length ? `<div class="lgh"><h3 class="allh">${esc(L.laygoH)}</h3><span>${esc(L.laygoS)}</span></div>` : ''}
    <div class="rtop"><div class="tabs" role="group" aria-label="${esc(L.sortAria)}">${['best', 'city', 'price', 'fast'].map(k => `<button data-sort="${k}" aria-pressed="${state.sort === k}">${L.sorts[k]}</button>`).join('')}</div><span class="hint">${esc(L.cHint)}</span></div>
    ${list.length ? `<div class="circles${anim ? ' anim' : ''}">${shown.map(circ).join('')}</div>${credits(shown)}` : `<div class="empty">${esc(L.emptyList(nb(hm(min)), !!state.hub))}</div>`}
    ${list.length > state.shown ? `<button class="more" data-more>${L.more(list.length - state.shown)}</button>` : ''}
-   ${det ? `<div class="modal${mEnter ? ' enter' : ''}" role="dialog" aria-modal="true" aria-label="${esc(cn(A(det.hub)))}"><button class="mbg" data-det="-1" tabindex="-1" aria-label="${esc(L.closeDet)}"></button><div class="mpanel detail" id="det"><div class="dhead"><span class="hint" style="font-size:13px;color:var(--mute)">${esc(L.tipHint)}</span><button class="x" data-det="-1">${esc(L.closeDet)}</button></div>${card(det)}<div class="xpl"><div id="wxBox"></div><div id="mapPh"></div></div><section class="gd" id="guidePh" aria-label="Guide"></section></div></div>` : ''}
+   ${det ? `<div class="modal${mEnter ? ' enter' : ''}" role="dialog" aria-modal="true" aria-label="${esc(cn(A(det.hub)))}"><button class="mbg" data-det="-1" tabindex="-1" aria-label="${esc(L.closeDet)}"></button><div class="mpanel detail" id="det"><div class="dhead"><button class="x bk" data-det="-1">${esc(L.backRes)}</button><span class="hint">${esc(L.tipHint)}</span><button class="x xx" data-det="-1" aria-label="${esc(L.closeDet)}">✕</button></div>${phead(det)}${card(det)}<div class="xpl"><div id="wxBox"></div><div id="mapPh"></div></div><section class="gd" id="guidePh" aria-label="Guide"></section></div></div>` : ''}
    <details class="xtra"${state.xtra ? ' open' : ''}><summary>${esc(L.moreInfo)}</summary>
    <div class="kpis">
     <div class="kpi hot" tabindex="0" data-tip="${TP(L.tBestH, L.tBest.map(x => '• ' + x), best ? `${cn(A(best.hub))}\t${hm(best.explore)} · ${eur(best.price)}` : '')}"><span>${L.kBest}</span><strong>${best ? esc(cn(A(best.hub))) : L.kNoneF}</strong><em>${best ? L.kBestSub(hm(best.explore), eur(best.price)) : L.kLower}</em></div>
@@ -483,8 +499,8 @@ function card(it) {
    <div class="tl"><div class="lab"><span style="left:${mid}%" ${tipLab ? `class="tip" tabindex="0" data-tip="${tipLab}"` : ''}>${it.city ? esc(L.tlCity(`${t(H.tz, it.s0)} → ${t(H.tz, it.s1)}`, cn(H))) + plus(H.tz, it.s1, Escale.localDate(H.tz, it.s0)) : L.atAirport(hm(it.lay))}</span></div><div class="track" role="img" aria-label="${esc(nb(L.tlAria(hm(l1.dur), it.city ? L.inTown(hm(it.city)) : L.atAirport(hm(it.lay)), hm(l2.dur))))}">${track}</div>
     <div class="ticks"><div><b>${t(O.tz, l1.dep)}</b> ${esc(l1.a)}</div><div class="r"><b>${t(D.tz, l2.arr)}</b>${plus(D.tz, l2.arr, r.ds)} ${esc(l2.b)}</div></div></div>
    <div class="legs">
-    <div class="leg"><b>${t(O.tz, l1.dep)} ${esc(l1.a)} → ${t(H.tz, l1.arr)}${plus(H.tz, l1.arr, r.ds)} ${esc(l1.b)}</b><br><span>${esc(L.flightOf(l1.car + (l1.fn ? ' ' + l1.fn : ''), hm(l1.dur)))}</span></div>
-    <div class="leg"><b>${t(H.tz, l2.dep)}${plus(H.tz, l2.dep, r.ds)} ${esc(l2.a)} → ${t(D.tz, l2.arr)}${plus(D.tz, l2.arr, r.ds)} ${esc(l2.b)}</b><br><span>${esc(L.flightOf(l2.car + (l2.fn ? ' ' + l2.fn : ''), hm(l2.dur)) + L.layoverOf(hm(it.lay)))}</span></div>
+    <div class="leg">${alLogo(l1)}<div><b>${t(O.tz, l1.dep)} ${esc(l1.a)} → ${t(H.tz, l1.arr)}${plus(H.tz, l1.arr, r.ds)} ${esc(l1.b)}</b><br><span>${esc(L.flightOf(l1.car + (l1.fn ? ' ' + l1.fn : ''), hm(l1.dur)))}</span></div></div>
+    <div class="leg">${alLogo(l2)}<div><b>${t(H.tz, l2.dep)}${plus(H.tz, l2.dep, r.ds)} ${esc(l2.a)} → ${t(D.tz, l2.arr)}${plus(D.tz, l2.arr, r.ds)} ${esc(l2.b)}</b><br><span>${esc(L.flightOf(l2.car + (l2.fn ? ' ' + l2.fn : ''), hm(l2.dur)) + L.layoverOf(hm(it.lay)))}</span></div></div>
    </div>
    <div class="badges">${badges}</div>
    <div class="acts"><button class="pick" data-pick="${id}">${state.sel === id ? L.picked : L.pick}</button>${state.sel === id && it.city >= 60 ? `<button data-walk>${L.walkPlan}</button>` : ''}<button data-calc="${id}" aria-expanded="${open}">${open ? L.hideCalc : L.showCalc}</button>${it.book ? `<a href="${esc(it.book)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(L.bookAria)}">${L.book}</a>` : ''}</div>
@@ -518,6 +534,7 @@ function openWalk() {
   const p = picks(); if (!p.length) return;
   const pk = p.find(x => x.k === cur) || p[0];
   walk = { k: pk.k, it: pk.it, plan: plans[wkey(pk.k, pk.it)] || null, err: null, busy: false, sim: 0 };
+  try { if (history.state && history.state.lg === 'det') history.replaceState({ lg: 'walk' }, ''); else if (!history.state || history.state.lg !== 'walk') history.pushState({ lg: 'walk' }, ''); } catch (e) { }
   view = 'walk'; dock(); renderWalk(); $('#res').focus(); $('#res').scrollIntoView({ behavior: 'smooth' });
 }
 function renderWalk() {
@@ -691,8 +708,8 @@ function setLang(l) {
   const swap = () => {
     lang = l; L = T[lang]; save({ lang });
     const pin = anchorNow();
-    if (isRights()) { try { history.replaceState(null, '', location.pathname + location.search + (lang === 'en' ? '#rights' : '#droits')); } catch (e) { } }
-    else { try { history.replaceState(null, '', location.pathname + location.search + '#' + lang); } catch (e) { location.hash = lang; } }
+    if (isRights()) { try { history.replaceState(history.state, '', location.pathname + location.search + (lang === 'en' ? '#rights' : '#droits')); } catch (e) { } }
+    else { try { history.replaceState(history.state, '', location.pathname + location.search + '#' + lang); } catch (e) { location.hash = lang; } }
     document.body.classList.add('lswap'); try { sugClose(); calClose(); } catch (e) { }
     const ae = document.activeElement, fid = ae && ae.id;
     applyStatic(); show();
@@ -707,7 +724,7 @@ function setLang(l) {
   document.body.classList.add('lfade'); setTimeout(() => { swap(); requestAnimationFrame(() => document.body.classList.remove('lfade')); }, 160);
 }
 function anchorNow() {
-  const sels = ['.circ', '.detail', '#res .head', '.kpi', '.card', '.step', '.hcenter', '.hiw h2', '.rights h2', 'section', 'footer'];
+  const sels = ['.cc', '.detail', '#res .head', '.kpi', '.card', '.step', '.hcenter', '.hiw h2', '.rights h2', 'section', 'footer'];
   for (const y of [90, 140, 220, 320]) {
     const e = document.elementFromPoint(innerWidth / 2, y); if (!e) continue;
     for (const s of sels) { const el = e.closest(s); if (el) { const i = [...document.querySelectorAll(s)].indexOf(el); if (i >= 0) return { s, i, y: el.getBoundingClientRect().top }; } }
@@ -742,7 +759,7 @@ $('#res').addEventListener('click', e => {
   if (b.dataset.det !== undefined && view === 'list') { const v = +b.dataset.det; if (v < 0 || state.det === v) closeDet(); else openDet(v, b.dataset.det); return; }
   if ('todemo' in b.dataset) { src = 'demo'; save({ src: 'demo' }); syncSrc(); run(); return; }
   if (view === 'walk') {
-    if ('back' in b.dataset) { view = 'list'; render(); dock(); return; }
+    if ('back' in b.dataset) { if (history.state && history.state.lg === 'walk') { history.back(); return; } view = 'list'; render(); dock(); return; }
     if ('gen' in b.dataset) { genWalk(); return; }
     if (b.dataset.int) { const v = b.dataset.int; wp.ints = wp.ints.includes(v) ? wp.ints.filter(x => x !== v) : [...wp.ints, v]; }
     else if (b.dataset.pace) wp.pace = b.dataset.pace;
@@ -761,6 +778,11 @@ $('#res').addEventListener('click', e => {
   else if ('more' in b.dataset) { state.shown += 8; render(); }
   else if (b.dataset.calc) { const i = +b.dataset.calc; state.open = state.open === i ? null : i; render(); }
   else if (b.dataset.pick) { const i = +b.dataset.pick; state.sel = state.sel === i ? null : i; render(); dock(); }
+});
+addEventListener('popstate', e => {
+  const s = e.state && e.state.lg;
+  if (s !== 'det' && document.querySelector('.modal')) closeDetNow();
+  if (view === 'walk' && s !== 'walk') { view = 'list'; render(); dock(); }
 });
 applyStatic(); route();
 const firstRun = () => { if (!trips.out) run(); };
