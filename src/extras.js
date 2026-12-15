@@ -181,3 +181,39 @@ function mapMount(ph, it, plan) {
   const tick = () => { const s = scrollY > 24; if (s !== on) { on = s; document.body.classList.toggle('scrolled', s); } };
   addEventListener('scroll', tick, { passive: true }); tick();
 })();
+
+/* ---------- 5. city photos (Wikimedia Commons, fetched by the visitor's browser, cached 30 days) ---------- */
+const PH_KEY = 'laygo_photos_v1', PH_TTL = 30 * 864e5;
+const PH_TITLE = { 'New York': 'New York City', 'Washington': 'Washington, D.C.', 'Paris Orly': 'Paris', 'Bali': 'Denpasar', 'Réunion': 'Saint-Denis, Réunion', 'Mauritius': 'Port Louis' };
+const phMiss = new Set();
+(() => { try { const c = JSON.parse(localStorage.getItem(PH_KEY) || '{}'); for (const k in c) if (c[k] && Date.now() - (c[k].t || 0) < PH_TTL) PHOTOS[k] = c[k]; } catch (e) { } })();
+const phSave = () => { try { const o = {}; for (const k in PHOTOS) if (PHOTOS[k].t) o[k] = PHOTOS[k]; localStorage.setItem(PH_KEY, JSON.stringify(o)); } catch (e) { } };
+const phClean = s => { const d = document.createElement('div'); d.innerHTML = String(s || ''); return (d.textContent || '').trim(); };
+const wq = p => fetch('https://en.wikipedia.org/w/api.php?' + new URLSearchParams({ ...p, format: 'json', formatversion: '2', origin: '*' }), { signal: AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined }).then(r => r.ok ? r.json() : null);
+async function photosFor(cities) {
+  const need = cities.filter(c => c && !PHOTOS[c] && !phMiss.has(c)).slice(0, 20);
+  if (!need.length) return false;
+  need.forEach(c => phMiss.add(c));
+  try {
+    const titles = need.map(c => PH_TITLE[c] || c);
+    const q = await wq({ action: 'query', prop: 'pageimages', piprop: 'name', redirects: '1', titles: titles.join('|') });
+    if (!q || !q.query) return false;
+    const hop = {}; [...(q.query.normalized || []), ...(q.query.redirects || [])].forEach(n => { hop[n.from] = n.to; });
+    const img = {}; (q.query.pages || []).forEach(p => { if (p.pageimage && !/\.svg$/i.test(p.pageimage)) img[p.title] = p.pageimage; });
+    const fileOf = {}; need.forEach((c, i) => { let t = titles[i]; t = hop[t] || t; t = hop[t] || t; if (img[t]) fileOf[c] = img[t]; });
+    const files = [...new Set(Object.values(fileOf))]; if (!files.length) return false;
+    const m = await wq({ action: 'query', prop: 'imageinfo', iiprop: 'url|extmetadata', iiurlwidth: '500', titles: files.map(f => 'File:' + f).join('|') });
+    if (!m || !m.query) return false;
+    const info = {}; (m.query.pages || []).forEach(p => { if (p.imageinfo) info[p.title.replace(/^File:/, '').replace(/ /g, '_')] = p.imageinfo[0]; });
+    let got = false;
+    for (const c of need) {
+      const ii = fileOf[c] && info[fileOf[c].replace(/ /g, '_')]; if (!ii) continue;
+      const md = ii.extmetadata || {}, lic = phClean((md.LicenseShortName || {}).value);
+      if (!lic || /fair use|non-free/i.test(lic) || !/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(ii.thumburl || '')) continue;
+      PHOTOS[c] = { u: ii.thumburl, a: phClean((md.Artist || {}).value).slice(0, 80) || 'Wikimedia Commons', l: lic, p: ii.descriptionurl, t: Date.now() };
+      got = true;
+    }
+    if (got) phSave();
+    return got;
+  } catch (e) { return false; }
+}
