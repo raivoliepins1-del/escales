@@ -48,3 +48,7 @@ Workflow: make a branch, push, open a pull request. Netlify builds a preview lin
 | `WALK_MODEL` | optional | Model for the AI walk (default `claude-sonnet-5-5`). |
 
 Prices and schedules from Kiwi.com are real; booking happens on Kiwi.com. Entry rules are indicative for EU passports.
+
+## Mobile app
+
+The phone companion lives in [`mobile/`](mobile/README.md) (Expo). Run `npm run sync` there after changing `src/engine.js` or `src/data.json`.
