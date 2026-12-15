@@ -18,6 +18,7 @@ function place(pop, anchor, minW) {
   const r = anchor.getBoundingClientRect(), w = Math.max(r.width, minW || 0), vw = document.documentElement.clientWidth;
   let x = r.left + scrollX; if (x + w > scrollX + vw - 12) x = Math.max(scrollX + 12, scrollX + vw - 12 - w);
   pop.style.left = x + 'px'; pop.style.top = (r.bottom + scrollY + 8) + 'px'; pop.style.width = Math.min(w, vw - 24) + 'px';
+  const h = pop.offsetHeight; if (h && r.bottom + 8 + h > innerHeight - 8 && r.top - 8 - h > 64) pop.style.top = (r.top + scrollY - 8 - h) + 'px';
 }
 function score(a, q) {
   if (!q) return 0;
@@ -107,6 +108,22 @@ function calOpen(inp, btn) {
   const f = cal.querySelector('[data-d="' + calFocus + '"]'); if (f) f.focus({ preventScroll: true });
 }
 function calClose(back) { if (cal.hidden) return; cal.hidden = true; if (calBtn) { calBtn.setAttribute('aria-expanded', 'false'); if (back) calBtn.focus(); } calIn = calBtn = null; }
+const CPC = {};
+function calPriceMap(ms, n) {
+  const out = {}; if (!calIn) return out;
+  let o = code($('#from').value), d = code($('#to').value); if (!o || !d || o === d) return out;
+  if (calIn.id === 'ret') [o, d] = [d, o];
+  const t0 = today(), min = $('#min').value * 60, op = opts(), key0 = `${o}|${d}|${op.passport}|${op.serene}|${min}|`;
+  let lo = Infinity;
+  for (let i = 1; i <= n; i++) {
+    const s = `${ms.slice(0, 8)}${String(i).padStart(2, '0')}`; if (s < t0) continue;
+    const k = key0 + s;
+    if (!(k in CPC)) { let best = null; try { const r = Escale.search(o, d, s, op); r.items.forEach(it => { if (it.explore >= min && (best === null || it.price < best)) best = it.price; }); } catch (e) { } CPC[k] = best; }
+    if (CPC[k] !== null) { out[s] = { p: CPC[k] }; lo = Math.min(lo, CPC[k]); }
+  }
+  Object.values(out).forEach(v => { if (v.p <= lo * 1.04) v.lo = true; });
+  return out;
+}
 function monthGrid(ms) {
   const d0 = new Date(ms + 'T00:00:00Z'), y = d0.getUTCFullYear(), m = d0.getUTCMonth();
   const lead = (d0.getUTCDay() + 6) % 7, n = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
@@ -115,10 +132,11 @@ function monthGrid(ms) {
   let h = `<div class="cm"><div class="cmh">${esc(dfmt({ month: 'long', year: 'numeric' }, ms))}</div><div class="cwk">`;
   for (let i = 0; i < 7; i++) h += `<span>${esc(dfmt({ weekday: 'narrow' }, addD('2024-01-01', i)))}</span>`;
   h += '</div><div class="cgrid" role="grid">' + '<span></span>'.repeat(lead);
+  const pr = calPriceMap(ms, n);
   for (let i = 1; i <= n; i++) {
     const s = `${y}-${String(m + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`, off = s < min;
     const cls = [s === sel ? 'sel' : '', s === t0 ? 'tod' : '', out && ret && s > out && s < ret ? 'rng' : '', out && ret && s === out ? 'rs' : '', out && ret && s === ret ? 're' : '', calIn.id === 'ret' && s === out ? 'anc' : ''].filter(Boolean).join(' ');
-    h += `<button type="button" data-d="${s}" class="${cls}" ${off ? 'disabled' : ''} tabindex="${s === calFocus ? 0 : -1}" aria-pressed="${s === sel}" aria-label="${esc(dfmt({ weekday: 'long', day: 'numeric', month: 'long' }, s))}">${i}</button>`;
+    h += `<button type="button" data-d="${s}" class="${cls}" ${off ? 'disabled' : ''} tabindex="${s === calFocus ? 0 : -1}" aria-pressed="${s === sel}" aria-label="${esc(dfmt({ weekday: 'long', day: 'numeric', month: 'long' }, s))}${!off && pr[s] ? ', ' + esc(eur(pr[s].p)) : ''}">${i}${!off && pr[s] ? `<small class="cpr${pr[s].lo ? ' lo' : ''}">${esc(eur(pr[s].p))}</small>` : ''}</button>`;
   }
   return h + '</div></div>';
 }
@@ -128,7 +146,7 @@ function calRender() {
   const out = $('#date').value, ret = $('#ret').value;
   const foot = calIn.id === 'ret'
     ? `<div class="cft"><span>${out && ret ? esc(PL().nights(Math.round((Date.parse(ret) - Date.parse(out)) / 864e5))) : ''}</span><button type="button" class="cbt" data-clr>${esc(PL().noRet)}</button></div>`
-    : `<div class="cft"><span></span><button type="button" class="cbt" data-tod>${esc(PL().today)}</button></div>`;
+    : `<div class="cft"><span>${code($('#from').value) && code($('#to').value) ? esc(L.calEst) : esc(L.calHint)}</span><button type="button" class="cbt" data-tod>${esc(PL().today)}</button></div>`;
   cal.innerHTML = `<div class="cnav"><button type="button" class="cnb" data-mv="-1" aria-label="${esc(PL().calPrev)}" ${calM <= minM ? 'disabled' : ''}>‹</button><button type="button" class="cnb" data-mv="1" aria-label="${esc(PL().calNext)}">›</button></div><div class="cms">${monthGrid(calM)}${two ? monthGrid(addM(calM, 1)) : ''}</div>${foot}`;
 }
 function calSet(s) {
