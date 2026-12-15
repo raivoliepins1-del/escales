@@ -134,38 +134,70 @@ main{padding:30px 0 60px}
   <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><b data-t="s4t">Tu repars à l’heure</b><span data-t="s4">Un signal te dit quand rentrer. Ta correspondance reste protégée.</span></li>
  </ol>
 <div class="story" id="story">
-  <div class="sty-head"><h3 class="sty-t"></h3><div class="sty-town"><small></small><b>0 h</b></div></div>
-  <svg viewBox="0 130 1200 190" role="img" aria-labelledby="styT" class="sty-svg">
+  <div class="sty-head"><h3 class="sty-t"></h3></div>
+  <div class="sty-body">
+  <svg viewBox="0 0 1000 520" role="img" aria-labelledby="styT" class="sty-svg">
    <title id="styT">LayGo</title>
-   <g class="s-bg">
-    <circle cx="1120" cy="170" r="20" class="s-sun"/>
-    <path d="M120 178a18 18 0 0 1 34-6a14 14 0 0 1 22 12h-64a12 12 0 0 1 8-6z" class="s-cloud"/>
-    <path d="M470 168a18 18 0 0 1 34-6a14 14 0 0 1 22 12h-64a12 12 0 0 1 8-6z" class="s-cloud"/>
-    <path d="M980 182a14 14 0 0 1 27-5a11 11 0 0 1 18 10h-52a10 10 0 0 1 7-5z" class="s-cloud"/>
+   <defs>
+    <pattern id="sDots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="2.3" class="s-dot"/></pattern>
+    <clipPath id="sInClip"><circle id="sInC" cx="520" cy="160" r="0"/></clipPath>
+    <mask id="sMg1" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="520"><path id="sMk1" d="M140 320 Q 330 420 530 410" fill="none" stroke="#fff" stroke-width="14"/></mask>
+    <mask id="sMg2" maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="520"><path id="sMk2" d="M530 410 Q 720 400 850 300" fill="none" stroke="#fff" stroke-width="14"/></mask>
+   </defs>
+   <g class="s-land" fill="url(#sDots)">
+    <path d="M40 250C60 150 200 110 300 140C380 165 420 230 400 300C385 360 330 420 240 440C150 460 60 400 45 330Z"/>
+    <path d="M360 120C420 60 560 50 640 90C700 120 690 200 630 230C570 260 470 250 420 220C370 190 330 160 360 120Z"/>
+    <path d="M430 360C470 330 580 340 620 380C650 420 610 480 540 485C470 490 420 440 430 360Z"/>
+    <path d="M640 260C680 200 800 170 900 200C970 222 985 300 950 360C910 430 800 450 720 420C650 395 610 320 640 260Z"/>
    </g>
-   <g class="s-line">
-    <line x1="20" y1="300" x2="1180" y2="300"/>
-    <rect x="26" y="226" width="32" height="16" rx="4"/><line x1="42" y1="242" x2="42" y2="300"/>
-    <rect x="66" y="262" width="104" height="38" rx="6"/><line x1="80" y1="275" x2="156" y2="275" class="s-thin"/>
-    <rect x="286" y="266" width="28" height="34" rx="5"/><circle cx="300" cy="280" r="5" class="s-thin"/>
-    <line x1="300" y1="306" x2="660" y2="306" class="s-rail"/>
-    <rect x="660" y="236" width="44" height="64" rx="4"/><rect x="712" y="252" width="40" height="48" rx="4"/>
-    <path d="M712 252h40l-4-10h-32z" class="s-awn"/>
-    <rect x="760" y="204" width="34" height="96" rx="4"/>
-    <path d="M806 300v-62h68v62M812 238a28 28 0 0 1 56 0M840 210v-16" />
-    <rect x="886" y="222" width="40" height="78" rx="4"/><rect x="934" y="182" width="30" height="118" rx="4"/><rect x="972" y="244" width="48" height="56" rx="4"/>
-    <rect x="1028" y="214" width="34" height="86" rx="4"/><rect x="1070" y="256" width="40" height="44" rx="4"/>
-    <g class="s-win"><line x1="672" y1="252" x2="692" y2="252"/><line x1="672" y1="268" x2="692" y2="268"/><line x1="770" y1="222" x2="784" y2="222"/><line x1="770" y1="240" x2="784" y2="240"/><line x1="770" y1="258" x2="784" y2="258"/><line x1="944" y1="200" x2="954" y2="200"/><line x1="944" y1="220" x2="954" y2="220"/><line x1="944" y1="240" x2="954" y2="240"/><line x1="896" y1="240" x2="916" y2="240"/><line x1="896" y1="260" x2="916" y2="260"/><line x1="1038" y1="232" x2="1052" y2="232"/><line x1="1038" y1="252" x2="1052" y2="252"/></g>
+   <path d="M140 320 Q 330 420 530 410" class="s-tr s-trg" mask="url(#sMg1)"/>
+   <path d="M530 410 Q 720 400 850 300" class="s-tr s-trg" mask="url(#sMg2)"/>
+   <path id="sR1" d="M140 320 Q 300 150 520 160" class="s-tr s-tri"/>
+   <path id="sR2" d="M520 160 Q 740 160 850 300" class="s-tr s-tri"/>
+   <g class="s-pin s-pg" transform="translate(530 410)"><circle r="8"/></g>
+   <text x="530" y="450" text-anchor="middle" class="s-lab s-mute" data-sl="hub"></text>
+   <text id="sGate" x="530" y="388" text-anchor="middle" class="s-lab s-gate"></text>
+   <g class="s-pin" transform="translate(140 320)"><circle r="9"/></g>
+   <text x="140" y="360" text-anchor="middle" class="s-lab" data-sl="dep"></text>
+   <g class="s-pin s-pc" transform="translate(520 160)"><circle r="11"/></g>
+   <text x="520" y="122" text-anchor="middle" class="s-lab" data-sl="city"></text>
+   <g class="s-pin" transform="translate(850 300)"><circle r="9"/></g>
+   <circle id="sBurst" cx="850" cy="300" r="10" class="s-burst"/>
+   <text x="850" y="340" text-anchor="middle" class="s-lab" data-sl="dest"></text>
+   <text id="sTagWo" x="330" y="448" text-anchor="middle" class="s-tag s-mute"></text>
+   <text id="sTagWi" x="292" y="196" text-anchor="middle" class="s-tag"></text>
+   <g id="sInset">
+    <circle id="sInBg" cx="520" cy="160" r="0" class="s-inbg"/>
+    <g clip-path="url(#sInClip)">
+     <g class="s-street"><path d="M380 70h280M380 130h280M380 190h280M380 250h280M430 20v300M500 20v300M570 20v300M630 20v300"/></g>
+     <path d="M380 270C440 250 470 280 520 262S610 230 660 246" class="s-river"/>
+     <path id="sWalk" d="M470 230C430 190 430 140 450 120C480 95 540 90 575 105C620 125 615 190 585 215C555 240 500 245 470 230" class="s-walk"/>
+     <g class="s-stop" data-st="0" transform="translate(450 120)"><circle r="17"/><path d="M-7 -4h11v6a5 5 0 0 1 -5 5h-1a5 5 0 0 1 -5 -5zM4 -2h3a2 2 0 0 1 0 5h-3" class="s-ico"/></g>
+     <g class="s-stop" data-st="1" transform="translate(575 105)"><circle r="17"/><path d="M-8 7h16M-6 4v-7M0 4v-7M6 4v-7M-9 -4l9 -6 9 6z" class="s-ico"/></g>
+     <g class="s-stop" data-st="2" transform="translate(585 215)"><circle r="17"/><path d="M0 9v-6M-7 3a7 8 0 1 1 14 0z" class="s-ico"/></g>
+     <g class="s-sta" transform="translate(470 230)"><rect x="-13" y="-10" width="26" height="20" rx="5"/><path d="M-6 10l-4 5M6 10l4 5" class="s-ico"/></g>
+     <text x="450" y="160" text-anchor="middle" class="s-sm" data-sl="cafe"></text>
+     <text x="575" y="80" text-anchor="middle" class="s-sm" data-sl="museum"></text>
+     <text x="585" y="252" text-anchor="middle" class="s-sm" data-sl="park"></text>
+     <text x="470" y="266" text-anchor="middle" class="s-sm" data-sl="station"></text>
+     <circle id="sWalker" r="8" class="s-walker"/>
+    </g>
+    <circle id="sInRing" cx="520" cy="160" r="0" class="s-inring"/>
    </g>
-   <path id="sp-in" d="M-70 150 C 60 160 160 270 214 290" fill="none" stroke="none"/>
-   <path id="sp-out" d="M214 290 C 330 288 420 240 560 190 S 1000 120 1290 110" fill="none" stroke="none"/>
-   <g id="s-steam" class="s-fx"><path d="M726 236c-4-6 4-8 0-14M736 236c-4-6 4-8 0-14"/></g>
-   <g id="s-flash" class="s-fx"><path d="M840 176v-12M840 196v12M830 186h-12M850 186h12M833 179l-7-7M847 193l7 7M847 179l7-7M833 193l-7 7"/></g>
-   <g id="s-train"><g transform="translate(0 0)"><rect x="-36" y="280" width="72" height="20" rx="8" class="s-fill"/><line x1="-26" y1="288" x2="-12" y2="288" class="s-thin"/><line x1="-4" y1="288" x2="10" y2="288" class="s-thin"/><line x1="18" y1="288" x2="28" y2="288" class="s-thin"/></g></g>
-   <g id="s-guy"><circle cx="0" cy="268" r="6" class="s-fill"/><path d="M0 275v14M0 289l-6 11M0 289l6 11M0 279l-7 6M0 279l7 6" class="s-guyl"/></g>
-   <g id="s-plane"><path d="M-26 0c0-4 6-6 12-6h30c6 0 12 3 12 6s-6 6-12 6h-30c-6 0-12-2-12-6zM-2 -6l-10-14h8l16 14zM-2 6l-10 14h8l16-14zM-24 -5l-6-9h5l9 9z" class="s-plane"/></g>
+   <g id="sPg" class="s-planeg"><path d="M-26 0c0-4 6-6 12-6h30c6 0 12 3 12 6s-6 6-12 6h-30c-6 0-12-2-12-6zM-2 -6l-10-14h8l16 14zM-2 6l-10 14h8l16-14zM-24 -5l-6-9h5l9 9z"/></g>
+   <g id="sPi" class="s-planei"><path d="M-26 0c0-4 6-6 12-6h30c6 0 12 3 12 6s-6 6-12 6h-30c-6 0-12-2-12-6zM-2 -6l-10-14h8l16 14zM-2 6l-10 14h8l16-14zM-24 -5l-6-9h5l9 9z"/></g>
   </svg>
-  <ol class="sty-caps"><li><i>1</i><span></span></li><li><i>2</i><span></span></li><li><i>3</i><span></span></li><li><i>4</i><span></span></li><li><i>5</i><span></span></li><li><i>6</i><span></span></li></ol>
+  <div class="sty-sc">
+   <div class="sc-row sc-h"><span></span><b data-sl="wo"></b><b data-sl="wi" class="sc-wi"></b></div>
+   <div class="sc-row"><span data-sl="rDest"></span><em data-v="dest0"></em><em data-v="dest1" class="sc-wi"></em></div>
+   <div class="sc-row"><span data-sl="rCity"></span><em data-v="city0"></em><em data-v="city1" class="sc-wi"></em></div>
+   <div class="sc-row"><span data-sl="rTown"></span><em data-v="town0"></em><em data-v="town1" class="sc-wi"></em></div>
+   <div class="sc-row"><span data-sl="rGate"></span><em data-v="gate0"></em><em data-v="gate1" class="sc-wi"></em></div>
+   <div class="sc-row"><span data-sl="rPrice"></span><em data-v="price0"></em><em data-v="price1" class="sc-wi"></em></div>
+   <div class="sc-win"></div>
+  </div>
+  </div>
+  <ol class="sty-caps"><li><i>1</i><span></span></li><li><i>2</i><span></span></li><li><i>3</i><span></span></li><li><i>4</i><span></span></li><li><i>5</i><span></span></li></ol>
   <div class="sty-foot"><span class="sty-note"></span><button type="button" class="sty-re"></button></div>
  </div>
 
@@ -692,28 +724,55 @@ body.mopen{overflow:hidden}
 .fmap .fplane svg{width:46px;height:46px;margin:-23px 0 0 -23px}
 .fov .fs{font-size:24px}
 @media(max-width:700px){.fmap{height:400px}.fmapw{display:flex;flex-direction:column}.fov{position:static;order:-1;max-width:none;border-radius:0;box-shadow:none;border:0;border-bottom:1px solid var(--line);background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none}.fmap .fplane svg{width:34px;height:34px;margin:-17px 0 0 -17px}.fmap .fpin.fh span{font-size:13px}.fov .fs{font-size:17px}}
-/* general layover story animation */
+/* general layover story: illustrated map */
 .story{margin:18px 0 10px;background:var(--panel);border-radius:28px;padding:22px 24px 18px}
-.sty-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
-.sty-t{margin:0;font-size:clamp(20px,2.2vw,26px);font-weight:500;text-wrap:balance}
-.sty-town{display:flex;flex-direction:column;align-items:flex-end}.sty-town small{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.sty-town b{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.1}
-.sty-svg{width:100%;height:auto;display:block;margin:8px 0 6px;color:var(--ink);overflow:hidden}
-@media(max-width:760px){.sty-svg{aspect-ratio:520/190;height:auto}}
-.s-line{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.s-thin{stroke-width:1.4;opacity:.6}.s-rail{stroke-dasharray:3 7;stroke-width:2.6}.s-win{opacity:.45;stroke-width:1.6}
-.s-awn{fill:#d3c9b1;stroke:currentColor}
-.s-sun{fill:#d3c9b1}.s-cloud{fill:var(--bg);stroke:none;opacity:.9}
-.s-fill{fill:currentColor}.s-guyl{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
-.s-plane{fill:currentColor}
-#s-plane,#s-guy,#s-train,.s-fx{transition:opacity .25s ease}
-.s-fx{fill:none;stroke:#c9a227;stroke-width:2.2;stroke-linecap:round;opacity:0}
-.sty-caps{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
-.sty-caps li{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.35;color:var(--mute);padding:10px;border-radius:14px;transition:background .3s,color .3s}
+.sty-t{margin:0 0 6px;font-size:clamp(20px,2.2vw,26px);font-weight:500;text-wrap:balance}
+.sty-body{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:22px;align-items:center}
+.sty-svg{width:100%;height:auto;display:block;color:var(--ink);overflow:visible}
+.s-dot{fill:var(--mute);opacity:.28}
+.s-tr{fill:none;stroke-linecap:round}
+.s-trg{stroke:var(--mute);stroke-width:3;stroke-dasharray:2 9}
+.s-tri{stroke:var(--ink);stroke-width:4}
+.s-pin circle{fill:var(--bg);stroke:var(--ink);stroke-width:4}
+.s-pg circle{stroke:var(--mute)}.s-pc circle{fill:var(--tr);stroke:var(--ink)}
+.s-lab,.s-tag,.s-sm{fill:var(--ink);font-size:19px;font-weight:600;paint-order:stroke;stroke:var(--panel);stroke-width:7px;stroke-linejoin:round}
+.s-mute{fill:var(--mute)}
+.s-tag{font-size:22px;font-weight:700;transition:opacity .35s}
+.s-gate{font-size:18px;fill:var(--mute);transition:opacity .35s,fill .35s}.s-gate.on{fill:var(--ink)}
+.s-burst{fill:none;stroke:var(--ink);stroke-width:3;opacity:0}
+.s-planeg path{fill:var(--mute)}.s-planei path{fill:var(--ink)}
+#sPg,#sPi{transition:opacity .3s}
+.s-inbg{fill:var(--bg)}.s-inring{fill:none;stroke:var(--ink);stroke-width:3}
+.s-street path{fill:none;stroke:var(--line);stroke-width:7;stroke-linecap:round}
+.s-river{fill:none;stroke:var(--tr);stroke-width:12;stroke-linecap:round;opacity:.7}
+.s-walk{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-dasharray:1 9;stroke-linecap:round}
+.s-stop circle{fill:var(--bg);stroke:var(--mute);stroke-width:2.5;transition:fill .3s,stroke .3s}
+.s-stop .s-ico{stroke:var(--mute)}
+.s-stop.lit circle{fill:var(--tr);stroke:var(--ink)}.s-stop.lit .s-ico{stroke:var(--ink)}
+.s-ico{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.s-sta rect{fill:var(--ink)}.s-sta .s-ico{stroke:var(--ink)}
+.s-sm{font-size:15px;stroke:var(--bg);stroke-width:5px}
+.s-walker{fill:var(--ink);stroke:var(--bg);stroke-width:3}
+.sty-sc{background:var(--bg);border-radius:20px;padding:14px 16px;font-size:13.5px}
+.sc-row{display:grid;grid-template-columns:minmax(0,1fr) 68px 72px;gap:6px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.sc-row span{color:var(--mute)}
+.sc-h{padding-top:0}.sc-h b{font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--mute);text-align:right}.sc-h b.sc-wi{color:var(--ink)}
+.sc-row em{font-style:normal;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;min-height:1.3em;border-radius:8px;padding:2px 6px;transition:background .4s}
+.sc-row em:not(.sc-wi){color:var(--mute)}
+.sc-row em.pop{animation:scPop .45s ease}
+@keyframes scPop{0%{transform:scale(.8);opacity:0}100%{transform:none;opacity:1}}
+.story.won .sc-row em.sc-wi{background:var(--accSoft)}
+.sc-win{margin-top:12px;background:var(--ink);color:var(--bg);font-weight:600;border-radius:14px;padding:10px 12px;text-align:center;opacity:0;transform:translateY(6px);transition:opacity .45s,transform .45s}
+.story.won .sc-win{opacity:1;transform:none}
+.sty-caps{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.sty-caps li{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;line-height:1.35;color:var(--mute);padding:10px;border-radius:14px;transition:background .3s,color .3s,opacity .3s}
 .sty-caps i{font-style:normal;font-weight:700;font-size:12px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:1.5px solid currentColor;flex:none}
 .sty-caps li.on{background:var(--bg);color:var(--ink);font-weight:600}.sty-caps li.on i{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .sty-caps li.done{color:var(--ink)}
 .sty-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px;font-size:12.5px;color:var(--mute)}
 .sty-re{border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:600;border-radius:999px;padding:7px 14px;cursor:pointer}
-@media(max-width:760px){.story{padding:18px 14px 14px;border-radius:22px}.sty-caps{grid-template-columns:repeat(2,minmax(0,1fr))}.sty-town b{font-size:24px}}
+@media(max-width:900px){.sty-body{grid-template-columns:1fr;gap:14px}}
+@media(max-width:760px){.story{padding:18px 14px 14px;border-radius:22px}.s-lab{font-size:34px}.s-tag{font-size:38px}.s-gate{font-size:30px}.s-sm{font-size:24px}
+.sty-caps{display:grid;grid-template-columns:1fr}.sty-caps li{grid-area:1/1;opacity:0;font-size:15px}.sty-caps li.on{opacity:1}.sty-caps li.done:not(.on){opacity:0}}
 </style>
 
