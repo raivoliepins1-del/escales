@@ -2,19 +2,19 @@
 const ST = {
   fr: {
     title: 'Ce que LayGo change sur ton trajet',
-    caps: ['Vol classique : escale courte, tu restes à la porte', 'LayGo trouve une escale longue dans une vraie ville, souvent moins chère', 'Tu sors explorer, la balade suit ton horloge', 'Retour avec de la marge, même destination finale', 'Résultat : même arrivée, une ville en plus, moins cher'],
+    caps: ['Vol classique : escale courte, tu restes à la porte', 'LayGo trouve la meilleure escale, dans une vraie ville et souvent moins chère', 'LayGo planifie ta balade, calée sur ton horloge', 'Retour avec de la marge, même destination finale', 'Tout ton voyage planifié : même arrivée, une ville en plus, moins cher'],
     lab: { dep: 'Départ', dest: 'Destination', hub: 'Escale classique', city: 'Ville d’escale', cafe: 'Café', museum: 'Musée', park: 'Parc', station: 'Gare', wo: 'Sans', wi: 'LayGo', rDest: 'Destination', rCity: 'Ville visitée', rTown: 'Temps en ville', rGate: 'Attente à la porte', rPrice: 'Billet' },
     atGate: 'à la porte', inTown: 'en ville', yes: 'atteinte',
-    hc: (M, H) => [[`Vol classique · ${M(780)}`, `Escale courte : ${H(160)} d’attente à la porte, tu ne vois rien.`], [`Trajet LayGo · ${M(640)}`, 'Même destination, avec une longue escale dans une vraie ville.'], [`${H(480)} en ville`, 'Tu sors de l’aéroport : café, musée, parc. La balade suit ton horloge.'], [`De retour ${H(90)} avant l’embarquement`, 'Frontière et transport déjà comptés, puis tu repars.'], ['Même arrivée, une ville en plus', `${M(140)} de moins que le vol classique, et une journée dehors.`]], replay: 'Rejouer',
+    hc: (M, H) => [[`Vol classique · ${M(780)}`, `Escale courte : ${H(160)} d’attente à la porte, tu ne vois rien.`], [`LayGo trouve la meilleure escale · ${M(640)}`, 'Même destination, une longue escale dans une vraie ville, souvent moins chère.'], [`LayGo planifie tes ${H(480)} en ville`, 'Une balade prête : café, musée, parc, calée sur ton vol.'], [`De retour ${H(90)} avant l’embarquement`, 'Frontière et transport déjà comptés, puis tu repars.'], ['Tout ton voyage, planifié', `Vols, ville d’escale et balade : même arrivée, une ville en plus, ${M(140)} de moins.`]],
     win: m => `Même destination, une ville en plus, ${m} de moins`,
     note: 'Exemple illustratif : prix et durées varient selon le trajet.'
   },
   en: {
     title: 'What LayGo changes on your trip',
-    caps: ['Classic flight: short layover, you sit at the gate', 'LayGo finds a long layover in a real city, often cheaper', 'You head out, the walk follows your clock', 'Back with time to spare, same final destination', 'Result: same arrival, one more city, lower price'],
+    caps: ['Classic flight: short layover, you sit at the gate', 'LayGo finds the best layover, in a real city and often cheaper', 'LayGo plans your walk, timed to your clock', 'Back with time to spare, same final destination', 'Your whole trip planned: same arrival, one more city, lower price'],
     lab: { dep: 'Departure', dest: 'Destination', hub: 'Classic layover', city: 'Layover city', cafe: 'Café', museum: 'Museum', park: 'Park', station: 'Station', wo: 'Without', wi: 'LayGo', rDest: 'Destination', rCity: 'City visited', rTown: 'Time in town', rGate: 'Waiting at the gate', rPrice: 'Ticket' },
     atGate: 'at the gate', inTown: 'in the city', yes: 'reached',
-    hc: (M, H) => [[`Classic flight · ${M(780)}`, `Short layover: ${H(160)} waiting at the gate, you see nothing.`], [`LayGo route · ${M(640)}`, 'Same destination, with a long layover in a real city.'], [`${H(480)} in the city`, 'Leave the airport: café, museum, park. The walk follows your clock.'], [`Back ${H(90)} before boarding`, 'Border and transport already counted, then you fly on.'], ['Same arrival, one more city', `${M(140)} cheaper than the classic flight, plus a day out.`]], replay: 'Replay',
+    hc: (M, H) => [[`Classic flight · ${M(780)}`, `Short layover: ${H(160)} waiting at the gate, you see nothing.`], [`LayGo finds the best layover · ${M(640)}`, 'Same destination, a long stop in a real city, often cheaper.'], [`LayGo plans your ${H(480)} in the city`, 'A ready walk: café, museum, park, timed to your flight.'], [`Back ${H(90)} before boarding`, 'Border and transport already counted, then you fly on.'], ['Your whole trip, planned', `Flights, layover city and walk: same arrival, one more city, ${M(140)} less.`]],
     win: m => `Same destination, one more city, ${m} less`,
     note: 'Illustrative example: prices and times vary by route.'
   }
