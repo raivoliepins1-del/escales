@@ -110,14 +110,17 @@ function storyMount(box, cfg) {
 storyText();
 const storyStatic = () => { const box = $('#story'); if (!box) return; const v = { dest0: '✓', city0: '0', town0: stH(0), gate0: hm(160), price0: stMoney(780), dest1: '✓', city1: '1', town1: hm(480), gate1: hm(90), price1: stMoney(640) }; box.querySelectorAll('[data-v]').forEach(el => { el.textContent = v[el.dataset.v] || ''; }); box.classList.add('won'); };
 storyStatic(); { const b = $('#story'); if (b) b._redraw = storyStatic; }
-/* Hero film: the value in four beats, a real layover city each loop. */
+/* Hero film: the value in four beats, a real layover city each loop; after a search it replays the person's own best result. */
+let HERO = null;
 const HV = {
   fr: { gate: h => `Escale classique · ${h} à la porte`, cnt: (h, c) => `${h} à ${c}`, less: m => `${m} de moins`, more: 'une ville en plus',
     chip: { coffee: ['☕', 'Café'], food: ['🍜', 'Spécialités'], art: ['🎨', 'Musée'], arch: ['🏛️', 'Vieille ville'], nature: ['🌳', 'Parc'], shop: ['🛍️', 'Marché'], views: ['🌆', 'Point de vue'], quirky: ['🎭', 'Insolite'] },
-    caps: (c, t, H, M) => [[`Le trajet habituel · ${M(780)}`, `${H(160)} bloqué à la porte. Tu ne vois rien.`], [`LayGo trouve ${c}`, t], [`${H(480)} à ${c}, planifiées pour toi`, 'Une balade prête, calée sur ton vol et sur tes goûts.'], [`${M(140)} de moins, une ville en plus`, 'Même arrivée. LayGo a planifié tout le voyage.']] },
+    gateD: 'Vol direct · rien à voir en route', more2: 'pour une ville en plus',
+    caps: (c, t, H, M, v) => [[`Le trajet habituel · ${M(v.wo)}`, v.gate ? `${H(v.gate)} bloqué à la porte. Tu ne vois rien.` : 'Un vol direct : tu ne vois rien en route.'], [`LayGo trouve ${c}`, t], [`${H(v.town)} à ${c}, planifiées pour toi`, 'Une balade prête, calée sur ton vol et sur tes goûts.'], v.save > 0 ? [`${M(v.save)} de moins, une ville en plus`, 'Même arrivée. LayGo a planifié tout le voyage.'] : [`Seulement ${M(-v.save)} de plus`, `Pour ${H(v.town)} à ${c}, avec ta balade prête.`]] },
   en: { gate: h => `Classic layover · ${h} at the gate`, cnt: (h, c) => `${h} in ${c}`, less: m => `${m} less`, more: 'one more city',
     chip: { coffee: ['☕', 'Coffee'], food: ['🍜', 'Local food'], art: ['🎨', 'Museum'], arch: ['🏛️', 'Old town'], nature: ['🌳', 'Park'], shop: ['🛍️', 'Market'], views: ['🌆', 'Viewpoint'], quirky: ['🎭', 'Hidden gem'] },
-    caps: (c, t, H, M) => [[`The usual way · ${M(780)}`, `${H(160)} stuck at the gate. You see nothing.`], [`LayGo finds ${c}`, t], [`${H(480)} in ${c}, planned for you`, 'A ready walk, timed to your flight and to what you like.'], [`${M(140)} less, one more city`, 'Same arrival. LayGo planned the whole trip.']] }
+    gateD: 'Direct flight · nothing to see on the way', more2: 'for one more city',
+    caps: (c, t, H, M, v) => [[`The usual way · ${M(v.wo)}`, v.gate ? `${H(v.gate)} stuck at the gate. You see nothing.` : 'A direct flight: you see nothing on the way.'], [`LayGo finds ${c}`, t], [`${H(v.town)} in ${c}, planned for you`, 'A ready walk, timed to your flight and to what you like.'], v.save > 0 ? [`${M(v.save)} less, one more city`, 'Same arrival. LayGo planned the whole trip.'] : [`Only ${M(-v.save)} more`, `For ${H(v.town)} in ${c}, with your walk ready.`]] }
 };
 (() => {
   const box = $('#hmap'), svg = box && box.querySelector('svg.hv'); if (!svg) return;
@@ -135,18 +138,21 @@ const HV = {
   let hi = 0, H = null, step = -1, lastE = 0;
   const cityOf = v => String(v || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
   const chipW = (g, txt, anchor) => { const t = g.querySelector('text'), r = g.querySelector('rect'); t.textContent = txt; let w = 0; try { w = t.getComputedTextLength(); } catch (e) { } if (!w) w = txt.length * 13; w += 40; r.setAttribute('width', w.toFixed(0)); r.setAttribute('x', anchor === 'end' ? (-w).toFixed(0) : 0); t.setAttribute('x', (anchor === 'end' ? -w / 2 : w / 2).toFixed(0)); };
+  let V = { wo: 780, wi: 640, town: 480, gate: 160, save: 140 }, TM = TIMES;
   function dress() {
-    const s = HV[lang], code = HUBS[hi % HUBS.length]; H = Escale.get(code);
+    const s = HV[lang], code = HERO ? HERO.code : HUBS[hi % HUBS.length]; H = Escale.get(code);
+    V = HERO ? { wo: HERO.wo, wi: HERO.wi, town: HERO.town, gate: HERO.gate, save: HERO.wo - HERO.wi } : { wo: 780, wi: 640, town: 480, gate: 160, save: 140 };
+    TM = HERO && HERO.times ? HERO.times : TIMES;
     const city = lang === 'en' ? H.cityEN : (H.city || H.cityEN), ph = PHOTOS[H.cityEN];
     E.img.setAttribute('href', ph ? ph.u : '');
     E.city.textContent = city;
     E.from.textContent = cityOf($('#from') && $('#from').value) || 'Paris';
     E.to.textContent = cityOf($('#to') && $('#to').value) || 'Tokyo';
-    E.pWo.textContent = stMoney(780); E.pWi.textContent = stMoney(640);
-    E.finA.textContent = '−' + stMoney(140); E.finB.textContent = s.more;
+    E.pWo.textContent = stMoney(V.wo); E.pWi.textContent = stMoney(V.wi);
+    E.finA.textContent = (V.save > 0 ? '−' : '+') + stMoney(Math.abs(V.save)); E.finB.textContent = V.save > 0 ? s.more : s.more2;
     const lk = (typeof liked === 'function' ? liked() : []).filter(k => s.chip[k]);
     const keys = [...lk, ...['coffee', 'art', 'food', 'nature'].filter(k => !lk.includes(k))].slice(0, 4);
-    const setChips = names => ['c0', 'c1', 'c2', 'c3'].forEach((k, i) => { const c = s.chip[keys[i]]; chipW(E[k], `${c[0]} ${TIMES[i]} ${(names && names[i]) || c[1]}`, E[k].dataset.a); });
+    const setChips = names => ['c0', 'c1', 'c2', 'c3'].forEach((k, i) => { const c = s.chip[keys[i]]; chipW(E[k], `${c[0]} ${TM[i]} ${(names && names[i]) || c[1]}`, E[k].dataset.a); });
     setChips(null);
     /* real places from the city guide, when it answers in time */
     const my = hi;
@@ -159,9 +165,9 @@ const HV = {
         const names = keys.map(k => { if (!GCAT[k]) return null; const x = pool.find(y => !used.has(y.n) && GCAT[k].test(y.n)); if (!x) return null; used.add(x.n); return short(x.n); });
         setChips(names);
       });
-      const nx = HUBS[(hi + 1) % HUBS.length]; guideLoad(nx);
+      if (!HERO) guideLoad(HUBS[(hi + 1) % HUBS.length]);
     }, 0);
-    box._caps = s.caps(city, lang === 'en' ? H.stEN : H.st, hm, stMoney);
+    box._caps = s.caps(city, lang === 'en' ? H.stEN : H.st, hm, stMoney, V);
     step = -1;
   }
   function frame(e) {
@@ -169,12 +175,13 @@ const HV = {
     op(E.all, e < T.out[0] ? Math.min(1, e / 350) : 1 - fr('out', e));
     /* beat 1: the usual way */
     const g1 = ease(fr('g1', e)), g2 = ease(fr('g2', e)), gw = fr('gw', e);
-    const gp = e < T.gw[0] ? .5 * g1 : e < T.gw[1] ? .5 : .5 + .5 * g2;
-    if (e >= T.g1[0] && e < T.g2[1] + 200) { op(E.pg, 1); const g = at(E.usual, Math.min(gp, 1)); if (e >= T.gw[0] && e < T.gw[1]) g.r = 0; put(E.pg, g, 1.25); } else op(E.pg, 0);
+    const gp = V.gate > 0 ? (e < T.gw[0] ? .5 * g1 : e < T.gw[1] ? .5 : .5 + .5 * g2) : (e < T.gw[0] ? .5 * g1 : e < T.gw[1] ? .5 + .2 * fr('gw', e) : .7 + .3 * g2);
+    if (e >= T.g1[0] && e < T.g2[1] + 200) { op(E.pg, 1); const g = at(E.usual, Math.min(gp, 1)); if (V.gate > 0 && e >= T.gw[0] && e < T.gw[1]) g.r = 0; put(E.pg, g, 1.25); } else op(E.pg, 0);
     op(E.pWo, e >= T.g1[0] ? 1 : 0);
-    E.gate.classList.toggle('on', e >= T.gw[0] && e < T.gw[1]);
-    E.gate.setAttribute('r', (10 + (e >= T.gw[0] && e < T.gw[1] ? 4 * Math.sin(e / 160) ** 2 : 0)).toFixed(1));
-    op(E.gateT, e >= T.gw[0] ? 1 : 0); E.gateT.textContent = s.gate(hm(Math.max(1, Math.round(gw * 160))));
+    const waits = V.gate > 0;
+    op(E.gate, waits ? 1 : 0);
+    E.gate.setAttribute('r', (10 + (waits && e >= T.gw[0] && e < T.gw[1] ? 4 * Math.sin(e / 160) ** 2 : 0)).toFixed(1));
+    op(E.gateT, e >= T.gw[0] ? 1 : 0); E.gateT.textContent = waits ? s.gate(hm(Math.max(1, Math.round(gw * V.gate)))) : s.gateD;
     /* beat 2: LayGo finds a city */
     const l1 = ease(fr('l1', e)), l2 = ease(fr('l2', e));
     trail(E.l1, l1); trail(E.l2, l2);
@@ -187,7 +194,7 @@ const HV = {
     /* beat 3: planned for you */
     const showCnt = e >= T.cnt[0];
     op(E.cnt, showCnt ? cl((e - T.cnt[0]) / 300) : 0);
-    if (showCnt) { const t = E.cnt.querySelector('text'), r = E.cnt.querySelector('rect'), m = Math.round(480 * ease(fr('cnt', e)) / 5) * 5; const txt = s.cnt(stH(m), lang === 'en' ? H.cityEN : (H.city || H.cityEN)); if (t.textContent !== txt) { t.textContent = txt; let w = 0; try { w = t.getComputedTextLength(); } catch (x) { } w = (w || txt.length * 13) + 44; r.setAttribute('width', w.toFixed(0)); r.setAttribute('x', (-w / 2).toFixed(0)); } }
+    if (showCnt) { const t = E.cnt.querySelector('text'), r = E.cnt.querySelector('rect'), m = Math.round(V.town * ease(fr('cnt', e)) / 5) * 5; const txt = s.cnt(stH(m), lang === 'en' ? H.cityEN : (H.city || H.cityEN)); if (t.textContent !== txt) { t.textContent = txt; let w = 0; try { w = t.getComputedTextLength(); } catch (x) { } w = (w || txt.length * 13) + 44; r.setAttribute('width', w.toFixed(0)); r.setAttribute('x', (-w / 2).toFixed(0)); } }
     ['c0', 'c1', 'c2', 'c3'].forEach((k, i) => { const g = E[k], f = cl((e - CHIP[i]) / 380), sc = f ? back(f) : 0; g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) scale(${Math.max(0, sc).toFixed(3)})`); op(g, f ? 1 : 0); });
     /* beat 4: cheaper, one more city */
     const fin = ease(fr('fin', e));
@@ -199,6 +206,7 @@ const HV = {
     if (st !== step) { step = st; const c = $('#hcap .hcx'), h = box._caps[st]; if (c && h) c.innerHTML = `<span class="ht"><b>${st + 1}/4</b>${esc(h[0])}</span><span class="hd">${esc(h[1])}</span>`; }
   }
   box._redraw = () => { dress(); frame(lastE); if (box._pLab) box._pLab(); };
+  box._replay = () => { dress(); if (raf) { t0 = performance.now() - loopN * END; } else frame(0); };
   let t0 = 0, raf = 0, loopN = -1;
   const loop = now => { if (!t0) t0 = now; const el = now - t0, n = Math.floor(el / END); if (n !== loopN) { loopN = n; hi = n; dress(); } frame(el % END); raf = requestAnimationFrame(loop); };
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
