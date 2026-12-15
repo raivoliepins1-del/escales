@@ -106,4 +106,4 @@ function storyMount(box, cfg) {
 }
 storyText();
 storyMount($('#story'), { R: [125, 150], vb: ['0 0 1000 520', '30 0 940 490'] });
-storyMount($('#hmap'), { R: [150, 150], vb: ['0 0 1600 900', '330 300 940 560'], plane: 1.1, onStep: (st, s) => { const c = $('#hcap'); if (c) c.innerHTML = `<b>${st + 1}/5</b> ${esc(s.caps[st])}`; } });
+storyMount($('#hmap'), { R: [150, 150], vb: ['0 0 1600 900', '330 300 940 560'], plane: 1.5, onStep: (st, s) => { const c = $('#hcap'); if (c) c.innerHTML = `<b>${st + 1}/5</b> ${esc(s.caps[st])}`; } });
