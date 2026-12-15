@@ -106,4 +106,25 @@ function storyMount(box, cfg) {
 }
 storyText();
 storyMount($('#story'), { R: [125, 150], vb: ['0 0 1000 520', '30 0 940 490'] });
-storyMount($('#hmap'), { R: [150, 150], vb: ['0 0 1600 900', '330 300 940 560'], plane: 1.5, onStep: (st, s) => { const c = $('#hcap'); if (c) c.innerHTML = `<b>${st + 1}/5</b> ${esc(s.caps[st])}`; } });
+storyMount($('#hmap'), { R: [150, 150], vb: ['0 305 1600 520', '330 300 940 560'], plane: 1.5, onStep: (st, s) => { const c = $('#hcap'); if (c) c.innerHTML = `<b>${st + 1}/5</b> ${esc(s.caps[st])}`; } });
+
+(() => {
+  const hero = $('.herov'), hm = $('#hmap'); if (!hero || !hm) return;
+  const vis = el => el && el.offsetParent !== null && getComputedStyle(el).display !== 'none';
+  const fit = () => {
+    const svg = hm.querySelector('svg'); if (!svg) return;
+    if (innerWidth <= 760) { hero.style.removeProperty('--mt'); hero.style.removeProperty('--mb'); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice'); return; }
+    const hr = hero.getBoundingClientRect();
+    let top = 0; for (const s of ['.herov .hero', '.herov .pitch']) { const e = $(s); if (vis(e)) top = Math.max(top, e.getBoundingClientRect().bottom - hr.top); }
+    const cap = $('#hcap'), st = $('.herov .stage');
+    const lowEl = vis(cap) && cap.textContent ? cap : st;
+    const bot = hr.bottom - lowEl.getBoundingClientRect().top;
+    hero.style.setProperty('--mt', Math.max(0, top - 6) + 'px');
+    hero.style.setProperty('--mb', Math.max(0, bot - 6) + 'px');
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+  };
+  const ro = new ResizeObserver(() => requestAnimationFrame(fit));
+  [hero, $('.herov .hero'), $('.herov .pitch'), $('.herov .stage'), $('#hcap')].forEach(e => e && ro.observe(e));
+  new MutationObserver(() => { fit(); setTimeout(fit, 700); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  addEventListener('resize', fit); fit(); setTimeout(fit, 400);
+})();
