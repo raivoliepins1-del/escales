@@ -410,7 +410,7 @@ function render() {
   const shortOne = r.items.filter(i => i.lay <= 240).sort((x, y) => x.dur - y.dur)[0] || r.items.filter(i => i.explore < 90).sort((x, y) => x.lay - y.lay)[0] || null;
   const base = dBest ? { k: 'direct', price: dBest.price } : shortOne ? { k: 'fast', price: shortOne.price } : null;
   { const top = list[0], hz = top && A(top.hub);
-    const nh = top && base ? { code: top.hub, town: top.explore, wi: top.price, wo: base.price, gate: base.k === 'direct' ? 0 : shortOne.lay, times: [0, 1, 2, 3].map(i => t(hz.tz, Math.round((top.s0 + (top.s1 - top.s0) * (.06 + i * .22)) / 9e5) * 9e5)) } : null;
+    const nh = top && base ? { code: top.hub, town: top.explore, wi: top.price, wo: base.price, gate: base.k === 'direct' ? 0 : shortOne.lay, times: [0, 1, 2, 3].map(i => t(hz.tz, Math.round((top.s0 + (top.s1 - top.s0) * (.06 + i * .22)) / 9e5) * 9e5)), alts: [...new Set(shown.map(x => x.hub))].filter(h => h !== top.hub).slice(0, 9) } : null;
     const changed = JSON.stringify(nh) !== JSON.stringify(HERO); HERO = nh; const hb = $('#hmap'); if (changed && hb && hb._replay) hb._replay(); }
   const uRow = (x, isDirect) => { const l = x.legs[0], l2 = x.legs[x.legs.length - 1], H = isDirect ? null : A(x.hub);
     return `<div class="urow">${isDirect ? alLogo(l) : alPair(x)}<div class="ui"><b>${esc(isDirect ? L.uDirect : L.uShort(hm(x.lay), cn(H)))}</b><small>${esc(l.car)}${!isDirect && l2.car !== l.car ? ' + ' + esc(l2.car) : ''} · ${t(O.tz, l.dep)} → ${t(D.tz, l2.arr)}${plus(D.tz, l2.arr, r.ds)}</small></div><span class="ud">${hm(x.dur)}</span><span class="ut">${esc(isDirect ? L.uNoCity : L.uGate(hm(x.lay)))}</span><span class="up">${eur(x.price)}</span></div>`; };

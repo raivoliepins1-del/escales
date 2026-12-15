@@ -113,11 +113,13 @@ storyStatic(); { const b = $('#story'); if (b) b._redraw = storyStatic; }
 /* Hero film: the value in four beats, a real layover city each loop; after a search it replays the person's own best result. */
 let HERO = null;
 const HV = {
-  fr: { gate: h => `Escale classique · ${h} à la porte`, cnt: (h, c) => `${h} à ${c}`, less: m => `${m} de moins`, more: 'une ville en plus',
+  fr: { i1: 'Choisis où tu voles', i2: 'et découvre ce que tu peux explorer entre les deux.', i2h: 'Voici ce que tu peux explorer entre les deux.', scan: n => [n ? `LayGo compare ${n} villes sur ta route` : 'LayGo passe en revue chaque ville sur la route', 'De longues escales dans de vraies villes, comparées en temps, prix et lumière du jour.'],
+    gate: h => `Escale classique · ${h} à la porte`, cnt: (h, c) => `${h} à ${c}`, less: m => `${m} de moins`, more: 'une ville en plus',
     chip: { coffee: ['☕', 'Café'], food: ['🍜', 'Spécialités'], art: ['🎨', 'Musée'], arch: ['🏛️', 'Vieille ville'], nature: ['🌳', 'Parc'], shop: ['🛍️', 'Marché'], views: ['🌆', 'Point de vue'], quirky: ['🎭', 'Insolite'] },
     gateD: 'Vol direct · rien à voir en route', more2: 'pour une ville en plus',
     caps: (c, t, H, M, v) => [[`Le trajet habituel · ${M(v.wo)}`, v.gate ? `${H(v.gate)} bloqué à la porte. Tu ne vois rien.` : 'Un vol direct : tu ne vois rien en route.'], [`LayGo trouve ${c}`, t], [`${H(v.town)} à ${c}, planifiées pour toi`, 'Une balade prête, calée sur ton vol et sur tes goûts.'], v.save > 0 ? [`${M(v.save)} de moins, une ville en plus`, 'Même arrivée. LayGo a planifié tout le voyage.'] : [`Seulement ${M(-v.save)} de plus`, `Pour ${H(v.town)} à ${c}, avec ta balade prête.`]] },
-  en: { gate: h => `Classic layover · ${h} at the gate`, cnt: (h, c) => `${h} in ${c}`, less: m => `${m} less`, more: 'one more city',
+  en: { i1: 'Choose where you’re flying', i2: 'and find what you can explore in between.', i2h: 'Here’s what you can explore in between.', scan: n => [n ? `LayGo compares ${n} cities on your way` : 'LayGo checks every city on the way', 'Long layovers in real cities, compared on time, price and daylight.'],
+    gate: h => `Classic layover · ${h} at the gate`, cnt: (h, c) => `${h} in ${c}`, less: m => `${m} less`, more: 'one more city',
     chip: { coffee: ['☕', 'Coffee'], food: ['🍜', 'Local food'], art: ['🎨', 'Museum'], arch: ['🏛️', 'Old town'], nature: ['🌳', 'Park'], shop: ['🛍️', 'Market'], views: ['🌆', 'Viewpoint'], quirky: ['🎭', 'Hidden gem'] },
     gateD: 'Direct flight · nothing to see on the way', more2: 'for one more city',
     caps: (c, t, H, M, v) => [[`The usual way · ${M(v.wo)}`, v.gate ? `${H(v.gate)} stuck at the gate. You see nothing.` : 'A direct flight: you see nothing on the way.'], [`LayGo finds ${c}`, t], [`${H(v.town)} in ${c}, planned for you`, 'A ready walk, timed to your flight and to what you like.'], v.save > 0 ? [`${M(v.save)} less, one more city`, 'Same arrival. LayGo planned the whole trip.'] : [`Only ${M(-v.save)} more`, `For ${H(v.town)} in ${c}, with your walk ready.`]] }
@@ -131,14 +133,18 @@ const HV = {
   const at = (p, f) => { const L = len(p), a = p.getPointAtLength(L * f), b = p.getPointAtLength(Math.min(L, L * f + 1)), c = p.getPointAtLength(Math.max(0, L * f - 1)); const r = f >= 1 ? Math.atan2(a.y - c.y, a.x - c.x) : Math.atan2(b.y - a.y, b.x - a.x); return { x: a.x, y: a.y, r: r * 180 / Math.PI }; };
   const put = (el, g, sc) => el.setAttribute('transform', `translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${g.r.toFixed(1)}) scale(${sc})`);
   const trail = (p, f) => { const L = len(p); p.style.strokeDasharray = `${L} ${L}`; p.style.strokeDashoffset = (L * (1 - f)).toFixed(1); };
-  const T = { in: [0, 500], g1: [500, 1900], gw: [1900, 3000], g2: [3000, 3900], l1: [4200, 5300], win: [5100, 5900], cnt: [6200, 9600], l2: [9800, 10700], fin: [10900, 11600], out: [13800, 14500] }, END = 14500;
-  const CAP = [0, 4200, 6200, 10900], CHIP = [6600, 7300, 8000, 8700], TIMES = ['09:30', '11:00', '13:00', '15:00'];
+  const O = 2600;
+  const T = { intro: [0, O], g1: [O + 500, O + 1900], gw: [O + 1900, O + 3000], g2: [O + 3000, O + 3900], l1: [O + 4200, O + 5300], win: [O + 5100, O + 5800], cnt: [O + 8200, O + 11600], l2: [O + 11800, O + 12700], fin: [O + 12900, O + 13600], out: [O + 15700, O + 16400] }, END = O + 16400;
+  const LOT0 = O + 5450, DUR = [80, 90, 100, 115, 135, 160, 195, 240, 300], LAND = LOT0 + DUR.reduce((a, b) => a + b, 0);
+  const CAP = [0, O, O + 4200, LAND, O + 8200, O + 12900], NUM = [0, 1, 2, 2, 3, 4], CHIP = [O + 8600, O + 9300, O + 10000, O + 10700], TIMES = ['09:30', '11:00', '13:00', '15:00'];
+  const POOL = ['IST', 'HEL', 'LIS', 'ZRH', 'CPH', 'DOH', 'SIN', 'MUC', 'VIE', 'FCO', 'DXB', 'ICN', 'BCN', 'MAD', 'ARN', 'PRG', 'BUD', 'AMS', 'KEF', 'ATH'];
   const fr = (k, e) => cl((e - T[k][0]) / (T[k][1] - T[k][0]));
   const HUBS = ['AMS', 'IST', 'HEL', 'LIS', 'ZRH', 'CPH'];
   let hi = 0, H = null, step = -1, lastE = 0;
   const cityOf = v => String(v || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
   const chipW = (g, txt, anchor) => { const t = g.querySelector('text'), r = g.querySelector('rect'); t.textContent = txt; let w = 0; try { w = t.getComputedTextLength(); } catch (e) { } if (!w) w = txt.length * 13; w += 40; r.setAttribute('width', w.toFixed(0)); r.setAttribute('x', anchor === 'end' ? (-w).toFixed(0) : 0); t.setAttribute('x', (anchor === 'end' ? -w / 2 : w / 2).toFixed(0)); };
-  let V = { wo: 780, wi: 640, town: 480, gate: 160, save: 140 }, TM = TIMES;
+  let V = { wo: 780, wi: 640, town: 480, gate: 160, save: 140 }, TM = TIMES, LOT = [], lotI = -1;
+  const nameOf = h => lang === 'en' ? h.cityEN : (h.city || h.cityEN);
   function dress() {
     const s = HV[lang], code = HERO ? HERO.code : HUBS[hi % HUBS.length]; H = Escale.get(code);
     V = HERO ? { wo: HERO.wo, wi: HERO.wi, town: HERO.town, gate: HERO.gate, save: HERO.wo - HERO.wi } : { wo: 780, wi: 640, town: 480, gate: 160, save: 140 };
@@ -146,6 +152,16 @@ const HV = {
     const city = lang === 'en' ? H.cityEN : (H.city || H.cityEN), ph = PHOTOS[H.cityEN];
     E.img.setAttribute('href', ph ? ph.u : '');
     E.city.textContent = city;
+    /* the lottery: the other cities on this person's route, or a mix of hubs before a search */
+    let alts = (HERO && HERO.alts ? HERO.alts : []).filter(c => c !== code);
+    if (alts.length < 5) { const pool = POOL.filter(c => c !== code && !alts.includes(c)); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; } alts = alts.concat(pool); }
+    LOT = alts.slice(0, DUR.length).map(c => Escale.get(c)).filter(h => h && PHOTOS[h.cityEN]).map(h => ({ name: nameOf(h), u: PHOTOS[h.cityEN].u }));
+    LOT.forEach(x => { const im = new Image(); im.src = x.u; }); lotI = -1;
+    const fromN = cityOf($('#from') && $('#from').value), toN = cityOf($('#to') && $('#to').value);
+    E.i1.textContent = HERO && fromN && toN ? `${fromN} → ${toN}` : s.i1;
+    const i2 = HERO ? s.i2h : s.i2;
+    if (innerWidth <= 760) { const w = i2.split(' '), m = Math.ceil(w.length / 2); E.i2.innerHTML = `<tspan x="800" dy="0">${esc(w.slice(0, m).join(' '))}</tspan><tspan x="800" dy="44">${esc(w.slice(m).join(' '))}</tspan>`; }
+    else E.i2.textContent = i2;
     E.from.textContent = cityOf($('#from') && $('#from').value) || 'Paris';
     E.to.textContent = cityOf($('#to') && $('#to').value) || 'Tokyo';
     E.pWo.textContent = stMoney(V.wo); E.pWi.textContent = stMoney(V.wi);
@@ -167,19 +183,27 @@ const HV = {
       });
       if (!HERO) guideLoad(HUBS[(hi + 1) % HUBS.length]);
     }, 0);
-    box._caps = s.caps(city, lang === 'en' ? H.stEN : H.st, hm, stMoney, V);
+    const cp = s.caps(city, lang === 'en' ? H.stEN : H.st, hm, stMoney, V);
+    box._caps = [null, cp[0], s.scan(HERO && HERO.alts ? HERO.alts.length + 1 : 0), cp[1], cp[2], cp[3]];
     step = -1;
   }
   function frame(e) {
     lastE = e; const s = HV[lang];
     op(E.all, e < T.out[0] ? Math.min(1, e / 350) : 1 - fr('out', e));
+    /* opening card */
+    const a1 = ease(cl((e - 250) / 500)) * (1 - cl((e - (O - 450)) / 400)), a2 = ease(cl((e - 650) / 500)) * (1 - cl((e - (O - 400)) / 400));
+    op(E.i1, a1); op(E.i2, a2);
+    E.i1.setAttribute('transform', `translate(0 ${((1 - ease(cl((e - 250) / 500))) * 14).toFixed(1)})`);
+    E.i2.setAttribute('transform', `translate(0 ${((1 - ease(cl((e - 650) / 500))) * 14).toFixed(1)})`);
+    op(E.usual, cl((e - T.g1[0] + 500) / 500));
+    op(E.lands, .55 + .45 * cl((e - T.g1[0] + 500) / 600));
     /* beat 1: the usual way */
     const g1 = ease(fr('g1', e)), g2 = ease(fr('g2', e)), gw = fr('gw', e);
     const gp = V.gate > 0 ? (e < T.gw[0] ? .5 * g1 : e < T.gw[1] ? .5 : .5 + .5 * g2) : (e < T.gw[0] ? .5 * g1 : e < T.gw[1] ? .5 + .2 * fr('gw', e) : .7 + .3 * g2);
     if (e >= T.g1[0] && e < T.g2[1] + 200) { op(E.pg, 1); const g = at(E.usual, Math.min(gp, 1)); if (V.gate > 0 && e >= T.gw[0] && e < T.gw[1]) g.r = 0; put(E.pg, g, 1.25); } else op(E.pg, 0);
     op(E.pWo, e >= T.g1[0] ? 1 : 0);
     const waits = V.gate > 0;
-    op(E.gate, waits ? 1 : 0);
+    op(E.gate, waits ? cl((e - T.g1[0] + 300) / 400) : 0);
     E.gate.setAttribute('r', (10 + (waits && e >= T.gw[0] && e < T.gw[1] ? 4 * Math.sin(e / 160) ** 2 : 0)).toFixed(1));
     op(E.gateT, e >= T.gw[0] ? 1 : 0); E.gateT.textContent = waits ? s.gate(hm(Math.max(1, Math.round(gw * V.gate)))) : s.gateD;
     /* beat 2: LayGo finds a city */
@@ -187,10 +211,19 @@ const HV = {
     trail(E.l1, l1); trail(E.l2, l2);
     if (e >= T.l1[0] && e < T.l1[1]) { op(E.pi, 1); put(E.pi, at(E.l1, l1), 1.5); }
     else if (e >= T.l2[0] && e < T.l2[1] + 200) { op(E.pi, 1); put(E.pi, at(E.l2, l2), 1.5); } else op(E.pi, 0);
-    op(E.pWi, e >= T.l1[0] + 300 ? 1 : 0);
-    const R = 140 * back(fr('win', e));
+    op(E.pWi, e >= LAND ? cl((e - LAND) / 300) : 0);
+    let tick = 0; if (e >= LOT0 && e < LAND) { let acc = LOT0; for (let i = 0; i < DUR.length; i++) { if (e < acc + DUR[i]) { tick = 1 - (e - acc) / DUR[i]; break; } acc += DUR[i]; } }
+    const R = 140 * back(fr('win', e)) + 5 * tick * tick;
     [E.clip, E.ringbg, E.ring].forEach(c => c.setAttribute('r', Math.max(0, R).toFixed(1)));
-    op(E.city, cl((e - T.win[0] - 500) / 400) * (1 - cl((e - T.fin[0]) / 300)));
+    op(E.city, cl((e - T.win[0] - 350) / 250) * (1 - cl((e - T.fin[0]) / 300)));
+    let li = -1; if (e >= LOT0 && e < LAND && LOT.length) { let acc = LOT0; for (let i = 0; i < DUR.length; i++) { acc += DUR[i]; if (e < acc) { li = i % LOT.length; break; } } }
+    if (li !== lotI) { lotI = li; const x = li >= 0 ? LOT[li] : null; E.img.setAttribute('href', x ? x.u : ((PHOTOS[H.cityEN] || {}).u || '')); E.city.textContent = x ? x.name : nameOf(H); }
+    const spin = e >= LOT0 && e < LAND ? 1 - (e - LOT0) / (LAND - LOT0) : 0;
+    E.blur.setAttribute('stdDeviation', `0 ${(spin * 7).toFixed(2)}`);
+    E.img.setAttribute('y', (60 - (li >= 0 ? 18 * spin * (1 - cl(((e - LOT0) % 120) / 120)) : 0)).toFixed(1));
+    const pop = cl((e - LAND) / 650);
+    E.pop.setAttribute('r', (140 + 46 * ease(pop)).toFixed(1)); op(E.pop, e >= LAND ? (1 - pop) * .9 : 0);
+    E.ring.style.strokeWidth = (5 + (e >= LAND ? 5 * (1 - pop) : 0)).toFixed(2);
     /* beat 3: planned for you */
     const showCnt = e >= T.cnt[0];
     op(E.cnt, showCnt ? cl((e - T.cnt[0]) / 300) : 0);
@@ -203,14 +236,14 @@ const HV = {
     const pulse = [T.g2[1], T.l2[1]].map(t => (e - t) / 700).find(k => k >= 0 && k < 1);
     if (pulse !== undefined) { E.burst.setAttribute('r', (12 + 34 * pulse).toFixed(1)); op(E.burst, 1 - pulse); } else op(E.burst, 0);
     let st = 0; CAP.forEach((t, i) => { if (e >= t) st = i; });
-    if (st !== step) { step = st; const c = $('#hcap .hcx'), h = box._caps[st]; if (c && h) c.innerHTML = `<span class="ht">${HERO ? '' : `<i class="hex">${lang === 'en' ? 'Example' : 'Exemple'}</i>`}<b>${st + 1}/4</b>${esc(h[0])}</span><span class="hd">${esc(h[1])}</span>`; }
+    if (st !== step) { step = st; const c = $('#hcap .hcx'), h = box._caps[st]; if (c) c.innerHTML = h ? `<span class="ht">${HERO ? '' : `<i class="hex">${lang === 'en' ? 'Example' : 'Exemple'}</i>`}<b>${NUM[st]}/4</b>${esc(h[0])}</span><span class="hd">${esc(h[1])}</span>` : '<span class="ht">&nbsp;</span>'; }
   }
   box._redraw = () => { dress(); frame(lastE); if (box._pLab) box._pLab(); };
   box._replay = () => { dress(); if (raf) { t0 = performance.now() - loopN * END; } else frame(0); };
   let t0 = 0, raf = 0, loopN = -1;
   const loop = now => { if (!t0) t0 = now; const el = now - t0, n = Math.floor(el / END); if (n !== loopN) { loopN = n; hi = n; dress(); } frame(el % END); raf = requestAnimationFrame(loop); };
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const start = () => { if (raf) return; if (reduced()) { dress(); frame(12400); return; } t0 = 0; loopN = -1; raf = requestAnimationFrame(loop); };
+  const start = () => { if (raf) return; if (reduced()) { dress(); frame(O + 13900); return; } t0 = 0; loopN = -1; raf = requestAnimationFrame(loop); };
   const stop = () => { cancelAnimationFrame(raf); raf = 0; };
   let paused = false, pausedAt = 0, vis = false;
   const pb = $('#hvPause');
