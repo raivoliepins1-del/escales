@@ -7,7 +7,7 @@ const RCOL = ['#4c6ef5', '#e8590c', '#2f9e44', '#ae3ec9', '#1098ad'];
 const rVert = () => window.innerWidth < 700;
 function routePicks(list) { const seen = new Set(), out = []; for (const it of list) { if (seen.has(it.hub)) continue; seen.add(it.hub); out.push(it); if (out.length === 5) break; } return out; }
 function rGeo(n, vert) {
-  const W = vert ? 400 : 1000, H = vert ? 600 : 520;
+  const W = vert ? 400 : 1000, H = vert ? 440 : 520;
   const O = vert ? [W / 2, 48] : [110, H / 2], D = vert ? [W / 2, H - 48] : [W - 110, H / 2];
   const gap = vert ? Math.min(100, (W - 40) / n) : Math.min(110, (H - 60) / n);
   const pos = Array.from({ length: n }, (_, i) => vert ? [W / 2 + (i - (n - 1) / 2) * gap, H / 2] : [W / 2, H / 2 + (i - (n - 1) / 2) * gap]);
@@ -33,7 +33,6 @@ function routeMap(r, list, dmin, anim) {
   const vert = rVert(), g = rGeo(P.length, vert), x = RM[lang], O = r.O, D = r.D;
   const pct = ([a, b]) => `left:${(a / g.W * 100).toFixed(3)}%;top:${(b / g.H * 100).toFixed(3)}%`;
   const l1 = P[0].legs[0];
-  const paths = P.map((it, i) => `<path class="rpath${ids[i] === state.rsel ? ' sel' : ''}" data-rp="${ids[i]}" d="${rPath(g.O, g.pos[i], g.D, vert)}" pathLength="1" style="--c:${RCOL[i]};--i:${i}"/>`).join('');
   const nodes = P.map((it, i) => {
     const H = A(it.hub), ph = PHOTOS[H.cityEN];
     return `<button class="rnode${ids[i] === state.rsel ? ' sel' : ''}" data-rsel="${ids[i]}" style="${pct(g.pos[i])};--c:${RCOL[i]};--i:${i}" aria-pressed="${ids[i] === state.rsel}" aria-label="${esc(nb(`${cn(H)}, ${it.city > 0 ? hm(it.explore) + ' ' + L.cTown : x.noTown}`))}">
@@ -43,7 +42,6 @@ function routeMap(r, list, dmin, anim) {
   const sel = r.items[state.rsel];
   return `<section class="rmap${anim ? ' anim' : ''}${vert ? ' vert' : ''}" aria-label="${esc(x.mapAria)}">
    <div class="rstage" style="aspect-ratio:${g.W}/${g.H}">
-    <svg viewBox="0 0 ${g.W} ${g.H}" aria-hidden="true">${paths}</svg>
     <div class="rend" style="${pct(g.O)}"><span>${esc(O.c)}</span><small><b>${esc(cn(O))}</b>${t(O.tz, l1.dep)}</small></div>
     <div class="rend" style="${pct(g.D)}"><span>${esc(D.c)}</span><small><b>${esc(cn(D))}</b><i class="rarr">${t(D.tz, sel.legs[1].arr)}${plus(D.tz, sel.legs[1].arr, r.ds)}</i></small></div>
     ${nodes}
