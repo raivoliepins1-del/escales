@@ -63,7 +63,7 @@ const T = {
   errNA: 'Le guide IA n’est pas disponible dans cette vue. Ouvre la page dans Claude pour générer ton parcours.', errNG: 'Le guide IA n’a pas été autorisé pour cette page.', errRL: 'Trop de demandes d’un coup, réessaie dans un instant.', errFail: 'Le guide n’a pas réussi à préparer le parcours. Réessaie.', think: 'Ton guide réfléchit…', found: n => `Ton guide a trouvé ${n} ${n > 1 ? 'étapes' : 'étape'}…`,
   rightsT: 'Escale, stopover et tes droits', rightsLead: 'Ce qu’il faut savoir avant de sortir de l’aéroport.',
   r1t: 'Escale ou stopover ?', r1: 'Sur un vol international, une correspondance de moins de 24 h est une escale. Au delà, c’est un stopover : le billet change et peut coûter plus cher. LayGo ne propose que des escales de moins de 24 h.',
-  r2t: 'Un seul billet, tu es protégé', r2: 'Avec une seule réservation, la compagnie doit te replacer si elle te fait rater la correspondance. En Europe, tu peux aussi être indemnisé si tu arrives à destination avec plus de 3 h de retard. Avec des billets séparés, rien de tout ça : LayGo ne propose que des billets uniques.',
+  r2t: 'Un seul billet, tu es protégé', r2: 'Avec une seule réservation, la compagnie doit te replacer si elle te fait rater la correspondance. En Europe, tu peux aussi être indemnisé si tu arrives à destination avec plus de 3 h de retard. Avec des billets séparés, rien de tout ça : LayGo ne cherche que des billets sans auto‑transfert et te signale quand deux compagnies sans alliance sont combinées : vérifie alors sur la page de réservation que c’est un seul billet.',
   r3t: 'Si tu rates ton vol, c’est pour toi', r3: 'Rentrer en retard de la ville relève de ta responsabilité : pas de replacement gratuit, et la compagnie peut annuler la suite du billet. Les horaires de LayGo sont des estimations avec une marge : suis le signal « Pars maintenant ».',
   r4t: 'Sortir, c’est entrer dans le pays', r4: 'Visa, ETA, ESTA, carte d’arrivée : les règles dépendent de ton passeport. LayGo affiche celles des passeports de l’UE à titre indicatif. Vérifie toujours sur le site officiel du pays avant de réserver.',
   r5t: 'Ce que LayGo fait, et ne fait pas', r5: 'LayGo calcule et propose, mais ne vend pas de billets : tu réserves chez Kiwi.com, qui est le vendeur. Le parcours est généré par une IA : vérifie les horaires d’ouverture. Tes préférences restent dans ton navigateur.',
@@ -141,7 +141,7 @@ const T = {
   errNA: 'The AI guide isn’t available in this view. Open the page in Claude to generate your walk.', errNG: 'The AI guide wasn’t allowed for this page.', errRL: 'Too many requests at once, try again in a moment.', errFail: 'The guide couldn’t plan the walk. Try again.', think: 'Your guide is thinking…', found: n => `Your guide found ${n} ${n === 1 ? 'stop' : 'stops'}…`,
   rightsT: 'Layovers, stopovers and your rights', rightsLead: 'What to know before you leave the airport.',
   r1t: 'Layover or stopover?', r1: 'On an international trip, a connection under 24 hours is a layover. Beyond that it is a stopover: the ticket changes and can cost more. LayGo only offers layovers under 24 hours.',
-  r2t: 'One ticket, you are protected', r2: 'With a single booking, the airline must rebook you if it makes you miss the connection. In Europe you can also be compensated if you reach your destination more than 3 hours late. With separate tickets you get none of this: LayGo only offers single tickets.',
+  r2t: 'One ticket, you are protected', r2: 'With a single booking, the airline must rebook you if it makes you miss the connection. In Europe you can also be compensated if you reach your destination more than 3 hours late. With separate tickets you get none of this: LayGo only searches tickets without self transfer, and flags when two airlines with no shared alliance are combined: then check on the booking page that it is one ticket.',
   r3t: 'Miss your flight, and it’s on you', r3: 'Coming back late from town is your responsibility: no free rebooking, and the airline can cancel the rest of the ticket. LayGo’s times are estimates with a margin: follow the “Leave now” signal.',
   r4t: 'Leaving the airport means entering the country', r4: 'Visa, ETA, ESTA, arrival card: the rules depend on your passport. LayGo shows those for EU passports as a guide. Always check the country’s official website before you book.',
   r5t: 'What LayGo does, and doesn’t', r5: 'LayGo works out and suggests, but doesn’t sell tickets: you book with Kiwi.com, which is the seller. The walk is AI generated: check opening hours. Your preferences stay in your browser.',
@@ -387,7 +387,7 @@ function render() {
     const dl = it.city > 0 && it.day >= Math.min(it.city, it.explore) * .7;
     const ico = it.city <= 0 ? '' : dl ? `<svg class="dn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>` : `<svg class="dn" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>`;
     const col = it.explore >= 180 ? 'var(--ink)' : 'var(--mute)';
-    return `<button class="circ" data-det="${id}" aria-pressed="${state.det === id}" aria-label="${esc(nb(L.cAria(cn(H), hm(it.explore) + (it.city > 0 ? ', ' + (dl ? L.cDay : L.cDusk) : ''), delta === null ? eur(it.price) : delta < 0 ? L.cSaved(eur(-delta)) : L.cExtra(eur(delta)))))}"><span class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="5"/><circle class="rg" cx="50" cy="50" r="44" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" style="--p:${p.toFixed(1)}"/></svg><span class="rc">${ico}<b>${hm(it.explore)}</b><small>${L.cTown}</small></span></span><span class="cn">${esc(cn(H))}</span><span class="cw" title="${esc(dl ? L.cDay : L.cDusk)}">${esc(L.cWin(t(H.tz, it.s0), t(H.tz, it.s1)))}</span>${money}<span class="cv">${esc(L.verdict[it.vk])}</span></button>`;
+    return `<button class="circ" data-det="${id}" aria-pressed="${state.det === id}" aria-label="${esc(nb(L.cAria(cn(H), hm(it.explore) + (it.city > 0 ? ', ' + (dl ? L.cDay : L.cDusk) : '') + (ticket(it).k === 'mix' ? ', ' + XL().tkRisk : ''), delta === null ? eur(it.price) : delta < 0 ? L.cSaved(eur(-delta)) : L.cExtra(eur(delta)))))}"><span class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="5"/><circle class="rg" cx="50" cy="50" r="44" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" style="--p:${p.toFixed(1)}"/></svg><span class="rc">${ico}<b>${hm(it.explore)}</b><small>${L.cTown}</small></span>${ticket(it).k === 'mix' ? '<span class="crisk" aria-hidden="true">!</span>' : ''}</span><span class="cn">${esc(cn(H))}</span><span class="cw" title="${esc(dl ? L.cDay : L.cDusk)}">${esc(L.cWin(t(H.tz, it.s0), t(H.tz, it.s1)))}</span>${money}<span class="cv">${esc(L.verdict[it.vk])}</span></button>`;
   };
   $('#res').innerHTML = tripTabs() + `
    <div class="head"><button class="shr" data-share>${esc(L.share)}</button><h2>${esc(title)}</h2><p>${esc(L.headP(good.length, nb(hm(min)), hubList.length))}</p></div>
@@ -395,7 +395,7 @@ function render() {
    <div class="rtop"><div class="tabs" role="group" aria-label="${esc(L.sortAria)}">${['best', 'city', 'price', 'fast'].map(k => `<button data-sort="${k}" aria-pressed="${state.sort === k}">${L.sorts[k]}</button>`).join('')}</div><span class="hint">${esc(L.cHint)}</span></div>
    ${list.length ? `<div class="circles">${shown.map(circ).join('')}</div>` : `<div class="empty">${esc(L.emptyList(nb(hm(min)), !!state.hub))}</div>`}
    ${list.length > state.shown ? `<button class="more" data-more>${L.more(list.length - state.shown)}</button>` : ''}
-   ${det ? `<div class="detail" id="det"><div class="dhead"><span class="hint" style="font-size:13px;color:var(--mute)">${esc(L.tipHint)}</span><button class="x" data-det="-1">${esc(L.closeDet)}</button></div>${card(det)}</div>` : ''}
+   ${det ? `<div class="detail" id="det"><div class="dhead"><span class="hint" style="font-size:13px;color:var(--mute)">${esc(L.tipHint)}</span><button class="x" data-det="-1">${esc(L.closeDet)}</button></div>${card(det)}<div class="xpl"><div id="wxBox"></div><div id="mapPh"></div></div></div>` : ''}
    <details class="xtra"${state.xtra ? ' open' : ''}><summary>${esc(L.moreInfo)}</summary>
    <div class="kpis">
     <div class="kpi hot" tabindex="0" data-tip="${TP(L.tBestH, L.tBest.map(x => '• ' + x), best ? `${cn(A(best.hub))}\t${hm(best.explore)} · ${eur(best.price)}` : '')}"><span>${L.kBest}</span><strong>${best ? esc(cn(A(best.hub))) : L.kNoneF}</strong><em>${best ? L.kBestSub(hm(best.explore), eur(best.price)) : L.kLower}</em></div>
@@ -408,6 +408,7 @@ function render() {
    <div class="days" role="group" aria-label="${esc(L.datesAria)}">${strip.map(dayCell).join('')}</div>` : ''}
    <div class="hubs" role="group" aria-label="${esc(L.hubsAria)}" ${via ? 'hidden' : ''}><button data-hub="" aria-pressed="${!state.hub}">${L.all}</button>${hubList.map(([h, m]) => `<button data-hub="${h}" aria-pressed="${state.hub === h}" data-tip="${TP(L.tHub(cn(A(h))))}">${esc(cn(A(h)))}<small>${hm(m)}</small></button>`).join('')}</div>
    </details>`;
+  if (det) { try { wxFill($('#wxBox'), det); mapMount($('#mapPh'), det, plans[wkey(cur, det)]); } catch (e) { } }
 }
 function mix(list) {
   const g = {}, order = [];
@@ -462,7 +463,7 @@ function card(it) {
   const ent = it.ent === 'ok' && r.pass !== 'other', stp = stopText(it, H);
   const badges = [`<span class="badge ${ent ? 'ok' : 'warn'}">${ent ? '✓ ' : '! '}${esc(entryText(it, H, r.pass))}</span>`,
     stp ? `<span class="badge star">★ ${esc(stp)}</span>` : '',
-    `<span class="badge">${L.bSame}</span>`,
+    tkBadge(it),
     it.overnight ? `<span class="badge warn">${L.bHotel}</span>` : '',
     it.explore && it.dark ? `<span class="badge warn">${L.bDark}</span>` : ''].join('');
   const open = state.open === id;
@@ -524,6 +525,7 @@ function renderWalk() {
     <div class="kpi" tabindex="0" data-tip="${TP(L.tDayH, days ? L.tDay(days) : L.tNoDayT)}"><span>${L.wDay}</span><strong>${days ? esc(days) : L.wNoDay}</strong><em>${L.wLight(hm(Math.min(it.day, it.city)))}</em></div>
     <div class="kpi" tabindex="0" data-tip="${TP(L.tLocal(cn(H)), `${L.tTake}\t${t(tz, it.legs[1].dep)}`, `− ${L.segT.margin}\t${hm(it.buf)}`, `− ${L.segT.back}\t${hm(it.tr)}`, `= ${L.tOutC}\t${t(tz, it.s1)}`)}"><span>${L.wLeave}</span><strong>${t(tz, it.s1)}</strong><em>${L.wFlight(t(tz, it.legs[1].dep))}</em></div>
    </div>
+   <div class="xpl"><div id="wxBox"></div><div id="mapPh"></div></div>
    <div class="prefs" aria-label="${esc(L.prefsAria)}">
     <div class="row"><span>${L.likes}</span>${Object.keys(L.ints).map(k => chip('int', k, L.ints[k], wp.ints.includes(k))).join('')}</div>
     <div class="row"><span>${L.paceL}</span>${Object.keys(L.paces).map(k => chip('pace', k, L.paces[k], wp.pace === k)).join('')}</div>
@@ -534,6 +536,7 @@ function renderWalk() {
    </div>
    ${walk.plan ? planHtml() : ''}
   </div>`;
+  try { wxFill($('#wxBox'), it); mapMount($('#mapPh'), it, walk.plan); } catch (e) { }
 }
 function layout(plan, itx) {
   const it = itx || walk.it; let tt = it.s0; const out = [], cut = [];
@@ -568,7 +571,7 @@ function planHtml() {
     <div>${esc(doing)}</div><div style="margin-top:10px"><span class="sig ${sig[0]}">${esc(sig[1])}</span></div></div>
   </div>`;
 }
-const JSONFMT = '{"titre":"…","depart":"…","budget_estime":"…","etapes":[{"nom":"…","type":"…","duree":45,"trajet_avant":{"minutes":10,"mode":"…"},"pourquoi":"…","conseil":"…","interieur":false}],"retour":{"depuis":"…","mode":"…"}}';
+const JSONFMT = '{"titre":"…","depart":"…","budget_estime":"…","etapes":[{"nom":"…","type":"…","duree":45,"trajet_avant":{"minutes":10,"mode":"…"},"pourquoi":"…","conseil":"…","interieur":false,"lat":0,"lon":0}],"retour":{"depuis":"…","mode":"…"}}';
 function promptFor(c) {
   const bagFr = c.bag === null ? '{bagage : oui ou non}' : c.bag ? 'Il porte un bagage cabine : évite les lieux qui refusent les bagages ou propose une consigne au départ.' : 'Il voyage sans bagage.';
   const bagEn = c.bag === null ? '{luggage: yes or no}' : c.bag ? 'They carry hand luggage: avoid places that refuse bags, or suggest left luggage at the start.' : 'They travel without luggage.';
@@ -578,13 +581,14 @@ Context:
 - Date: ${c.date}. They reach the centre at ${c.s0} (local time) coming from airport ${c.code}, and must leave the centre by ${c.s1} at the latest.
 - Time available for the stops and the moves between them: ${c.avail} minutes at most, no more.
 - Daylight hours: ${c.days}. Favour outdoor places in daylight and covered places after dark.
-- Interests: ${c.ints}. Pace: ${c.pace}. Budget: ${c.budget}. ${bagEn}
+- Interests: ${c.ints}. Pace: ${c.pace}. Budget: ${c.budget}. ${bagEn}${c.wx ? '\n' + c.wx : ''}
 
 Rules:
 - Only real, well known places, easy to reach from where the airport transport arrives. Invent nothing. Take usual opening days and hours for that day and season into account.
 - The total of durations and moves must not exceed ${c.avail} minutes. Finish near where transport to the airport leaves.
 - Include at least one stop to eat or drink something typical.
 - 3 to 7 stops. Short sentences in English, friendly tone.
+- For each stop give lat and lon: its approximate GPS coordinates, as numbers.
 
 Reply only with this JSON, no text around it (keep the keys exactly as written):
 ${JSONFMT}`;
@@ -594,13 +598,14 @@ Contexte :
 - Date : ${c.date}. Il arrive dans le centre à ${c.s0} (heure locale) en venant de l’aéroport ${c.code}, et doit quitter le centre à ${c.s1} au plus tard.
 - Temps disponible pour les étapes et les trajets entre elles : ${c.avail} minutes au maximum, pas plus.
 - Heures de jour : ${c.days}. Privilégie le plein air de jour et les lieux couverts à la nuit tombée.
-- Intérêts : ${c.ints}. Rythme : ${c.pace}. Budget : ${c.budget}. ${bagFr}
+- Intérêts : ${c.ints}. Rythme : ${c.pace}. Budget : ${c.budget}. ${bagFr}${c.wx ? '\n' + c.wx : ''}
 
 Règles :
 - Uniquement des lieux réels et connus, faciles d’accès depuis l’arrivée des transports de l’aéroport. N’invente rien. Tiens compte des jours et horaires d’ouverture habituels pour ce jour et cette saison.
 - La somme des durées et des trajets ne dépasse pas ${c.avail} minutes. Termine près du point de départ des transports vers l’aéroport.
 - Inclus au moins une étape pour manger ou boire quelque chose de typique.
 - 3 à 7 étapes. Phrases courtes en français, tutoiement.
+- Pour chaque étape, donne lat et lon : ses coordonnées GPS approximatives, en nombres.
 
 Réponds uniquement avec ce JSON, sans texte autour (garde les clés exactement) :
 ${JSONFMT}`;
@@ -612,14 +617,14 @@ async function genWalk() {
   walk.busy = true; walk.err = null; walk.prog = L.think; renderWalk();
   const wd = new Intl.DateTimeFormat(LOC(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: tz }).format(new Date(it.s0));
   const avail = Math.round(it.city) - 10;
-  const prompt = promptFor({ city: cn(H), code: H.c, date: wd, s0: t(tz, it.s0), s1: t(tz, it.s1), avail, days: it.days.map(([a, b]) => L.range(t(tz, a), t(tz, b))).join(', ') || L.noDays, ints: wp.ints.map(k => L.ints[k]).join(', ') || L.ints.must, pace: L.paces[wp.pace], budget: L.buds[wp.budget], bag: wp.bag });
+  const prompt = promptFor({ city: cn(H), code: H.c, date: wd, s0: t(tz, it.s0), s1: t(tz, it.s1), avail, days: it.days.map(([a, b]) => L.range(t(tz, a), t(tz, b))).join(', ') || L.noDays, ints: wp.ints.map(k => L.ints[k]).join(', ') || L.ints.must, pace: L.paces[wp.pace], budget: L.buds[wp.budget], bag: wp.bag, wx: (w => w ? XL().wxLine(w) : '')(wxFor(it)) });
   try {
     let text = '';
     if (s) {
       const r = await s(prompt, { modelTier: 'default', onText: ({ text }) => { const n = (text.match(/"nom"/g) || []).length; const el = $('#wstat'); if (el) el.textContent = n ? L.found(n) : L.think; } });
       text = r.text || '';
     } else {
-      const body = { lang, hub: H.c, day: Escale.localDate(tz, it.s0), s0: t(tz, it.s0), s1: t(tz, it.s1), avail, days: it.days.map(([a, b]) => [t(tz, a), t(tz, b)]), ints: wp.ints, pace: wp.pace, budget: wp.budget, bag: !!wp.bag };
+      const body = { lang, hub: H.c, day: Escale.localDate(tz, it.s0), s0: t(tz, it.s0), s1: t(tz, it.s1), avail, days: it.days.map(([a, b]) => [t(tz, a), t(tz, b)]), ints: wp.ints, pace: wp.pace, budget: wp.budget, bag: !!wp.bag, wx: (w => w ? { k: w.k, lo: w.lo, hi: w.hi, p: w.p, typ: w.typ } : null)(wxFor(it)) };
       let res; try { res = await fetch('/api/walk', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); } catch (e) { throw {}; }
       if (res.status === 429) throw { code: 'rate_limited' };
       const j = await res.json().catch(() => null); if (!res.ok || !j) throw {};
@@ -629,7 +634,7 @@ async function genWalk() {
     const plan = m ? JSON.parse(m[0]) : null;
     if (!plan || !Array.isArray(plan.etapes) || !plan.etapes.length) throw { message: 'format' };
     const str = (v, n) => String(v == null ? '' : v).slice(0, n);
-    plan.etapes = plan.etapes.slice(0, 8).filter(e => e && e.nom).map(e => ({ nom: str(e.nom, 80), type: str(e.type, 20), duree: Math.min(240, Math.max(10, parseInt(e.duree, 10) || 30)), trajet_avant: { minutes: Math.min(60, Math.max(0, parseInt((e.trajet_avant || {}).minutes, 10) || 0)), mode: str((e.trajet_avant || {}).mode || L.onFoot, 30) }, pourquoi: str(e.pourquoi, 220), conseil: str(e.conseil, 160), interieur: e.interieur === true }));
+    plan.etapes = plan.etapes.slice(0, 8).filter(e => e && e.nom).map(e => ({ nom: str(e.nom, 80), type: str(e.type, 20), duree: Math.min(240, Math.max(10, parseInt(e.duree, 10) || 30)), trajet_avant: { minutes: Math.min(60, Math.max(0, parseInt((e.trajet_avant || {}).minutes, 10) || 0)), mode: str((e.trajet_avant || {}).mode || L.onFoot, 30) }, pourquoi: str(e.pourquoi, 220), conseil: str(e.conseil, 160), interieur: e.interieur === true, ...(isFinite(+e.lat) && isFinite(+e.lon) && Math.abs(+e.lat) <= 90 && Math.abs(+e.lon) <= 180 && (+e.lat || +e.lon) ? { lat: +e.lat, lon: +e.lon } : {}) }));
     ['titre', 'depart', 'budget_estime'].forEach(k => plan[k] = str(plan[k], 90));
     plan.retour = { depuis: str((plan.retour || {}).depuis, 60), mode: str((plan.retour || {}).mode, 80) };
     if (!plan.etapes.length) throw { message: 'format' };
@@ -752,6 +757,7 @@ try {
 } catch (e) { }
 try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { const a = $('#jAnim'); a.pauseAnimations(); a.setCurrentTime(8.5); } } catch (e) { }
 /*@pick*/
+/*@extras*/
 $('#via').value = S.via || '';
 const QP = (() => { try { const q = new URLSearchParams(location.search), o = (q.get('o') || '').toUpperCase(), d = (q.get('d') || '').toUpperCase(); if (!A(o) || !A(d) || o === d) return null; $('#from').value = label(A(o)); $('#to').value = label(A(d)); const dt = q.get('dt'); if (dt && /^\d{4}-\d{2}-\d{2}$/.test(dt) && dt >= today()) $('#date').value = dt; const rt = q.get('rt'); if (rt && /^\d{4}-\d{2}-\d{2}$/.test(rt) && rt >= $('#date').value) $('#ret').value = rt; try { syncDates(); } catch (e) { } return true; } catch (e) { return null; } })();
 (async () => {

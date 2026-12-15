@@ -1,7 +1,7 @@
 import type { Config } from "@netlify/functions"
 import Anthropic from "@anthropic-ai/sdk"
 import DATA from "../../src/data.json"
-import { promptFor } from "../lib/prompt.ts"
+import { promptFor, wxLine } from "../lib/prompt.ts"
 
 // AI city walk. The page sends structured choices only; the prompt is built here,
 // so this endpoint can't be used as an open proxy to the model.
@@ -52,6 +52,7 @@ export default async (req: Request) => {
     pace: T.paces[b?.pace] || T.paces.normal,
     budget: T.buds[b?.budget] || T.buds.mid,
     bag: !!b?.bag,
+    wx: wxLine(b?.wx, lang),
   }, lang)
 
   const anthropic = new Anthropic()
