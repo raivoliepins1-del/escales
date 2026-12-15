@@ -146,7 +146,21 @@ const HV = {
     E.finA.textContent = '−' + stMoney(140); E.finB.textContent = s.more;
     const lk = (typeof liked === 'function' ? liked() : []).filter(k => s.chip[k]);
     const keys = [...lk, ...['coffee', 'art', 'food', 'nature'].filter(k => !lk.includes(k))].slice(0, 4);
-    ['c0', 'c1', 'c2', 'c3'].forEach((k, i) => { const c = s.chip[keys[i]]; chipW(E[k], `${c[0]} ${TIMES[i]} ${c[1]}`, E[k].dataset.a); });
+    const setChips = names => ['c0', 'c1', 'c2', 'c3'].forEach((k, i) => { const c = s.chip[keys[i]]; chipW(E[k], `${c[0]} ${TIMES[i]} ${(names && names[i]) || c[1]}`, E[k].dataset.a); });
+    setChips(null);
+    /* real places from the city guide, when it answers in time */
+    const my = hi;
+    setTimeout(() => {
+      if (typeof guideLoad !== 'function') return;
+      guideLoad(code).then(d => {
+        if (!d || d === 'err' || my !== hi || lastE > CHIP[0] - 200) return;
+        const used = new Set(), short = n => n.length > 19 ? n.slice(0, 18).replace(/\s+\S*$/, '') + '…' : n;
+        const pool = d.sights.filter(x => x.km == null || x.km <= 9);
+        const names = keys.map(k => { if (!GCAT[k]) return null; const x = pool.find(y => !used.has(y.n) && GCAT[k].test(y.n)); if (!x) return null; used.add(x.n); return short(x.n); });
+        setChips(names);
+      });
+      const nx = HUBS[(hi + 1) % HUBS.length]; guideLoad(nx);
+    }, 0);
     box._caps = s.caps(city, lang === 'en' ? H.stEN : H.st, hm, stMoney);
     step = -1;
   }

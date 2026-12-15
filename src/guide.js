@@ -60,14 +60,15 @@ const gMove = k => k <= 1.5 ? Math.max(5, Math.round(k / 4.5 * 60)) : Math.round
 /* sight photos go through Netlify's image cache, so Wikimedia sees one request per photo, not one per visitor */
 const gim = u => u && /^https:\/\/(commons|upload)\.wikimedia\.org\//.test(u) ? `${IMG0}/.netlify/images?url=${encodeURIComponent(u)}&w=480&q=72` : u;
 const gErr = (i, f) => i.addEventListener('error', () => { if (i.dataset.fbd === '1' && !i._fb2) { i._fb2 = 1; return; } f(); });
+const gWd = a => new RegExp(a.split('|').map(x => (x.replace(/\(.*$/, '').replace(/s\?$/, '').length <= 3 ? '(?:^|[^\\p{L}])' : '') + x).join('|'), 'iu');
 const GCAT = {
-  art: /museum|musée|museo|museu|gallery|galerie|galleria|kunst|art\b|arts\b|pinacoth|louvre|modern/i,
-  arch: /cathedral|cathédrale|catedral|duomo|basilica|basilique|church|église|iglesia|chapel|mosque|mosquée|temple|palace|palais|palacio|castle|château|castell|tower|tour\b|torre|bridge|pont|abbey|abbaye|synagogue|hall|opera|opéra|old town|vieille ville|monument|fort/i,
-  nature: /park|parc|parque|garden|jardin|jardim|botanic|lake|lac|beach|plage|playa|river|rivière|forest|forêt|hill|colline|mount|mont|island|île|zoo|aquarium/i,
-  shop: /market|marché|mercado|bazaar|bazar|souk|shopping|mall|street|rue|avenue|boulevard|arcade|galleria|store|department/i,
-  views: /view|vue|panorama|lookout|belvedere|belvédère|observ|tower|tour\b|hill|colline|rooftop|skyline|mirador|miradouro|summit|sommet|deck/i,
-  food: /market|marché|mercado|food|halles|hall|cafe|café|bakery|brewery|tasting|chocolate|chocolat/i,
-  quirky: /quirky|insolite|curious|curiosit|street art|graffiti|flea|puces|cemetery|cimetière|underground|souterrain|catacomb|miniature|toy|design/i
+  art: gWd('museum|musée|museo|museu|gallery|galerie|galleria|kunst|arts?(?!\\p{L})|pinacoth|louvre|modern'),
+  arch: gWd('cathedral|cathédrale|catedral|duomo|basilica|basilique|church|église|iglesia|chapel|mosque|mosquée|temple|palace|palais|palacio|castle|château|castell|tower|tour(?!\\p{L})|torre|bridge|pont|abbey|abbaye|synagogue|hall(?!\\p{L})|opera|opéra|old town|vieille ville|monument|fort(?!\\p{L})'),
+  nature: gWd('park|parc|parque|garden|jardin|jardim|botanic|lake|lac(?!\\p{L})|beach|plage|playa|river|rivière|forest|forêt|hill|colline|mount|mont(?!\\p{L})|island|île|zoo|aquarium'),
+  shop: gWd('market|marché|mercado|bazaar|bazar|souk|shopping|mall|street|rue(?!\\p{L})|avenue|boulevard|arcade|galleria|store|department'),
+  views: gWd('view|vue|panorama|lookout|belvedere|belvédère|observ|tower|tour(?!\\p{L})|hill|colline|rooftop|skyline|mirador|miradouro|summit|sommet|deck'),
+  food: gWd('market|marché|mercado|food|halles|cafe|café|bakery|brewery|tasting|chocolate|chocolat'),
+  quirky: gWd('quirky|insolite|curious|curiosit|street art|graffiti|flea|puces|cemetery|cimetière|underground|souterrain|catacomb|miniature|toy|design')
 };
 const gLikeK = s => { const txt = s.n + ' ' + (s.d || ''); return liked().find(k => GCAT[k] && GCAT[k].test(txt)) || null; };
 const gLike = s => { const ks = liked(); if (!ks.length) return 0; const txt = s.n + ' ' + (s.d || ''); return ks.reduce((t, k) => t + (GCAT[k] && GCAT[k].test(txt) ? 1 : 0), 0); };
