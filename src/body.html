@@ -94,11 +94,13 @@ main#res{padding-top:36px;padding-bottom:64px}
     <text data-h="pWo" x="478" y="404" text-anchor="end" class="hv-price hv-mute"></text>
     <line data-h="strike" x1="380" y1="393" x2="482" y2="393" class="hv-strike"/>
     <text data-h="pWi" x="300" y="206" text-anchor="end" class="hv-price"></text>
+    <circle data-h="ra" cx="230" cy="300" r="12" class="hv-rip"/><circle data-h="rb" cx="1370" cy="300" r="12" class="hv-rip"/>
     <g class="hv-pin" transform="translate(230 300)"><circle r="12"/></g>
     <g class="hv-pin" transform="translate(1370 300)"><circle r="12"/></g>
     <circle data-h="burst" cx="1370" cy="300" r="12" class="hv-burst"/>
     <text data-h="from" x="230" y="354" text-anchor="middle" class="hv-lab"></text>
     <text data-h="to" x="1370" y="354" text-anchor="middle" class="hv-lab"></text>
+    <text data-h="same" x="1370" y="392" text-anchor="middle" class="hv-same"></text>
     <text data-h="i1" x="800" y="168" text-anchor="middle" class="hv-i1"></text>
     <text data-h="i2" x="800" y="222" text-anchor="middle" class="hv-i2"></text>
     <g data-h="win">
@@ -1017,5 +1019,10 @@ footer .hwd .how{margin-top:6px}
 .hv-i2{font-size:30px;font-weight:500;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:8px;stroke-linejoin:round}
 .hv-pop{fill:none;stroke:var(--ink);stroke-width:3;opacity:0}
 @media(max-width:760px){.hv-i1{font-size:58px}.hv-i2{font-size:38px}}
+.hv-rip{fill:none;stroke:var(--ink);stroke-width:3;opacity:0}
+.hv-same{font-size:24px;font-weight:700;fill:#2e9d5b;paint-order:stroke;stroke:var(--bg);stroke-width:7px;stroke-linejoin:round;opacity:0}
+.hcap .hcx.in>*{animation:hcIn .45s ease both}.hcap .hcx.in>.hd{animation-delay:.08s}
+@keyframes hcIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.hcap .hcx.in>*{animation:none}}
 </style>
 

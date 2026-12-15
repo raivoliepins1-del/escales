@@ -113,12 +113,12 @@ storyStatic(); { const b = $('#story'); if (b) b._redraw = storyStatic; }
 /* Hero film: the value in four beats, a real layover city each loop; after a search it replays the person's own best result. */
 let HERO = null;
 const HV = {
-  fr: { i1: 'Choisis où tu voles', i2: 'et découvre ce que tu peux explorer entre les deux.', i2h: 'Voici ce que tu peux explorer entre les deux.', scan: n => [n ? `LayGo compare ${n} villes sur ta route` : 'LayGo passe en revue chaque ville sur la route', 'De longues escales dans de vraies villes, comparées en temps, prix et lumière du jour.'],
+  fr: { i1: 'Choisis où tu voles', i2: 'et découvre ce que tu peux explorer entre les deux.', i2h: 'Voici ce que tu peux explorer entre les deux.', same: '✓ Même arrivée', scan: n => [n ? `LayGo compare ${n} villes sur ta route` : 'LayGo passe en revue chaque ville sur la route', 'De longues escales dans de vraies villes, comparées en temps, prix et lumière du jour.'],
     gate: h => `Escale classique · ${h} à la porte`, cnt: (h, c) => `${h} à ${c}`, less: m => `${m} de moins`, more: 'une ville en plus',
     chip: { coffee: ['☕', 'Café'], food: ['🍜', 'Spécialités'], art: ['🎨', 'Musée'], arch: ['🏛️', 'Vieille ville'], nature: ['🌳', 'Parc'], shop: ['🛍️', 'Marché'], views: ['🌆', 'Point de vue'], quirky: ['🎭', 'Insolite'] },
     gateD: 'Vol direct · rien à voir en route', more2: 'pour une ville en plus',
     caps: (c, t, H, M, v) => [[`Le trajet habituel · ${M(v.wo)}`, v.gate ? `${H(v.gate)} bloqué à la porte. Tu ne vois rien.` : 'Un vol direct : tu ne vois rien en route.'], [`LayGo trouve ${c}`, t], [`${H(v.town)} à ${c}, planifiées pour toi`, 'Une balade prête, calée sur ton vol et sur tes goûts.'], v.save > 0 ? [`${M(v.save)} de moins, une ville en plus`, 'Même arrivée. LayGo a planifié tout le voyage.'] : [`Seulement ${M(-v.save)} de plus`, `Pour ${H(v.town)} à ${c}, avec ta balade prête.`]] },
-  en: { i1: 'Choose where you’re flying', i2: 'and find what you can explore in between.', i2h: 'Here’s what you can explore in between.', scan: n => [n ? `LayGo compares ${n} cities on your way` : 'LayGo checks every city on the way', 'Long layovers in real cities, compared on time, price and daylight.'],
+  en: { i1: 'Choose where you’re flying', i2: 'and find what you can explore in between.', i2h: 'Here’s what you can explore in between.', same: '✓ Same arrival', scan: n => [n ? `LayGo compares ${n} cities on your way` : 'LayGo checks every city on the way', 'Long layovers in real cities, compared on time, price and daylight.'],
     gate: h => `Classic layover · ${h} at the gate`, cnt: (h, c) => `${h} in ${c}`, less: m => `${m} less`, more: 'one more city',
     chip: { coffee: ['☕', 'Coffee'], food: ['🍜', 'Local food'], art: ['🎨', 'Museum'], arch: ['🏛️', 'Old town'], nature: ['🌳', 'Park'], shop: ['🛍️', 'Market'], views: ['🌆', 'Viewpoint'], quirky: ['🎭', 'Hidden gem'] },
     gateD: 'Direct flight · nothing to see on the way', more2: 'for one more city',
@@ -195,6 +195,7 @@ const HV = {
     op(E.i1, a1); op(E.i2, a2);
     E.i1.setAttribute('transform', `translate(0 ${((1 - ease(cl((e - 250) / 500))) * 14).toFixed(1)})`);
     E.i2.setAttribute('transform', `translate(0 ${((1 - ease(cl((e - 650) / 500))) * 14).toFixed(1)})`);
+    [E.ra, E.rb].forEach((c, i) => { const k = ((e + i * 450) % 1300) / 1300, on = e < O - 200; c.setAttribute('r', (12 + 30 * k).toFixed(1)); op(c, on ? (1 - k) * .7 : 0); });
     op(E.usual, cl((e - T.g1[0] + 500) / 500));
     op(E.lands, .55 + .45 * cl((e - T.g1[0] + 500) / 600));
     /* beat 1: the usual way */
@@ -232,11 +233,14 @@ const HV = {
     /* beat 4: cheaper, one more city */
     const fin = ease(fr('fin', e));
     op(E.fin, fin); op(E.dim, fin * .45);
+    E.same.textContent = s.same; op(E.same, fin);
+    const bump = 1 + .18 * Math.sin(Math.PI * cl((e - T.fin[0]) / 700));
+    E.pWi.setAttribute('transform', `translate(300 206) scale(${bump.toFixed(3)}) translate(-300 -206)`);
     op(E.strike, fin); E.strike.setAttribute('x2', (380 + 102 * fin).toFixed(1));
     const pulse = [T.g2[1], T.l2[1]].map(t => (e - t) / 700).find(k => k >= 0 && k < 1);
     if (pulse !== undefined) { E.burst.setAttribute('r', (12 + 34 * pulse).toFixed(1)); op(E.burst, 1 - pulse); } else op(E.burst, 0);
     let st = 0; CAP.forEach((t, i) => { if (e >= t) st = i; });
-    if (st !== step) { step = st; const c = $('#hcap .hcx'), h = box._caps[st]; if (c) c.innerHTML = h ? `<span class="ht">${HERO ? '' : `<i class="hex">${lang === 'en' ? 'Example' : 'Exemple'}</i>`}<b>${NUM[st]}/4</b>${esc(h[0])}</span><span class="hd">${esc(h[1])}</span>` : '<span class="ht">&nbsp;</span>'; }
+    if (st !== step) { step = st; const c = $('#hcap .hcx'), h = box._caps[st]; if (c) { c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); } if (c) c.innerHTML = h ? `<span class="ht">${HERO ? '' : `<i class="hex">${lang === 'en' ? 'Example' : 'Exemple'}</i>`}<b>${NUM[st]}/4</b>${esc(h[0])}</span><span class="hd">${esc(h[1])}</span>` : '<span class="ht">&nbsp;</span>'; }
   }
   box._redraw = () => { dress(); frame(lastE); if (box._pLab) box._pLab(); };
   box._replay = () => { dress(); if (raf) { t0 = performance.now() - loopN * END; } else frame(0); };
