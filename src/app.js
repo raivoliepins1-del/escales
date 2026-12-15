@@ -220,6 +220,7 @@ function applyStatic() {
   syncMin();
 }
 
+let animNext = false, prevR = null;
 let state = null, last = null, night = false, trips = {}, cur = 'out';
 let src = 'demo', mcp = null, api = null, reqId = 0, busy = false;
 const prov = () => mcp ? 'Kiwi.com' : api && api.provider === 'duffel' ? (api.mode === 'test' ? 'Duffel (test)' : 'Duffel') : 'Kiwi.com';
@@ -325,6 +326,8 @@ $('#pass').value = S.pass || 'eu'; $('#min').value = S.min || 3; $('#serene').ch
 const syncMin = () => $('#minO').textContent = hm($('#min').value * 60);
 
 function run() {
+  if (!document.body.classList.contains('searched')) { $('#filters').hidden = true; $('#moreF').setAttribute('aria-expanded', 'false'); $('#moreF span').textContent = L.moreF; }
+  document.body.classList.add('searched'); if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
   const o = code($('#from').value), d = code($('#to').value), ds = $('#date').value;
   if (!o || !d) { $('#res').innerHTML = `<div class="empty">${esc(!o ? L.noDep : L.noArr)}</div>`; return; }
   if (o === d) { $('#res').innerHTML = `<div class="empty">${esc(L.same)}</div>`; return; }
@@ -379,8 +382,10 @@ function render() {
   if (state.hub && !hubsCount[state.hub]) { state.hub = null; list = (short ? r.items : good).sort(key); if (state.sort === 'best' || state.sort === 'city') list = mix(list); }
   const ref = r.direct.length ? (() => { const x = r.direct.slice().sort((a, b) => a.price - b.price)[0], l = x.legs[0]; return `<div class="ref">${L.ref(esc(l.car + (l.fn ? ' ' + l.fn : '')), t(O.tz, l.dep), t(D.tz, l.arr) + plus(D.tz, l.arr, r.ds), hm(x.dur), eur(x.price))}</div>`; })() : '';
   const shown = list.slice(0, state.shown);
+  const anim = animNext || r !== prevR; prevR = r; animNext = false;
+  const nP = routePicks(list).length, RX = RM[lang];
   const det = state.det != null && r.items[state.det] ? r.items[state.det] : null;
-  const circ = it => {
+  const circ = (it, ci) => {
     const id = r.items.indexOf(it), H = A(it.hub), p = Math.max(0.02, Math.min(1, it.explore / Math.max(it.lay, 1))) * 276.5;
     const delta = dmin ? it.price - dmin : null;
     const money = delta === null ? `<span class="cm">${eur(it.price)}</span>` : delta < 0 ? `<span class="cm save">${esc(L.cSaved(eur(-delta)))}</span>` : `<span class="cm">${esc(L.cExtra(eur(delta)))}</span>`;
@@ -388,15 +393,17 @@ function render() {
     const ico = it.city <= 0 ? '' : dl ? `<svg class="dn" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg>` : `<svg class="dn" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>`;
     const col = it.explore >= 180 ? 'var(--ink)' : 'var(--mute)';
     const ph = PHOTOS[H.cityEN];
-    return `<button class="circ${ph ? ' ph' : ''}"${ph ? ` style="--img:url('${esc(ph.u)}')"` : ''} data-det="${id}" aria-pressed="${state.det === id}" aria-label="${esc(nb(L.cAria(cn(H), hm(it.explore) + (it.city > 0 ? ', ' + (dl ? L.cDay : L.cDusk) : '') + (ticket(it).k === 'mix' ? ', ' + XL().tkRisk : ''), delta === null ? eur(it.price) : delta < 0 ? L.cSaved(eur(-delta)) : L.cExtra(eur(delta)))))}"><span class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="5"/><circle class="rg" cx="50" cy="50" r="44" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" style="--p:${p.toFixed(1)}"/></svg><span class="rc">${ico}<b>${hm(it.explore)}</b><small>${L.cTown}</small></span>${ticket(it).k === 'mix' ? '<span class="crisk" aria-hidden="true">!</span>' : ''}</span><span class="cn">${esc(cn(H))}</span><span class="cw" title="${esc(dl ? L.cDay : L.cDusk)}">${esc(L.cWin(t(H.tz, it.s0), t(H.tz, it.s1)))}</span>${money}<span class="cv">${esc(L.verdict[it.vk])}</span></button>`;
+    return `<button class="circ${ph ? ' ph' : ''}" style="--i:${ci}${ph ? `;--img:url('${esc(ph.u)}')` : ''}" data-det="${id}" aria-pressed="${state.det === id}" aria-label="${esc(nb(L.cAria(cn(H), hm(it.explore) + (it.city > 0 ? ', ' + (dl ? L.cDay : L.cDusk) : '') + (ticket(it).k === 'mix' ? ', ' + XL().tkRisk : ''), delta === null ? eur(it.price) : delta < 0 ? L.cSaved(eur(-delta)) : L.cExtra(eur(delta)))))}"><span class="ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="none" stroke="var(--line)" stroke-width="5"/><circle class="rg" cx="50" cy="50" r="44" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" style="--p:${p.toFixed(1)}"/></svg><span class="rc">${ico}<b>${hm(it.explore)}</b><small>${L.cTown}</small></span>${ticket(it).k === 'mix' ? '<span class="crisk" aria-hidden="true">!</span>' : ''}</span><span class="cn">${esc(cn(H))}</span><span class="cw" title="${esc(dl ? L.cDay : L.cDusk)}">${esc(L.cWin(t(H.tz, it.s0), t(H.tz, it.s1)))}</span>${money}<span class="cv">${esc(L.verdict[it.vk])}</span></button>`;
   };
   $('#res').innerHTML = tripTabs() + `
-   <div class="head"><button class="shr" data-share>${esc(L.share)}</button><h2>${esc(title)}</h2><p>${esc(L.headP(good.length, nb(hm(min)), hubList.length))}</p></div>
+   <div class="head${anim ? ' anim' : ''}"><button class="shr" data-share>${esc(L.share)}</button><h2>${nP ? `${esc(RX.n[nP])} ${esc(RX.to(cn(D)))} <span class="q">${esc(RX.q)}</span>` : esc(title)}</h2><p>${esc(L.headP(good.length, nb(hm(min)), hubList.length))}</p></div>
    ${r.live ? `<p class="livenote">${r.test ? `<b>${esc(L.eTest(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at)))}</b>` : esc(L.liveNote(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at), prov()))}${r.skipped && r.skipped.length ? esc(L.skipNote(r.skipped.slice(0, 4).join(', '))) : ''}</p>` : ''}
+   ${list.length ? routeMap(r, list, dmin, anim) : ''}
+   ${list.length ? `<h3 class="allh">${esc(RX.all)}</h3>` : ''}
    <div class="rtop"><div class="tabs" role="group" aria-label="${esc(L.sortAria)}">${['best', 'city', 'price', 'fast'].map(k => `<button data-sort="${k}" aria-pressed="${state.sort === k}">${L.sorts[k]}</button>`).join('')}</div><span class="hint">${esc(L.cHint)}</span></div>
-   ${list.length ? `<div class="circles">${shown.map(circ).join('')}</div>${credits(shown)}` : `<div class="empty">${esc(L.emptyList(nb(hm(min)), !!state.hub))}</div>`}
+   ${list.length ? `<div class="circles${anim ? ' anim' : ''}">${shown.map(circ).join('')}</div>${credits(shown)}` : `<div class="empty">${esc(L.emptyList(nb(hm(min)), !!state.hub))}</div>`}
    ${list.length > state.shown ? `<button class="more" data-more>${L.more(list.length - state.shown)}</button>` : ''}
-   ${det ? `<div class="detail" id="det"><div class="dhead"><span class="hint" style="font-size:13px;color:var(--mute)">${esc(L.tipHint)}</span><button class="x" data-det="-1">${esc(L.closeDet)}</button></div>${card(det)}<div class="xpl"><div id="wxBox"></div><div id="mapPh"></div></div></div>` : ''}
+   ${det ? `<div class="modal${mEnter ? ' enter' : ''}" role="dialog" aria-modal="true" aria-label="${esc(cn(A(det.hub)))}"><button class="mbg" data-det="-1" tabindex="-1" aria-label="${esc(L.closeDet)}"></button><div class="mpanel detail" id="det"><div class="dhead"><span class="hint" style="font-size:13px;color:var(--mute)">${esc(L.tipHint)}</span><button class="x" data-det="-1">${esc(L.closeDet)}</button></div>${card(det)}<div class="xpl"><div id="wxBox"></div><div id="mapPh"></div></div></div></div>` : ''}
    <details class="xtra"${state.xtra ? ' open' : ''}><summary>${esc(L.moreInfo)}</summary>
    <div class="kpis">
     <div class="kpi hot" tabindex="0" data-tip="${TP(L.tBestH, L.tBest.map(x => '• ' + x), best ? `${cn(A(best.hub))}\t${hm(best.explore)} · ${eur(best.price)}` : '')}"><span>${L.kBest}</span><strong>${best ? esc(cn(A(best.hub))) : L.kNoneF}</strong><em>${best ? L.kBestSub(hm(best.explore), eur(best.price)) : L.kLower}</em></div>
@@ -409,7 +416,8 @@ function render() {
    <div class="days" role="group" aria-label="${esc(L.datesAria)}">${strip.map(dayCell).join('')}</div>` : ''}
    <div class="hubs" role="group" aria-label="${esc(L.hubsAria)}" ${via ? 'hidden' : ''}><button data-hub="" aria-pressed="${!state.hub}">${L.all}</button>${hubList.map(([h, m]) => `<button data-hub="${h}" aria-pressed="${state.hub === h}" data-tip="${TP(L.tHub(cn(A(h))))}">${esc(cn(A(h)))}<small>${hm(m)}</small></button>`).join('')}</div>
    </details>`;
-  if (det) { try { wxFill($('#wxBox'), det); mapMount($('#mapPh'), det, plans[wkey(cur, det)]); } catch (e) { } }
+  document.body.classList.toggle('mopen', !!det); const wasEnter = mEnter; mEnter = false;
+  if (det) { try { wxFill($('#wxBox'), det); mapMount($('#mapPh'), det, plans[wkey(cur, det)]); if (wasEnter) setTimeout(() => { if (MAP && MAP.m) MAP.m.invalidateSize(); }, 420); } catch (e) { } }
   try { photosFor([...new Set(shown.map(i => (A(i.hub) || {}).cityEN))]).then(ch => { if (ch && view !== 'walk' && last === r) show(); }); } catch (e) { }
 }
 function credits(items) {
@@ -519,6 +527,7 @@ function openWalk() {
   view = 'walk'; dock(); renderWalk(); $('#res').focus(); $('#res').scrollIntoView({ behavior: 'smooth' });
 }
 function renderWalk() {
+  document.body.classList.remove('mopen');
   hideTip(); syncCur();
   const it = walk.it, H = A(it.hub), x = trips[walk.k], tz = H.tz;
   const days = it.days.map(([a, b]) => L.range(t(tz, a), t(tz, b))).join(L.and);
@@ -711,7 +720,7 @@ function anchorNow() {
 }
 document.querySelector('.lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setLang(b.dataset.lang); });
 window.addEventListener('hashchange', () => { route(); if (location.hash === '#en' || location.hash === '#fr') setLang(location.hash.slice(1)); });
-$('#f').addEventListener('submit', e => { e.preventDefault(); run(); setTimeout(() => $('#res').scrollIntoView({ behavior: 'smooth' }), 60); });
+$('#f').addEventListener('submit', e => { e.preventDefault(); run(); });
 $('#moreF').addEventListener('click', () => { const f = $('#filters'); f.hidden = !f.hidden; $('#moreF').setAttribute('aria-expanded', !f.hidden); $('#moreF span').textContent = f.hidden ? L.moreF : L.lessF; });
 const toHow = () => { if (isRights()) { location.hash = lang; setTimeout(() => $('#how').scrollIntoView({ behavior: 'smooth' }), 80); } else $('#how').scrollIntoView({ behavior: 'smooth' }); };
 $('#navHow').addEventListener('click', toHow); $('#down').addEventListener('click', toHow);
@@ -728,12 +737,13 @@ $('#cpT').addEventListener('click', async () => { const b = $('#cpT'); try { awa
 $('#res').addEventListener('input', e => { if (e.target.id === 'simR' && walk) { walk.sim = +e.target.value; const y = window.scrollY; renderWalk(); window.scrollTo(0, y); const r = $('#simR'); if (r) r.focus(); } });
 $('#nextT').addEventListener('click', () => { cur = picks()[0].k === 'out' ? 'ret' : 'out'; render(); $('#res').scrollIntoView({ behavior: 'smooth' }); });
 $('#copy').addEventListener('click', async () => { const b = $('#copy'); try { await navigator.clipboard.writeText(summary()); b.textContent = L.copied; } catch (e) { b.textContent = L.copyFail; } setTimeout(() => b.textContent = L.copy, 1800); });
-$('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#from').value = label(A(b.dataset.o)); $('#to').value = label(A(b.dataset.d)); run(); $('#res').scrollIntoView({ behavior: 'smooth' }); });
+$('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#from').value = label(A(b.dataset.o)); $('#to').value = label(A(b.dataset.d)); run(); });
 $('#res').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if ('relive' in b.dataset) { run(); return; }
   if ('share' in b.dataset) { const u = location.href, ok = () => { b.textContent = L.shared; setTimeout(() => { b.textContent = L.share; }, 1800); }; try { navigator.clipboard.writeText(u).then(ok, () => { prompt('', u); }); } catch (e) { prompt('', u); } return; }
-  if (b.dataset.det !== undefined && view === 'list') { const v = +b.dataset.det; state.det = v < 0 || state.det === v ? null : v; render(); const el = state.det != null ? $('#det') : $('#res .circles'); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  if (b.dataset.rsel !== undefined && view === 'list') { const v = +b.dataset.rsel; if (state.rsel === v) openDet(v, String(v)); else rSelect(v); return; }
+  if (b.dataset.det !== undefined && view === 'list') { const v = +b.dataset.det; if (v < 0 || state.det === v) closeDet(); else openDet(v, b.dataset.det); return; }
   if ('todemo' in b.dataset) { src = 'demo'; save({ src: 'demo' }); syncSrc(); run(); return; }
   if (view === 'walk') {
     if ('back' in b.dataset) { view = 'list'; render(); dock(); return; }
@@ -749,8 +759,8 @@ $('#res').addEventListener('click', e => {
   if ('walk' in b.dataset) { openWalk(); return; }
   if ('clearvia' in b.dataset) { $('#via').value = ''; run(); return; }
   if (b.dataset.trip) { cur = b.dataset.trip; render(); $('#res').scrollIntoView({ behavior: 'smooth' }); return; }
-  if (b.dataset.sort) { state.sort = b.dataset.sort; render(); }
-  else if ('hub' in b.dataset) { state.hub = b.dataset.hub || null; state.shown = 8; render(); }
+  if (b.dataset.sort) { state.sort = b.dataset.sort; animNext = true; render(); }
+  else if ('hub' in b.dataset) { state.hub = b.dataset.hub || null; state.shown = 8; animNext = true; render(); }
   else if ('more' in b.dataset) { state.shown += 8; render(); }
   else if (b.dataset.calc) { const i = +b.dataset.calc; state.open = state.open === i ? null : i; render(); }
   else if (b.dataset.pick) { const i = +b.dataset.pick; state.sel = state.sel === i ? null : i; render(); dock(); }
@@ -765,6 +775,7 @@ try {
 try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { const a = $('#jAnim'); a.pauseAnimations(); a.setCurrentTime(8.5); } } catch (e) { }
 /*@pick*/
 /*@extras*/
+/*@routemap*/
 $('#via').value = S.via || '';
 const QP = (() => { try { const q = new URLSearchParams(location.search), o = (q.get('o') || '').toUpperCase(), d = (q.get('d') || '').toUpperCase(); if (!A(o) || !A(d) || o === d) return null; $('#from').value = label(A(o)); $('#to').value = label(A(d)); const dt = q.get('dt'); if (dt && /^\d{4}-\d{2}-\d{2}$/.test(dt) && dt >= today()) $('#date').value = dt; const rt = q.get('rt'); if (rt && /^\d{4}-\d{2}-\d{2}$/.test(rt) && rt >= $('#date').value) $('#ret').value = rt; try { syncDates(); } catch (e) { } return true; } catch (e) { return null; } })();
 (async () => {
