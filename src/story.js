@@ -4,7 +4,7 @@ const ST = {
     title: 'Ce que LayGo change sur ton trajet',
     caps: ['Vol classique : escale courte, tu restes à la porte', 'LayGo trouve la meilleure escale, dans une vraie ville et souvent moins chère', 'LayGo planifie ta balade, calée sur ton horloge', 'Retour avec de la marge, même destination finale', 'Tout ton voyage planifié : même arrivée, une ville en plus, moins cher'],
     lab: { dep: 'Départ', dest: 'Destination', hub: 'Escale classique', city: 'Ville d’escale', cafe: 'Café', museum: 'Musée', park: 'Parc', station: 'Gare', wo: 'Sans', wi: 'LayGo', rDest: 'Destination', rCity: 'Ville visitée', rTown: 'Temps en ville', rGate: 'Attente à la porte', rPrice: 'Billet' },
-    atGate: 'à la porte', inTown: 'en ville', yes: 'atteinte',
+    atGate: 'à la porte', inTown: 'en ville', yes: 'atteinte', replay: 'Rejouer',
     hc: (M, H) => [[`Vol classique · ${M(780)}`, `Escale courte : ${H(160)} d’attente à la porte, tu ne vois rien.`], [`LayGo trouve la meilleure escale · ${M(640)}`, 'Même destination, une longue escale dans une vraie ville, souvent moins chère.'], [`LayGo planifie tes ${H(480)} en ville`, 'Une balade prête : café, musée, parc, calée sur ton vol.'], [`De retour ${H(90)} avant l’embarquement`, 'Frontière et transport déjà comptés, puis tu repars.'], ['Tout ton voyage, planifié', `Vols, ville d’escale et balade : même arrivée, une ville en plus, ${M(140)} de moins.`]],
     win: m => `Même destination, une ville en plus, ${m} de moins`,
     note: 'Exemple illustratif : prix et durées varient selon le trajet.'
@@ -13,7 +13,7 @@ const ST = {
     title: 'What LayGo changes on your trip',
     caps: ['Classic flight: short layover, you sit at the gate', 'LayGo finds the best layover, in a real city and often cheaper', 'LayGo plans your walk, timed to your clock', 'Back with time to spare, same final destination', 'Your whole trip planned: same arrival, one more city, lower price'],
     lab: { dep: 'Departure', dest: 'Destination', hub: 'Classic layover', city: 'Layover city', cafe: 'Café', museum: 'Museum', park: 'Park', station: 'Station', wo: 'Without', wi: 'LayGo', rDest: 'Destination', rCity: 'City visited', rTown: 'Time in town', rGate: 'Waiting at the gate', rPrice: 'Ticket' },
-    atGate: 'at the gate', inTown: 'in the city', yes: 'reached',
+    atGate: 'at the gate', inTown: 'in the city', yes: 'reached', replay: 'Replay',
     hc: (M, H) => [[`Classic flight · ${M(780)}`, `Short layover: ${H(160)} waiting at the gate, you see nothing.`], [`LayGo finds the best layover · ${M(640)}`, 'Same destination, a long stop in a real city, often cheaper.'], [`LayGo plans your ${H(480)} in the city`, 'A ready walk: café, museum, park, timed to your flight.'], [`Back ${H(90)} before boarding`, 'Border and transport already counted, then you fly on.'], ['Your whole trip, planned', `Flights, layover city and walk: same arrival, one more city, ${M(140)} less.`]],
     win: m => `Same destination, one more city, ${m} less`,
     note: 'Illustrative example: prices and times vary by route.'
@@ -109,7 +109,7 @@ function storyMount(box, cfg) {
 }
 storyText();
 storyMount($('#story'), { R: [125, 150], vb: ['0 0 1000 520', '30 0 940 490'] });
-storyMount($('#hmap'), { R: [150, 150], vb: ['0 300 1600 560', '330 300 940 560'], plane: 1.5, onStep: (st, s) => { const c = $('#hcap'); if (c) { const h = s.hc(stMoney, hm)[st]; c.innerHTML = `<span class="ht"><b>${st + 1}/5</b>${esc(h[0])}</span><span class="hd">${esc(h[1])}</span>`; } } });
+storyMount($('#hmap'), { R: [150, 150], vb: ['0 300 1600 600', '330 300 940 560'], plane: 1.5, onStep: (st, s) => { const c = $('#hcap'); if (c) { const h = s.hc(stMoney, hm)[st]; c.innerHTML = `<span class="ht"><b>${st + 1}/5</b>${esc(h[0])}</span><span class="hd">${esc(h[1])}</span>`; } } });
 
 (() => {
   const hero = $('.herov'), hm = $('#hmap'); if (!hero || !hm) return;

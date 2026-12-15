@@ -38,7 +38,7 @@ main#res{padding-top:36px;padding-bottom:64px}
  <div class="hbg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
  <div class="wrap hnav">
   <a class="brand" href="#" id="home">LayGo<b>.</b></a>
-  <nav class="tr" aria-label="Menu"><button type="button" class="navr" id="navHow" data-t="navHow">Comment ça marche</button><a class="navr" id="navR" href="#droits" data-t="navRights">Tes droits</a><div class="lang" role="group" aria-label="Langue / Language" data-l="fr"><i aria-hidden="true"></i><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></nav>
+  <nav class="tr" aria-label="Menu"><button type="button" class="navr" id="navHow"><span class="nl" data-t="navHow">Comment ça marche</span><span class="ns" data-t="navHowS">Le concept</span></button><a class="navr" id="navR" href="#droits"><span class="nl" data-t="navRights">Tes droits</span><span class="ns" data-t="navRightsS">Droits</span></a><div class="lang" role="group" aria-label="Langue / Language" data-l="fr"><i aria-hidden="true"></i><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></nav>
  </div>
  <div class="wrap hcenter">
   <h1 class="hero" data-t="heroH">Va jusqu’à ta destination, mais explore plus.</h1>
@@ -89,9 +89,9 @@ main#res{padding-top:36px;padding-bottom:64px}
    <path data-s="r1" d="M480 560 Q600 410 800 470" class="s-tr s-tri"/>
    <path data-s="r2" d="M800 470 Q1000 410 1120 560" class="s-tr s-tri"/>
    <g class="s-pin s-pg" transform="translate(800 790)"><circle r="9"/></g>
-   <text x="826" y="798" text-anchor="start" class="s-lab s-mute" data-sl="hub"></text>
+   <text x="800" y="846" text-anchor="middle" class="s-lab s-mute" data-sl="hub"></text>
    <text data-s="tagWo" x="590" y="772" text-anchor="end" class="s-tag s-mute"></text>
-   <text data-s="gate" x="826" y="834" text-anchor="start" class="s-lab s-gate"></text>
+   <text data-s="gate" x="800" y="878" text-anchor="middle" class="s-lab s-gate"></text>
    <text data-s="tagWi" x="610" y="440" text-anchor="end" class="s-tag"></text>
    <text data-s="townT" x="800" y="668" text-anchor="middle" class="s-tag s-town"></text>
    <g class="s-pin" transform="translate(480 560)"><circle r="11"/></g>
@@ -536,7 +536,7 @@ body.searched .vals{display:none}@media(max-width:760px){body.searched .hmap{dis
 @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
 #res:empty{display:none}
 body.p-rights .herov{min-height:0}body.p-rights .hcenter,body.p-rights .down,body.p-rights .hbg{display:none}
-@media(max-width:760px){.frow{grid-template-columns:minmax(0,1fr);grid-template-areas:"from" "to" "date" "go" "more";gap:10px}#fromW .swap{display:grid;right:14px;bottom:-23px}.glass .frow input{height:56px;font-size:17px}.glass .go{width:100%}.frow2{grid-template-columns:minmax(0,1fr)}.navr#navHow{display:none}.herov .hero{font-size:clamp(36px,10vw,52px)}.stage .journey{display:none}.hcenter{padding-top:10px}}
+@media(max-width:760px){.frow{grid-template-columns:minmax(0,1fr);grid-template-areas:"from" "to" "date" "go" "more";gap:10px}#fromW .swap{display:grid;right:14px;bottom:-23px}.glass .frow input{height:56px;font-size:17px}.glass .go{width:100%}.frow2{grid-template-columns:minmax(0,1fr)}.hnav .navr .nl{display:none}.hnav .navr .ns{display:inline}.navr{font-size:13.5px;padding:9px 8px}.lang button{min-width:40px}.hnav .tr{gap:2px}.herov .hero{font-size:clamp(36px,10vw,52px)}.stage .journey{display:none}.hcenter{padding-top:10px}}
 /* results as circles */
 .rtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 8px}
 .circles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px 14px;margin-top:18px}
@@ -657,7 +657,7 @@ body .herov .hcenter{justify-content:flex-start;padding-top:20px;padding-bottom:
 .herov .stage{order:4}
 .herov #chips{order:5;margin-top:14px;flex-wrap:nowrap;overflow:hidden;max-width:100%}
 
-.hmap{top:var(--mt,0px);bottom:var(--mb,0px);height:auto;-webkit-mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent)}
+.hmap{top:var(--mt,0px);bottom:var(--mb,0px);height:auto;-webkit-mask-image:linear-gradient(180deg,transparent,#000 10%,#000 95%,transparent);mask-image:linear-gradient(180deg,transparent,#000 10%,#000 95%,transparent)}
 }
 @media(min-width:761px) and (max-height:780px){.herov #chips,.herov .pitch{display:none}body .herov .hcenter{padding-bottom:78px}}
 .h-svg .s-tag{font-size:28px}.h-svg .s-gate{font-size:22px}.h-svg .s-town{fill:var(--ink);transition:opacity .35s}
@@ -682,6 +682,9 @@ body .herov .hcenter{justify-content:flex-start;padding-top:20px;padding-bottom:
 .cgrid button .cpr.lo{color:#2e9d5b}.cgrid button.sel .cpr{color:inherit;opacity:.85}
 .cgrid:has(.cpr) button{aspect-ratio:auto;height:44px;max-height:none;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .cft span{font-size:12.5px;color:var(--mute)}
+/* scoreboard placeholders, price pill on its own line */
+.sc-row em:empty::before{content:'·';opacity:.35}
+.navr .ns{display:none}
 /* results reveal */
 .head.anim h2,.head.anim p{animation:upIn .6s cubic-bezier(.2,.8,.2,1) both}.head.anim p{animation-delay:.08s}
 .circles.anim .cc{animation:upIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 70ms + .1s)}
@@ -806,7 +809,7 @@ body.mopen{overflow:hidden}
 .urow .ui b{display:block;color:var(--mute);font-size:15px}.urow .ui small{font-size:13px}
 .urow .ud{font-variant-numeric:tabular-nums}.urow .ut{font-size:13px}
 .urow .up{font-size:18px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums;min-width:80px;text-align:right}
-.urow .alw{filter:grayscale(1);opacity:.7}
+.urow .alw{opacity:.92}.urow .alw img{filter:grayscale(1) brightness(.7) contrast(2.2)}
 .lgh{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:26px}.lgh .allh{margin:0}.lgh span{color:var(--mute);font-size:15px}
 .alw{position:relative;flex:none;display:inline-grid;place-items:center;width:88px;height:30px;padding:3px 6px;box-sizing:border-box;border-radius:9px;overflow:hidden;background:#fff;border:1px solid var(--line)}
 .alw img{width:100%;height:100%;object-fit:contain;display:block}
@@ -936,5 +939,9 @@ body.mopen{overflow:hidden}
 @media(max-width:900px){.sty-body{grid-template-columns:1fr;gap:14px}}
 @media(max-width:760px){.story{padding:18px 14px 14px;border-radius:22px}.s-lab{font-size:34px}.s-tag{font-size:38px}.s-gate{font-size:30px}.s-sm{font-size:24px}
 .sty-caps{display:grid;grid-template-columns:1fr}.sty-caps li{grid-area:1/1;opacity:0;font-size:15px}.sty-caps li.on{opacity:1}.sty-caps li.done:not(.on){opacity:0}}
+.cc .cprice{display:flex;flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:8px}
+.cc .cprice b{flex:none}
+.cc .cprice em{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
+@media(max-width:640px){.cc .cprice{flex-wrap:wrap;row-gap:6px}.cc .cprice em{overflow:visible}}
 </style>
 
