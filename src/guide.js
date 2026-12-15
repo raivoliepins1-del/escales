@@ -12,7 +12,7 @@ const GL = {
     late: (a, b) => `En ville de ${a} à ${b}. Ta visite tombe le soir : vise les quartiers animés, les marchés de nuit et les points de vue éclairés.`,
     day: (a, b) => `En ville de ${a} à ${b}, en pleine journée : la plupart des sites et musées sont ouverts.`,
     leave: tm => ` Repars du centre à ${tm} au plus tard.`,
-    seeMore: 'Afficher plus', seeLess: 'Réduire'
+    maps: 'Ouvrir dans Maps ↗'
   },
   en: {
     h: c => `Discover ${c}`, see: 'Top sights', tips: 'Practical tips',
@@ -26,7 +26,7 @@ const GL = {
     late: (a, b) => `In town from ${a} to ${b}. Your visit falls in the evening: aim for lively areas, night markets and lit up viewpoints.`,
     day: (a, b) => `In town from ${a} to ${b}, in full daytime: most sights and museums are open.`,
     leave: tm => ` Leave the centre by ${tm} at the latest.`,
-    seeMore: 'Show more', seeLess: 'Show less'
+    maps: 'Open in Maps ↗'
   }
 };
 const GI = {
@@ -57,7 +57,7 @@ function guideHtml(d, it, id, H) {
   const other = ok && d.textLang !== lang ? ` <em class="gd-lang">${esc(g.en)}</em>` : '';
   let sights = '';
   if (loading) sights = `<div class="gd-row" aria-busy="true" aria-label="${esc(g.load)}">${'<div class="gd-c gd-sk"><div class="gd-im"></div><div class="gd-tx"><b></b><small></small></div></div>'.repeat(3)}</div>`;
-  else if (ok && d.sights.length) sights = `<div class="gd-row">${d.sights.map(s => `<button type="button" class="gd-c" aria-expanded="false"><span class="gd-im">${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin')}</span><span class="gd-tx"><b>${esc(s.n)}</b>${s.km != null ? `<small>${esc(g.km(s.km))}</small>` : ''}${s.d ? `<span class="gd-d">${esc(gCap(s.d))}</span>` : ''}</span></button>`).join('')}</div>`;
+  else if (ok && d.sights.length) sights = `<div class="gd-row">${d.sights.map(s => `<article class="gd-c"><button type="button" class="gd-in" aria-expanded="false"><span class="gd-im">${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin')}</span><span class="gd-tx"><b>${esc(s.n)}</b>${s.km != null ? `<small>${esc(g.km(s.km))}</small>` : ''}${s.d ? `<span class="gd-d">${esc(gCap(s.d))}</span>` : ''}</span></button>${s.lat != null ? `<a class="gd-go" href="https://www.google.com/maps/search/?api=1&amp;query=${(+s.lat).toFixed(5)},${(+s.lon).toFixed(5)}" target="_blank" rel="noopener noreferrer">${esc(g.maps)}</a>` : ''}</article>`).join('')}</div>`;
   else if (ok) sights = `<p class="gd-note">${esc(g.noSights)}</p>`;
   const T = [];
   T.push(['air', g.airC(nb(hm(it.tr))) + (ok && d.tips.air ? ' ' + d.tips.air : '')]);
@@ -82,6 +82,6 @@ function gWire(el) {
   el.querySelectorAll('.gd-im img').forEach(i => i.addEventListener('error', () => { const s = i.parentNode; i.remove(); s.innerHTML = gIco('pin'); }, { once: true }));
 }
 document.addEventListener('click', e => {
-  const c = e.target.closest && e.target.closest('.gd-c:not(.gd-sk)'); if (!c) return;
-  const o = c.classList.toggle('open'); c.setAttribute('aria-expanded', o);
+  const b = e.target.closest && e.target.closest('.gd-in'); if (!b) return;
+  const o = b.parentNode.classList.toggle('open'); b.setAttribute('aria-expanded', o);
 });

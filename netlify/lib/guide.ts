@@ -20,11 +20,16 @@ const km = (a: [number, number], b: [number, number]) => {
 }
 
 async function api(host: string, p: Record<string, string>, ms = 8000): Promise<any> {
-  const u = `https://${host}/w/api.php?` + new URLSearchParams({ ...p, format: "json", formatversion: "2" })
-  const r = await fetch(u, { headers: { "User-Agent": UA, "Api-User-Agent": UA }, signal: AbortSignal.timeout(ms) })
-  if (!r.ok) throw new Error(`wm_${r.status}`)
-  return r.json()
+  const u = `https://${host}/w/api.php?` + new URLSearchParams({ ...p, format: "json", formatversion: "2", maxlag: "5" })
+  for (let k = 0; ; k++) {
+    const r = await fetch(u, { headers: { "User-Agent": UA, "Api-User-Agent": UA }, signal: AbortSignal.timeout(ms) })
+    if (r.ok) { const j = await r.json(); if (j?.error?.code === "maxlag" && k < 1) { await new Promise((f) => setTimeout(f, 1200)); continue } if (j?.error) throw new Error("wm_" + j.error.code); return j }
+    if ((r.status === 429 || r.status >= 500) && k < 1) { await new Promise((f) => setTimeout(f, 1200)); continue }
+    throw new Error(`wm_${r.status}`)
+  }
 }
+// set when a secondary lookup failed: the guide is still served but cached briefly, so a better one replaces it soon
+export const CTX = { partial: false }
 async function pages(host: string, titles: string[]): Promise<{ title: string; text: string }[]> {
   if (!titles.length) return []
   const j = await api(host, { action: "query", prop: "revisions", rvprop: "content", rvslots: "main", redirects: "1", titles: titles.join("|") })
@@ -229,11 +234,11 @@ async function wikiInfo(list: Sight[], lang: string): Promise<Map<Sight, Info>> 
         cont = Object.fromEntries(Object.entries(j.continue).map(([k, v]) => [k, String(v)]))
       }
       part.forEach((s, k) => { let t = titles[k]; t = hop[t] || t; t = hop[t] || t; if (by[t]) out.set(s, by[t]) })
-    } catch { }
+    } catch { CTX.partial = true }
   }
   return out
 }
-const CHAIN = /madame tussaud|hard rock|starbucks|ikea|legoland|sea life|ripley|wax museum|musée de cire/i
+const CHAIN = /madame tussaud|hard rock|starbucks|ikea|legoland|sea life|ripley|wax museum|musée de cire|\bpass\b|combopass|evjf|tourist (office|information)|office de tourisme|guided tours?|visites? guidées?|hop.on|bus tour/i
 const DULL = /\b(university|université|universidad|college|school|école|hospital|hôpital|ministry|ministère|stadium|stade|headquarters|siège|embassy|ambassade|office|bureau)\b/i
 const thumbOk = (f: string | null) => !!f && !/\.(svg|pdf|tif|tiff|ogg|webm)$/i.test(f)
 function rank(all: Sight[], info: Map<Sight, Info>): Sight[] {
@@ -268,7 +273,7 @@ async function build(hub: any, lang: string, wantLang: string): Promise<Guide | 
       try {
         const got = await pages(host, ds.slice(0, 10))
         for (const p of got) all = all.concat(listings(p.text))
-      } catch { }
+      } catch { CTX.partial = true }
     }
   }
   const seen = new Set<string>()
@@ -290,10 +295,11 @@ async function build(hub: any, lang: string, wantLang: string): Promise<Guide | 
       const j = await api(host, { action: "query", prop: "extracts", exintro: "1", explaintext: "1", exsentences: "2", exlimit: "20", titles: bare.map((s) => info.get(s)!.title!).join("|") }, 6000)
       const ex: Record<string, string> = {}; (j?.query?.pages || []).forEach((p: any) => { if (p.extract) ex[p.title] = p.extract })
       for (const s of bare) { const e = ex[info.get(s)!.title!]; if (e) s.d = cut(e.replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim(), 230) }
-    } catch { }
+    } catch { CTX.partial = true }
   }
   for (const s of near as any[]) delete s.link
-  for (const s of near) { if (!thumbOk(s.file)) s.file = info.get(s)?.file || null; s.img = thumbOk(s.file) ? thumb(s.file!) : null }
+  for (const s of near) { if (!thumbOk(s.file)) s.file = info.get(s)?.file || null; if (!thumbOk(s.file)) s.file = null }
+  for (const s of near) s.img = s.file ? thumb(s.file) : null
   const tips = tipsOf(main.text, hub.c)
   if (ctry) { const t2 = tipsOf(ctry.text, hub.c); for (const k of ["money", "net"]) if (!tips[k] && t2[k]) tips[k] = t2[k] }
   if (DEBUG) (globalThis as any).__dbg = { n: all.length, cand: cand.map((s) => [s.n, s.km, info.get(s)?.views || 0]), districts: districtTitles(main.text, main.title), country, ctry: !!ctry }
@@ -307,17 +313,20 @@ export async function guideFor(code: string, lang: string, fresh = false): Promi
   const hub = (DATA as any[]).find((a) => a.c === code); if (!hub) return null
   const key = code + "|" + lang
   const hit = MEM.get(key); if (!fresh && hit && Date.now() - hit.at < 864e5) return hit
-  let g: Guide | null = null
-  if (lang === "fr") { try { g = await build(hub, "fr", "fr") } catch { g = null } }
+  let g: Guide | null = null, failed = 0
+  CTX.partial = false
+  if (lang === "fr") { try { g = await build(hub, "fr", "fr") } catch { g = null; failed++ } }
   if (!g || g.sights.length < 6) {
     let e: Guide | null = null
-    try { e = await build(hub, "en", lang) } catch { e = null }
+    try { e = await build(hub, "en", lang) } catch { e = null; failed++ }
     if (e && (!g || e.sights.length > g.sights.length)) {
       // keep French practical tips if we had them
       if (g && lang === "fr" && Object.keys(g.tips).length >= 2) { e.tips = g.tips; e.tipsLang = "fr" }
       g = e
     }
   }
-  if (g) MEM.set(key, g)
+  if (!g && failed) throw new Error("upstream")
+  if (g && failed) CTX.partial = true
+  if (g && !CTX.partial) MEM.set(key, g)
   return g
 }
