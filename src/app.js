@@ -399,7 +399,6 @@ function render() {
   $('#res').innerHTML = tripTabs() + `
    <div class="head${anim ? ' anim' : ''}"><button class="shr" data-share>${esc(L.share)}</button><h2>${nP ? `${esc(RX.n[nP])} ${esc(RX.to(cn(D)))} <span class="q">${esc(RX.q)}</span>` : esc(title)}</h2><p>${esc(L.headP(good.length, nb(hm(min)), hubList.length))}</p></div>
    ${r.live ? `<p class="livenote">${r.test ? `<b>${esc(L.eTest(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at)))}</b>` : esc(L.liveNote(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at), prov()))}${r.skipped && r.skipped.length ? esc(L.skipNote(r.skipped.slice(0, 4).join(', '))) : ''}</p>` : ''}
-   ${list.length ? routeMap(r, list, dmin, anim) : ''}
    ${list.length ? `<h3 class="allh">${esc(RX.all)}</h3>` : ''}
    <div class="rtop"><div class="tabs" role="group" aria-label="${esc(L.sortAria)}">${['best', 'city', 'price', 'fast'].map(k => `<button data-sort="${k}" aria-pressed="${state.sort === k}">${L.sorts[k]}</button>`).join('')}</div><span class="hint">${esc(L.cHint)}</span></div>
    ${list.length ? `<div class="circles${anim ? ' anim' : ''}">${shown.map(circ).join('')}</div>${credits(shown)}` : `<div class="empty">${esc(L.emptyList(nb(hm(min)), !!state.hub))}</div>`}
