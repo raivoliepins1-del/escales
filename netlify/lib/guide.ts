@@ -233,9 +233,11 @@ async function wikiInfo(list: Sight[], lang: string): Promise<Map<Sight, Info>> 
   }
   return out
 }
+const CHAIN = /madame tussaud|hard rock|starbucks|ikea|legoland|sea life|ripley|wax museum|musée de cire/i
+const DULL = /\b(university|université|universidad|college|school|école|hospital|hôpital|ministry|ministère|stadium|stade|headquarters|siège|embassy|ambassade|office|bureau)\b/i
 const thumbOk = (f: string | null) => !!f && !/\.(svg|pdf|tif|tiff|ogg|webm)$/i.test(f)
 function rank(all: Sight[], info: Map<Sight, Info>): Sight[] {
-  const sc = (s: Sight) => { const v = s.kind === "see" ? info.get(s)?.views || 0 : 0; return Math.log10(v + 10) * 2 - (s.km == null ? 3 : s.km * .16) + (s.file ? .3 : 0) + (s.d.length > 60 ? .2 : 0) - (s.kind === "do" ? 1.5 : 0) }
+  const sc = (s: Sight) => { const v = s.kind === "see" ? info.get(s)?.views || 0 : 0; return Math.log10(v + 10) * 2 - (s.km == null ? 3 : s.km * .16) + (s.file ? .3 : 0) + (s.d.length > 60 ? .2 : 0) - (s.kind === "do" ? 1.5 : 0) - (DULL.test(s.n) ? 2.5 : 0) }
   const sorted = [...all].sort((a, b) => sc(b) - sc(a)), out: Sight[] = [], first: Record<string, number> = {}
   const titles = new Set<string>()
   for (const s of sorted) {
@@ -273,7 +275,10 @@ async function build(hub: any, lang: string, wantLang: string): Promise<Guide | 
   all = all.filter((s) => { const k = s.n.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true })
   for (const s of all) if (s.lat != null && s.lon != null) s.km = Math.round(km(centre, [s.lat, s.lon]) * 10) / 10
   const links = all.filter((s: any) => s.link).slice(0, 30)
-  const cand = all.filter((s: any) => !s.link && (s.km == null || s.km <= 12)).sort((a, b) => (a.km ?? 99) - (b.km ?? 99)).slice(0, 100).concat(links)
+  const byKm = (a: Sight, b: Sight) => (a.km ?? 99) - (b.km ?? 99)
+  const pool = all.filter((s: any) => !s.link && (s.km == null || s.km <= 12) && !CHAIN.test(s.n))
+  const rich = pool.filter((s) => s.file || s.wp).sort(byKm).slice(0, 110), plain = pool.filter((s) => !s.file && !s.wp).sort(byKm).slice(0, 40)
+  const cand = rich.concat(plain, links)
   const info = await wikiInfo(cand, lang)
   for (const s of cand) { const f = info.get(s); if (s.lat == null && f && f.lat != null) { s.lat = f.lat; s.lon = f.lon!; s.km = Math.round(km(centre, [f.lat, f.lon!]) * 10) / 10 } }
   const near = rank(cand.filter((s: any) => !s.link || (info.get(s) && s.km != null && s.km <= 12)), info)

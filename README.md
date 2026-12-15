@@ -24,6 +24,7 @@ Live site: https://laygo-app.netlify.app
 | `netlify/functions/flights.mts` | `/api/flights`: real flights (Kiwi.com, or Duffel with a live token) |
 | `netlify/functions/walk.mts` | `/api/walk`: AI walk through Netlify's AI Gateway (no API key needed) |
 | `netlify/functions/health.mts` | `/api/health`: tells the page which live features are on |
+| `netlify/functions/guide.mts` + `netlify/lib/guide.ts` | `/api/guide?hub=PEK&lang=fr`: city guide for the layover popup (top sights, practical tips) built from Wikivoyage (CC BY-SA) and Wikimedia Commons photos, cached 14 days at Netlify's CDN. Free, no key |
 | `netlify/lib/prompt.ts` | The walk prompt (keep in sync with `promptFor` in `src/app.js`) |
 
 Never edit `public/index.html`: it is rebuilt from `src/` on every deploy.

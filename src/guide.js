@@ -48,6 +48,7 @@ function guideLoad(code) {
     .then(r => r.ok ? r.json() : 'err').catch(() => 'err').then(d => { GD[k] = d && d.sights ? d : 'err'; return GD[k]; });
   GD[k] = p; return p;
 }
+const gCap = s => s ? s.charAt(0).toLocaleUpperCase() + s.slice(1) : s;
 const gIco = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${GI[k] || GI.pin}</svg>`;
 function guideHtml(d, it, id, H) {
   const g = GL[lang], tz = H.tz, a = t(tz, it.s0), b = t(tz, it.s1), h0 = +a.slice(0, 2), h1 = +b.slice(0, 2);
@@ -56,7 +57,7 @@ function guideHtml(d, it, id, H) {
   const other = ok && d.textLang !== lang ? ` <em class="gd-lang">${esc(g.en)}</em>` : '';
   let sights = '';
   if (loading) sights = `<div class="gd-row" aria-busy="true" aria-label="${esc(g.load)}">${'<div class="gd-c gd-sk"><div class="gd-im"></div><div class="gd-tx"><b></b><small></small></div></div>'.repeat(3)}</div>`;
-  else if (ok && d.sights.length) sights = `<div class="gd-row">${d.sights.map(s => `<button type="button" class="gd-c" aria-expanded="false"><span class="gd-im">${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin')}</span><span class="gd-tx"><b>${esc(s.n)}</b>${s.km != null ? `<small>${esc(g.km(s.km))}</small>` : ''}${s.d ? `<span class="gd-d">${esc(s.d)}</span>` : ''}</span></button>`).join('')}</div>`;
+  else if (ok && d.sights.length) sights = `<div class="gd-row">${d.sights.map(s => `<button type="button" class="gd-c" aria-expanded="false"><span class="gd-im">${s.img ? `<img src="${esc(s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin')}</span><span class="gd-tx"><b>${esc(s.n)}</b>${s.km != null ? `<small>${esc(g.km(s.km))}</small>` : ''}${s.d ? `<span class="gd-d">${esc(gCap(s.d))}</span>` : ''}</span></button>`).join('')}</div>`;
   else if (ok) sights = `<p class="gd-note">${esc(g.noSights)}</p>`;
   const T = [];
   T.push(['air', g.airC(nb(hm(it.tr))) + (ok && d.tips.air ? ' ' + d.tips.air : '')]);
