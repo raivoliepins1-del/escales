@@ -129,7 +129,7 @@ main{padding:30px 0 60px}
  <p class="lead" data-t="howLead">LayGo fait les calculs que personne ne fait, pour que ta correspondance devienne une visite.</p>
  <ol class="steps">
   <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><b data-t="s1t">Tu cherches ton vol</b><span data-t="s1">Départ, arrivée, date. LayGo compare les vrais vols avec escale.</span></li>
-  <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b data-t="s2t">On calcule ton vrai temps en ville</b><span data-t="s2">Frontière, trajet, marge de sécurité, heures de jour : tout est déduit.</span></li>
+  <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b data-t="s2t">Ton vrai temps en ville</b><span data-t="s2">Frontière, trajet, marge de sécurité, heures de jour : tout est déduit.</span></li>
   <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><b data-t="s3t">L’IA prépare ta balade</b><span data-t="s3">Des lieux réels selon tes goûts, calés sur ton horloge.</span></li>
   <li><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><b data-t="s4t">Tu repars à l’heure</b><span data-t="s4">Un signal te dit quand rentrer. Ta correspondance reste protégée.</span></li>
  </ol>
@@ -621,5 +621,23 @@ body.mopen{overflow:hidden}
 .mpanel>.card{border:0;box-shadow:none;background:none;padding:4px 2px 0}
 .rend small i{font-style:normal}
 @media (prefers-reduced-motion:reduce){.herov,.rpath,.rdot,.rlab b{transition:none}.rmap.anim *,.circles.anim .circ,.head.anim *,.modal *{animation:none!important}}
+.hiw h2,.hiw h3,.steps b,.clab b,.cmph h3,.rights h2{text-wrap:balance}
+.steps b{font-size:clamp(16px,1.45vw,18px)}
+/* flight animation map */
+.fmapw{position:relative;margin:18px 0 0;border-radius:24px;overflow:hidden;background:var(--panel)}
+.fmap{height:420px;background:var(--panel);color:var(--ink)}
+.fmap.notiles{background-image:radial-gradient(circle,var(--line) 1px,transparent 1.5px);background-size:18px 18px}
+.fmap .leaflet-control-attribution{font-size:10px;background:light-dark(rgba(255,255,255,.7),rgba(0,0,0,.5));color:var(--mute)}.fmap .leaflet-control-attribution a{color:inherit}
+.fov{position:absolute;left:16px;top:16px;z-index:500;max-width:calc(100% - 32px);display:flex;flex-direction:column;gap:6px;padding:14px 16px 12px;border-radius:18px;background:light-dark(rgba(255,255,255,.72),rgba(20,20,20,.66));-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);border:1px solid light-dark(rgba(255,255,255,.9),rgba(255,255,255,.12));box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.fov .fr{font-size:13px;font-weight:700;letter-spacing:.02em;font-variant-numeric:tabular-nums}.fov .fr small{font-weight:500;color:var(--mute);font-size:12px}
+.fov .fs{font-size:20px;font-weight:600}.fov .fs.in{animation:upIn .4s cubic-bezier(.2,.8,.2,1) both}
+.fbar{display:block;height:3px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:2px}.fbar i{display:block;height:100%;width:0;background:var(--ink)}
+.fpin{background:none;border:0}
+.fpin i{display:block;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 4px var(--bg)}
+.fpin.fh i{width:18px;height:18px;margin:-9px 0 0 -9px;background:var(--bg);border:4px solid var(--ink);box-sizing:border-box}
+.fpin.fh span{position:absolute;left:14px;top:-12px;white-space:nowrap;font-size:13px;font-weight:700;color:var(--ink);background:var(--bg);padding:3px 9px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.atstop .fpin.fh i{animation:pulse 1s ease-in-out infinite}
+.fplane svg{width:30px;height:30px;margin:-15px 0 0 -15px;display:block;color:var(--ink);transform:rotate(var(--a,90deg));filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+@media(max-width:700px){.fmap{height:300px}.fov{left:10px;top:10px;padding:10px 12px}.fov .fs{font-size:16px}.fov .fr{font-size:11.5px}}
 </style>
 
