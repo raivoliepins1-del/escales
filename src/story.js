@@ -109,7 +109,98 @@ function storyMount(box, cfg) {
 }
 storyText();
 storyMount($('#story'), { R: [125, 150], vb: ['0 0 1000 520', '30 0 940 490'] });
-storyMount($('#hmap'), { R: [150, 150], vb: ['0 300 1600 600', '330 300 940 560'], plane: 1.5, onStep: (st, s) => { const c = $('#hcap'); if (c) { const h = s.hc(stMoney, hm)[st]; c.innerHTML = `<span class="ht"><b>${st + 1}/5</b>${esc(h[0])}</span><span class="hd">${esc(h[1])}</span>`; } } });
+/* Hero film: the value in four beats, a real layover city each loop. */
+const HV = {
+  fr: { gate: h => `Escale classique · ${h} à la porte`, cnt: (h, c) => `${h} à ${c}`, less: m => `${m} de moins`, more: 'une ville en plus',
+    chip: { coffee: ['☕', 'Café'], food: ['🍜', 'Spécialités'], art: ['🎨', 'Musée'], arch: ['🏛️', 'Vieille ville'], nature: ['🌳', 'Parc'], shop: ['🛍️', 'Marché'], views: ['🌆', 'Point de vue'], quirky: ['🎭', 'Insolite'] },
+    caps: (c, t, H, M) => [[`Le trajet habituel · ${M(780)}`, `${H(160)} bloqué à la porte. Tu ne vois rien.`], [`LayGo trouve ${c}`, t], [`${H(480)} à ${c}, planifiées pour toi`, 'Une balade prête, calée sur ton vol et sur tes goûts.'], [`${M(140)} de moins, une ville en plus`, 'Même arrivée. LayGo a planifié tout le voyage.']] },
+  en: { gate: h => `Classic layover · ${h} at the gate`, cnt: (h, c) => `${h} in ${c}`, less: m => `${m} less`, more: 'one more city',
+    chip: { coffee: ['☕', 'Coffee'], food: ['🍜', 'Local food'], art: ['🎨', 'Museum'], arch: ['🏛️', 'Old town'], nature: ['🌳', 'Park'], shop: ['🛍️', 'Market'], views: ['🌆', 'Viewpoint'], quirky: ['🎭', 'Hidden gem'] },
+    caps: (c, t, H, M) => [[`The usual way · ${M(780)}`, `${H(160)} stuck at the gate. You see nothing.`], [`LayGo finds ${c}`, t], [`${H(480)} in ${c}, planned for you`, 'A ready walk, timed to your flight and to what you like.'], [`${M(140)} less, one more city`, 'Same arrival. LayGo planned the whole trip.']] }
+};
+(() => {
+  const box = $('#hmap'), svg = box && box.querySelector('svg.hv'); if (!svg) return;
+  const E = {}; svg.querySelectorAll('[data-h]').forEach(el => { E[el.dataset.h] = el; });
+  const op = (el, v) => { if (el) el.style.opacity = v; };
+  const cl = f => Math.max(0, Math.min(1, f)), ease = f => f < .5 ? 2 * f * f : 1 - (-2 * f + 2) ** 2 / 2, back = f => { const c = 1.7; return 1 + (c + 1) * (f - 1) ** 3 + c * (f - 1) ** 2; };
+  const len = p => p._L || (p._L = p.getTotalLength());
+  const at = (p, f) => { const L = len(p), a = p.getPointAtLength(L * f), b = p.getPointAtLength(Math.min(L, L * f + 1)), c = p.getPointAtLength(Math.max(0, L * f - 1)); const r = f >= 1 ? Math.atan2(a.y - c.y, a.x - c.x) : Math.atan2(b.y - a.y, b.x - a.x); return { x: a.x, y: a.y, r: r * 180 / Math.PI }; };
+  const put = (el, g, sc) => el.setAttribute('transform', `translate(${g.x.toFixed(1)} ${g.y.toFixed(1)}) rotate(${g.r.toFixed(1)}) scale(${sc})`);
+  const trail = (p, f) => { const L = len(p); p.style.strokeDasharray = `${L} ${L}`; p.style.strokeDashoffset = (L * (1 - f)).toFixed(1); };
+  const T = { in: [0, 600], g1: [600, 2600], gw: [2600, 3900], g2: [3900, 5000], l1: [5400, 6600], win: [6300, 7200], cnt: [7600, 11400], l2: [11600, 12600], fin: [12800, 13500], out: [16300, 17000] }, END = 17000;
+  const CAP = [0, 5400, 7600, 12800], CHIP = [8000, 8800, 9600, 10400], TIMES = ['09:30', '11:00', '13:00', '15:00'];
+  const fr = (k, e) => cl((e - T[k][0]) / (T[k][1] - T[k][0]));
+  const HUBS = ['AMS', 'IST', 'HEL', 'LIS', 'ZRH', 'CPH'];
+  let hi = 0, H = null, step = -1, lastE = 0;
+  const cityOf = v => String(v || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+  const chipW = (g, txt, anchor) => { const t = g.querySelector('text'), r = g.querySelector('rect'); t.textContent = txt; let w = 0; try { w = t.getComputedTextLength(); } catch (e) { } if (!w) w = txt.length * 13; w += 40; r.setAttribute('width', w.toFixed(0)); r.setAttribute('x', anchor === 'end' ? (-w).toFixed(0) : 0); t.setAttribute('x', (anchor === 'end' ? -w / 2 : w / 2).toFixed(0)); };
+  function dress() {
+    const s = HV[lang], code = HUBS[hi % HUBS.length]; H = Escale.get(code);
+    const city = lang === 'en' ? H.cityEN : (H.city || H.cityEN), ph = PHOTOS[H.cityEN];
+    E.img.setAttribute('href', ph ? ph.u : '');
+    E.city.textContent = city;
+    E.from.textContent = cityOf($('#from') && $('#from').value) || 'Paris';
+    E.to.textContent = cityOf($('#to') && $('#to').value) || 'Tokyo';
+    E.pWo.textContent = stMoney(780); E.pWi.textContent = stMoney(640);
+    E.finA.textContent = '−' + stMoney(140); E.finB.textContent = s.more;
+    const lk = (typeof liked === 'function' ? liked() : []).filter(k => s.chip[k]);
+    const keys = [...lk, ...['coffee', 'art', 'food', 'nature'].filter(k => !lk.includes(k))].slice(0, 4);
+    ['c0', 'c1', 'c2', 'c3'].forEach((k, i) => { const c = s.chip[keys[i]]; chipW(E[k], `${c[0]} ${TIMES[i]} ${c[1]}`, E[k].dataset.a); });
+    box._caps = s.caps(city, lang === 'en' ? H.stEN : H.st, hm, stMoney);
+    step = -1;
+  }
+  function frame(e) {
+    lastE = e; const s = HV[lang];
+    op(E.all, e < T.out[0] ? Math.min(1, e / 350) : 1 - fr('out', e));
+    /* beat 1: the usual way */
+    const g1 = ease(fr('g1', e)), g2 = ease(fr('g2', e)), gw = fr('gw', e);
+    const gp = e < T.gw[0] ? .5 * g1 : e < T.gw[1] ? .5 : .5 + .5 * g2;
+    if (e >= T.g1[0] && e < T.g2[1] + 200) { op(E.pg, 1); const g = at(E.usual, Math.min(gp, 1)); if (e >= T.gw[0] && e < T.gw[1]) g.r = 0; put(E.pg, g, 1.25); } else op(E.pg, 0);
+    op(E.pWo, e >= T.g1[0] ? 1 : 0);
+    E.gate.classList.toggle('on', e >= T.gw[0] && e < T.gw[1]);
+    E.gate.setAttribute('r', (10 + (e >= T.gw[0] && e < T.gw[1] ? 4 * Math.sin(e / 160) ** 2 : 0)).toFixed(1));
+    op(E.gateT, e >= T.gw[0] ? 1 : 0); E.gateT.textContent = s.gate(hm(Math.max(1, Math.round(gw * 160))));
+    /* beat 2: LayGo finds a city */
+    const l1 = ease(fr('l1', e)), l2 = ease(fr('l2', e));
+    trail(E.l1, l1); trail(E.l2, l2);
+    if (e >= T.l1[0] && e < T.l1[1]) { op(E.pi, 1); put(E.pi, at(E.l1, l1), 1.5); }
+    else if (e >= T.l2[0] && e < T.l2[1] + 200) { op(E.pi, 1); put(E.pi, at(E.l2, l2), 1.5); } else op(E.pi, 0);
+    op(E.pWi, e >= T.l1[0] + 300 ? 1 : 0);
+    const R = 140 * back(fr('win', e));
+    [E.clip, E.ringbg, E.ring].forEach(c => c.setAttribute('r', Math.max(0, R).toFixed(1)));
+    op(E.city, cl((e - 6900) / 400) * (1 - cl((e - T.fin[0]) / 300)));
+    /* beat 3: planned for you */
+    const showCnt = e >= T.cnt[0];
+    op(E.cnt, showCnt ? cl((e - T.cnt[0]) / 300) : 0);
+    if (showCnt) { const t = E.cnt.querySelector('text'), r = E.cnt.querySelector('rect'), m = Math.round(480 * ease(fr('cnt', e)) / 5) * 5; const txt = s.cnt(stH(m), lang === 'en' ? H.cityEN : (H.city || H.cityEN)); if (t.textContent !== txt) { t.textContent = txt; let w = 0; try { w = t.getComputedTextLength(); } catch (x) { } w = (w || txt.length * 13) + 44; r.setAttribute('width', w.toFixed(0)); r.setAttribute('x', (-w / 2).toFixed(0)); } }
+    ['c0', 'c1', 'c2', 'c3'].forEach((k, i) => { const g = E[k], f = cl((e - CHIP[i]) / 380), sc = f ? back(f) : 0; g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) scale(${Math.max(0, sc).toFixed(3)})`); op(g, f ? 1 : 0); });
+    /* beat 4: cheaper, one more city */
+    const fin = ease(fr('fin', e));
+    op(E.fin, fin); op(E.dim, fin * .45);
+    op(E.strike, fin); E.strike.setAttribute('x2', (380 + 102 * fin).toFixed(1));
+    const pulse = [T.g2[1], T.l2[1]].map(t => (e - t) / 700).find(k => k >= 0 && k < 1);
+    if (pulse !== undefined) { E.burst.setAttribute('r', (12 + 34 * pulse).toFixed(1)); op(E.burst, 1 - pulse); } else op(E.burst, 0);
+    let st = 0; CAP.forEach((t, i) => { if (e >= t) st = i; });
+    if (st !== step) { step = st; const c = $('#hcap'), h = box._caps[st]; if (c && h) c.innerHTML = `<span class="ht"><b>${st + 1}/4</b>${esc(h[0])}</span><span class="hd">${esc(h[1])}</span>`; }
+  }
+  box._redraw = () => { dress(); frame(lastE); };
+  let t0 = 0, raf = 0, loopN = -1;
+  const loop = now => { if (!t0) t0 = now; const el = now - t0, n = Math.floor(el / END); if (n !== loopN) { loopN = n; hi = n; dress(); } frame(el % END); raf = requestAnimationFrame(loop); };
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start = () => { if (raf) return; if (reduced()) { dress(); frame(14200); return; } t0 = 0; loopN = -1; raf = requestAnimationFrame(loop); };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  const phone = () => innerWidth <= 760;
+  const home = box.parentNode, next = box.nextSibling;
+  const vb = () => {
+    const v = phone() ? '350 20 900 420' : '0 0 1600 440'; if (svg.getAttribute('viewBox') !== v) svg.setAttribute('viewBox', v);
+    const pitch = $('.herov .pitch');
+    if (phone() && pitch && box.previousElementSibling !== pitch) pitch.after(box);
+    else if (!phone() && box.parentNode !== home) home.insertBefore(box, next);
+  };
+  vb(); addEventListener('resize', vb);
+  dress(); frame(0);
+  try { new IntersectionObserver(es => es.forEach(x => x.isIntersecting ? start() : stop()), { threshold: .15 }).observe(box); } catch (e) { start(); }
+})();
 
 (() => {
   const hero = $('.herov'), hm = $('#hmap'); if (!hero || !hm) return;

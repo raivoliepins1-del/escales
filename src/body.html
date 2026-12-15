@@ -77,52 +77,44 @@ main#res{padding-top:36px;padding-bottom:64px}
   <datalist id="aps"></datalist>
  </div>
  <div class="hmap" id="hmap" aria-hidden="true">
-  <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" class="h-svg" focusable="false">
-   <defs>
-    <pattern id="hDots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r="2.4" class="s-dot"/></pattern>
-    <clipPath id="hInClip"><circle data-s="inC" cx="520" cy="160" r="0"/></clipPath>
-    <mask id="hMg1" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900"><path data-s="mk1" d="M480 560 Q560 790 800 790" fill="none" stroke="#fff" stroke-width="18"/></mask>
-    <mask id="hMg2" maskUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900"><path data-s="mk2" d="M800 790 Q1040 790 1120 560" fill="none" stroke="#fff" stroke-width="18"/></mask>
-   </defs>
-   <g class="s-land" fill="url(#hDots)"><path transform="translate(140 260) scale(1.4)" d="M40 250C60 150 200 110 300 140C380 165 420 230 400 300C385 360 330 420 240 440C150 460 60 400 45 330Z"/><path transform="translate(330 230) scale(1.35)" d="M360 120C420 60 560 50 640 90C700 120 690 200 630 230C570 260 470 250 420 220C370 190 330 160 360 120Z"/><path transform="translate(330 330) scale(1.18)" d="M430 360C470 330 580 340 620 380C650 420 610 480 540 485C470 490 420 440 430 360Z"/><path transform="translate(380 260) scale(1.2)" d="M640 260C680 200 800 170 900 200C970 222 985 300 950 360C910 430 800 450 720 420C650 395 610 320 640 260Z"/></g>
-   <path d="M480 560 Q560 790 800 790" class="s-tr s-trg" mask="url(#hMg1)"/>
-   <path d="M800 790 Q1040 790 1120 560" class="s-tr s-trg" mask="url(#hMg2)"/>
-   <path data-s="r1" d="M480 560 Q600 410 800 470" class="s-tr s-tri"/>
-   <path data-s="r2" d="M800 470 Q1000 410 1120 560" class="s-tr s-tri"/>
-   <g class="s-pin s-pg" transform="translate(800 790)"><circle r="9"/></g>
-   <text x="800" y="846" text-anchor="middle" class="s-lab s-mute" data-sl="hub"></text>
-   <text data-s="tagWo" x="590" y="772" text-anchor="end" class="s-tag s-mute"></text>
-   <text data-s="gate" x="800" y="878" text-anchor="middle" class="s-lab s-gate"></text>
-   <text data-s="tagWi" x="610" y="440" text-anchor="end" class="s-tag"></text>
-   <text data-s="townT" x="800" y="668" text-anchor="middle" class="s-tag s-town"></text>
-   <g class="s-pin" transform="translate(480 560)"><circle r="11"/></g>
-   <text x="480" y="606" text-anchor="middle" class="s-lab" data-sl="dep"></text>
-   <g class="s-pin s-pc" transform="translate(800 470)"><circle r="13"/></g>
-   
-   <g class="s-pin" transform="translate(1120 560)"><circle r="11"/></g>
-   <circle data-s="burst" cx="1120" cy="560" r="10" class="s-burst"/>
-   <text x="1120" y="606" text-anchor="middle" class="s-lab" data-sl="dest"></text>
-   <g data-s="inset"><g transform="translate(280 310)">
-    <circle data-s="inBg" cx="520" cy="160" r="0" class="s-inbg"/>
-    <g clip-path="url(#hInClip)">
-     <g class="s-street"><path d="M380 70h280M380 130h280M380 190h280M380 250h280M430 20v300M500 20v300M570 20v300M630 20v300"/></g>
-     <path d="M380 270C440 250 470 280 520 262S610 230 660 246" class="s-river"/>
-     <path data-s="walk" d="M470 230C430 190 430 140 450 120C480 95 540 90 575 105C620 125 615 190 585 215C555 240 500 245 470 230" class="s-walk"/>
-     <g class="s-stop" data-st="0" transform="translate(450 120)"><circle r="17"/><path d="M-7 -4h11v6a5 5 0 0 1 -5 5h-1a5 5 0 0 1 -5 -5zM4 -2h3a2 2 0 0 1 0 5h-3" class="s-ico"/></g>
-     <g class="s-stop" data-st="1" transform="translate(575 105)"><circle r="17"/><path d="M-8 7h16M-6 4v-7M0 4v-7M6 4v-7M-9 -4l9 -6 9 6z" class="s-ico"/></g>
-     <g class="s-stop" data-st="2" transform="translate(585 215)"><circle r="17"/><path d="M0 9v-6M-7 3a7 8 0 1 1 14 0z" class="s-ico"/></g>
-     <g class="s-sta" transform="translate(470 230)"><rect x="-13" y="-10" width="26" height="20" rx="5"/><path d="M-6 10l-4 5M6 10l4 5" class="s-ico"/></g>
-     <text x="450" y="160" text-anchor="middle" class="s-sm" data-sl="cafe"></text>
-     <text x="575" y="80" text-anchor="middle" class="s-sm" data-sl="museum"></text>
-     <text x="585" y="252" text-anchor="middle" class="s-sm" data-sl="park"></text>
-     <text x="470" y="266" text-anchor="middle" class="s-sm" data-sl="station"></text>
-     <circle data-s="walker" r="8" class="s-walker"/>
+   <svg viewBox="0 0 1600 440" preserveAspectRatio="xMidYMid meet" class="h-svg hv" focusable="false">
+    <defs>
+     <pattern id="hvDots" width="16" height="16" patternUnits="userSpaceOnUse"><circle cx="8" cy="8" r="2.2" class="hv-dot"/></pattern>
+     <clipPath id="hvClip"><circle data-h="clip" cx="800" cy="200" r="0"/></clipPath>
+     <linearGradient id="hvShade" x1="0" y1="0" x2="0" y2="1"><stop offset=".35" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".72"/></linearGradient>
+    </defs>
+    <g data-h="all">
+    <g class="hv-land" fill="url(#hvDots)"><ellipse cx="250" cy="250" rx="230" ry="150"/><ellipse cx="1350" cy="250" rx="230" ry="150"/><ellipse cx="800" cy="330" rx="330" ry="95"/><ellipse cx="560" cy="110" rx="150" ry="70"/><ellipse cx="1080" cy="105" rx="170" ry="70"/></g>
+    <path data-h="usual" d="M230 300 Q800 470 1370 300" class="hv-usual"/>
+    <path data-h="l1" d="M230 300 Q430 140 662 190" class="hv-lay"/>
+    <path data-h="l2" d="M938 190 Q1170 140 1370 300" class="hv-lay"/>
+    <circle data-h="gate" cx="800" cy="385" r="10" class="hv-gdot"/>
+    <text data-h="gateT" x="800" y="430" text-anchor="middle" class="hv-gt"></text>
+    <text data-h="pWo" x="478" y="404" text-anchor="end" class="hv-price hv-mute"></text>
+    <line data-h="strike" x1="380" y1="393" x2="482" y2="393" class="hv-strike"/>
+    <text data-h="pWi" x="300" y="206" text-anchor="end" class="hv-price"></text>
+    <g class="hv-pin" transform="translate(230 300)"><circle r="12"/></g>
+    <g class="hv-pin" transform="translate(1370 300)"><circle r="12"/></g>
+    <circle data-h="burst" cx="1370" cy="300" r="12" class="hv-burst"/>
+    <text data-h="from" x="230" y="354" text-anchor="middle" class="hv-lab"></text>
+    <text data-h="to" x="1370" y="354" text-anchor="middle" class="hv-lab"></text>
+    <g data-h="win">
+     <circle data-h="ringbg" cx="800" cy="200" r="0" class="hv-ringbg"/>
+     <g clip-path="url(#hvClip)">
+      <image data-h="img" x="660" y="60" width="280" height="280" preserveAspectRatio="xMidYMid slice" href=""/>
+      <rect x="660" y="60" width="280" height="280" fill="url(#hvShade)"/>
+      <rect data-h="dim" x="660" y="60" width="280" height="280" class="hv-dim"/>
+      <text data-h="city" x="800" y="262" text-anchor="middle" class="hv-city"></text>
+      <g data-h="fin"><text data-h="finA" x="800" y="205" text-anchor="middle" class="hv-finA"></text><text data-h="finB" x="800" y="245" text-anchor="middle" class="hv-finB"></text></g>
+     </g>
+     <circle data-h="ring" cx="800" cy="200" r="0" class="hv-ring"/>
     </g>
-    <circle data-s="inRing" cx="520" cy="160" r="0" class="s-inring"/>
-   </g></g>
-   <g data-s="pg" class="s-planeg"><path d="M-26 0c0-4 6-6 12-6h30c6 0 12 3 12 6s-6 6-12 6h-30c-6 0-12-2-12-6zM-2 -6l-10-14h8l16 14zM-2 6l-10 14h8l16-14zM-24 -5l-6-9h5l9 9z"/></g>
-   <g data-s="pi" class="s-planei"><path d="M-26 0c0-4 6-6 12-6h30c6 0 12 3 12 6s-6 6-12 6h-30c-6 0-12-2-12-6zM-2 -6l-10-14h8l16 14zM-2 6l-10 14h8l16-14zM-24 -5l-6-9h5l9 9z"/></g>
-  </svg>
+    <g data-h="cnt" class="hv-cnt" transform="translate(800 58)"><rect y="-24" height="48" rx="24" width="10"/><text y="9" text-anchor="middle"></text></g>
+    <g class="hv-chip" data-h="c0" data-x="624" data-y="96" data-a="end" transform="translate(624 96)"><rect y="-22" height="44" rx="22" width="10"/><text y="9" text-anchor="middle"></text></g><g class="hv-chip" data-h="c1" data-x="624" data-y="156" data-a="end" transform="translate(624 156)"><rect y="-22" height="44" rx="22" width="10"/><text y="9" text-anchor="middle"></text></g><g class="hv-chip" data-h="c2" data-x="976" data-y="96" data-a="start" transform="translate(976 96)"><rect y="-22" height="44" rx="22" width="10"/><text y="9" text-anchor="middle"></text></g><g class="hv-chip" data-h="c3" data-x="976" data-y="156" data-a="start" transform="translate(976 156)"><rect y="-22" height="44" rx="22" width="10"/><text y="9" text-anchor="middle"></text></g>
+    <g data-h="pg" class="hv-plane hv-pg"><path d="M-26 0c0-4 6-6 12-6h30c6 0 12 3 12 6s-6 6-12 6h-30c-6 0-12-2-12-6zM-2 -6l-10-14h8l16 14zM-2 6l-10 14h8l16-14zM-24 -5l-6-9h5l9 9zM-24 5l-6 9h5l9-9z"/></g>
+    <g data-h="pi" class="hv-plane hv-pi"><path d="M-26 0c0-4 6-6 12-6h30c6 0 12 3 12 6s-6 6-12 6h-30c-6 0-12-2-12-6zM-2 -6l-10-14h8l16 14zM-2 6l-10 14h8l16-14zM-24 -5l-6-9h5l9 9zM-24 5l-6 9h5l9-9z"/></g>
+    </g>
+   </svg>
  </div>
  <button type="button" class="down" id="down" data-ta="downAria" aria-label="Découvrir comment LayGo fonctionne"><span>Découvrir</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 </header>
@@ -658,7 +650,7 @@ body .herov .hcenter{justify-content:flex-start;padding-top:20px;padding-bottom:
 .herov .stage{order:4}
 .herov #chips{order:5;margin-top:14px;flex-wrap:nowrap;overflow:hidden;max-width:100%}
 
-.hmap{top:var(--mt,0px);bottom:var(--mb,0px);height:auto;-webkit-mask-image:linear-gradient(180deg,transparent,#000 10%,#000 95%,transparent);mask-image:linear-gradient(180deg,transparent,#000 10%,#000 95%,transparent)}
+.hmap{top:var(--mt,0px);bottom:var(--mb,0px);height:auto;-webkit-mask-image:linear-gradient(180deg,transparent,#000 8%);mask-image:linear-gradient(180deg,transparent,#000 8%)}
 }
 @media(min-width:761px) and (max-height:780px){.herov #chips,.herov .pitch{display:none}body .herov .hcenter{padding-bottom:78px}}
 .h-svg .s-tag{font-size:28px}.h-svg .s-gate{font-size:22px}.h-svg .s-town{fill:var(--ink);transition:opacity .35s}
@@ -958,5 +950,41 @@ body.mopen{overflow:hidden}
 @media(min-width:761px) and (max-height:780px){.likes{margin-top:8px;padding-top:8px;gap:8px}.likes button{min-height:28px;padding:4px 10px;font-size:12.5px}}
 .gp-fy{font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--ink);color:var(--bg);margin-left:6px;vertical-align:2px;white-space:nowrap}
 @media(min-width:761px) and (max-height:780px){.herov .hero{font-size:clamp(30px,3vw,42px);margin-bottom:6px}.herov #fromW label>span,.herov #toW label>span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.herov #fromW label,.herov #toW label{position:relative}.herov .glass{padding-top:12px}}
+/* hero film */
+.hv .hv-dot{fill:var(--mute);opacity:.42}
+.hv-usual{fill:none;stroke:var(--mute);stroke-width:4;stroke-dasharray:2 11;stroke-linecap:round}
+.hv-lay{fill:none;stroke:var(--ink);stroke-width:6;stroke-linecap:round}
+.hv-pin circle{fill:var(--bg);stroke:var(--ink);stroke-width:5}
+.hv-lab{font-size:34px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:8px;stroke-linejoin:round}
+.hv-gt{font-size:24px;font-weight:600;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:7px;stroke-linejoin:round;font-variant-numeric:tabular-nums}
+.hv-price{font-size:32px;font-weight:800;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:8px;stroke-linejoin:round}
+.hv-price.hv-mute{fill:var(--mute)}
+.hv-strike{stroke:var(--mute);stroke-width:4;stroke-linecap:round}
+.hv-gdot{fill:var(--bg);stroke:var(--mute);stroke-width:4}
+.hv-burst{fill:none;stroke:var(--ink);stroke-width:4}
+.hv-ringbg{fill:var(--bg)}
+.hv-ring{fill:none;stroke:var(--ink);stroke-width:5}
+.hv-dim{fill:#000;opacity:0}
+.hv-city{font-size:44px;font-weight:800;fill:#fff;letter-spacing:-.01em}
+.hv-finA{font-size:56px;font-weight:800;fill:#fff;font-variant-numeric:tabular-nums}
+.hv-finB{font-size:24px;font-weight:600;fill:#fff}
+.hv-cnt rect{fill:var(--ink)}.hv-cnt text{font-size:24px;font-weight:700;fill:var(--bg);font-variant-numeric:tabular-nums}
+.hv-chip rect{fill:light-dark(#fff,#1c1c1c);stroke:light-dark(rgba(0,0,0,.14),rgba(255,255,255,.18));stroke-width:2}
+.hv-chip text{font-size:24px;font-weight:600;fill:var(--ink)}
+.hv-pg path{fill:var(--mute)}.hv-pi path{fill:var(--ink)}
+@media(max-width:760px){.h-svg.hv{aspect-ratio:1000/440}}
+/* phone hero: title, film, caption, search */
+@media(max-width:760px){
+.herov .hcenter{display:flex;flex-direction:column;padding-bottom:88px}
+.herov .hero{order:0}.herov .pitch{order:1}
+.herov .hcenter>.hmap{order:2;margin:10px -18px 0;position:relative;inset:auto}
+.herov .hcap{order:3;margin:2px 0 14px}
+.herov .stage{order:4}
+.herov #chips{order:5}
+.herov .vals{display:none}
+.h-svg.hv{aspect-ratio:900/420}
+.hv-chip text{font-size:27px}.hv-cnt text{font-size:27px}.hv-gt{font-size:26px}
+}
+@media(max-width:370px){.navr{font-size:12.5px;padding:8px 5px}.lang button{min-width:36px;padding-left:8px;padding-right:8px}}
 </style>
 
