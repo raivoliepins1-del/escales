@@ -848,7 +848,7 @@ const QP = (() => { try { const q = new URLSearchParams(location.search), o = (q
   }
   if (!liveOK()) { if (QP) run(); return; }
   $('#srcBox').hidden = false; syncSrc();
-  if (S.src === 'live') { src = 'live'; syncSrc(); }
+  if (S.src !== 'demo') { src = 'live'; syncSrc(); }
   if (QP || (src === 'live' && trips.out)) run();
 })();
 }
