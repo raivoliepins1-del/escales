@@ -16,7 +16,7 @@ const T = {
   howH: 'Comment ça marche', howLead: 'LayGo fait les calculs que personne ne fait, pour que ta correspondance devienne une visite.',
   s1t: 'Tu cherches ton vol', s1: 'Départ, arrivée, date. LayGo compare les vrais vols avec escale.', s2t: 'Ton vrai temps en ville', s2: 'Frontière, trajet, marge de sécurité, heures de jour : tout est déduit.', s3t: 'L’IA prépare ta balade', s3: 'Des lieux réels selon tes goûts, calés sur ton horloge.', s4t: 'Tu repars à l’heure', s4: 'Un signal te dit quand rentrer. Ta correspondance reste protégée.',
   cmpT: 'La même escale de 16 h 50 à Bangkok', cmpS: 'Paris → Tokyo, vols réels Kiwi.com', cWoT: 'Sans LayGo', cWo: 'Tu attends à la porte, tu ne vois rien.', cWoBar: '16 h 50 à l’aéroport', cWiT: 'Avec LayGo', cWi: 'Tu sors, tu explores, tu rentres avec de la marge.', cWiBar: '13 h 10 à Bangkok', lgA: 'Aéroport et frontière', lgT: 'Trajet vers le centre', lgC: 'En ville', st1: 'en ville', st2: 'par rapport au vol direct', st3: 'calcul à faire toi même',
-  navHow: 'Comment ça marche', moreF: 'Plus de filtres', lessF: 'Moins de filtres', downT: 'Découvrir', downAria: 'Découvrir comment LayGo fonctionne',
+  navHow: 'Comment ça marche', moreF: 'Plus de filtres', lessF: 'Moins de filtres', downT: 'Découvrir', downRes: 'Voir tes escales', downAria: 'Découvrir comment LayGo fonctionne',
   usualH: 'Le trajet habituel', usualS: 'Ce que proposent les comparateurs classiques', uDirect: 'Vol direct', uShort: (h, c) => `Escale de ${h} à ${c}`, uNoCity: '😴 Aucune ville en route', uGate: h => `🪑 ${h} à l’aéroport`, laygoH: '✨ Avec LayGo : une ville en plus', laygoS: 'Même destination, avec des heures pour visiter une ville en route.', vsLess: (e, k) => `${e} de moins que ${k === 'direct' ? 'le direct' : 'le plus rapide'}`, vsMore: (e, k) => `+${e} vs ${k === 'direct' ? 'le direct' : 'le plus rapide'}`, vsSame: k => `même prix que ${k === 'direct' ? 'le direct' : 'le plus rapide'}`, tot: 'au total', 
   cTown: 'en ville', photoCred: 'Crédits photos', cDay: 'de jour', cDusk: 'en partie de nuit', cWin: (a, b) => `${a} → ${b} sur place`, share: 'Copier le lien', shared: 'Lien copié', searching: 'On cherche tes escales…', cSaved: e => `${e} économisés`, cExtra: e => `+${e} vs direct`, cAria: (c, h, m) => `${c} : ${h} en ville, ${m}. Voir le détail`, cHint: 'Touche une ville pour voir le détail.', closeDet: 'Fermer', moreInfo: 'Comparer les dates, le vol direct et les villes',
   navRights: 'Tes droits', backRights: '← Retour à la recherche',
@@ -95,7 +95,7 @@ const T = {
   howH: 'How it works', howLead: 'LayGo does the maths nobody does, so your connection becomes a visit.',
   s1t: 'You search a flight', s1: 'From, to, date. LayGo compares real flights with a layover.', s2t: 'Your real time in town', s2: 'Border, transfer, security margin, daylight: all taken into account.', s3t: 'AI plans your walk', s3: 'Real places for your tastes, set to your clock.', s4t: 'You leave on time', s4: 'A signal tells you when to head back. Your connection stays protected.',
   cmpT: 'The same 16h 50m layover in Bangkok', cmpS: 'Paris → Tokyo, real Kiwi.com flights', cWoT: 'Without LayGo', cWo: 'You wait at the gate and see nothing.', cWoBar: '16h 50m at the airport', cWiT: 'With LayGo', cWi: 'You go out, explore, and get back with margin to spare.', cWiBar: '13h 10m in Bangkok', lgA: 'Airport and border', lgT: 'To the centre', lgC: 'In town', st1: 'in town', st2: 'compared with the direct flight', st3: 'calculations for you to do',
-  navHow: 'How it works', moreF: 'More filters', lessF: 'Fewer filters', downT: 'Discover', downAria: 'Discover how LayGo works',
+  navHow: 'How it works', moreF: 'More filters', lessF: 'Fewer filters', downT: 'Discover', downRes: 'See your layovers', downAria: 'Discover how LayGo works',
   usualH: 'The usual way', usualS: 'What regular flight search shows you', uDirect: 'Direct flight', uShort: (h, c) => `${h} layover in ${c}`, uNoCity: '😴 No city on the way', uGate: h => `🪑 ${h} at the airport`, laygoH: '✨ With LayGo: one more city', laygoS: 'Same destination, with hours to explore a city on the way.', vsLess: (e, k) => `${e} less than ${k === 'direct' ? 'direct' : 'the fastest'}`, vsMore: (e, k) => `+${e} vs ${k === 'direct' ? 'direct' : 'the fastest'}`, vsSame: k => `same price as ${k === 'direct' ? 'direct' : 'the fastest'}`, tot: 'total', 
   cTown: 'in town', photoCred: 'Photo credits', cDay: 'in daylight', cDusk: 'partly after dark', cWin: (a, b) => `${a} → ${b} local time`, share: 'Copy link', shared: 'Link copied', searching: 'Finding your layovers…', cSaved: e => `${e} saved`, cExtra: e => `+${e} vs direct`, cAria: (c, h, m) => `${c}: ${h} in town, ${m}. Show details`, cHint: 'Tap a city to see the details.', closeDet: 'Close', moreInfo: 'Compare dates, the direct flight and cities',
   navRights: 'Your rights', backRights: '← Back to search',
@@ -706,7 +706,7 @@ addEventListener('scroll', hideTip, { passive: true }); addEventListener('resize
 function setLang(l) {
   if (l === lang) return;
   const swap = () => {
-    lang = l; L = T[lang]; save({ lang });
+    lang = l; L = T[lang]; save({ lang }); setTimeout(() => { try { downLab(); } catch (e) { } }, 0);
     const pin = anchorNow();
     if (isRights()) { try { history.replaceState(history.state, '', location.pathname + location.search + (lang === 'en' ? '#rights' : '#droits')); } catch (e) { } }
     else { try { history.replaceState(history.state, '', location.pathname + location.search + '#' + lang); } catch (e) { location.hash = lang; } }
@@ -736,7 +736,9 @@ window.addEventListener('hashchange', () => { route(); if (location.hash === '#e
 $('#f').addEventListener('submit', e => { e.preventDefault(); run(); });
 $('#moreF').addEventListener('click', () => { const f = $('#filters'); f.hidden = !f.hidden; $('#moreF').setAttribute('aria-expanded', !f.hidden); $('#moreF span').textContent = f.hidden ? L.moreF : L.lessF; });
 const toHow = () => { if (isRights()) { location.hash = lang; setTimeout(() => $('#how').scrollIntoView({ behavior: 'smooth' }), 80); } else $('#how').scrollIntoView({ behavior: 'smooth' }); };
-$('#navHow').addEventListener('click', toHow); $('#down').addEventListener('click', toHow);
+$('#navHow').addEventListener('click', toHow); $('#down').addEventListener('click', () => { if (document.body.classList.contains('searched') && $('#res') && !isRights()) $('#res').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); else toHow(); });
+const downLab = () => { const s = $('#down span'); if (s) s.textContent = document.body.classList.contains('searched') ? L.downRes : L.downT; };
+new MutationObserver(downLab).observe(document.body, { attributes: true, attributeFilter: ['class'] }); downLab();
 $('#res').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('xtra')) state.xtra = e.target.open; }, true);
 $('#swap').addEventListener('click', () => { const a = $('#from').value; $('#from').value = $('#to').value; $('#to').value = a; });
 $('#min').addEventListener('input', () => { syncMin(); if (last && !busy && view === 'list') { state.shown = 8; render(); } });
