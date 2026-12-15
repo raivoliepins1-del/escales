@@ -9,7 +9,7 @@ Context:
 - Date: ${c.date}. They reach the centre at ${c.s0} (local time) coming from airport ${c.code}, and must leave the centre by ${c.s1} at the latest.
 - Time available for the stops and the moves between them: ${c.avail} minutes at most, no more.
 - Daylight hours: ${c.days}. Favour outdoor places in daylight and covered places after dark.
-- Interests: ${c.ints}. Pace: ${c.pace}. Budget: ${c.budget}. ${bagEn}${c.wx ? '\n' + c.wx : ''}
+- Interests: ${c.ints}. Pace: ${c.pace}. Budget: ${c.budget}. ${bagEn}${c.wx ? '\n' + c.wx : ''}${c.guide ? '\n- Places from the Wikivoyage city guide (use them first when they fit the time and tastes): ' + c.guide + '.' : ''}
 
 Rules:
 - Only real, well known places, easy to reach from where the airport transport arrives. Invent nothing. Take usual opening days and hours for that day and season into account.
@@ -26,7 +26,7 @@ Contexte :
 - Date : ${c.date}. Il arrive dans le centre à ${c.s0} (heure locale) en venant de l’aéroport ${c.code}, et doit quitter le centre à ${c.s1} au plus tard.
 - Temps disponible pour les étapes et les trajets entre elles : ${c.avail} minutes au maximum, pas plus.
 - Heures de jour : ${c.days}. Privilégie le plein air de jour et les lieux couverts à la nuit tombée.
-- Intérêts : ${c.ints}. Rythme : ${c.pace}. Budget : ${c.budget}. ${bagFr}${c.wx ? '\n' + c.wx : ''}
+- Intérêts : ${c.ints}. Rythme : ${c.pace}. Budget : ${c.budget}. ${bagFr}${c.wx ? '\n' + c.wx : ''}${c.guide ? '\n- Lieux repérés dans le guide Wikivoyage de la ville (utilise-les en priorité s’ils collent au temps et aux goûts) : ' + c.guide + '.' : ''}
 
 Règles :
 - Uniquement des lieux réels et connus, faciles d’accès depuis l’arrivée des transports de l’aéroport. N’invente rien. Tiens compte des jours et horaires d’ouverture habituels pour ce jour et cette saison.

@@ -39,6 +39,12 @@ export default async (req: Request) => {
       !days.every((d) => Array.isArray(d) && d.length === 2 && HM.test(String(d[0])) && HM.test(String(d[1]))))
     return Response.json({ error: "bad_request" }, { status: 400 })
 
+  // real places from the city guide (Wikivoyage), so the walk favours sights that exist and are worth it
+  let guide = ""
+  try {
+    const r = await fetch(new URL(`/api/guide?hub=${hub.c}&lang=${lang}`, req.url), { signal: AbortSignal.timeout(6000) })
+    if (r.ok) { const g = await r.json(); guide = (g?.sights || []).slice(0, 10).map((s: any) => String(s.n || "").replace(/[^\p{L}\p{N} '’().,&-]/gu, "").slice(0, 60)).filter(Boolean).join(", ") }
+  } catch { }
   const date = new Intl.DateTimeFormat(T.locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(b.day + "T12:00:00Z"))
   const prompt = promptFor({
     city: lang === "en" ? hub.cityEN : hub.city,
@@ -53,6 +59,7 @@ export default async (req: Request) => {
     budget: T.buds[b?.budget] || T.buds.mid,
     bag: !!b?.bag,
     wx: wxLine(b?.wx, lang),
+    guide,
   }, lang)
 
   const anthropic = new Anthropic()

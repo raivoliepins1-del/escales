@@ -404,7 +404,7 @@ function render() {
    <div class="rtop"><div class="tabs" role="group" aria-label="${esc(L.sortAria)}">${['best', 'city', 'price', 'fast'].map(k => `<button data-sort="${k}" aria-pressed="${state.sort === k}">${L.sorts[k]}</button>`).join('')}</div><span class="hint">${esc(L.cHint)}</span></div>
    ${list.length ? `<div class="circles${anim ? ' anim' : ''}">${shown.map(circ).join('')}</div>${credits(shown)}` : `<div class="empty">${esc(L.emptyList(nb(hm(min)), !!state.hub))}</div>`}
    ${list.length > state.shown ? `<button class="more" data-more>${L.more(list.length - state.shown)}</button>` : ''}
-   ${det ? `<div class="modal${mEnter ? ' enter' : ''}" role="dialog" aria-modal="true" aria-label="${esc(cn(A(det.hub)))}"><button class="mbg" data-det="-1" tabindex="-1" aria-label="${esc(L.closeDet)}"></button><div class="mpanel detail" id="det"><div class="dhead"><span class="hint" style="font-size:13px;color:var(--mute)">${esc(L.tipHint)}</span><button class="x" data-det="-1">${esc(L.closeDet)}</button></div>${card(det)}<div class="xpl"><div id="wxBox"></div><div id="mapPh"></div></div></div></div>` : ''}
+   ${det ? `<div class="modal${mEnter ? ' enter' : ''}" role="dialog" aria-modal="true" aria-label="${esc(cn(A(det.hub)))}"><button class="mbg" data-det="-1" tabindex="-1" aria-label="${esc(L.closeDet)}"></button><div class="mpanel detail" id="det"><div class="dhead"><span class="hint" style="font-size:13px;color:var(--mute)">${esc(L.tipHint)}</span><button class="x" data-det="-1">${esc(L.closeDet)}</button></div>${card(det)}<div class="xpl"><div id="wxBox"></div><div id="mapPh"></div></div><section class="gd" id="guidePh" aria-label="Guide"></section></div></div>` : ''}
    <details class="xtra"${state.xtra ? ' open' : ''}><summary>${esc(L.moreInfo)}</summary>
    <div class="kpis">
     <div class="kpi hot" tabindex="0" data-tip="${TP(L.tBestH, L.tBest.map(x => '• ' + x), best ? `${cn(A(best.hub))}\t${hm(best.explore)} · ${eur(best.price)}` : '')}"><span>${L.kBest}</span><strong>${best ? esc(cn(A(best.hub))) : L.kNoneF}</strong><em>${best ? L.kBestSub(hm(best.explore), eur(best.price)) : L.kLower}</em></div>
@@ -418,7 +418,7 @@ function render() {
    <div class="hubs" role="group" aria-label="${esc(L.hubsAria)}" ${via ? 'hidden' : ''}><button data-hub="" aria-pressed="${!state.hub}">${L.all}</button>${hubList.map(([h, m]) => `<button data-hub="${h}" aria-pressed="${state.hub === h}" data-tip="${TP(L.tHub(cn(A(h))))}">${esc(cn(A(h)))}<small>${hm(m)}</small></button>`).join('')}</div>
    </details>`;
   document.body.classList.toggle('mopen', !!det); const wasEnter = mEnter; mEnter = false;
-  if (det) { try { wxFill($('#wxBox'), det); mapMount($('#mapPh'), det, plans[wkey(cur, det)]); if (wasEnter) setTimeout(() => { if (MAP && MAP.m) MAP.m.invalidateSize(); }, 420); } catch (e) { } }
+  if (det) { try { guideMount($('#guidePh'), det, state.det); } catch (e) { } try { wxFill($('#wxBox'), det); mapMount($('#mapPh'), det, plans[wkey(cur, det)]); if (wasEnter) setTimeout(() => { if (MAP && MAP.m) MAP.m.invalidateSize(); }, 420); } catch (e) { } }
   try { photosFor([...new Set(shown.map(i => (A(i.hub) || {}).cityEN))]).then(ch => { if (ch && view !== 'walk' && last === r) show(); }); } catch (e) { }
 }
 function credits(items) {
@@ -552,8 +552,10 @@ function renderWalk() {
     <div class="note" id="wstat">${walk.err ? esc(walk.err) : walk.busy ? esc(walk.prog || '') : L.wHint}</div>
    </div>
    ${walk.plan ? planHtml() : ''}
+   <section class="gd" id="guidePh" aria-label="Guide"></section>
   </div>`;
   try { wxFill($('#wxBox'), it); mapMount($('#mapPh'), it, walk.plan); } catch (e) { }
+  try { guideMount($('#guidePh'), it, null); } catch (e) { }
 }
 function layout(plan, itx) {
   const it = itx || walk.it; let tt = it.s0; const out = [], cut = [];
@@ -758,6 +760,7 @@ $('#res').addEventListener('click', e => {
   }
   if (b.dataset.day) { const k = cur, x = trips[k]; $(k === 'out' ? '#date' : '#ret').value = b.dataset.day; trips[k] = mk(x.O.c, x.D.c, b.dataset.day); if (k === 'out' && trips.ret && trips.ret.ds < b.dataset.day) { delete trips.ret; $('#ret').value = ''; } dock(); render(); return; }
   if ('walk' in b.dataset) { openWalk(); return; }
+  if (b.dataset.gplan) { state.sel = +b.dataset.gplan; state.det = null; dock(); openWalk(); if (walk && !walk.plan && !walk.busy) genWalk(); return; }
   if ('clearvia' in b.dataset) { $('#via').value = ''; run(); return; }
   if (b.dataset.trip) { cur = b.dataset.trip; render(); $('#res').scrollIntoView({ behavior: 'smooth' }); return; }
   if (b.dataset.sort) { state.sort = b.dataset.sort; animNext = true; render(); }
@@ -778,6 +781,7 @@ try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { const a = $(
 /*@extras*/
 /*@routemap*/
 /*@story*/
+/*@guide*/
 $('#via').value = S.via || '';
 const QP = (() => { try { const q = new URLSearchParams(location.search), o = (q.get('o') || '').toUpperCase(), d = (q.get('d') || '').toUpperCase(); if (!A(o) || !A(d) || o === d) return null; $('#from').value = label(A(o)); $('#to').value = label(A(d)); const dt = q.get('dt'); if (dt && /^\d{4}-\d{2}-\d{2}$/.test(dt) && dt >= today()) $('#date').value = dt; const rt = q.get('rt'); if (rt && /^\d{4}-\d{2}-\d{2}$/.test(rt) && rt >= $('#date').value) $('#ret').value = rt; try { syncDates(); } catch (e) { } return true; } catch (e) { return null; } })();
 (async () => {

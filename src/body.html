@@ -728,6 +728,40 @@ body.mopen{overflow:hidden}
 .fmap .fplane svg{width:46px;height:46px;margin:-23px 0 0 -23px}
 .fov .fs{font-size:24px}
 @media(max-width:700px){.fmap{height:400px}.fmapw{display:flex;flex-direction:column}.fov{position:static;order:-1;max-width:none;border-radius:0;box-shadow:none;border:0;border-bottom:1px solid var(--line);background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none}.fmap .fplane svg{width:34px;height:34px;margin:-17px 0 0 -17px}.fmap .fpin.fh span{font-size:13px}.fov .fs{font-size:17px}}
+/* city guide in the layover popup */
+.gd{margin-top:22px}
+.gd:empty{display:none}
+.gd-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 12px}
+.gd-h h3{margin:0;font-size:clamp(20px,2.4vw,26px);font-weight:600;letter-spacing:-.01em}
+.gd-h a{font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.gd h4{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:18px 0 10px}
+.gd-lang{font-style:normal;font-weight:600;text-transform:none;letter-spacing:0;font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:4px;vertical-align:1px}
+.gd-plan{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;border-radius:20px;background:light-dark(rgba(9,9,9,.88),rgba(250,250,250,.9));color:var(--bg);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.gd-plan b{font-size:16px}.gd-plan span{display:block;opacity:.72;font-size:13.5px;margin-top:3px;line-height:1.4}
+.gd-plan button{flex:none;background:var(--bg);color:var(--ink);border:0;border-radius:999px;min-height:44px;padding:0 20px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;transition:transform .15s}
+.gd-plan button:hover{transform:translateY(-1px)}
+.gd-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(210px,232px);gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 10px;margin:0 -2px;scrollbar-width:thin}
+.gd-c{scroll-snap-align:start;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;margin:0;border:1px solid light-dark(rgba(255,255,255,.85),rgba(255,255,255,.08));background:var(--panel);border-radius:18px;overflow:hidden;cursor:pointer;color:inherit;font:inherit;box-shadow:inset 0 1px 0 light-dark(rgba(255,255,255,.9),rgba(255,255,255,.06));transition:transform .2s,box-shadow .2s}
+.gd-c:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(0,0,0,.08)}
+.gd-im{display:grid;place-items:center;aspect-ratio:4/3;background:var(--air);color:var(--mute);overflow:hidden}
+.gd-im img{width:100%;height:100%;object-fit:cover;display:block}
+.gd-im svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6}
+.gd-tx{display:flex;flex-direction:column;gap:3px;padding:11px 13px 13px}
+.gd-tx b{font-size:15px;line-height:1.25}
+.gd-tx small{font-size:12.5px;color:var(--mute)}
+.gd-d{font-size:13.5px;line-height:1.42;margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gd-c.open .gd-d{-webkit-line-clamp:unset;display:block}
+.gd-sk{cursor:default}.gd-sk .gd-im,.gd-sk b,.gd-sk small{background:linear-gradient(90deg,var(--air),var(--panel),var(--air));background-size:200% 100%;animation:gdSk 1.2s linear infinite;border-radius:8px}
+.gd-sk b{height:16px;width:70%}.gd-sk small{height:12px;width:45%}
+@keyframes gdSk{to{background-position:-200% 0}}
+.gd-tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.gd-t{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid light-dark(rgba(255,255,255,.85),rgba(255,255,255,.08));border-radius:16px;padding:14px 15px}
+.gd-ti{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--bg)}
+.gd-ti svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gd-t b{display:block;font-size:14px}.gd-t p{margin:3px 0 0;font-size:13.5px;line-height:1.45;color:var(--mute)}
+.gd-note,.gd-cred{font-size:12.5px;color:var(--mute);margin:10px 0 0}
+@media(max-width:640px){.gd-plan{flex-direction:column;align-items:stretch}.gd-row{grid-auto-columns:76%}}
+@media (prefers-reduced-motion:reduce){.gd-sk *{animation:none!important}}
 /* general layover story: illustrated map */
 .story{margin:18px 0 10px;background:var(--panel);border-radius:28px;padding:22px 24px 18px}
 .sty-t{margin:0 0 6px;font-size:clamp(20px,2.2vw,26px);font-weight:500;text-wrap:balance}
