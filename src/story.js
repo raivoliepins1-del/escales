@@ -203,7 +203,7 @@ const HV = {
     const pulse = [T.g2[1], T.l2[1]].map(t => (e - t) / 700).find(k => k >= 0 && k < 1);
     if (pulse !== undefined) { E.burst.setAttribute('r', (12 + 34 * pulse).toFixed(1)); op(E.burst, 1 - pulse); } else op(E.burst, 0);
     let st = 0; CAP.forEach((t, i) => { if (e >= t) st = i; });
-    if (st !== step) { step = st; const c = $('#hcap .hcx'), h = box._caps[st]; if (c && h) c.innerHTML = `<span class="ht"><b>${st + 1}/4</b>${esc(h[0])}</span><span class="hd">${esc(h[1])}</span>`; }
+    if (st !== step) { step = st; const c = $('#hcap .hcx'), h = box._caps[st]; if (c && h) c.innerHTML = `<span class="ht">${HERO ? '' : `<i class="hex">${lang === 'en' ? 'Example' : 'Exemple'}</i>`}<b>${st + 1}/4</b>${esc(h[0])}</span><span class="hd">${esc(h[1])}</span>`; }
   }
   box._redraw = () => { dress(); frame(lastE); if (box._pLab) box._pLab(); };
   box._replay = () => { dress(); if (raf) { t0 = performance.now() - loopN * END; } else frame(0); };
