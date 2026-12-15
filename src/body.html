@@ -303,9 +303,9 @@ footer h3{font-size:24px;margin-bottom:14px}
 .how div{font-size:15px}
 .how b{display:block;font-size:16px;margin-bottom:4px}
 .fine{margin-top:24px;font-size:13px;color:var(--mute);max-width:90ch}
-.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0 18px}
-.flow div{background:var(--bg);border-radius:14px;padding:12px;font-size:14px;border:1.5px solid var(--line)}
-.flow div b{display:block;font-size:15px;margin-bottom:2px}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 18px}
+.flow div{background:var(--bg);border-radius:16px;padding:16px 18px;font-size:15px;line-height:1.45;border:1.5px solid var(--line)}
+.flow div b{display:block;font-size:16px;margin-bottom:4px}
 .flow .ai{border-color:var(--acc)}.flow .ai b{color:var(--acc)}
 @media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr)}}
 details{margin-top:10px;background:var(--bg);border-radius:14px;border:1.5px solid var(--line);padding:12px 14px}
@@ -344,13 +344,11 @@ details pre{white-space:pre-wrap;font-size:13px;line-height:1.5;margin:10px 0 0;
    <div><b data-t="how2t">2. On retire tout ce qui n’est pas la ville</b><span data-t="how2">Sortie de l’avion et contrôle aux frontières (20 min en Schengen, 30 à 60 min ailleurs), trajet entre l’aéroport et le centre à l’aller et au retour, puis la marge avant le vol suivant (1 h 15 en Schengen, 1 h 40 à l’international, 2 h 10 vers les États-Unis).</span></div>
    <div><b data-t="how3t">3. On garde les heures qui comptent</b><span data-t="how3">Seules les heures entre 7 h et 23 h comptent comme temps à explorer. On indique aussi les heures de jour (lever et coucher du soleil calculés pour la date) et les formalités pour sortir de l’aéroport. Le classement pèse temps en ville, lumière, prix, temps perdu et attrait touristique de la ville.</span></div>
   </div>
-  <h3 style="margin-top:34px" data-t="hoodT">Sous le capot</h3>
+  <h3 style="margin-top:34px" data-t="hoodT">Ce qui se passe quand tu cherches</h3>
   <div class="flow">
-   <div><b data-t="f1t">1. Toi</b><span data-t="f1">Trajet, dates, passeport, goûts, rythme, budget, bagage.</span></div>
-   <div><b data-t="f2t">2. Moteur LayGo</b><span data-t="f2">87 hubs réels, fuseaux horaires, horaires et prix simulés, règles d’entrée.</span></div>
-   <div><b data-t="f3t">3. Temps utile</b><span data-t="f3">Frontière, trajet vers le centre, marge, heures de jour calculées au soleil près.</span></div>
-   <div class="ai"><b data-t="f4t">4. Guide IA</b><span data-t="f4">Choisit des lieux réels, l’ordre, les conseils, selon tes goûts et la lumière.</span></div>
-   <div><b data-t="f5t">5. LayGo vérifie</b><span data-t="f5">Place chaque étape sur l’horloge, retire ce qui ferait rater le vol.</span></div>
+   <div><b data-t="f1t">1. On trouve les vrais vols</b><span data-t="f1">LayGo cherche les vols et les prix réels, et garde ceux qui s’arrêtent assez longtemps dans une ville.</span></div>
+   <div><b data-t="f2t">2. On compte ton vrai temps libre</b><span data-t="f2">On retire la frontière, le trajet vers le centre et retour, et une marge avant ton vol. Le reste, c’est ton temps en ville.</span></div>
+   <div class="ai"><b data-t="f3t">3. On prépare ta visite</b><span data-t="f3">Le guide IA choisit des lieux réels qui tiennent dans ce temps, et te dit quand repartir pour ne pas rater ton vol.</span></div>
   </div>
   <details><summary data-t="seePrompt">Voir le prompt du guide IA</summary><pre id="tpl"></pre><button class="cp" id="cpT" type="button" data-t="copyPrompt">Copier le prompt</button></details>
   <p class="fine" data-t="fine">Prototype de démonstration. Les aéroports, fuseaux horaires, compagnies et hubs sont réels ; les horaires et les prix sont simulés de façon déterministe à partir des distances. En production, la recherche se branche sur une API de vols (Duffel, Ignav ou résultats Google Flights). Règles d’entrée indicatives pour les passeports de l’UE, à vérifier avant de réserver. Temps de trajet entre l’aéroport et le centre estimés.</p>
