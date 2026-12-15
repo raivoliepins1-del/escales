@@ -107,12 +107,12 @@ function flightMount(ph, r, it) {
   leaflet().then(W => {
     if (FM !== rec) return;
     const el = box.querySelector('.fmap'), dark = isDark(el), ink = getComputedStyle(el).color;
-    const m = rec.m = W.map(el, { zoomControl: false, attributionControl: true, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false, tap: false, zoomSnap: 1 });
+    const m = rec.m = W.map(el, { zoomControl: false, attributionControl: true, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false, tap: false, zoomSnap: .25 });
     m.attributionControl.setPrefix(false);
     let bad = 0; const base = `https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${dark ? 'Dark' : 'Light'}_Gray_`;
     W.tileLayer(base + 'Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 10, attribution: 'Tiles © Esri · © OpenStreetMap, HERE, Garmin' }).on('tileerror', () => { if (++bad === 2) el.classList.add('notiles'); }).addTo(m);
-    const ghost = W.polyline([], { color: ink, weight: 2, opacity: .35, dashArray: '2 7', lineCap: 'round' }).addTo(m);
-    const prog = W.polyline([], { color: ink, weight: 3.5, opacity: .95, lineCap: 'round' }).addTo(m);
+    const ghost = W.polyline([], { color: ink, weight: 3, opacity: .45, dashArray: '2 9', lineCap: 'round' }).addTo(m);
+    const prog = W.polyline([], { color: ink, weight: 5, opacity: .95, lineCap: 'round' }).addTo(m);
     const dot = (cls, html) => W.marker([0, 0], { icon: W.divIcon({ className: 'fpin ' + cls, html, iconSize: null }), keyboard: false, interactive: false }).addTo(m);
     const pO = dot('fo', '<i></i>'), pH = dot('fh', '<i></i><span></span>'), pD = dot('fd', '<i></i>');
     const plane = dot('fplane', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.8a1.5 1.5 0 0 0-3 0v4.7l-8 5v2l8-2.5v5.2l-2 1.5V21l3.5-1 3.5 1v-1.3l-2-1.5V13z" fill="currentColor"/></svg>');
@@ -125,7 +125,7 @@ function flightMount(ph, r, it) {
       ghost.setLatLngs(all); prog.setLatLngs([]);
       pO.setLatLng(pts.a[0]); pH.setLatLng(pts.a.at(-1)); pD.setLatLng(pts.b.at(-1));
       pH.getElement() && (pH.getElement().querySelector('span').textContent = cn(H));
-      rec.fit = () => { m.invalidateSize(); const ov = box.querySelector('.fov'), oh = ov ? ov.offsetHeight + 24 : 40; m.fitBounds(W.latLngBounds(all), { paddingTopLeft: [40, oh + 16], paddingBottomRight: [40, 36], animate: false }); };
+      rec.fit = () => { m.invalidateSize(); const ov = box.querySelector('.fov'), oh = ov && getComputedStyle(ov).position === 'absolute' ? ov.offsetHeight + 24 : 20; m.fitBounds(W.latLngBounds(all), { paddingTopLeft: [box.clientWidth < 700 ? 22 : 70, oh + 20], paddingBottomRight: [box.clientWidth < 700 ? 56 : 90, box.clientWidth < 700 ? 30 : 50], maxZoom: 6, animate: false }); };
       rec.fit(); setTimeout(rec.fit, 350);
       ovR.innerHTML = `${esc(O.c)} <small>${t(O.tz, l1.dep)}</small> → ${esc(H.c)} <small>${t(H.tz, l1.arr)}–${t(H.tz, l2.dep)}</small> → ${esc(D.c)} <small>${t(D.tz, l2.arr)}${plus(D.tz, l2.arr, r.ds)}</small>`;
       t0 = performance.now(); phase = '';
