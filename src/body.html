@@ -375,18 +375,13 @@ details pre{white-space:pre-wrap;font-size:13px;line-height:1.5;margin:10px 0 0;
 </style>
 <footer>
  <div class="wrap">
-  <h3 data-t="howT">Comment LayGo calcule ton temps en ville</h3>
+  <details class="hwd"><summary data-t="howT">Comment LayGo calcule ton temps en ville</summary>
   <div class="how">
    <div><b data-t="how1t">1. On part de la correspondance</b><span data-t="how1">Durée entre l’arrivée du premier vol et le départ du second, sur un même billet : si le premier vol a du retard, la compagnie te replace.</span></div>
    <div><b data-t="how2t">2. On retire tout ce qui n’est pas la ville</b><span data-t="how2">Sortie de l’avion et contrôle aux frontières (20 min en Schengen, 30 à 60 min ailleurs), trajet entre l’aéroport et le centre à l’aller et au retour, puis la marge avant le vol suivant (1 h 15 en Schengen, 1 h 40 à l’international, 2 h 10 vers les États-Unis).</span></div>
    <div><b data-t="how3t">3. On garde les heures qui comptent</b><span data-t="how3">Seules les heures entre 7 h et 23 h comptent comme temps à explorer. On indique aussi les heures de jour (lever et coucher du soleil calculés pour la date) et les formalités pour sortir de l’aéroport. Le classement pèse temps en ville, lumière, prix, temps perdu et attrait touristique de la ville.</span></div>
   </div>
-  <h3 style="margin-top:34px" data-t="hoodT">Ce qui se passe quand tu cherches</h3>
-  <div class="flow">
-   <div><b data-t="f1t">1. On trouve les vrais vols</b><span data-t="f1">LayGo cherche les vols et les prix réels, et garde ceux qui s’arrêtent assez longtemps dans une ville.</span></div>
-   <div><b data-t="f2t">2. On compte ton vrai temps libre</b><span data-t="f2">On retire la frontière, le trajet vers le centre et retour, et une marge avant ton vol. Le reste, c’est ton temps en ville.</span></div>
-   <div class="ai"><b data-t="f3t">3. On prépare ta visite</b><span data-t="f3">Le guide IA choisit des lieux réels qui tiennent dans ce temps, et te dit quand repartir pour ne pas rater ton vol.</span></div>
-  </div>
+  </details>
   <details><summary data-t="seePrompt">Voir le prompt du guide IA</summary><pre id="tpl"></pre><button class="cp" id="cpT" type="button" data-t="copyPrompt">Copier le prompt</button></details>
  </div>
 </footer>
@@ -987,5 +982,18 @@ body.mopen{overflow:hidden}
 }
 @media(max-width:370px){.navr{font-size:12.5px;padding:8px 5px}.lang button{min-width:36px;padding-left:8px;padding-right:8px}}
 .cc .ca{display:block;font-size:12.5px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cc .ca sup{font-size:.7em;margin-left:1px}
+/* How it works: a clear with/without comparison instead of a second map animation */
+#story .sty-body svg,#story .sty-caps,#story .sty-re{display:none}
+#story .sty-body{grid-template-columns:1fr}
+#story .sty-sc{font-size:16px;padding:8px 22px 20px;max-width:720px;margin:0 auto;width:100%}
+#story .sc-row{grid-template-columns:minmax(0,1fr) 120px 120px;padding:12px 0}
+#story .sc-row.sc-h b{font-size:15px;text-align:right}
+#story .sc-row em{font-size:17px}
+#story .sc-win{font-size:16px;padding:14px}
+footer .hwd{margin-bottom:12px}
+footer .hwd>summary,footer details>summary{cursor:pointer;font-weight:600;font-size:17px;padding:14px 0}
+footer .hwd .how{margin-top:6px}
+@media(max-width:760px){#story .sty-sc{padding:4px 14px 16px;font-size:15px}#story .sc-row{grid-template-columns:minmax(0,1fr) 64px 84px;gap:8px}#story .sc-row em{font-size:15.5px}
+#how .steps{grid-template-columns:1fr 1fr;gap:10px}#how .steps li{padding:16px 14px;min-height:0}#how .steps li span{font-size:13.5px}#how .steps li b{font-size:15px}}
 </style>
 

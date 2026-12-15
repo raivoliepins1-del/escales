@@ -108,7 +108,8 @@ function storyMount(box, cfg) {
   const re = box.querySelector('.sty-re'); if (re) re.addEventListener('click', () => { stop(); Object.keys(last).forEach(k => delete last[k]); start(); });
 }
 storyText();
-storyMount($('#story'), { R: [125, 150], vb: ['0 0 1000 520', '30 0 940 490'] });
+const storyStatic = () => { const box = $('#story'); if (!box) return; const v = { dest0: '✓', city0: '0', town0: stH(0), gate0: hm(160), price0: stMoney(780), dest1: '✓', city1: '1', town1: hm(480), gate1: hm(90), price1: stMoney(640) }; box.querySelectorAll('[data-v]').forEach(el => { el.textContent = v[el.dataset.v] || ''; }); box.classList.add('won'); };
+storyStatic(); { const b = $('#story'); if (b) b._redraw = storyStatic; }
 /* Hero film: the value in four beats, a real layover city each loop. */
 const HV = {
   fr: { gate: h => `Escale classique · ${h} à la porte`, cnt: (h, c) => `${h} à ${c}`, less: m => `${m} de moins`, more: 'une ville en plus',
