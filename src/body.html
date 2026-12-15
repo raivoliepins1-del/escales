@@ -44,11 +44,11 @@ main#res{padding-top:36px;padding-bottom:64px}
   <h1 class="hero" data-t="heroH">Va jusqu’à ta destination, mais explore plus.</h1>
   <p class="pitch" data-t="heroS">LayGo trouve des vols avec une longue escale dans une belle ville : même destination, souvent moins cher, et des heures pour la visiter.</p>
   <div class="stage">
-   <form id="f" class="glass" autocomplete="off">
+   <form id="f" class="glass" autocomplete="off" novalidate>
     <div class="frow">
-     <div class="ff" id="fromW"><label><span data-t="from">Départ</span><input id="from" list="aps" required placeholder="Paris (CDG)"></label><button type="button" class="swap" id="swap" data-ta="swap" aria-label="Inverser départ et arrivée"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></button></div>
+     <div class="ff" id="fromW"><label><span data-t="from">Départ</span><input id="from" list="aps" required placeholder="Ville ou aéroport" data-tp="fromPh"></label><button type="button" class="swap" id="swap" data-ta="swap" aria-label="Inverser départ et arrivée"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></button></div>
      <button class="go" id="go"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16l20-6-20-6 3 6zM5 10h9"/></svg><span data-t="go">Trouver mon escale</span></button>
-     <div class="ff" id="toW"><label><span data-t="to">Arrivée</span><input id="to" list="aps" required placeholder="Tokyo (HND)"></label></div>
+     <div class="ff" id="toW"><label><span data-t="to">Arrivée</span><input id="to" list="aps" required placeholder="Où vas-tu ?" data-tp="toPh"></label></div>
      <button type="button" class="morebtn" id="moreF" aria-expanded="false" aria-controls="filters"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span data-t="moreF">Plus de filtres</span></button>
      <label class="wide" id="dL"><span data-t="outDate">Aller</span><input id="date" type="date" required></label>
     </div>
@@ -90,6 +90,10 @@ main#res{padding-top:36px;padding-bottom:64px}
    <path data-s="r2" d="M800 470 Q1000 410 1120 560" class="s-tr s-tri"/>
    <g class="s-pin s-pg" transform="translate(800 790)"><circle r="9"/></g>
    <text x="826" y="798" text-anchor="start" class="s-lab s-mute" data-sl="hub"></text>
+   <text data-s="tagWo" x="590" y="772" text-anchor="end" class="s-tag s-mute"></text>
+   <text data-s="gate" x="826" y="834" text-anchor="start" class="s-lab s-gate"></text>
+   <text data-s="tagWi" x="610" y="440" text-anchor="end" class="s-tag"></text>
+   <text data-s="townT" x="800" y="668" text-anchor="middle" class="s-tag s-town"></text>
    <g class="s-pin" transform="translate(480 560)"><circle r="11"/></g>
    <text x="480" y="606" text-anchor="middle" class="s-lab" data-sl="dep"></text>
    <g class="s-pin s-pc" transform="translate(800 470)"><circle r="13"/></g>
@@ -527,7 +531,7 @@ body.p-rights .hiw{display:none}
 .vals{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;margin:22px 0 0;padding:0}
 .vals li{font-size:15px;font-weight:600;padding:9px 16px;border-radius:999px;background:light-dark(rgba(255,255,255,.62),rgba(20,20,20,.55));border:1px solid light-dark(rgba(255,255,255,.9),rgba(255,255,255,.1));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .hcap{margin:14px 0 0;font-size:14px;color:var(--mute);min-height:1.4em}.hcap b{color:var(--ink);font-variant-numeric:tabular-nums;margin-right:4px}
-body.searched .vals,body.searched .hcap{display:none}@media(max-width:760px){body.searched .hmap{display:none}}
+body.searched .vals{display:none}@media(max-width:760px){body.searched .hmap{display:none}}
 @media(max-width:760px){.hmap{position:relative;inset:auto;z-index:0;-webkit-mask-image:none;mask-image:none;margin:-10px 0 64px}.h-svg{position:static;display:block;width:100%;height:auto;aspect-ratio:1600/900}.h-svg .s-lab{font-size:50px;stroke-width:12px}.h-svg .s-sm{font-size:30px}.vals li{font-size:13.5px;padding:8px 12px}.hcenter{padding-bottom:20px}}
 @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
 #res:empty{display:none}
@@ -655,7 +659,14 @@ body .herov .hcenter{justify-content:flex-start;padding-top:20px;padding-bottom:
 body.searched .herov .stage{margin-top:auto}
 .hmap{top:var(--mt,0px);bottom:var(--mb,0px);height:auto;-webkit-mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(180deg,transparent,#000 10%,#000 90%,transparent)}
 }
-@media(min-width:761px) and (max-height:780px){.herov #chips,.herov .hcap{display:none}.herov .stage{margin-top:auto}body .herov .hcenter{padding-bottom:78px}}
+@media(min-width:761px) and (max-height:780px){.herov #chips,.herov .pitch{display:none}body .herov .hcenter{padding-bottom:78px}}
+.h-svg .s-tag{font-size:28px}.h-svg .s-gate{font-size:22px}.h-svg .s-town{fill:var(--ink);transition:opacity .35s}
+.hcap{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:2.9em;line-height:1.35}
+.hcap .ht{font-size:15px;color:var(--ink);font-weight:700}.hcap .ht b{color:var(--mute);font-weight:600;margin-right:6px}
+.hcap .hd{font-size:13.5px;color:var(--mute)}
+.need{margin:10px 0 0;font-size:14px;font-weight:600;color:var(--ink);text-align:center}.need[hidden]{display:none}
+.shake{animation:shake .4s ease}@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+@media(max-width:760px){body.searched .hcap{display:none}}
 /* results reveal */
 .head.anim h2,.head.anim p{animation:upIn .6s cubic-bezier(.2,.8,.2,1) both}.head.anim p{animation-delay:.08s}
 .circles.anim .cc{animation:upIn .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 70ms + .1s)}

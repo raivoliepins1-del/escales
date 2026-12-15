@@ -16,7 +16,7 @@ const T = {
   howH: 'Comment ça marche', howLead: 'LayGo fait les calculs que personne ne fait, pour que ta correspondance devienne une visite.',
   s1t: 'Tu cherches ton vol', s1: 'Départ, arrivée, date. LayGo compare les vrais vols avec escale.', s2t: 'Ton vrai temps en ville', s2: 'Frontière, trajet, marge de sécurité, heures de jour : tout est déduit.', s3t: 'L’IA prépare ta balade', s3: 'Des lieux réels selon tes goûts, calés sur ton horloge.', s4t: 'Tu repars à l’heure', s4: 'Un signal te dit quand rentrer. Ta correspondance reste protégée.',
   cmpT: 'La même escale de 16 h 50 à Bangkok', cmpS: 'Paris → Tokyo, vols réels Kiwi.com', cWoT: 'Sans LayGo', cWo: 'Tu attends à la porte, tu ne vois rien.', cWoBar: '16 h 50 à l’aéroport', cWiT: 'Avec LayGo', cWi: 'Tu sors, tu explores, tu rentres avec de la marge.', cWiBar: '13 h 10 à Bangkok', lgA: 'Aéroport et frontière', lgT: 'Trajet vers le centre', lgC: 'En ville', st1: 'en ville', st2: 'par rapport au vol direct', st3: 'calcul à faire toi même',
-  navHow: 'Comment ça marche', moreF: 'Plus de filtres', lessF: 'Moins de filtres', downT: 'Découvrir', downRes: 'Voir tes escales', downAria: 'Découvrir comment LayGo fonctionne',
+  navHow: 'Comment ça marche', moreF: 'Plus de filtres', lessF: 'Moins de filtres', downT: 'Découvrir', fromPh: 'Ville ou aéroport', toPh: 'Où vas-tu ?', pickDate: 'Choisis une date', needFrom: 'Choisis d’abord ta ville de départ.', needTo: 'Choisis ta destination.', needDate: 'Choisis ta date de départ.', downRes: 'Voir tes escales', downAria: 'Découvrir comment LayGo fonctionne',
   usualH: 'Le trajet habituel', usualS: 'Ce que proposent les comparateurs classiques', uDirect: 'Vol direct', uShort: (h, c) => `Escale de ${h} à ${c}`, uNoCity: '😴 Aucune ville en route', uGate: h => `🪑 ${h} à l’aéroport`, laygoH: '✨ Avec LayGo : une ville en plus', laygoS: 'Même destination, avec des heures pour visiter une ville en route.', vsLess: (e, k) => `${e} de moins que ${k === 'direct' ? 'le direct' : 'le plus rapide'}`, vsMore: (e, k) => `+${e} vs ${k === 'direct' ? 'le direct' : 'le plus rapide'}`, vsSame: k => `même prix que ${k === 'direct' ? 'le direct' : 'le plus rapide'}`, tot: 'au total', 
   cTown: 'en ville', photoCred: 'Crédits photos', cDay: 'de jour', cDusk: 'en partie de nuit', cWin: (a, b) => `${a} → ${b} sur place`, share: 'Copier le lien', shared: 'Lien copié', searching: 'On cherche tes escales…', cSaved: e => `${e} économisés`, cExtra: e => `+${e} vs direct`, cAria: (c, h, m) => `${c} : ${h} en ville, ${m}. Voir le détail`, cHint: 'Touche une ville pour voir le détail.', closeDet: 'Fermer', moreInfo: 'Comparer les dates, le vol direct et les villes',
   navRights: 'Tes droits', backRights: '← Retour à la recherche',
@@ -95,7 +95,7 @@ const T = {
   howH: 'How it works', howLead: 'LayGo does the maths nobody does, so your connection becomes a visit.',
   s1t: 'You search a flight', s1: 'From, to, date. LayGo compares real flights with a layover.', s2t: 'Your real time in town', s2: 'Border, transfer, security margin, daylight: all taken into account.', s3t: 'AI plans your walk', s3: 'Real places for your tastes, set to your clock.', s4t: 'You leave on time', s4: 'A signal tells you when to head back. Your connection stays protected.',
   cmpT: 'The same 16h 50m layover in Bangkok', cmpS: 'Paris → Tokyo, real Kiwi.com flights', cWoT: 'Without LayGo', cWo: 'You wait at the gate and see nothing.', cWoBar: '16h 50m at the airport', cWiT: 'With LayGo', cWi: 'You go out, explore, and get back with margin to spare.', cWiBar: '13h 10m in Bangkok', lgA: 'Airport and border', lgT: 'To the centre', lgC: 'In town', st1: 'in town', st2: 'compared with the direct flight', st3: 'calculations for you to do',
-  navHow: 'How it works', moreF: 'More filters', lessF: 'Fewer filters', downT: 'Discover', downRes: 'See your layovers', downAria: 'Discover how LayGo works',
+  navHow: 'How it works', moreF: 'More filters', lessF: 'Fewer filters', downT: 'Discover', fromPh: 'City or airport', toPh: 'Where to?', pickDate: 'Pick a date', needFrom: 'Pick your departure city first.', needTo: 'Pick your destination.', needDate: 'Pick your departure date.', downRes: 'See your layovers', downAria: 'Discover how LayGo works',
   usualH: 'The usual way', usualS: 'What regular flight search shows you', uDirect: 'Direct flight', uShort: (h, c) => `${h} layover in ${c}`, uNoCity: '😴 No city on the way', uGate: h => `🪑 ${h} at the airport`, laygoH: '✨ With LayGo: one more city', laygoS: 'Same destination, with hours to explore a city on the way.', vsLess: (e, k) => `${e} less than ${k === 'direct' ? 'direct' : 'the fastest'}`, vsMore: (e, k) => `+${e} vs ${k === 'direct' ? 'direct' : 'the fastest'}`, vsSame: k => `same price as ${k === 'direct' ? 'direct' : 'the fastest'}`, tot: 'total', 
   cTown: 'in town', photoCred: 'Photo credits', cDay: 'in daylight', cDusk: 'partly after dark', cWin: (a, b) => `${a} → ${b} local time`, share: 'Copy link', shared: 'Link copied', searching: 'Finding your layovers…', cSaved: e => `${e} saved`, cExtra: e => `+${e} vs direct`, cAria: (c, h, m) => `${c}: ${h} in town, ${m}. Show details`, cHint: 'Tap a city to see the details.', closeDet: 'Close', moreInfo: 'Compare dates, the direct flight and cities',
   navRights: 'Your rights', backRights: '← Back to search',
@@ -207,6 +207,7 @@ function applyStatic() {
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(el => { const v = L[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
   document.querySelectorAll('[data-ta]').forEach(el => el.setAttribute('aria-label', L[el.dataset.ta]));
+  document.querySelectorAll('[data-tp]').forEach(el => el.setAttribute('placeholder', L[el.dataset.tp]));
   document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang)); $('.lang').dataset.l = lang;
   $('.skip').textContent = L.skip;
   $('#navR').href = lang === 'en' ? '#rights' : '#droits'; $('#home').href = '#' + lang; $('#moreF span').textContent = $('#filters').hidden ? L.moreF : L.lessF; $('#backR').href = '#' + lang;
@@ -296,7 +297,7 @@ function liveError(e) {
   return { msg: L.eOther, retry: true };
 }
 const skel = () => `<div class="circles skel" aria-hidden="true">${'<div class="cc"><span class="cc-ph"></span><span class="cc-body"><span class="sb"></span><span class="sb s"></span></span></div>'.repeat(4)}</div>`;
-const share = (o, d, ds, rs) => { try { const u = new URL(location.href); u.search = ''; u.searchParams.set('o', o); u.searchParams.set('d', d); u.searchParams.set('dt', ds); if (rs) u.searchParams.set('rt', rs); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) { } };
+let shareURL = ''; const share = (o, d, ds, rs) => { try { const u = new URL(location.href); u.search = ''; u.hash = lang; u.searchParams.set('o', o); u.searchParams.set('d', d); u.searchParams.set('dt', ds); if (rs) u.searchParams.set('rt', rs); shareURL = u.href; } catch (e) { } }; const shareOld = (o, d, ds, rs) => { try { const u = new URL(location.href); u.search = ''; u.searchParams.set('o', o); u.searchParams.set('d', d); u.searchParams.set('dt', ds); if (rs) u.searchParams.set('rt', rs); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) { } };
 async function runLive(o, d, ds, rs) {
   const id = ++reqId; busy = true;
   $('#res').innerHTML = `<div class="loading" role="status"><i></i><div><b>${esc(L.loading(cn(A(o)), cn(A(d)), prov()))}</b>${rs ? `<br><span style="color:var(--mute)">${esc(L.loadingRT)}</span>` : ''}</div></div>` + skel();
@@ -321,14 +322,21 @@ async function runLive(o, d, ds, rs) {
 const opts = () => ({ passport: $('#pass').value, serene: $('#serene').checked, via: $('#via').value || null });
 function mk(o, d, ds) { const r = Escale.search(o, d, ds, opts()); r.ds = ds; r.pass = $('#pass').value; r.strip = Escale.scan(o, d, ds, opts(), 3); r.st = { sort: 'best', hub: null, sel: null, shown: 8, open: null }; return r; }
 
-$('#from').value = S.from || 'Paris (CDG)'; $('#to').value = S.to || 'Tokyo (HND)';
-const d0 = new Date(); d0.setDate(d0.getDate() + 21);
-$('#date').value = S.date && S.date >= today() ? S.date : `${d0.getFullYear()}-${String(d0.getMonth() + 1).padStart(2, '0')}-${String(d0.getDate()).padStart(2, '0')}`;
-$('#date').min = today(); $('#ret').min = today(); if (S.ret && S.ret >= $('#date').value) $('#ret').value = S.ret;
+$('#from').value = ''; $('#to').value = ''; $('#date').value = '';
+$('#date').min = today(); $('#ret').min = today();
 $('#pass').value = S.pass || 'eu'; $('#min').value = S.min || 3; $('#serene').checked = !!S.serene;
 const syncMin = () => $('#minO').textContent = hm($('#min').value * 60);
 
+const needHint = (msg, el) => { let h = $('#need'); if (!h) { h = document.createElement('p'); h.id = 'need'; h.className = 'need'; h.setAttribute('role', 'alert'); $('#f').append(h); } h.textContent = msg; h.hidden = false; clearTimeout(needHint.t); needHint.t = setTimeout(() => { h.hidden = true; }, 4000); if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); if (el.id === 'dateB') { needHint.go = true; setTimeout(() => el.click(), 0); } else el.focus(); } };
+$('#date').addEventListener('change', () => { if (needHint.go && $('#date').value && $('#from').value.trim() && $('#to').value.trim()) { needHint.go = false; run(); } });
+function ready() {
+  if (!$('#from').value.trim()) { needHint(L.needFrom, $('#from')); return false; }
+  if (!$('#to').value.trim()) { needHint(L.needTo, $('#to')); return false; }
+  if (!$('#date').value) { needHint(L.needDate, $('#dateB')); return false; }
+  const h = $('#need'); if (h) h.hidden = true; return true;
+}
 function run() {
+  if (!ready()) return;
   if (!document.body.classList.contains('searched')) { $('#filters').hidden = true; $('#moreF').setAttribute('aria-expanded', 'false'); $('#moreF span').textContent = L.moreF; }
   document.body.classList.add('searched'); if (window.scrollY > 40) window.scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' });
   const o = code($('#from').value), d = code($('#to').value), ds = $('#date').value;
@@ -752,11 +760,11 @@ $('#cpT').addEventListener('click', async () => { const b = $('#cpT'); try { awa
 $('#res').addEventListener('input', e => { if (e.target.id === 'simR' && walk) { walk.sim = +e.target.value; const y = window.scrollY; renderWalk(); window.scrollTo(0, y); const r = $('#simR'); if (r) r.focus(); } });
 $('#nextT').addEventListener('click', () => { cur = picks()[0].k === 'out' ? 'ret' : 'out'; render(); $('#res').scrollIntoView({ behavior: 'smooth' }); });
 $('#copy').addEventListener('click', async () => { const b = $('#copy'); try { await navigator.clipboard.writeText(summary()); b.textContent = L.copied; } catch (e) { b.textContent = L.copyFail; } setTimeout(() => b.textContent = L.copy, 1800); });
-$('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#from').value = label(A(b.dataset.o)); $('#to').value = label(A(b.dataset.d)); run(); });
+$('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#from').value = label(A(b.dataset.o)); $('#to').value = label(A(b.dataset.d)); if (!$('#date').value) { needHint(L.needDate, $('#dateB')); return; } run(); });
 $('#res').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if ('relive' in b.dataset) { run(); return; }
-  if ('share' in b.dataset) { const u = location.href, ok = () => { b.textContent = L.shared; setTimeout(() => { b.textContent = L.share; }, 1800); }; try { navigator.clipboard.writeText(u).then(ok, () => { prompt('', u); }); } catch (e) { prompt('', u); } return; }
+  if ('share' in b.dataset) { const u = shareURL || location.href, ok = () => { b.textContent = L.shared; setTimeout(() => { b.textContent = L.share; }, 1800); }; try { navigator.clipboard.writeText(u).then(ok, () => { prompt('', u); }); } catch (e) { prompt('', u); } return; }
   if (b.dataset.rsel !== undefined && view === 'list') { const v = +b.dataset.rsel; if (state.rsel === v) openDet(v, String(v)); else rSelect(v); return; }
   if (b.dataset.det !== undefined && view === 'list') { const v = +b.dataset.det; if (v < 0 || state.det === v) closeDet(); else openDet(v, b.dataset.det); return; }
   if ('todemo' in b.dataset) { src = 'demo'; save({ src: 'demo' }); syncSrc(); run(); return; }
@@ -795,7 +803,7 @@ try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { const a = $(
 /*@story*/
 /*@guide*/
 $('#via').value = S.via || '';
-const QP = (() => { try { const q = new URLSearchParams(location.search), o = (q.get('o') || '').toUpperCase(), d = (q.get('d') || '').toUpperCase(); if (!A(o) || !A(d) || o === d) return null; $('#from').value = label(A(o)); $('#to').value = label(A(d)); const dt = q.get('dt'); if (dt && /^\d{4}-\d{2}-\d{2}$/.test(dt) && dt >= today()) $('#date').value = dt; const rt = q.get('rt'); if (rt && /^\d{4}-\d{2}-\d{2}$/.test(rt) && rt >= $('#date').value) $('#ret').value = rt; try { syncDates(); } catch (e) { } return true; } catch (e) { return null; } })();
+const QP = (() => { try { const q = new URLSearchParams(location.search), o = (q.get('o') || '').toUpperCase(), d = (q.get('d') || '').toUpperCase(); if (!A(o) || !A(d) || o === d) return null; $('#from').value = label(A(o)); $('#to').value = label(A(d)); const dt = q.get('dt'); if (dt && /^\d{4}-\d{2}-\d{2}$/.test(dt) && dt >= today()) $('#date').value = dt; const rt = q.get('rt'); if (rt && /^\d{4}-\d{2}-\d{2}$/.test(rt) && rt >= $('#date').value) $('#ret').value = rt; try { syncDates(); } catch (e) { } try { const u = new URL(location.href); u.search = ''; history.replaceState(history.state, '', u.href); } catch (e) { } return !!$('#date').value; } catch (e) { return null; } })();
 (async () => {
   if (window.claude && window.claude.use) {
     try { mcp = await window.claude.use('mcp'); } catch (e) { mcp = null; }

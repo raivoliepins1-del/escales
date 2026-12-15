@@ -4,7 +4,8 @@ const ST = {
     title: 'Ce que LayGo change sur ton trajet',
     caps: ['Vol classique : escale courte, tu restes à la porte', 'LayGo trouve une escale longue dans une vraie ville, souvent moins chère', 'Tu sors explorer, la balade suit ton horloge', 'Retour avec de la marge, même destination finale', 'Résultat : même arrivée, une ville en plus, moins cher'],
     lab: { dep: 'Départ', dest: 'Destination', hub: 'Escale classique', city: 'Ville d’escale', cafe: 'Café', museum: 'Musée', park: 'Parc', station: 'Gare', wo: 'Sans', wi: 'LayGo', rDest: 'Destination', rCity: 'Ville visitée', rTown: 'Temps en ville', rGate: 'Attente à la porte', rPrice: 'Billet' },
-    atGate: 'à la porte', yes: 'atteinte', replay: 'Rejouer',
+    atGate: 'à la porte', inTown: 'en ville', yes: 'atteinte',
+    hc: (M, H) => [[`Vol classique · ${M(780)}`, `Escale courte : ${H(160)} d’attente à la porte, tu ne vois rien.`], [`Trajet LayGo · ${M(640)}`, 'Même destination, avec une longue escale dans une vraie ville.'], [`${H(480)} en ville`, 'Tu sors de l’aéroport : café, musée, parc. La balade suit ton horloge.'], [`De retour ${H(90)} avant l’embarquement`, 'Frontière et transport déjà comptés, puis tu repars.'], ['Même arrivée, une ville en plus', `${M(140)} de moins que le vol classique, et une journée dehors.`]], replay: 'Rejouer',
     win: m => `Même destination, une ville en plus, ${m} de moins`,
     note: 'Exemple illustratif : prix et durées varient selon le trajet.'
   },
@@ -12,7 +13,8 @@ const ST = {
     title: 'What LayGo changes on your trip',
     caps: ['Classic flight: short layover, you sit at the gate', 'LayGo finds a long layover in a real city, often cheaper', 'You head out, the walk follows your clock', 'Back with time to spare, same final destination', 'Result: same arrival, one more city, lower price'],
     lab: { dep: 'Departure', dest: 'Destination', hub: 'Classic layover', city: 'Layover city', cafe: 'Café', museum: 'Museum', park: 'Park', station: 'Station', wo: 'Without', wi: 'LayGo', rDest: 'Destination', rCity: 'City visited', rTown: 'Time in town', rGate: 'Waiting at the gate', rPrice: 'Ticket' },
-    atGate: 'at the gate', yes: 'reached', replay: 'Replay',
+    atGate: 'at the gate', inTown: 'in the city', yes: 'reached',
+    hc: (M, H) => [[`Classic flight · ${M(780)}`, `Short layover: ${H(160)} waiting at the gate, you see nothing.`], [`LayGo route · ${M(640)}`, 'Same destination, with a long layover in a real city.'], [`${H(480)} in the city`, 'Leave the airport: café, museum, park. The walk follows your clock.'], [`Back ${H(90)} before boarding`, 'Border and transport already counted, then you fly on.'], ['Same arrival, one more city', `${M(140)} cheaper than the classic flight, plus a day out.`]], replay: 'Replay',
     win: m => `Same destination, one more city, ${m} less`,
     note: 'Illustrative example: prices and times vary by route.'
   }
@@ -37,7 +39,7 @@ function storyMount(box, cfg) {
   if (!box) return;
   const svg = box.querySelector('svg'), q = k => box.querySelector(`[data-s="${k}"]`), op = (el, v) => { if (el) el.style.opacity = v; };
   const mk1 = q('mk1'), mk2 = q('mk2'), r1 = q('r1'), r2 = q('r2'), walk = q('walk');
-  const pg = q('pg'), pi = q('pi'), gate = q('gate'), tagWo = q('tagWo'), tagWi = q('tagWi'), burst = q('burst');
+  const pg = q('pg'), pi = q('pi'), gate = q('gate'), tagWo = q('tagWo'), tagWi = q('tagWi'), burst = q('burst'), townT = q('townT');
   const inC = q('inC'), inBg = q('inBg'), inRing = q('inRing'), inset = q('inset'), walker = q('walker');
   const stops = [...box.querySelectorAll('.s-stop')], caps = [...box.querySelectorAll('.sty-caps li')];
   const V = {}; box.querySelectorAll('[data-v]').forEach(el => { V[el.dataset.v] = el; });
@@ -76,6 +78,7 @@ function storyMount(box, cfg) {
     [inC, inBg, inRing].forEach(c => { if (c) c.setAttribute('r', r.toFixed(1)); });
     if (inset) inset.style.display = r > .5 ? '' : 'none';
     const w = fr('w', e), walking = e >= T.w[0] && e < T.ic[0];
+    if (townT) { op(townT, e >= T.w[0] ? 1 : 0); townT.textContent = `${stH(w * WI.town)} ${s.inTown}`; }
     if (r > .5 && walk && walker) { const g = at(walk, w); walker.setAttribute('cx', g.x.toFixed(1)); walker.setAttribute('cy', g.y.toFixed(1)); op(walker, walking ? 1 : 0); }
     stops.forEach((g, i) => g.classList.toggle('lit', e >= T.w[0] && w >= stopF[i] - .02));
     const pulse = [T.g2[1], T.i2[1]].map(t => (e - t) / 700).find(k => k >= 0 && k < 1);
@@ -106,7 +109,7 @@ function storyMount(box, cfg) {
 }
 storyText();
 storyMount($('#story'), { R: [125, 150], vb: ['0 0 1000 520', '30 0 940 490'] });
-storyMount($('#hmap'), { R: [150, 150], vb: ['0 305 1600 520', '330 300 940 560'], plane: 1.5, onStep: (st, s) => { const c = $('#hcap'); if (c) c.innerHTML = `<b>${st + 1}/5</b> ${esc(s.caps[st])}`; } });
+storyMount($('#hmap'), { R: [150, 150], vb: ['0 300 1600 560', '330 300 940 560'], plane: 1.5, onStep: (st, s) => { const c = $('#hcap'); if (c) { const h = s.hc(stMoney, hm)[st]; c.innerHTML = `<span class="ht"><b>${st + 1}/5</b>${esc(h[0])}</span><span class="hd">${esc(h[1])}</span>`; } } });
 
 (() => {
   const hero = $('.herov'), hm = $('#hmap'); if (!hero || !hm) return;
