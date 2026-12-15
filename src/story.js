@@ -187,8 +187,17 @@ const HV = {
     box._caps = [null, cp[0], s.scan(HERO && HERO.alts ? HERO.alts.length + 1 : 0), cp[1], cp[2], cp[3]];
     step = -1;
   }
+  const CAM = { d: [[0, 0, 1600, 440], [420, 28, 760, 334]], p: [[120, 0, 1360, 440], [330, 20, 940, 420]] };
+  let Z = 0;
+  const camera = e => {
+    const z = ease(cl((e - (LAND - 300)) / 1100)) * (1 - ease(cl((e - (T.fin[0] - 200)) / 1000))); Z = z;
+    let [a, b] = CAM[innerWidth <= 760 ? 'p' : 'd'];
+    if (innerWidth > 760) { const bw = svg.clientWidth || 1, bh = svg.clientHeight || 1, Wt = Math.min(1600, 334 * bw / bh); b = [800 - Wt / 2, 23, Wt, 334]; }
+    const v = a.map((x, i) => (x + (b[i] - x) * z).toFixed(1)).join(' ');
+    if (svg.getAttribute('viewBox') !== v) svg.setAttribute('viewBox', v);
+  };
   function frame(e) {
-    lastE = e; const s = HV[lang];
+    lastE = e; const s = HV[lang]; camera(e);
     op(E.all, e < T.out[0] ? Math.min(1, e / 350) : 1 - fr('out', e));
     /* opening card */
     const a1 = ease(cl((e - 250) / 500)) * (1 - cl((e - (O - 450)) / 400)), a2 = ease(cl((e - 650) / 500)) * (1 - cl((e - (O - 400)) / 400));
@@ -237,6 +246,8 @@ const HV = {
     const bump = 1 + .18 * Math.sin(Math.PI * cl((e - T.fin[0]) / 700));
     E.pWi.setAttribute('transform', `translate(300 206) scale(${bump.toFixed(3)}) translate(-300 -206)`);
     op(E.strike, fin); E.strike.setAttribute('x2', (380 + 102 * fin).toFixed(1));
+    /* the close-up hides the usual route, the ending brings it back */
+    [E.usual, E.gate, E.gateT, E.pWo].forEach(el => { const o = parseFloat(el.style.opacity || '1'); op(el, (isNaN(o) ? 1 : o) * (1 - Z)); });
     const pulse = [T.g2[1], T.l2[1]].map(t => (e - t) / 700).find(k => k >= 0 && k < 1);
     if (pulse !== undefined) { E.burst.setAttribute('r', (12 + 34 * pulse).toFixed(1)); op(E.burst, 1 - pulse); } else op(E.burst, 0);
     let st = 0; CAP.forEach((t, i) => { if (e >= t) st = i; });
@@ -257,7 +268,7 @@ const HV = {
   const phone = () => innerWidth <= 760;
   const home = box.parentNode, next = box.nextSibling;
   const vb = () => {
-    const v = phone() ? '350 20 900 420' : '0 0 1600 440'; if (svg.getAttribute('viewBox') !== v) svg.setAttribute('viewBox', v);
+    camera(lastE);
     const pitch = $('.herov .pitch');
     if (phone() && pitch && box.previousElementSibling !== pitch) pitch.after(box);
     else if (!phone() && box.parentNode !== home) home.insertBefore(box, next);
@@ -273,7 +284,7 @@ const HV = {
   const vis = el => el && el.offsetParent !== null && getComputedStyle(el).display !== 'none';
   const fit = () => {
     const svg = hm.querySelector('svg'); if (!svg) return;
-    if (innerWidth <= 760) { hero.style.removeProperty('--mt'); hero.style.removeProperty('--mb'); svg.setAttribute('preserveAspectRatio', 'xMidYMid slice'); return; }
+    if (innerWidth <= 760) { hero.style.removeProperty('--mt'); hero.style.removeProperty('--mb'); svg.setAttribute('preserveAspectRatio', 'xMidYMid meet'); return; }
     const hr = hero.getBoundingClientRect();
     let top = 0; for (const s of ['.herov .hero', '.herov .pitch']) { const e = $(s); if (vis(e)) top = Math.max(top, e.getBoundingClientRect().bottom - hr.top); }
     const cap = $('#hcap'), st = $('.herov .stage');
