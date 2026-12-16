@@ -79,7 +79,7 @@ export default async (req: Request) => {
     // ?stops=2: trips with two layovers, asked for separately so the first results stay quick.
     // One search only returns 15 trips, mostly with one stop, so the day is split in three to see more of them.
     if (u.searchParams.get("stops") === "2") {
-      const two = { ...base, max_sector_stopovers: 2, allow_diff_airport_connection: false, stopover_from: 4, stopover_to: 24 }
+      const two = { ...base, max_sector_stopovers: 2, allow_diff_airport_connection: false, stopover_from: 5, stopover_to: 24 }
       const all = await Promise.allSettled([
         kiwi({ ...two, allow_self_transfer: true, sort: "price", dtime_from: 0, dtime_to: 9 }, 1),
         kiwi({ ...two, allow_self_transfer: true, sort: "price", dtime_from: 9, dtime_to: 14 }, 2),
