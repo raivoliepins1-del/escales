@@ -46,9 +46,9 @@ Object.assign(GL.en, { mealAt: { breakfast: n => `Breakfast: ${n}`, lunch: n => 
 /* how much a plan holds, by pace: the number of stops follows the hours in town, so a long day stays full even when relaxed.
    k = visit length, per = minutes of town per stop, then the length of each meal */
 const GPACE = {
-  slow: { k: 1.3, per: 130, min: 3, cap: 6, mus: 1, meal: { breakfast: 45, lunch: 75, coffee: 30, dinner: 75 } },
-  normal: { k: 1, per: 100, min: 3, cap: 8, mus: 1, meal: { breakfast: 30, lunch: 55, coffee: 25, dinner: 60 } },
-  brisk: { k: .85, per: 75, min: 4, cap: 11, mus: 2, meal: { breakfast: 25, lunch: 40, coffee: 0, dinner: 45 } }
+  slow: { k: 1.3, per: 130, min: 3, cap: 6, mus: 1, meal: { breakfast: 45, lunch: 90, coffee: 40, dinner: 105 } },
+  normal: { k: 1, per: 100, min: 3, cap: 8, mus: 1, meal: { breakfast: 40, lunch: 75, coffee: 30, dinner: 90 } },
+  brisk: { k: .85, per: 75, min: 4, cap: 11, mus: 2, meal: { breakfast: 30, lunch: 60, coffee: 0, dinner: 60 } }
 };
 const GMEAL = { breakfast: '🥐', lunch: '🍽️', dinner: '🍽️', coffee: '☕', free: '🌿', night: '🌙' };
 const gSkipL = c => ((wp.skip || {})[c] || []), gPinL = c => ((wp.pin || {})[c] || []);
@@ -90,15 +90,18 @@ function guideLoad(code) {
   const k = gKey(code), v = GD[k];
   if (v) return v instanceof Promise ? v : Promise.resolve(v);
   if (!/^https?:$/.test(location.protocol)) { GD[k] = 'err'; return Promise.resolve('err'); }
-  const p = fetch(`/api/guide?hub=${encodeURIComponent(code)}&lang=${lang}`, { signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined })
-    .then(r => r.ok ? r.json() : 'err').catch(() => 'err').then(d => { GD[k] = d && d.sights ? d : 'err'; return GD[k]; });
+  /* the guides are ready made files on the site; the server builds one only when a file is missing */
+  const lg = lang, live = () => fetch(`/api/guide?hub=${encodeURIComponent(code)}&lang=${lg}`, { signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined }).then(r => r.ok ? r.json() : 'err');
+  const p = fetch(`/guides/${encodeURIComponent(code)}.${lg}.json`).then(r => r.ok ? r.json() : live()).catch(live).catch(() => 'err').then(d => { GD[k] = d && d.sights ? d : 'err'; return GD[k]; });
   GD[k] = p; return p;
 }
 const gCap = s => s ? s.charAt(0).toLocaleUpperCase() + s.slice(1) : s;
 const gIco = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${GI[k] || GI.pin}</svg>`;
 /* Instant plan: the guide's best loved sights, ordered so each next one is close, timed to the layover. No AI, no form. */
-const gVisit = s => /museum|musée|museo|gallery|galerie|palace|palais|castle|château|fort|cité interdite|forbidden city/i.test(s.n) ? 75 : /park|parc|garden|jardin|market|marché|souk|bazaar|square|place|street|rue|quarter|quartier|bridge|pont/i.test(s.n) ? 40 : 45;
-const gKind = s => ((s.n || '').toLowerCase().match(/tower|museum|church|cathedral|temple|palace|gallery|mosque|basilica|shrine|market|park|garden|musée|museo|église|cathédrale|tour |palais|jardin|marché/) || [null])[0];
+/* names are translated, so the original one is kept in o and read too */
+const gNm = s => (s.n || '') + ' ' + (s.o || '');
+const gVisit = s => /museum|musée|museo|gallery|galerie|palace|palais|castle|château|fort|cité interdite|forbidden city/i.test(gNm(s)) ? 75 : /park|parc|garden|jardin|market|marché|souk|bazaar|square|place|street|rue|quarter|quartier|bridge|pont/i.test(gNm(s)) ? 40 : 45;
+const gKind = s => (gNm(s).toLowerCase().match(/tower|museum|church|cathedral|temple|palace|gallery|mosque|basilica|shrine|market|park|garden|musée|museo|église|cathédrale|tour |palais|jardin|marché/) || [null])[0];
 /* lunch should taste of the city: favour traditional places, skip chains and generic food */
 const gEatGood = /tradition|typical|typique|local|classic|classique|famous|célèbre|institution|authentic|authentique|historic|histori|since 1|depuis 1|old.?town|home.?cook|grandmother|specialit|spécialit|schnitzel|tapas|trattoria|osteria|taverna|brasserie|bistro|beisl|izakaya|ramen|dim sum|street food|market|meyhane|lokanta|kebab|pho|dumpling/i;
 const gEatBad = /generic|chain|fast.?food|franchise|international|hotel restaurant|food court|michelin|gourmet|fine dining/i;
@@ -116,8 +119,8 @@ const GCAT = {
   food: gWd('market|marché|mercado|food|halles|cafe|café|bakery|brewery|tasting|chocolate|chocolat'),
   quirky: gWd('quirky|insolite|curious|curiosit|street art|graffiti|flea|puces|cemetery|cimetière|underground|souterrain|catacomb|miniature|toy|design')
 };
-const gLikeK = s => { const txt = s.n + ' ' + (s.d || ''); return liked().find(k => GCAT[k] && GCAT[k].test(txt)) || null; };
-const gLike = s => { const ks = liked(); if (!ks.length) return 0; const txt = s.n + ' ' + (s.d || ''); return ks.reduce((t, k) => t + (GCAT[k] && GCAT[k].test(txt) ? 1 : 0), 0); };
+const gLikeK = s => { const txt = gNm(s) + ' ' + (s.d || ''); return liked().find(k => GCAT[k] && GCAT[k].test(txt)) || null; };
+const gLike = s => { const ks = liked(); if (!ks.length) return 0; const txt = gNm(s) + ' ' + (s.d || ''); return ks.reduce((t, k) => t + (GCAT[k] && GCAT[k].test(txt) ? 1 : 0), 0); };
 /* ---------- partners: Viator (via /api/tours) and GetYourGuide (official widget) ---------- */
 const TV = {}, GYGO = {};
 const tvKey = (it, H, ss) => [H.c, Escale.localDate(H.tz, it.s0), Math.round(it.city), ss.join('|'), lang, CUR].join('#');
@@ -160,8 +163,8 @@ function gygMount(slot, city) {
 /* which stops lead the plan: the most visited sights, never more than two */
 const gHeroes = P => { const S = P.steps.filter(x => x.type === 'sight'); return S.slice().sort((a, b) => ((b.s.v || 0) - (a.s.v || 0)) || (a.i - b.i)).slice(0, S.length >= 4 ? 2 : 1).map(x => x.s.n); };
 /* when a place makes sense: museums and palaces in opening hours, churches and towers by day, streets and parks any time */
-const gIndoor = s => gVisit(s) >= 75 || /mausol|memorial hall|mansion|residence|résidence|hôtel particulier|cistern|citerne|aquarium|zoo|library|bibliothèque|catacomb|crypt|gruft/i.test(s.n);
-const gHours = s => gIndoor(s) ? [9, 16.75] : /park|parc(?!\p{L})|garden|jardin/iu.test(s.n) ? [7, 19] : gVisit(s) === 40 ? [6.5, 22.5] : [8.5, 21.5];
+const gIndoor = s => gVisit(s) >= 75 || /mausol|memorial hall|mansion|residence|résidence|hôtel particulier|cistern|citerne|aquarium|zoo|library|bibliothèque|catacomb|crypt|gruft/i.test(gNm(s));
+const gHours = s => gIndoor(s) ? [9, 16.75] : /park|parc(?!\p{L})|garden|jardin/iu.test(gNm(s)) ? [7, 19] : gVisit(s) === 40 ? [6.5, 22.5] : [8.5, 21.5];
 const gClosed = s => /closed to (the )?public|not open to (the )?public|headquarters of .{0,30}government|fermée? au public|siège du gouvernement/i.test(s.d || '');
 function gPlan(d, it, H) {
   let P = gPlanRun(d, it, H, 0, true);
@@ -185,10 +188,9 @@ function gPlanRun(d, it, H, pad, hours) {
   const home = () => gMove(km_(pos, C)) * M, left = () => (end - home() - tm) / M;
   const rest = (until, kind) => { const a = r5(tm), dur = Math.round((until - a) / M); if (dur < 15) return; out.push({ type: 'meal', kind: kind || 'free', dur, arrive: a, leave: until, place: null, mk: 0, mv: 0, near: near() }); tm = until; run = 0; };
   const eat = kind => {
-    const dur = PC.meal[kind], bad = z => gEatBad.test((z.x.n || '') + ' ' + (z.x.d || ''));
-    const E = (d.eats || []).filter(x => !out.some(o => o.place === x)).map(x => ({ x, k: km_(pos, [x.lat, x.lon]) })).filter(z => z.k <= 1.2 && !bad(z)).sort((a, b) => (a.k - (gEatGood.test(a.x.d || '') ? .8 : 0)) - (b.k - (gEatGood.test(b.x.d || '') ? .8 : 0)))[0];
-    const mv = E ? gMove(E.k) : 0, a = r5(tm + mv * M);
-    out.push({ type: 'meal', kind, dur, arrive: a, leave: a + dur * M, place: E ? E.x : null, mk: E ? E.k : 0, mv, near: near() });
+    const dur = PC.meal[kind]; let E = fPick(d, kind, pos, out.map(o => o.place).filter(Boolean), H.c), mv = E ? gMove(E.k) : 0, a = r5(tm + mv * M);
+    if (E && a + (dur + gMove(km_([E.x.lat, E.x.lon], C))) * M > end) { E = null; mv = 0; a = r5(tm); }
+    out.push({ type: 'meal', kind, dur, arrive: a, leave: a + dur * M, place: E ? E.x : null, alts: E ? E.alts : [], mk: E ? E.k : 0, mv, near: near() });
     tm = a + dur * M; if (E) pos = [E.x.lat, E.x.lon]; ate[kind] = 1; lastEat = tm; run = 0;
   };
   const mealDue = () => {
@@ -252,15 +254,15 @@ function gPlanHtml(d, it, id, H, P, hero, T) {
   const img = (x, w) => x.s.img ? `<img src="${esc(gim(x.s.img))}" data-fb="${esc(x.s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin');
   const fy = x => (k => k ? ` <em class="gp-fy">${LKE[k]} ${esc(L.forYouC)}</em>` : '')(gLikeK(x.s));
   const tk = x => { const p = T && T !== 'err' && T.sights && T.sights[x.s.n]; return p ? `<a class="gp-tk" href="${esc(p.u)}" target="_blank" rel="sponsored noopener"><span class="gp-tkl">${esc(g.tkL)}</span><span class="gp-tkt">${esc(p.t)}</span><span class="gp-tkm">${[tvR(p), p.p != null ? esc(g.from(eur(p.p))) : ''].filter(Boolean).join(' · ')} <i>Viator ↗</i></span></a>` : ''; };
-  const row = x => x.type === 'meal'
-    ? `<li class="gp-s meal k-${x.kind}"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${GMEAL[x.kind]}</span><div><b>${x.place ? `<a href="${esc(mq(x.place))}" target="_blank" rel="noopener noreferrer" title="${esc(x.place.d || '')}">${esc(g.mealAt[x.kind](x.place.n))}</a>` : esc(x.near ? g.mealNear[x.kind](x.near) : g.meals[x.kind])}</b><small>${x.place && x.mv ? esc(mv(x.mv, x.mk)) + ' · ' : ''}${t(tz, x.arrive)}–${t(tz, x.leave)} · ${esc(hm(x.dur))}</small></div></li>`
+  const row = x => x.type === 'meal' && x.place && fSrc(x.place) ? fMeal(x, tz, H, mv) : x.type === 'meal'
+    ? `<li class="gp-s meal k-${x.kind}"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${GMEAL[x.kind]}</span><div><b>${x.place ? `<a href="${esc(mq(x.place))}" target="_blank" rel="noopener noreferrer" title="${esc(x.place.d || '')}">${esc(g.mealAt[x.kind](x.place.n))}</a> ${fPrice(x.place)}` : esc(x.near ? g.mealNear[x.kind](x.near) : g.meals[x.kind])}</b><small>${x.place && x.mv ? esc(mv(x.mv, x.mk)) + ' · ' : ''}${t(tz, x.arrive)}–${t(tz, x.leave)} · ${esc(hm(x.dur))}</small></div></li>`
     : hero.includes(x.s.n)
     ? `<li class="gp-s key"><span class="gp-t">${t(tz, x.arrive)}</span><div class="gp-hc"><span class="gp-hi">${img(x)}<em class="gp-must">★ ${esc(g.must)}</em></span><div class="gp-ht"><b>${esc(x.s.n)}${fy(x)}</b>${x.s.d ? `<p>${esc(gCap(x.s.d))}</p>` : ''}<small>${t(tz, x.arrive)}–${t(tz, x.leave)} · ${esc(mv(x.mv, x.k))} · ${esc(g.stay(hm(x.v)))}</small>${tk(x)}</div></div>${skip(x)}</li>`
     : `<li class="gp-s"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${img(x)}</span><div><b>${esc(x.s.n)}${fy(x)}</b><small>${t(tz, x.arrive)}–${t(tz, x.leave)} · ${esc(mv(x.mv, x.k))} · ${esc(g.stay(hm(x.v)))}</small></div>${skip(x)}</li>`;
   const nsk = gSkipL(H.c).length;
   const pace = `<div class="gp-pace" role="group" aria-label="${esc(g.paceA)}">${Object.keys(GPACE).map(k => `<button type="button" data-gpace="${k}" aria-pressed="${(GPACE[wp.pace] ? wp.pace : 'normal') === k}">${esc(L.paces[k])}</button>`).join('')}</div>`;
   return `<div class="gp"><div class="gp-h"><div><b>✨ ${esc(g.readyT)}</b><span>${esc(liked().length ? g.readyL(nb(hm(it.city)), liked().map(k => L.ints[k]).join(', ')) : g.readyS(nb(hm(it.city))))}</span></div><div class="gp-a"><a class="gp-map" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">${esc(g.route)}</a>${id != null ? `<button type="button" class="gp-ai" data-gplan="${id}">${esc(g.custom)}</button>` : ''}</div></div>
-   <div class="gp-bar">${pace}<span class="gp-tz">🕒 ${esc(PXL().local(cn(H)))}${last && last.O && tzGap(tz, last.O.tz, it.s0) ? ' · ' + esc(tzSay(tzGap(tz, last.O.tz, it.s0), cn(last.O))) : ''}</span>${nsk ? `<button type="button" class="gp-un" data-gunskip="${esc(H.c)}">${esc(g.restore(nsk))}</button>` : ''}</div>
+   <div class="gp-bar">${pace}${(d.eats || []).some(x => x.l) ? fBud() : ''}<span class="gp-tz">🕒 ${esc(PXL().local(cn(H)))}${last && last.O && tzGap(tz, last.O.tz, it.s0) ? ' · ' + esc(tzSay(tzGap(tz, last.O.tz, it.s0), cn(last.O))) : ''}</span>${nsk ? `<button type="button" class="gp-un" data-gunskip="${esc(H.c)}">${esc(g.restore(nsk))}</button>` : ''}${fDay(P) ? `<span class="gp-tz">🍽️ ${esc(fDay(P))}</span>` : ''}</div>
    <ol class="gp-l">
     <li class="gp-s edge"><span class="gp-t">${t(tz, it.s0)}</span><span class="gp-im">🏁</span><div><b>${esc(g.start)}</b></div></li>
     ${P.steps.map(row).join('')}
@@ -297,7 +299,9 @@ function guideHtml(d, it, id, H) {
   const partners = it.city >= 60 && !loading && !!(api && api.tours);
   const TT = partners ? toursFor(it, H, hero) : 'err'; if (GM) GM.TT = TT;
   const tz_ = partners ? gToursHtml(it, H, TT) : '';
-  const plan = (it.city < 60 ? '' : P ? gPlanHtml(d, it, id, H, P, hero, TT) : id != null ? `<div class="gd-plan"><div><b>${esc(g.planT(nb(hm(it.city))))}</b><span>${esc(g.planS)}</span></div><button type="button" data-gplan="${id}">${esc(g.planB)}</button></div>` : '');
+  /* once the AI has written an itinerary, the basic plan steps aside */
+  const own = view === 'walk' ? null : aiPlan(it), hide = view === 'walk' && walk && (walk.plan || walk.busy);
+  const plan = (it.city < 60 || hide ? '' : own ? aiCard(it, own, id) : P ? gPlanHtml(d, it, id, H, P, hero, TT) : id != null ? `<div class="gd-plan"><div><b>${esc(g.planT(nb(hm(it.city))))}</b><span>${esc(g.planS)}</span></div><button type="button" data-gplan="${id}">${esc(g.planB)}</button></div>` : '');
   const other = ok && d.textLang !== lang ? ` <em class="gd-lang">${esc(g.en)}</em>` : '';
   let sights = '';
   if (loading) sights = `<div class="gd-row" aria-busy="true" aria-label="${esc(g.load)}">${'<div class="gd-c gd-sk"><div class="gd-im"></div><div class="gd-tx"><b></b><small></small></div></div>'.repeat(3)}</div>`;
@@ -315,6 +319,7 @@ function guideHtml(d, it, id, H) {
   return `<div class="gd-h"><h3>${esc(g.h(cn(H)))}</h3>${ok ? `<a href="${esc(d.src.url)}" target="_blank" rel="noopener noreferrer">${esc(g.src)}</a>` : ''}</div>
    ${plan}
    ${loading || (ok && d.sights.length) || ok ? `<h4>${esc(g.see)}${other}</h4>${sights}` : ''}
+   ${ok ? foodHtml(d) : ''}
    ${tz_}
    <h4>${esc(g.tips)}</h4>${tips}
    ${ok ? `<p class="gd-cred">${esc(g.cred)}</p>` : d === 'err' ? `<p class="gd-cred">${esc(g.none)}</p>` : ''}`;
@@ -330,6 +335,7 @@ function gWire(el) {
   tmPrivate(GM && GM.TT);
   el.querySelectorAll('.tz-gyg').forEach(dd => { const go = () => { GYGO[dd.dataset.hub] = dd.open; if (dd.open) gygMount(dd.querySelector('.gyg-slot'), dd.dataset.city); }; dd.addEventListener('toggle', go); if (dd.open) go(); });
   el.querySelectorAll('.gp-im img').forEach(i => gErr(i, () => { const s = i.parentNode; if (!s) return; i.remove(); s.innerHTML = gIco('pin'); }));
+  el.querySelectorAll('.fd-im img,.fdm .gp-hi img,.ai .gp-hi img').forEach(i => gErr(i, () => { const s = i.parentNode; if (s) s.innerHTML = `<span class="fd-no">${s.closest('.fd-c,.fdm') ? GMEAL.lunch : '📍'}</span>`; }));
   el.querySelectorAll('.gd-im img').forEach(i => gErr(i, () => { const s = i.parentNode; if (!s) return; i.remove(); s.innerHTML = gIco('pin'); }));
 }
 function gRe() {

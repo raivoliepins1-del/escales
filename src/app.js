@@ -56,8 +56,8 @@ const T = {
   sOut: 'Aller', sRet: 'Retour', sFlight: 'Vol', sLine: (k, ds, o, d, v, h, a, b, car, p) => `${k} ${ds} · ${o} → ${d} via ${v} : ${h} en ville (${a} à ${b}), ${car}, ${p}`, sWalk: c => `Parcours ${aV(c)} :`, sLeave: 'départ vers l’aéroport', sTotal: e => `Total : ${e}`,
   back: '← Retour aux vols', wTitle: c => `Ton parcours ${aV(c)}`, wNote: (o, d, dt, c) => `${o} → ${d}, ${dt}. Heures locales ${deV(c)}.`, wIn: 'Tu es en ville', wTotal: h => `${h} au total`, wDay: 'Il fait jour', wNoDay: 'Pas de jour', wLight: h => `${h} de lumière`, wLeave: 'Quitte le centre au plus tard', wFlight: tm => `vol à ${tm}, marge comprise`, range: (a, b) => `${a} à ${b}`, and: ' et ',
   prefsAria: 'Tes préférences', likes: 'Tu aimes', paceL: 'Rythme', budL: 'Budget', bagL: 'Bagage', bagC: 'J’ai un bagage cabine',
-  ints: { must: 'Incontournables', food: 'Food', art: 'Art et musées', arch: 'Architecture', shop: 'Shopping', nature: 'Nature', quirky: 'Insolite', views: 'Vues' }, paces: { slow: 'Tranquille', normal: 'Normal', brisk: 'Sportif' }, buds: { low: 'Petit', mid: 'Moyen', high: 'Large' },
-  genBusy: 'Ton guide prépare le parcours…', genAgain: 'Générer un autre parcours', gen: 'Générer mon parcours', wHint: 'Le guide IA choisit les lieux. LayGo garde la main sur l’horloge : aucune étape ne dépasse ton heure de départ.',
+  ints: { must: 'Incontournables', food: 'Food', art: 'Art et musées', arch: 'Architecture', shop: 'Shopping', nature: 'Nature', quirky: 'Insolite', views: 'Vues' }, paces: { slow: 'Tranquille', normal: 'Normal', brisk: 'Sportif' }, buds: { low: '€ moins de 15 € le repas', mid: '€€ de 15 à 35 €', high: '€€€ plus de 35 €' },
+  genBusy: 'Ton guide prépare le parcours…', genAgain: 'Générer un autre itinéraire', gen: 'Générer mon itinéraire', wHint: 'Le guide IA choisit les lieux. LayGo garde la main sur l’horloge : aucune étape ne dépasse ton heure de départ.',
   wYour: 'Ton parcours', startPt: 'Point de départ : ', center: 'centre ville', budEst: ' · Budget estimé : ', onFoot: 'à pied', dark: 'il fera nuit', free: h => `Temps libre : ${h} avant de repartir`, headAir: 'Départ vers l’aéroport', transport: 'Transport vers l’aéroport', retLine: (m, f, h, tm) => `${m}${f ? ' depuis ' + f : ''}, environ ${h}. Ton vol décolle à ${tm}.`,
   cut: l => `Retiré pour ne pas rater ton vol : ${l}.`, aiNote: 'Lieux proposés par le guide IA de LayGo : vérifie les horaires d’ouverture avant d’y aller. Les heures de passage et l’heure de départ sont calculées par LayGo.',
   simL: 'Simuler ton escale en direct', simBig: (tm, h) => `${tm} · il te reste ${h}`, atStop: n => `Tu es à : ${n}`, toStop: n => `En route vers : ${n}`, endWalk: 'Fin du parcours, direction l’aéroport', sig: ['Profite, tu as le temps', 'Termine tranquillement, le retour approche', 'Pars maintenant vers l’aéroport', 'Tu devrais déjà être en route'],
@@ -135,8 +135,8 @@ const T = {
   sOut: 'Outbound', sRet: 'Return', sFlight: 'Flight', sLine: (k, ds, o, d, v, h, a, b, car, p) => `${k} ${ds} · ${o} → ${d} via ${v}: ${h} in town (${a} to ${b}), ${car}, ${p}`, sWalk: c => `Walk in ${c}:`, sLeave: 'head to the airport', sTotal: e => `Total: ${e}`,
   back: '← Back to flights', wTitle: c => `Your walk in ${c}`, wNote: (o, d, dt, c) => `${o} → ${d}, ${dt}. Local time in ${c}.`, wIn: 'You’re in town', wTotal: h => `${h} in total`, wDay: 'Daylight', wNoDay: 'No daylight', wLight: h => `${h} of light`, wLeave: 'Leave the centre by', wFlight: tm => `flight at ${tm}, margin included`, range: (a, b) => `${a} to ${b}`, and: ' and ',
   prefsAria: 'Your preferences', likes: 'You like', paceL: 'Pace', budL: 'Budget', bagL: 'Luggage', bagC: 'I have hand luggage',
-  ints: { must: 'Must sees', food: 'Food', art: 'Art and museums', arch: 'Architecture', shop: 'Shopping', nature: 'Nature', quirky: 'Offbeat', views: 'Views' }, paces: { slow: 'Relaxed', normal: 'Normal', brisk: 'Brisk' }, buds: { low: 'Low', mid: 'Medium', high: 'High' },
-  genBusy: 'Your guide is planning the walk…', genAgain: 'Generate another walk', gen: 'Generate my walk', wHint: 'The AI guide picks the places. LayGo keeps control of the clock: no stop runs past your departure time.',
+  ints: { must: 'Must sees', food: 'Food', art: 'Art and museums', arch: 'Architecture', shop: 'Shopping', nature: 'Nature', quirky: 'Offbeat', views: 'Views' }, paces: { slow: 'Relaxed', normal: 'Normal', brisk: 'Brisk' }, buds: { low: '€ under €15 a meal', mid: '€€ €15 to €35', high: '€€€ over €35' },
+  genBusy: 'Your guide is planning the walk…', genAgain: 'Generate another itinerary', gen: 'Generate my itinerary', wHint: 'The AI guide picks the places. LayGo keeps control of the clock: no stop runs past your departure time.',
   wYour: 'Your walk', startPt: 'Starting point: ', center: 'city centre', budEst: ' · Estimated budget: ', onFoot: 'on foot', dark: 'it will be dark', free: h => `Free time: ${h} before you leave`, headAir: 'Head to the airport', transport: 'Transport to the airport', retLine: (m, f, h, tm) => `${m}${f ? ' from ' + f : ''}, about ${h}. Your flight takes off at ${tm}.`,
   cut: l => `Dropped so you don’t miss your flight: ${l}.`, aiNote: 'Places suggested by LayGo’s AI guide: check opening hours before you go. Stop times and the departure time are worked out by LayGo.',
   simL: 'Simulate your layover live', simBig: (tm, h) => `${tm} · ${h} left`, atStop: n => `You’re at: ${n}`, toStop: n => `On your way to: ${n}`, endWalk: 'End of the walk, head to the airport', sig: ['Enjoy, you have time', 'Wrap up calmly, time to head back soon', 'Leave now for the airport', 'You should already be on your way'],
@@ -183,7 +183,7 @@ Object.assign(T.fr, {
   ckTr: (h, c) => `${h} jusqu’au centre de ${c}.`, ckBack: (a, b, ap, d) => `Quitte le centre à ${a} au plus tard : retour à ${ap} vers ${b}, vol à ${d}.`,
   ckHotel: 'Escale de nuit : prévois un hôtel.',
   eTool: () => 'Les prix des vols n’ont pas chargé cette fois. C’est souvent passager : réessaie dans quelques secondes.', eOther: 'Les prix des vols n’ont pas chargé. Réessaie dans quelques secondes.', eDown: 'Le service de vols ne répond pas pour l’instant. Réessaie dans un moment.',
-  jump: { f: 'Vol', r: 'Trajet', p: 'Plan', s: 'À voir', t: 'Infos' }, howMore: 'Tout comprendre en 2 minutes →',
+  jump: { f: 'Vol', r: 'Trajet', p: 'Plan', s: 'À voir', e: 'Manger', t: 'Infos' }, howMore: 'Tout comprendre en 2 minutes →',
   liveB: 'Ouvrir LayGo Live', liveS: 'Ton plan du jour J, avec compte à rebours',
 });
 Object.assign(T.en, {
@@ -197,7 +197,7 @@ Object.assign(T.en, {
   ckTr: (h, c) => `${h} to central ${c}.`, ckBack: (a, b, ap, d) => `Leave the centre by ${a}: back at ${ap} around ${b}, flight at ${d}.`,
   ckHotel: 'Overnight layover: plan a hotel.',
   eTool: () => 'Flight prices didn’t load this time. It’s usually brief: try again in a few seconds.', eOther: 'Flight prices didn’t load. Try again in a few seconds.', eDown: 'The flight service isn’t answering right now. Try again in a moment.',
-  jump: { f: 'Flight', r: 'Ride', p: 'Plan', s: 'Sights', t: 'Tips' }, howMore: 'The full story in 2 minutes →',
+  jump: { f: 'Flight', r: 'Ride', p: 'Plan', s: 'Sights', e: 'Food', t: 'Tips' }, howMore: 'The full story in 2 minutes →',
   liveB: 'Open LayGo Live', liveS: 'Your plan on the day, with a countdown',
 });
 let L = T[lang];
@@ -408,7 +408,7 @@ const phead = it => { const H = A(it.hub), ph = PHOTOS[H.cityEN], big = ph ? ph.
 document.addEventListener('error', e => { const t = e.target; if (t && t.tagName === 'IMG' && t.dataset && t.dataset.fb && !t.classList.contains('phd-i')) { const fb = t.dataset.fb; t.dataset.fb = ''; if (t.src !== fb) { t.dataset.fbd = '1'; t.src = fb; return; } } if (t && t.classList && t.classList.contains('phd-i')) { const fb = t.dataset.fb; if (fb && t.src !== fb) { t.src = fb; t.dataset.fb = ''; } else t.remove(); } }, true);
 /* the city window, the same for one or two layovers */
 function detHtml(det, alts) {
-  return `<div class="modal${mEnter ? ' enter' : ''}" role="dialog" aria-modal="true" aria-label="${esc(cn(A(det.hub)))}"><button class="mbg" data-det="-1" tabindex="-1" aria-label="${esc(L.closeDet)}"></button><div class="mpanel detail" id="det"><div class="dhead"><button class="x bk" data-det="-1">${esc(L.backRes)}</button><div class="dh-t">${det.trip ? `<b>${esc(det.trip.stays.map(s => cn(A(s.hub))).join(' + '))}</b><span>${esc(TW().two)} · ${eur(det.price)}</span>` : `<b>${esc(cn(A(det.hub)))}</b><span>${hm(det.explore)} ${esc(L.cTown)} · ${eur(det.price)}</span>`}</div><nav class="djump" aria-label="Sections">${[['f', det.trip ? '.twf' : '.mpanel .card'], ['r', '#tmSec'], ['p', '#guidePh .gd-h'], ['s', '#guidePh .gd-row'], ['t', '#guidePh .gd-tips']].map(([k, q]) => `<button type="button" data-jump="${q}">${esc(L.jump[k])}</button>`).join('')}</nav><button class="x xx" data-det="-1" aria-label="${esc(L.closeDet)}">✕</button></div>${det.trip ? twFull(det) : ''}${phead(det)}${card(det, alts)}${tmHtml(det)}<section class="gd" id="guidePh" aria-label="Guide"></section>${ckHtml(det)}${det.book ? `<div class="bbar"><div class="bb-t"><b>${esc(det.trip ? TW().bb(eur(det.price), det.trip) : L.bbFrom(eur(det.price), cn(A(det.hub)), hm(det.explore)))}</b><small>${esc(BOOK_WRAP ? L.bbFine : L.bbEst)} ${esc(det.trip && !det.trip.sep ? '' : L.bbGuard)}</small></div><div class="bb-a"><button type="button" class="bb-live" data-live="${state.det}" title="${esc(L.liveS)}">${esc(L.liveB)}</button><a class="bb-go" href="${esc(tagBook(det.book))}" target="_blank" rel="${bookRel}" aria-label="${esc(L.bookAria)}">${esc(L.book)}</a></div></div>` : `<div class="bbar"><div class="bb-t"><b>${esc(L.bbFrom(eur(det.price), cn(A(det.hub)), hm(det.explore)))}</b><small>${esc(L.liveS)}</small></div><div class="bb-a"><button type="button" class="bb-live" data-live="${state.det}">${esc(L.liveB)}</button></div></div>`}</div></div>`;
+  return `<div class="modal${mEnter ? ' enter' : ''}" role="dialog" aria-modal="true" aria-label="${esc(cn(A(det.hub)))}"><button class="mbg" data-det="-1" tabindex="-1" aria-label="${esc(L.closeDet)}"></button><div class="mpanel detail" id="det"><div class="dhead"><button class="x bk" data-det="-1">${esc(L.backRes)}</button><div class="dh-t">${det.trip ? `<b>${esc(det.trip.stays.map(s => cn(A(s.hub))).join(' + '))}</b><span>${esc(TW().two)} · ${eur(det.price)}</span>` : `<b>${esc(cn(A(det.hub)))}</b><span>${hm(det.explore)} ${esc(L.cTown)} · ${eur(det.price)}</span>`}</div><nav class="djump" aria-label="Sections">${[['f', det.trip ? '.twf' : '.mpanel .card'], ['r', '#tmSec'], ['p', '#guidePh .gd-h'], ['s', '#guidePh .gd-row'], ['e', '#foodSec'], ['t', '#guidePh .gd-tips']].map(([k, q]) => `<button type="button" data-jump="${q}">${esc(L.jump[k])}</button>`).join('')}</nav><button class="x xx" data-det="-1" aria-label="${esc(L.closeDet)}">✕</button></div>${det.trip ? twFull(det) : ''}${phead(det)}${card(det, alts)}${tmHtml(det)}<section class="gd" id="guidePh" aria-label="Guide"></section>${ckHtml(det)}${det.book ? `<div class="bbar"><div class="bb-t"><b>${esc(det.trip ? TW().bb(eur(det.price), det.trip) : L.bbFrom(eur(det.price), cn(A(det.hub)), hm(det.explore)))}</b><small>${esc(BOOK_WRAP ? L.bbFine : L.bbEst)} ${esc(det.trip && !det.trip.sep ? '' : L.bbGuard)}</small></div><div class="bb-a"><button type="button" class="bb-live" data-live="${state.det}" title="${esc(L.liveS)}">${esc(L.liveB)}</button><a class="bb-go" href="${esc(tagBook(det.book))}" target="_blank" rel="${bookRel}" aria-label="${esc(L.bookAria)}">${esc(L.book)}</a></div></div>` : `<div class="bbar"><div class="bb-t"><b>${esc(L.bbFrom(eur(det.price), cn(A(det.hub)), hm(det.explore)))}</b><small>${esc(L.liveS)}</small></div><div class="bb-a"><button type="button" class="bb-live" data-live="${state.det}">${esc(L.liveB)}</button></div></div>`}</div></div>`;
 }
 function detMount(det) {
   document.body.classList.toggle('mopen', !!det); const wasEnter = mEnter; mEnter = false;
@@ -606,7 +606,7 @@ const wkey = (k, it) => `${k}|${it.hub}|${it.legs[0].dep}|${it.legs[1].dep}`;
 const W = (() => { try { return JSON.parse(localStorage.getItem('escale_walk') || '{}'); } catch (e) { return {}; } })();
 const OLD = { 'Incontournables': 'must', 'Food': 'food', 'Art et musées': 'art', 'Architecture': 'arch', 'Shopping': 'shop', 'Nature': 'nature', 'Insolite': 'quirky', 'Vues': 'views', 'Tranquille': 'slow', 'Normal': 'normal', 'Sportif': 'brisk', 'Petit': 'low', 'Moyen': 'mid', 'Large': 'high' };
 const keyOf = v => OLD[v] || v;
-const wp = { ints: (W.ints || ['must']).map(keyOf).filter(k => T.fr.ints[k]), pace: keyOf(W.pace || 'normal'), budget: keyOf(W.budget || 'mid'), bag: W.bag ?? true, skip: (W.skip && typeof W.skip === 'object') ? W.skip : {}, pin: (W.pin && typeof W.pin === 'object') ? W.pin : {}, tm: (W.tm && typeof W.tm === 'object') ? W.tm : {} };
+const wp = { ints: (W.ints || ['must']).map(keyOf).filter(k => T.fr.ints[k]), pace: keyOf(W.pace || 'normal'), budget: W.bv === 2 ? keyOf(W.budget || 'low') : 'low', bv: 2, eat: (W.eat && typeof W.eat === 'object') ? W.eat : {}, bag: W.bag ?? true, skip: (W.skip && typeof W.skip === 'object') ? W.skip : {}, pin: (W.pin && typeof W.pin === 'object') ? W.pin : {}, tm: (W.tm && typeof W.tm === 'object') ? W.tm : {} };
 const getSampler = async () => { if (sampler !== undefined) return sampler; try { sampler = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch (e) { sampler = null; } return sampler; };
 function openWalk() {
   const p = picks(); if (!p.length) return;
@@ -630,16 +630,16 @@ function renderWalk() {
     <div class="kpi" tabindex="0" data-tip="${TP(L.tDayH, days ? L.tDay(days) : L.tNoDayT)}"><span>${L.wDay}</span><strong>${days ? esc(days) : L.wNoDay}</strong><em>${L.wLight(hm(Math.min(it.day, it.city)))}</em></div>
     <div class="kpi" tabindex="0" data-tip="${TP(L.tLocal(cn(H)), `${L.tTake}\t${t(tz, it.legs[1].dep)}`, `− ${L.segT.margin}\t${hm(it.buf)}`, `− ${L.segT.back}\t${hm(it.tr)}`, `= ${L.tOutC}\t${t(tz, it.s1)}`)}"><span>${L.wLeave}</span><strong>${t(tz, it.s1)}</strong><em>${L.wFlight(t(tz, it.legs[1].dep))}</em></div>
    </div>
-   <div class="xpl"><div id="wxBox"></div><div id="mapPh"></div></div>
-   <div class="prefs" aria-label="${esc(L.prefsAria)}">
+   <div class="prefs" aria-label="${esc(L.prefsAria)}"><div class="prefs-l">
     <div class="row"><span>${L.likes}</span>${Object.keys(L.ints).map(k => chip('int', k, L.ints[k], wp.ints.includes(k))).join('')}</div>
     <div class="row"><span>${L.paceL}</span>${Object.keys(L.paces).map(k => chip('pace', k, L.paces[k], wp.pace === k)).join('')}</div>
     <div class="row"><span>${L.budL}</span>${Object.keys(L.buds).map(k => chip('bud', k, L.buds[k], wp.budget === k)).join('')}</div>
-    <div class="row"><span>${L.bagL}</span>${chip('bag', '1', L.bagC, wp.bag)}</div>
-    <button class="gen" data-gen ${walk.busy ? 'disabled' : ''}>${walk.busy ? L.genBusy : walk.plan ? L.genAgain : L.gen}</button>
-    <div class="note" id="wstat">${walk.err ? esc(walk.err) : walk.busy ? esc(walk.prog || '') : L.wHint}</div>
+    <div class="row"><span>${L.bagL}</span>${chip('bag', '1', L.bagC, wp.bag)}</div></div>
+    <div class="prefs-r"><button class="gen${walk.busy ? ' busy' : ''}" data-gen ${walk.busy ? 'disabled' : ''}><i aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M10 3l1.9 5.6L17.5 10.5l-5.6 1.9L10 18l-1.9-5.6L2.5 10.5l5.6-1.9zM18.5 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9zM18 2l.7 1.9 1.9.7-1.9.7L18 7.2l-.7-1.9-1.9-.7 1.9-.7z"/></svg></i>${walk.busy ? L.genBusy : walk.plan ? L.genAgain : L.gen}</button>
+    <div class="note" id="wstat" aria-live="polite">${walk.err ? esc(walk.err) : walk.busy ? esc(walk.prog || '') : L.wHint}</div></div>
    </div>
-   ${walk.plan ? planHtml() : ''}
+   ${walk.plan ? planHtml() : walk.busy ? `<div class="plan ai-sk" aria-busy="true">${'<div class="ai-skr"><span></span><div><b></b><i></i><i></i></div></div>'.repeat(3)}</div>` : ''}
+   <div class="xpl"><div id="wxBox"></div><div id="mapPh"></div></div>
    <section class="gd" id="guidePh" aria-label="Guide"></section>
   </div>`;
   try { wxFill($('#wxBox'), it); mapMount($('#mapPh'), it, walk.plan); } catch (e) { }
@@ -663,14 +663,9 @@ function planHtml() {
   const curI = Ly.out.findIndex(s => now >= s.a && now < s.b), nxt = Ly.out.find(s => s.a > now);
   const sig = left > 60 ? ['', L.sig[0]] : left > 20 ? ['w', L.sig[1]] : left > 0 ? ['r', L.sig[2]] : ['r', L.sig[3]];
   const doing = curI >= 0 ? L.atStop(Ly.out[curI].e.nom) : nxt ? L.toStop(nxt.e.nom) : L.endWalk;
-  const ret = p.retour || {};
-  return `<div class="plan">
-   <h3>${esc(p.titre || L.wYour)}</h3>
-   <p class="note">${L.startPt}${esc(p.depart || L.center)}${p.budget_estime ? L.budEst + esc(p.budget_estime) : ''}</p>
-   ${Ly.out.map((s, i) => `${s.mv ? `<div class="mv">${s.mv} min ${esc((s.e.trajet_avant || {}).mode || L.onFoot)}</div>` : ''}<div class="st${i === curI ? ' cur' : ''}"><time>${t(tz, s.a)}</time><div><span class="nm">${esc(s.e.nom)}</span><span class="ty">${s.e.type ? esc(s.e.type) + ' · ' : ''}${hm((s.b - s.a) / 60000)}</span>${!s.lit && !s.e.interieur ? ` <span class="dark">${L.dark}</span>` : ''}<p>${esc(s.e.pourquoi || '')}</p>${s.e.conseil ? `<p class="tip">${esc(s.e.conseil)}</p>` : ''}</div></div>`).join('')}
-   ${Ly.free > 15 ? `<div class="mv">${L.free(hm(Ly.free - 10))}</div>` : ''}
-   <div class="st end"><time>${t(tz, it.s1)}</time><div><span class="nm">${L.headAir}</span><p>${esc(nb(L.retLine(ret.mode || L.transport, ret.depuis, hm(it.tr), t(tz, it.legs[1].dep))))}</p></div></div>
-   ${Ly.cut.length ? `<p class="note">${esc(L.cut(Ly.cut.join(', ')))}</p>` : ''}
+  return `<div class="plan gp ai-gp">
+   <div class="gp-h"><div><b>✨ ${esc(p.titre || L.wYour)}</b><span>${esc(FDL().mine)}. ${esc(FDL().mineS)}</span></div><div class="gp-a"><button type="button" class="gp-map" data-aidrop="${esc(wkey(walk.k, walk.it))}">${esc(FDL().back)}</button></div></div>
+   ${aiSteps(it, p, curI)}
    <p class="note">${L.aiNote}</p>
    <div class="sim"><label for="simR" style="color:#fff;font-weight:700">${L.simL}</label>
     <input id="simR" type="range" min="0" max="${Math.round(it.city)}" step="5" value="${walk.sim}">
@@ -678,7 +673,7 @@ function planHtml() {
     <div>${esc(doing)}</div><div style="margin-top:10px"><span class="sig ${sig[0]}">${esc(sig[1])}</span></div></div>
   </div>`;
 }
-const JSONFMT = '{"titre":"…","depart":"…","budget_estime":"…","etapes":[{"nom":"…","type":"…","duree":45,"trajet_avant":{"minutes":10,"mode":"…"},"pourquoi":"…","conseil":"…","interieur":false,"lat":0,"lon":0}],"retour":{"depuis":"…","mode":"…"}}';
+const JSONFMT = '{"titre":"…","depart":"…","budget_estime":"…","etapes":[{"nom":"…","type":"…","duree":45,"trajet_avant":{"minutes":10,"mode":"…"},"pourquoi":"…","conseil":"…","interieur":false,"repas":false,"prix":[0,0],"wiki":"…","lat":0,"lon":0}],"retour":{"depuis":"…","mode":"…"}}';
 function promptFor(c) {
   const bagFr = c.bag === null ? '{bagage : oui ou non}' : c.bag ? 'Il porte un bagage cabine : évite les lieux qui refusent les bagages ou propose une consigne au départ.' : 'Il voyage sans bagage.';
   const bagEn = c.bag === null ? '{luggage: yes or no}' : c.bag ? 'They carry hand luggage: avoid places that refuse bags, or suggest left luggage at the start.' : 'They travel without luggage.';
@@ -693,7 +688,10 @@ Context:
 Rules:
 - Only real, well known places, easy to reach from where the airport transport arrives. Invent nothing. Take usual opening days and hours for that day and season into account.
 - The total of durations and moves must not exceed ${c.avail} minutes. Finish near where transport to the airport leaves.
-- Include at least one stop to eat or drink something typical.
+- Include at least one stop to eat or drink something typical. LayGo is for people travelling on a budget: choose simple local places that match the budget, not fancy or famous restaurants, and favour free or cheap sights.
+- Leave real time to eat: at least 60 minutes for a lunch or a dinner, 75 to 90 at a relaxed pace, about 30 for a coffee or a snack.
+- For a stop where they eat or drink, "repas" is true and "prix" is [low, high], the price per person in euros. Otherwise "repas" is false and "prix" is the entry price, [0,0] when it is free.
+- "wiki" is the exact title of the English Wikipedia article about the place or, for a meal, about the dish to try. Leave it empty when there is none.
 - 3 to 7 stops. Short sentences in English, friendly tone.
 - For each stop give lat and lon: its approximate GPS coordinates, as numbers.
 
@@ -710,7 +708,10 @@ Contexte :
 Règles :
 - Uniquement des lieux réels et connus, faciles d’accès depuis l’arrivée des transports de l’aéroport. N’invente rien. Tiens compte des jours et horaires d’ouverture habituels pour ce jour et cette saison.
 - La somme des durées et des trajets ne dépasse pas ${c.avail} minutes. Termine près du point de départ des transports vers l’aéroport.
-- Inclus au moins une étape pour manger ou boire quelque chose de typique.
+- Inclus au moins une étape pour manger ou boire quelque chose de typique. LayGo s’adresse à des voyageurs à petit budget : choisis des adresses locales simples qui respectent le budget, pas des restaurants chics ou célèbres, et privilégie les visites gratuites ou peu chères.
+- Laisse un vrai temps pour manger : au moins 60 minutes pour un déjeuner ou un dîner, 75 à 90 si le rythme est tranquille, environ 30 pour un café ou un en‑cas.
+- Pour une étape où l’on mange ou boit, "repas" vaut true et "prix" donne [bas, haut], le prix par personne en euros. Sinon "repas" vaut false et "prix" donne le prix d’entrée, [0,0] si c’est gratuit.
+- "wiki" est le titre exact de l’article Wikipédia en anglais sur le lieu ou, pour un repas, sur le plat à goûter. Laisse vide s’il n’y en a pas.
 - 3 à 7 étapes. Phrases courtes en français, tutoiement.
 - Pour chaque étape, donne lat et lon : ses coordonnées GPS approximatives, en nombres.
 
@@ -741,15 +742,21 @@ async function genWalk() {
     const plan = m ? JSON.parse(m[0]) : null;
     if (!plan || !Array.isArray(plan.etapes) || !plan.etapes.length) throw { message: 'format' };
     const str = (v, n) => String(v == null ? '' : v).slice(0, n);
-    plan.etapes = plan.etapes.slice(0, 8).filter(e => e && e.nom).map(e => ({ nom: str(e.nom, 80), type: str(e.type, 20), duree: Math.min(240, Math.max(10, parseInt(e.duree, 10) || 30)), trajet_avant: { minutes: Math.min(60, Math.max(0, parseInt((e.trajet_avant || {}).minutes, 10) || 0)), mode: str((e.trajet_avant || {}).mode || L.onFoot, 30) }, pourquoi: str(e.pourquoi, 220), conseil: str(e.conseil, 160), interieur: e.interieur === true, ...(isFinite(+e.lat) && isFinite(+e.lon) && Math.abs(+e.lat) <= 90 && Math.abs(+e.lon) <= 180 && (+e.lat || +e.lon) ? { lat: +e.lat, lon: +e.lon } : {}) }));
+    plan.etapes = plan.etapes.slice(0, 8).filter(e => e && e.nom).map(e => ({ nom: str(e.nom, 80), type: str(e.type, 20), duree: Math.min(240, Math.max(e.repas === true ? 25 : 10, parseInt(e.duree, 10) || 30)), trajet_avant: { minutes: Math.min(60, Math.max(0, parseInt((e.trajet_avant || {}).minutes, 10) || 0)), mode: str((e.trajet_avant || {}).mode || L.onFoot, 30) }, pourquoi: str(e.pourquoi, 220), conseil: str(e.conseil, 160), interieur: e.interieur === true, repas: e.repas === true, wiki: str(e.wiki, 80), prix: Array.isArray(e.prix) && e.prix.length === 2 && e.prix.every(v => isFinite(+v)) && (e.repas !== true || +e.prix[1] > 0) ? e.prix.map(v => Math.round(Math.max(0, Math.min(500, +v)))) : null, ...(isFinite(+e.lat) && isFinite(+e.lon) && Math.abs(+e.lat) <= 90 && Math.abs(+e.lon) <= 180 && (+e.lat || +e.lon) ? { lat: +e.lat, lon: +e.lon } : {}) }));
     ['titre', 'depart', 'budget_estime'].forEach(k => plan[k] = str(plan[k], 90));
     plan.retour = { depuis: str((plan.retour || {}).depuis, 60), mode: str((plan.retour || {}).mode, 80) };
     if (!plan.etapes.length) throw { message: 'format' };
-    walk.plan = plan; walk.sim = 0; plans[wkey(walk.k, walk.it)] = plan;
+    walk.plan = plan; walk.sim = 0; plans[wkey(walk.k, walk.it)] = plan; aiDone(walk.it, plan);
   } catch (e) {
     walk.err = e && e.code === 'not_granted' ? L.errNG : e && e.code === 'rate_limited' ? L.errRL : L.errFail;
   }
   walk.busy = false; renderWalk();
+  if (walk.plan && !walk.err) { const p = document.querySelector('.wk .plan'); if (p) p.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }); }
+}
+/* pictures arrive after the text: first from the city guide, then from Wikipedia */
+async function aiDone(it, plan) {
+  const d = await guideLoad(A(it.hub).c).catch(() => null); await aiPics(plan, d);
+  if (view === 'walk' && walk && walk.plan === plan && !walk.busy) { const y = scrollY; renderWalk(); scrollTo({ top: y, behavior: 'instant' }); }
 }
 const saveW = () => { try { localStorage.setItem('escale_walk', JSON.stringify(wp)); } catch (e) { } };
 /* tastes: shared by the search row, the ranking, the cards, the ready plan and the AI walk */

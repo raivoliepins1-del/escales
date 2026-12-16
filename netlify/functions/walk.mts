@@ -12,13 +12,13 @@ const LABELS: Record<string, any> = {
   fr: {
     ints: { must: "Incontournables", food: "Food", art: "Art et musées", arch: "Architecture", shop: "Shopping", nature: "Nature", quirky: "Insolite", views: "Vues" },
     paces: { slow: "Tranquille", normal: "Normal", brisk: "Sportif" },
-    buds: { low: "Petit", mid: "Moyen", high: "Large" },
+    buds: { low: "petit, moins de 15 € par personne et par repas", mid: "moyen, de 15 à 35 € par personne et par repas", high: "large, plus de 35 € par personne et par repas possible" },
     and: ", ", none: "aucune", locale: "fr-FR",
   },
   en: {
     ints: { must: "Must sees", food: "Food", art: "Art and museums", arch: "Architecture", shop: "Shopping", nature: "Nature", quirky: "Offbeat", views: "Views" },
     paces: { slow: "Relaxed", normal: "Normal", brisk: "Brisk" },
-    buds: { low: "Low", mid: "Medium", high: "High" },
+    buds: { low: "low, under €15 per person and meal", mid: "medium, €15 to €35 per person and meal", high: "high, over €35 per person and meal is fine" },
     and: ", ", none: "none", locale: "en-GB",
   },
 }
@@ -40,10 +40,14 @@ export default async (req: Request) => {
     return Response.json({ error: "bad_request" }, { status: 400 })
 
   // real places from the city guide (Wikivoyage), so the walk favours sights that exist and are worth it
-  let guide = ""
+  let guide = "", eats = ""
+  const safe = (s: any) => String(s || "").replace(/[^\p{L}\p{N} '’().,&-]/gu, "").slice(0, 60)
   try {
-    const r = await fetch(new URL(`/api/guide?hub=${hub.c}&lang=${lang}`, req.url), { signal: AbortSignal.timeout(6000) })
-    if (r.ok) { const g = await r.json(); guide = (g?.sights || []).slice(0, 10).map((s: any) => String(s.n || "").replace(/[^\p{L}\p{N} '’().,&-]/gu, "").slice(0, 60)).filter(Boolean).join(", ") }
+    let r = await fetch(new URL(`/guides/${hub.c}.${lang}.json`, req.url), { signal: AbortSignal.timeout(4000) })
+    if (!r.ok) r = await fetch(new URL(`/api/guide?hub=${hub.c}&lang=${lang}`, req.url), { signal: AbortSignal.timeout(6000) })
+    if (r.ok) { const g = await r.json(); guide = (g?.sights || []).slice(0, 10).map((s: any) => safe(s.n)).filter(Boolean).join(", ")
+      const want = ({ low: 1, mid: 2, high: 3 } as any)[b?.budget] || 1
+      eats = (g?.eats || []).filter((x: any) => x.l && x.e && (want === 1 ? x.l === 1 : x.l === want || x.l === want - 1) && x.t !== "bar").slice(0, 14).map((x: any) => `${safe(x.n)} (${Math.round(+x.e[0])} to ${Math.round(+x.e[1])} euros, ${(+x.lat).toFixed(4)} ${(+x.lon).toFixed(4)})`).join("; ") }
   } catch { }
   const date = new Intl.DateTimeFormat(T.locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(b.day + "T12:00:00Z"))
   const prompt = promptFor({
@@ -56,10 +60,11 @@ export default async (req: Request) => {
     days: days.map(([x, y]) => (lang === "en" ? `${x} to ${y}` : `${x} à ${y}`)).join(T.and) || T.none,
     ints: (ints.length ? ints : ["must"]).map((k) => T.ints[k]).join(", "),
     pace: T.paces[b?.pace] || T.paces.normal,
-    budget: T.buds[b?.budget] || T.buds.mid,
+    budget: T.buds[b?.budget] || T.buds.low,
     bag: !!b?.bag,
     wx: wxLine(b?.wx, lang),
     guide,
+    eats,
   }, lang)
 
   const anthropic = new Anthropic()

@@ -1,5 +1,5 @@
 // Same prompt the page shows in its footer (kept in sync with app.js promptFor).
-const JSONFMT = '{"titre":"…","depart":"…","budget_estime":"…","etapes":[{"nom":"…","type":"…","duree":45,"trajet_avant":{"minutes":10,"mode":"…"},"pourquoi":"…","conseil":"…","interieur":false,"lat":0,"lon":0}],"retour":{"depuis":"…","mode":"…"}}';
+const JSONFMT = '{"titre":"…","depart":"…","budget_estime":"…","etapes":[{"nom":"…","type":"…","duree":45,"trajet_avant":{"minutes":10,"mode":"…"},"pourquoi":"…","conseil":"…","interieur":false,"repas":false,"prix":[0,0],"wiki":"…","lat":0,"lon":0}],"retour":{"depuis":"…","mode":"…"}}';
 export function promptFor(c: any, lang: string) {
   const bagFr = c.bag === null ? '{bagage : oui ou non}' : c.bag ? 'Il porte un bagage cabine : évite les lieux qui refusent les bagages ou propose une consigne au départ.' : 'Il voyage sans bagage.';
   const bagEn = c.bag === null ? '{luggage: yes or no}' : c.bag ? 'They carry hand luggage: avoid places that refuse bags, or suggest left luggage at the start.' : 'They travel without luggage.';
@@ -9,12 +9,15 @@ Context:
 - Date: ${c.date}. They reach the centre at ${c.s0} (local time) coming from airport ${c.code}, and must leave the centre by ${c.s1} at the latest.
 - Time available for the stops and the moves between them: ${c.avail} minutes at most, no more.
 - Daylight hours: ${c.days}. Favour outdoor places in daylight and covered places after dark.
-- Interests: ${c.ints}. Pace: ${c.pace}. Budget: ${c.budget}. ${bagEn}${c.wx ? '\n' + c.wx : ''}${c.guide ? '\n- Places from the Wikivoyage city guide (use them first when they fit the time and tastes): ' + c.guide + '.' : ''}
+- Interests: ${c.ints}. Pace: ${c.pace}. Budget: ${c.budget}. ${bagEn}${c.wx ? '\n' + c.wx : ''}${c.guide ? '\n- Places from the Wikivoyage city guide (use them first when they fit the time and tastes): ' + c.guide + '.' : ''}${c.eats ? '\n- Places to eat from the same guide that fit the budget, with the price per person (pick the meals here when one is close to the route): ' + c.eats + '.' : ''}
 
 Rules:
 - Only real, well known places, easy to reach from where the airport transport arrives. Invent nothing. Take usual opening days and hours for that day and season into account.
 - The total of durations and moves must not exceed ${c.avail} minutes. Finish near where transport to the airport leaves.
-- Include at least one stop to eat or drink something typical.
+- Include at least one stop to eat or drink something typical. LayGo is for people travelling on a budget: choose simple local places that match the budget, not fancy or famous restaurants, and favour free or cheap sights.
+- Leave real time to eat: at least 60 minutes for a lunch or a dinner, 75 to 90 at a relaxed pace, about 30 for a coffee or a snack.
+- For a stop where they eat or drink, "repas" is true and "prix" is [low, high], the price per person in euros. Otherwise "repas" is false and "prix" is the entry price, [0,0] when it is free.
+- "wiki" is the exact title of the English Wikipedia article about the place or, for a meal, about the dish to try. Leave it empty when there is none.
 - 3 to 7 stops. Short sentences in English, friendly tone.
 - For each stop give lat and lon: its approximate GPS coordinates, as numbers.
 
@@ -26,12 +29,15 @@ Contexte :
 - Date : ${c.date}. Il arrive dans le centre à ${c.s0} (heure locale) en venant de l’aéroport ${c.code}, et doit quitter le centre à ${c.s1} au plus tard.
 - Temps disponible pour les étapes et les trajets entre elles : ${c.avail} minutes au maximum, pas plus.
 - Heures de jour : ${c.days}. Privilégie le plein air de jour et les lieux couverts à la nuit tombée.
-- Intérêts : ${c.ints}. Rythme : ${c.pace}. Budget : ${c.budget}. ${bagFr}${c.wx ? '\n' + c.wx : ''}${c.guide ? '\n- Lieux repérés dans le guide Wikivoyage de la ville (utilise-les en priorité s’ils collent au temps et aux goûts) : ' + c.guide + '.' : ''}
+- Intérêts : ${c.ints}. Rythme : ${c.pace}. Budget : ${c.budget}. ${bagFr}${c.wx ? '\n' + c.wx : ''}${c.guide ? '\n- Lieux repérés dans le guide Wikivoyage de la ville (utilise-les en priorité s’ils collent au temps et aux goûts) : ' + c.guide + '.' : ''}${c.eats ? '\n- Adresses du même guide pour manger dans le budget, avec le prix par personne (choisis les repas ici quand l’une est proche du parcours) : ' + c.eats + '.' : ''}
 
 Règles :
 - Uniquement des lieux réels et connus, faciles d’accès depuis l’arrivée des transports de l’aéroport. N’invente rien. Tiens compte des jours et horaires d’ouverture habituels pour ce jour et cette saison.
 - La somme des durées et des trajets ne dépasse pas ${c.avail} minutes. Termine près du point de départ des transports vers l’aéroport.
-- Inclus au moins une étape pour manger ou boire quelque chose de typique.
+- Inclus au moins une étape pour manger ou boire quelque chose de typique. LayGo s’adresse à des voyageurs à petit budget : choisis des adresses locales simples qui respectent le budget, pas des restaurants chics ou célèbres, et privilégie les visites gratuites ou peu chères.
+- Laisse un vrai temps pour manger : au moins 60 minutes pour un déjeuner ou un dîner, 75 à 90 si le rythme est tranquille, environ 30 pour un café ou un en‑cas.
+- Pour une étape où l’on mange ou boit, "repas" vaut true et "prix" donne [bas, haut], le prix par personne en euros. Sinon "repas" vaut false et "prix" donne le prix d’entrée, [0,0] si c’est gratuit.
+- "wiki" est le titre exact de l’article Wikipédia en anglais sur le lieu ou, pour un repas, sur le plat à goûter. Laisse vide s’il n’y en a pas.
 - 3 à 7 étapes. Phrases courtes en français, tutoiement.
 - Pour chaque étape, donne lat et lon : ses coordonnées GPS approximatives, en nombres.
 

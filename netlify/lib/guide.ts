@@ -33,7 +33,7 @@ async function api(host: string, p: Record<string, string>, ms = 8000): Promise<
 }
 // set when a secondary lookup failed: the guide is still served but cached briefly, so a better one replaces it soon
 export const CTX = { partial: false }
-async function pages(host: string, titles: string[]): Promise<{ title: string; text: string }[]> {
+export async function pages(host: string, titles: string[]): Promise<{ title: string; text: string }[]> {
   if (!titles.length) return []
   const j = await api(host, { action: "query", prop: "revisions", rvprop: "content", rvslots: "main", redirects: "1", titles: titles.join("|") })
   return (j?.query?.pages || []).filter((p: any) => p.revisions).map((p: any) => ({ title: p.title, text: p.revisions[0]?.slots?.main?.content || "" }))
@@ -160,7 +160,7 @@ function listingsIn(text: string, hint: "see" | "do" | "eat" | null, lvl: number
   }
   return out
 }
-function listings(text: string): Sight[] {
+export function listings(text: string): Sight[] {
   const secs = sections(text); let out: Sight[] = []
   for (let i = 0; i < secs.length; i++) {
     if (secs[i].lvl !== 2) continue
@@ -182,7 +182,7 @@ function listings(text: string): Sight[] {
   }
   return out
 }
-function districtTitles(text: string, city: string): string[] {
+export function districtTitles(text: string, city: string): string[] {
   const secs = sections(text), b = block(secs, /^(districts|quartiers|arrondissements)/) || ""
   const set: string[] = []
   for (const t of scan(b)) for (const [k, v] of Object.entries(t.p)) if (/^region\d+name$/.test(k)) { const m = v.match(/\[\[([^|\]]+)/); if (m) set.push(m[1].trim()); else { const w = clean(v).split(/[\s(]/)[0]; if (w) set.push(`${city}/${w}`) } }
@@ -268,7 +268,9 @@ function rank(all: Sight[], info: Map<Sight, Info>): Sight[] {
 // ---------- places to eat ----------
 // LayGo is for people travelling on a budget: mostly cheap and mid-range places, and only a few expensive ones for those who ask
 export function pickEats(all: any[]): Eat[] {
-  const ok = all.filter((s) => s.kind === "eat" && s.lat != null && s.km != null && s.km <= 5 && !CHAIN.test(s.n) && !/mcdonald|burger king|\bkfc\b|subway|pizza hut|domino|starbucks/i.test(s.n))
+  // a little further out when there is not much in the very centre
+  const far = all.filter((s) => s.kind === "eat" && s.km != null && s.km <= 5).length < 14 ? 10 : 5
+  const ok = all.filter((s) => s.kind === "eat" && s.lat != null && s.km != null && s.km <= far && !CHAIN.test(s.n) && !/mcdonald|burger king|\bkfc\b|subway|pizza hut|domino|starbucks/i.test(s.n))
   const sc = (s: any) => s.km - (s.d.length > 60 ? .6 : 0) - (s.file ? .8 : 0) - (s.p ? .3 : 0)
   const take = (f: (s: any) => boolean, n: number) => ok.filter(f).sort((a, b) => sc(a) - sc(b)).slice(0, n)
   return [...take((s) => s.l === 1, 12), ...take((s) => s.l === 2 || s.l == null, 12), ...take((s) => s.l === 3, 5)]
@@ -276,6 +278,13 @@ export function pickEats(all: any[]): Eat[] {
 }
 
 // ---------- main ----------
+// cities whose guide is split in a way the district reader can't follow: the central districts, by name (English Wikivoyage)
+export const MORE: Record<string, string[]> = {
+  FRA: ["Frankfurt/Altstadt", "Frankfurt/Innenstadt", "Frankfurt/Süd", "Frankfurt/West"], ORD: ["Chicago/Loop", "Chicago/Near North", "Chicago/Near South", "Chicago/Near West Side"],
+  JFK: ["Manhattan/Theater District", "Manhattan/Midtown East", "Manhattan/Chelsea", "Manhattan/Greenwich Village", "Manhattan/Chinatown", "Manhattan/Financial District", "Manhattan/Central Park"],
+  DEL: ["Delhi/Central", "New Delhi/Central", "New Delhi/North", "Delhi/Old Delhi"], GRU: ["São Paulo/Downtown", "São Paulo/West Side", "São Paulo/South Central"], BOG: ["Bogotá/La Candelaria", "Bogotá/Santa Fé-Los Mártires", "Bogotá/Parque 93"],
+  JNB: ["Johannesburg/Inner City", "Johannesburg/Sandton"], PVG: ["Shanghai/Huangpu", "Shanghai/Jing'an", "Shanghai/French Concession", "Shanghai/Old City"], MIA: ["Miami/Downtown", "Miami/Little Havana", "Miami/Midtown", "Miami Beach/South Beach"],
+}
 async function build(hub: any, lang: string, wantLang: string): Promise<Guide | null> {
   const host = `${lang}.wikivoyage.org`
   const cityName = lang === "fr" ? hub.city : hub.cityEN
@@ -290,7 +299,7 @@ async function build(hub: any, lang: string, wantLang: string): Promise<Guide | 
   const geo = () => all.filter((s) => s.lat != null && s.kind === "see").length
   const fed = () => all.filter((s) => s.lat != null && s.kind === "eat").length
   if (geo() < 40 || fed() < 24) {
-    const ds = districtTitles(main.text, main.title)
+    const ds = [...new Set([...((lang === "en" && MORE[hub.c]) || []), ...districtTitles(main.text, main.title)])]
     if (ds.length) {
       try {
         const got = await pages(host, ds.slice(0, 10))

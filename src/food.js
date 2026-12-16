@@ -1,0 +1,103 @@
+/* ---------- places to eat: price levels, pictures, details ----------
+   In the guide each place has l (1 under 15 €, 2 from 15 to 35 €, 3 above), e (what one person pays), t (meal, cafe, snack, bar),
+   img (a photo of the place) or dimg + dish (a photo of the food it serves). */
+const FD = {
+  fr: { h: 'Où manger', p: 'Choisis ton budget par repas. Le plan au‑dessus suit ton choix.', lv: ['', p => `moins de ${p}`, (a, b) => `${a} à ${b}`, p => `plus de ${p}`], aria: 'Budget par repas', per: 'par personne', about: (a, b) => a === b ? `≈ ${a}` : `≈ ${a} à ${b}`, dish: n => `Photo d’exemple : ${n}`, spec: 'À goûter',
+    k: { breakfast: 'Petit déjeuner', lunch: 'Déjeuner', dinner: 'Dîner', coffee: 'Pause' }, t: { meal: 'Restaurant', cafe: 'Café', snack: 'Sur le pouce', bar: 'Bar' }, other: 'Autres budgets à côté', none: 'Aucune adresse de ce niveau de prix dans le guide. Essaie un autre budget.', hours: 'Horaires', addr: 'Adresse', site: 'Site du restaurant ↗', maps: 'Ouvrir dans Maps ↗', more: n => `Voir ${n} autres adresses`,
+    day: (a, b) => `Repas du plan : ≈ ${a} à ${b} par personne`, note: 'Prix par personne pour un repas normal sans alcool, estimés par LayGo à partir du guide. Vérifie les prix et les horaires avant d’y aller.', km: k => k < .15 ? 'en plein centre' : `à ${k < 1 ? Math.round(k * 10) * 100 + ' m' : String(k).replace('.', ',') + ' km'} du centre`, mine: 'Ton itinéraire personnalisé', mineS: 'Il remplace le plan de base.', back: 'Revenir au plan de base', open: 'Modifier mon itinéraire →', free: 'Gratuit', entry: p => `Entrée ${p}` },
+  en: { h: 'Where to eat', p: 'Pick your budget per meal. The plan above follows your choice.', lv: ['', p => `under ${p}`, (a, b) => `${a} to ${b}`, p => `over ${p}`], aria: 'Budget per meal', per: 'per person', about: (a, b) => a === b ? `≈ ${a}` : `≈ ${a} to ${b}`, dish: n => `Example photo: ${n}`, spec: 'Worth trying',
+    k: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', coffee: 'Break' }, t: { meal: 'Restaurant', cafe: 'Café', snack: 'Quick bite', bar: 'Bar' }, other: 'Other budgets nearby', none: 'The guide has no place at this price level. Try another budget.', hours: 'Opening hours', addr: 'Address', site: 'Restaurant website ↗', maps: 'Open in Maps ↗', more: n => `See ${n} more places`,
+    day: (a, b) => `Meals in this plan: ≈ ${a} to ${b} per person`, note: 'Prices per person for a normal meal without alcohol, estimated by LayGo from the guide. Check prices and opening hours before you go.', km: k => k < .15 ? 'right in the centre' : `${k < 1 ? Math.round(k * 10) * 100 + ' m' : k + ' km'} from the centre`, mine: 'Your personal itinerary', mineS: 'It replaces the basic plan.', back: 'Back to the basic plan', open: 'Edit my itinerary →', free: 'Free', entry: p => `Entry ${p}` }
+};
+const FDL = () => FD[lang], FLV = { low: 1, mid: 2, high: 3 }, FSY = ['', '€', '€€', '€€€'], fWant = () => FLV[wp.budget] || 1;
+const fLvT = l => { const f = FDL().lv[l]; return l === 2 ? f(eur(15), eur(35)) : f(eur(l === 1 ? 15 : 35)); };
+const fEur = x => x.e ? FDL().about(eur(x.e[0]), eur(x.e[1])) : '';
+const fSy = l => l ? `<i class="fl l${l}" title="${esc(fLvT(l))}">${FSY[l]}</i>` : '';
+const fPrice = x => x.l ? `<span class="fp">${fSy(x.l)}${x.e ? `<b>${esc(fEur(x))}</b> <small>${esc(FDL().per)}</small>` : ''}</span>` : '';
+const fSrc = x => x.img || x.dimg || '';
+const fPic = x => { const u = fSrc(x); return u ? `<img src="${esc(gim(u))}" data-fb="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">${!x.img && x.dish ? `<em class="fd-ph">${esc(FDL().dish(x.dish))}</em>` : ''}` : `<span class="fd-no">${GMEAL[x.t === 'cafe' ? 'coffee' : 'lunch']}</span>`; };
+const FDAY = [['Monday|Mon', 'lun.'], ['Tuesday|Tues|Tue', 'mar.'], ['Wednesday|Wed', 'mer.'], ['Thursday|Thurs|Thu', 'jeu.'], ['Friday|Fri', 'ven.'], ['Saturday|Sat', 'sam.'], ['Sunday|Sun', 'dim.'], ['daily|every day', 'tous les jours'], ['holidays', 'jours fériés'], ['closed', 'fermé'], ['kitchen', 'cuisine'], ['from', 'dès'], ['and', 'et'], ['to', 'à'], ['noon', 'midi'], ['midnight', 'minuit'], ['late', 'tard']];
+const fHours = h => !h ? '' : lang === 'en' ? h : FDAY.reduce((s, [a, b]) => s.replace(new RegExp('\\b(' + a + ')\\b', 'gi'), b), h);
+const fMaps = x => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.n)}%20${(+x.lat).toFixed(5)}%2C${(+x.lon).toFixed(5)}`;
+const fOpen = x => !/closed (temporar|permanent|until)|(temporar|permanent)\w* closed|fermé (temporair|définitiv)/i.test((x.h || '') + ' ' + (x.d || ''));
+const fFor = (x, kind) => { const k = x.t || 'meal'; return kind === 'coffee' ? k === 'cafe' || k === 'snack' : kind === 'breakfast' ? k === 'cafe' : k === 'meal'; };
+/* the place for a meal: close to where you are, at your price level. low never goes above €€ */
+const fCost = (z, want) => { const l = z.x.l || 2, d = l - want, r = fRate(z.x); return z.k + (d === 0 ? 0 : d > 0 ? d * 1.1 + (want === 1 && l === 3 ? 9 : 0) : -d * .5) - r; };
+const fRate = x => (gEatGood.test((x.d || '') + ' ' + (x.dish || '')) ? .45 : 0) + (x.img ? .3 : 0) + ((x.d || '').length > 60 ? .15 : 0) - (gEatBad.test((x.n || '') + ' ' + (x.d || '')) ? .8 : 0);
+function fPick(d, kind, pos, taken, hub) {
+  const want = fWant(), pin = ((wp.eat || {})[hub] || {})[kind], km_ = x => Escale.km({ lat: pos[0], lon: pos[1] }, { lat: x.lat, lon: x.lon });
+  const all = (d.eats || []).filter(x => fOpen(x) && fFor(x, kind) && !taken.includes(x)).map(x => ({ x, k: km_(x) })), by = w => (a, b) => fCost(a, w) - fCost(b, w);
+  const near = all.filter(z => z.k <= 1.3), far = all.filter(z => z.k <= 2.2), ok = l => want !== 1 || (l.x.l || 2) < 3;
+  const top = all.find(z => z.x.n === pin && z.k <= 5) || near.filter(ok).filter(z => (z.x.l || 2) === want).sort(by(want))[0] || near.filter(ok).sort(by(want))[0] || far.filter(ok).sort(by(want))[0] || null;
+  if (!top) return null;
+  /* one place for each price level, to compare */
+  const alts = [1, 2, 3].map(l => (top.x.l || 2) === l ? top : all.filter(z => z.k <= 2.5 && (z.x.l || 2) === l).sort(by(l))[0]).filter(Boolean);
+  return { ...top, alts: alts.map(z => z.x) };
+}
+const fBud = cls => `<div class="gp-pace gp-bud ${cls || ''}" role="group" aria-label="${esc(FDL().aria)}">${Object.keys(FLV).map(k => `<button type="button" data-gbud="${k}" aria-pressed="${fWant() === FLV[k]}"><b>${FSY[FLV[k]]}</b> ${esc(fLvT(FLV[k]))}</button>`).join('')}</div>`;
+/* a meal in the plan */
+function fMeal(x, tz, H, mv) {
+  const f = FDL(), g = GL[lang], p = x.place, alts = (x.alts || []).filter(a => a !== p);
+  return `<li class="gp-s key fdm k-${x.kind}"><span class="gp-t">${t(tz, x.arrive)}</span><div class="gp-hc"><button type="button" class="gp-hi" data-gfood="${esc(p.n)}" aria-label="${esc(p.n)}">${fPic(p)}</button><div class="gp-ht"><span class="fd-k">${GMEAL[x.kind]} ${esc(f.k[x.kind])}</span><b><button type="button" class="fd-n" data-gfood="${esc(p.n)}">${esc(p.n)}</button></b>${fPrice(p)}${p.d ? `<p>${esc(gCap(p.d))}</p>` : ''}<small>${t(tz, x.arrive)}–${t(tz, x.leave)} · ${x.mv ? esc(mv(x.mv, x.mk)) + ' · ' : ''}${esc(g.stay(hm(x.dur)))}</small>${alts.length ? `<span class="fd-alt"><span>${esc(f.other)}</span>${alts.map(a => `<button type="button" data-geat="${esc(x.kind)}" data-n="${esc(a.n)}">${fSy(a.l || 2)}<b>${esc(a.n)}</b>${a.e ? `<small>${esc(fEur(a))}</small>` : ''}</button>`).join('')}</span>` : ''}</div></div></li>`;
+}
+const fDay = P => { const m = P.steps.filter(x => x.type === 'meal' && x.place && x.place.e); return m.length ? FDL().day(eur(m.reduce((n, x) => n + x.place.e[0], 0)), eur(m.reduce((n, x) => n + x.place.e[1], 0))) : ''; };
+/* all the places, one price level at a time */
+let FALL = false;
+function foodHtml(d) {
+  const f = FDL(), all = (d.eats || []).filter(x => fOpen(x) && x.l); if (all.length < 3) return '';
+  const want = fWant(), L_ = all.filter(x => x.l === want).sort((a, b) => ((b.t || 'meal') === 'meal') - ((a.t || 'meal') === 'meal') || (a.km - fRate(a)) - (b.km - fRate(b))), n = FALL ? L_.length : 6;
+  return `<section class="fd" id="foodSec"><h4>${esc(f.h)}</h4><p class="fd-s">${esc(f.p)}</p>${fBud('big')}
+   ${L_.length ? `<div class="fd-g">${L_.slice(0, n).map(x => `<button type="button" class="fd-c" data-gfood="${esc(x.n)}"><span class="fd-im">${fPic(x)}</span><span class="fd-tx"><span class="fd-k">${esc(f.t[x.t || 'meal'])} · ${esc(f.km(x.km))}</span><b>${esc(x.n)}</b>${fPrice(x)}${x.d ? `<span class="fd-d">${esc(gCap(x.d))}</span>` : ''}</span></button>`).join('')}</div>${L_.length > n ? `<button type="button" class="more fd-m" data-gmore>${esc(f.more(L_.length - n))}</button>` : ''}` : `<p class="gd-note">${esc(f.none)}</p>`}
+   <p class="fd-note">${esc(f.note)}</p></section>`;
+}
+function popFood(n) {
+  const d = GM && GD[gKey(A(GM.it.hub).c)], x = d && (d.eats || []).find(y => y.n === n), f = FDL(); if (!x) return; const u = fSrc(x), L2 = gimL(u);
+  pop(x.n, `${u ? `<span class="pop-fi"><img class="pop-im" src="${esc(L2)}" data-fb="${esc(gim(u))}" alt="" referrerpolicy="no-referrer">${!x.img && x.dish ? `<em class="fd-ph">${esc(f.dish(x.dish))}</em>` : ''}</span>` : ''}<p class="pop-k">${esc(f.t[x.t || 'meal'])} · ${esc(f.km(x.km))}</p>${fPrice(x)}${x.d ? `<p class="pop-p">${esc(gCap(x.d))}</p>` : ''}<dl class="fd-dl">${x.dish ? `<dt>${esc(f.spec)}</dt><dd>${esc(x.dish)}</dd>` : ''}${x.h ? `<dt>${esc(f.hours)}</dt><dd>${esc(fHours(x.h))}</dd>` : ''}${x.a ? `<dt>${esc(f.addr)}</dt><dd>${esc(x.a)}</dd>` : ''}</dl><p class="fd-ln"><a class="pop-a" href="${esc(fMaps(x))}" target="_blank" rel="noopener noreferrer">${esc(f.maps)}</a>${x.u ? `<a class="pop-a" href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">${esc(f.site)}</a>` : ''}</p><p class="fd-note">${esc(f.note)}</p>`, 'pic');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-gbud],[data-gfood],[data-geat],[data-gmore]'); if (!b) return;
+  if (b.dataset.gfood) { popFood(b.dataset.gfood); return; }
+  if ('gmore' in b.dataset) { FALL = true; gRe(); return; }
+  const inSec = !!b.closest('#foodSec'), p = document.querySelector('.mpanel'), y0 = b.getBoundingClientRect().top;
+  if (b.dataset.gbud) { wp.budget = b.dataset.gbud; wp.eat = {}; FALL = false; }
+  else { const h = A(GM.it.hub).c; wp.eat = wp.eat || {}; wp.eat[h] = { ...(wp.eat[h] || {}), [b.dataset.geat]: b.dataset.n }; }
+  saveW(); gRe();
+  /* the plan above may have changed height: keep the buttons where they were */
+  const n = b.dataset.gbud ? document.querySelector(`${inSec ? '#foodSec' : '.gp-bar'} [data-gbud="${b.dataset.gbud}"]`) : null; if (n) { (p || window).scrollBy({ top: n.getBoundingClientRect().top - y0, behavior: 'instant' }); n.focus({ preventScroll: true }); }
+});
+
+/* ---------- the itinerary written by the AI, with pictures: it takes the place of the basic plan ---------- */
+const aiPlan = it => { const k = `|${it.hub}|${it.legs[0].dep}|${it.legs[1].dep}`; const f = Object.keys(plans).find(x => x.endsWith(k)); return f ? { key: f, plan: plans[f] } : null; };
+const aiN = s => norm(String(s || '')).replace(/[^a-z0-9]+/g, ' ').trim();
+/* a step of the AI plan found again in the guide: same name, or the same spot on the map */
+function aiFind(e, d) {
+  if (!d || d === 'err') return null; const n = aiN(e.nom), L_ = [...(d.sights || []), ...(d.eats || [])];
+  const same = s => [s.n, s.o].filter(Boolean).some(v => { const m = aiN(v.replace(/\(.*?\)/g, '')), q = (v.match(/\((.*?)\)/) || [])[1]; return (m.length > 4 && (n.includes(m) || m.includes(n))) || (q && aiN(q).length > 4 && n.includes(aiN(q))); });
+  return L_.find(same) || (e.lat != null ? (d.sights || []).find(s => s.img && s.lat != null && Escale.km({ lat: s.lat, lon: s.lon }, { lat: e.lat, lon: e.lon }) < .09) : null) || null;
+}
+const AIW = {};
+/* the other pictures come from Wikipedia, by the article title the AI gave */
+async function aiPics(plan, d) {
+  const need = [...new Set(plan.etapes.filter(e => e.wiki && !(aiFind(e, d) && fSrc(aiFind(e, d))) && AIW[e.wiki] === undefined).map(e => e.wiki))].slice(0, 12); if (!need.length) return false;
+  need.forEach(w => { AIW[w] = null; });
+  try {
+    const q = await wq({ action: 'query', prop: 'pageimages', piprop: 'thumbnail', pithumbsize: '480', redirects: '1', titles: need.join('|') }); if (!q || !q.query) return false;
+    const hop = {}; [...(q.query.normalized || []), ...(q.query.redirects || [])].forEach(n => { hop[n.from] = n.to; });
+    const im = {}; (q.query.pages || []).forEach(p => { if (p.thumbnail && !/\.svg/i.test(p.thumbnail.source)) im[p.title] = p.thumbnail.source; });
+    need.forEach(w => { let x = hop[w] || w; x = hop[x] || x; AIW[w] = im[x] || null; }); return true;
+  } catch (e) { return false; }
+}
+const aiPic = (e, d) => { const s = aiFind(e, d), u = (s && fSrc(s)) || AIW[e.wiki] || ''; return u; };
+function aiSteps(it, plan, cur_ = -1) {
+  const H = A(it.hub), tz = H.tz, Ly = layout(plan, it), d = GD[gKey(H.c)], ok = d && !(d instanceof Promise) ? d : null, ret = plan.retour || {};
+  return `<ol class="gp-l ai-l">
+   <li class="gp-s edge"><span class="gp-t">${t(tz, it.s0)}</span><span class="gp-im">🏁</span><div><b>${L.startPt}${esc(plan.depart || L.center)}</b>${plan.budget_estime ? `<small>${esc(L.budEst.replace(/^[\s·.]+/, ''))}${esc(plan.budget_estime)}</small>` : ''}</div></li>
+   ${Ly.out.map((s, i) => { const e = s.e, u = aiPic(e, ok), food = e.repas, lv = food && e.prix ? (e.prix[1] + e.prix[0]) / 2 <= 15 ? 1 : (e.prix[1] + e.prix[0]) / 2 <= 35 ? 2 : 3 : 0;
+     return `<li class="gp-s key ai${i === cur_ ? ' cur' : ''}${food ? ' fdm' : ''}"><span class="gp-t">${t(tz, s.a)}</span><div class="gp-hc"><span class="gp-hi">${u ? `<img src="${esc(gim(u))}" data-fb="${esc(u)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : food ? `<span class="fd-no">${GMEAL.lunch}</span>` : gIco('pin')}</span><div class="gp-ht">${e.type ? `<span class="fd-k">${food ? '🍽️ ' : ''}${esc(e.type)}</span>` : ''}<b>${esc(e.nom)}${!s.lit && !e.interieur ? ` <span class="dark">${L.dark}</span>` : ''}</b>${lv ? `<span class="fp">${fSy(lv)}<b>${esc(FDL().about(eur(e.prix[0]), eur(e.prix[1])))}</b> <small>${esc(FDL().per)}</small></span>` : !food && e.prix ? `<span class="fp"><i class="fl l1">${esc(e.prix[1] ? FDL().entry(FDL().about(eur(e.prix[0] || e.prix[1]), eur(e.prix[1]))) : FDL().free)}</i></span>` : ''}${e.pourquoi ? `<p>${esc(e.pourquoi)}</p>` : ''}${e.conseil ? `<p class="ai-tip">💡 ${esc(e.conseil)}</p>` : ''}<small>${t(tz, s.a)}–${t(tz, s.b)} · ${s.mv ? `${s.mv} min ${esc((e.trajet_avant || {}).mode || L.onFoot)} · ` : ''}${esc(GL[lang].stay(hm((s.b - s.a) / 60000)))}${e.lat != null ? ` · <a href="${esc(fMaps({ n: e.nom, lat: e.lat, lon: e.lon }))}" target="_blank" rel="noopener noreferrer">Maps ↗</a>` : ''}</small></div></div></li>`; }).join('')}
+   ${Ly.free > 15 ? `<li class="gp-s edge"><span class="gp-t"></span><span class="gp-im">🌿</span><div><b>${L.free(hm(Ly.free - 10))}</b></div></li>` : ''}
+   <li class="gp-s edge"><span class="gp-t">${t(tz, it.s1)}</span><span class="gp-im">✈️</span><div><b>${L.headAir}</b><small>${esc(nb(L.retLine(ret.mode || L.transport, ret.depuis, hm(it.tr), t(tz, it.legs[1].dep))))}</small></div></li></ol>
+   ${Ly.cut.length ? `<p class="note">${esc(L.cut(Ly.cut.join(', ')))}</p>` : ''}`;
+}
+/* in the city window */
+const aiCard = (it, a, id) => `<div class="gp ai-gp"><div class="gp-h"><div><b>✨ ${esc(a.plan.titre || FDL().mine)}</b><span>${esc(FDL().mine)}. ${esc(FDL().mineS)}</span></div><div class="gp-a"><button type="button" class="gp-map" data-aidrop="${esc(a.key)}">${esc(FDL().back)}</button>${id != null ? `<button type="button" class="gp-ai" data-gplan="${id}">${esc(FDL().open)}</button>` : ''}</div></div>${aiSteps(it, a.plan)}<p class="note">${L.aiNote}</p></div>`;
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-aidrop]'); if (!b) return; delete plans[b.dataset.aidrop]; if (view === 'walk' && walk) { walk.plan = null; walk.sim = 0; renderWalk(); } else gRe(); });
