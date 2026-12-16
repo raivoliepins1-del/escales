@@ -77,7 +77,7 @@ const CHX = {
     const H = A(String(i.city || '').toUpperCase()); if (!H) chFail('Unknown city code. Use a code from the city list.');
     const d = await guideLoad(H.c); if (!d || d === 'err') chFail(`No guide is available for ${H.cityEN} right now.`);
     const cut = (s, n) => String(s || '').slice(0, n), C = GCC[H.cc];
-    return { city: H.cityEN, sights: d.sights.slice(0, 12).map(s => ({ name: s.n, about: cut(s.d, 180), km_from_centre: s.km })), eat: (d.eats || []).slice(0, 8).map(s => ({ name: s.n, about: cut(s.d, 140) })),
+    return { city: H.cityEN, sights: d.sights.slice(0, 12).map(s => ({ name: s.n, about: cut(s.d, 180), km_from_centre: s.km })), eat: (d.eats || []).filter(s => !s.l || s.l <= Math.max(2, fWant())).sort((a, b) => Math.abs((a.l || 2) - fWant()) - Math.abs((b.l || 2) - fWant())).slice(0, 10).map(s => ({ name: s.n, about: cut(s.d, 140), ...(s.e ? { euros_per_person: s.e.join(' to ') } : {}) })),
       tips: Object.fromEntries(Object.entries(d.tips || {}).map(([k, v]) => [k, cut(gFresh(v), 350)]).filter(x => x[1])), ...(C ? { pay_in: C.en, emergency: C.sos.join(' / ') } : {}), source: 'Wikivoyage' };
   },
   async make_plan(i) {

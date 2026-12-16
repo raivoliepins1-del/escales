@@ -188,13 +188,16 @@ function gPlanRun(d, it, H, pad, hours) {
   const home = () => gMove(km_(pos, C)) * M, left = () => (end - home() - tm) / M;
   const rest = (until, kind) => { const a = r5(tm), dur = Math.round((until - a) / M); if (dur < 15) return; out.push({ type: 'meal', kind: kind || 'free', dur, arrive: a, leave: until, place: null, mk: 0, mv: 0, near: near() }); tm = until; run = 0; };
   const eat = kind => {
-    const dur = PC.meal[kind]; let E = fPick(d, kind, pos, out.map(o => o.place).filter(Boolean), H.c), mv = E ? gMove(E.k) : 0, a = r5(tm + mv * M);
-    if (E && a + (dur + gMove(km_([E.x.lat, E.x.lon], C))) * M > end) { E = null; mv = 0; a = r5(tm); }
+    /* a lunch or a dinner can shrink to fit the time left, but never under an hour */
+    const big = kind === 'lunch' || kind === 'dinner', full = PC.meal[kind]; let dur = big ? Math.min(full, Math.max(60, Math.floor((left() - 15) / 5) * 5)) : full, E = fPick(d, kind, pos, out.map(o => o.place).filter(Boolean), H.c), mv = E ? gMove(E.k) : 0, a = r5(tm + mv * M);
+    const over = () => a + (dur + gMove(km_([E.x.lat, E.x.lon], C))) * M > end;
+    if (E && big && over()) dur = 60;
+    if (E && over()) { E = null; mv = 0; a = r5(tm); }
     out.push({ type: 'meal', kind, dur, arrive: a, leave: a + dur * M, place: E ? E.x : null, alts: E ? E.alts : [], mk: E ? E.k : 0, mv, near: near() });
     tm = a + dur * M; if (E) pos = [E.x.lat, E.x.lon]; ate[kind] = 1; lastEat = tm; run = 0;
   };
   const mealDue = () => {
-    const h = lh(tm), el = (tm - it.s0) / M, since = (tm - lastEat) / M, fit = k => PC.meal[k] && !ate[k] && left() > PC.meal[k] + 20;
+    const h = lh(tm), el = (tm - it.s0) / M, since = (tm - lastEat) / M, fit = k => PC.meal[k] && !ate[k] && left() > (k === 'lunch' || k === 'dinner' ? 68 : PC.meal[k] + 20);
     if (fit('breakfast') && h >= 5.5 && h < 9.25 && !dayS && it.city > 300) return 'breakfast';
     if (fit('lunch') && h >= 11.5 && h < 14.75 && el >= 45) return 'lunch';
     if (fit('dinner') && h >= 18.25 && h < 21.75 && el >= 45) return 'dinner';
@@ -253,7 +256,7 @@ function gPlanHtml(d, it, id, H, P, hero, T) {
   const skip = x => `<button type="button" class="gp-x" data-gskip="${esc(H.c)}" data-n="${esc(x.s.n)}" aria-label="${esc(g.skip)}: ${esc(x.s.n)}" title="${esc(g.skip)}">✕</button>`;
   const img = (x, w) => x.s.img ? `<img src="${esc(gim(x.s.img))}" data-fb="${esc(x.s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin');
   const fy = x => (k => k ? ` <em class="gp-fy">${LKE[k]} ${esc(L.forYouC)}</em>` : '')(gLikeK(x.s));
-  const tk = x => { const p = T && T !== 'err' && T.sights && T.sights[x.s.n]; return p ? `<a class="gp-tk" href="${esc(p.u)}" target="_blank" rel="sponsored noopener"><span class="gp-tkl">${esc(g.tkL)}</span><span class="gp-tkt">${esc(p.t)}</span><span class="gp-tkm">${[tvR(p), p.p != null ? esc(g.from(eur(p.p))) : ''].filter(Boolean).join(' · ')} <i>Viator ↗</i></span></a>` : ''; };
+  const tk = x => { const p = T && T !== 'err' && T.sights && T.sights[x.s.o || x.s.n]; return p ? `<a class="gp-tk" href="${esc(p.u)}" target="_blank" rel="sponsored noopener"><span class="gp-tkl">${esc(g.tkL)}</span><span class="gp-tkt">${esc(p.t)}</span><span class="gp-tkm">${[tvR(p), p.p != null ? esc(g.from(eur(p.p))) : ''].filter(Boolean).join(' · ')} <i>Viator ↗</i></span></a>` : ''; };
   const row = x => x.type === 'meal' && x.place && fSrc(x.place) ? fMeal(x, tz, H, mv) : x.type === 'meal'
     ? `<li class="gp-s meal k-${x.kind}"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${GMEAL[x.kind]}</span><div><b>${x.place ? `<a href="${esc(mq(x.place))}" target="_blank" rel="noopener noreferrer" title="${esc(x.place.d || '')}">${esc(g.mealAt[x.kind](x.place.n))}</a> ${fPrice(x.place)}` : esc(x.near ? g.mealNear[x.kind](x.near) : g.meals[x.kind])}</b><small>${x.place && x.mv ? esc(mv(x.mv, x.mk)) + ' · ' : ''}${t(tz, x.arrive)}–${t(tz, x.leave)} · ${esc(hm(x.dur))}</small></div></li>`
     : hero.includes(x.s.n)
@@ -297,7 +300,7 @@ function guideHtml(d, it, id, H) {
   const loading = d == null, ok = d && d !== 'err';
   const P = it.city >= 60 && ok && d.sights.length ? gPlan(d, it, H) : null, hero = P ? gHeroes(P) : [];
   const partners = it.city >= 60 && !loading && !!(api && api.tours);
-  const TT = partners ? toursFor(it, H, hero) : 'err'; if (GM) GM.TT = TT;
+  const TT = partners ? toursFor(it, H, hero.map(n => { const s = d.sights.find(y => y.n === n); return (s && s.o) || n; })) : 'err'; if (GM) GM.TT = TT;
   const tz_ = partners ? gToursHtml(it, H, TT) : '';
   /* once the AI has written an itinerary, the basic plan steps aside */
   const own = view === 'walk' ? null : aiPlan(it), hide = view === 'walk' && walk && (walk.plan || walk.busy);
