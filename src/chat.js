@@ -50,6 +50,7 @@ const CHX = {
     const o = String(i.from || '').toUpperCase(), d = String(i.to || '').toUpperCase(), v = String(i.via || '').toUpperCase();
     if (!A(o)) chFail(`LayGo does not cover the airport ${o}. Use a code from the city list.`); if (!A(d)) chFail(`LayGo does not cover the airport ${d}. Use a code from the city list.`);
     if (o === d) chFail('Departure and destination are the same.');
+    if (v && (v === o || v === d)) chFail('The layover city cannot be the departure or the destination. Search again without via.');
     if (!chDay(i.date)) chFail(`The date must be between ${today()} and a year from now.`);
     if (i.return_date && (!chDay(i.return_date) || i.return_date < i.date)) chFail('The return date must be after the departure date.');
     if (document.querySelector('.modal')) closeDetNow();
@@ -100,7 +101,7 @@ const CHX = {
 /* what the visitor sees right now, sent with each message */
 function chPage() {
   const p = { today: today(), weekday: new Date().toLocaleDateString('en-GB', { weekday: 'long' }), site_language: lang, tastes: liked(), pace: wp.pace, passport: $('#pass').value === 'other' ? 'not EU' : 'EU' };
-  if (trips.out && !busy) { const r = trips.out; p.search = { from: r.O.c, to: r.D.c, date: r.ds, ...(trips.ret ? { return: trips.ret.ds } : {}), min_hours: +$('#min').value, ...(r.live ? {} : { demo: 'example data, not real prices: search again to get real ones' }) };
+  if (trips.out && !busy) { const r = trips.out; p.search_on_page = { from: r.O.c, to: r.D.c, date: r.ds, ...(trips.ret ? { return: trips.ret.ds } : {}), min_hours: +$('#min').value, ...(r.live ? {} : { demo: 'example data, not real prices: search again to get real ones' }) };
     const it = state && state.det != null ? last.items[state.det] : null;
     if (it) p.open_layover = it.trip ? { id: chId(it.trip, last, cur), price: it.price, separate_tickets: !!it.trip.sep, cities: it.trip.stays.map(chStay) } : chTrip(it, last, cur);
     else if (r.live) p.cheapest_on_screen = chSum(trips[cur], cur).trips.slice(0, 6).map(x => ({ id: x.id, city: x.city, price: x.price, free_hours_in_city: x.free_hours_in_city, in_city_from: x.in_city_from })); }
