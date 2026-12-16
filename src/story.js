@@ -144,13 +144,15 @@ const HV = {
   const cityOf = v => String(v || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
   const chipW = (g, txt, anchor) => { const t = g.querySelector('text'), r = g.querySelector('rect'); t.textContent = txt; let w = 0; try { w = t.getComputedTextLength(); } catch (e) { } if (!w) w = txt.length * 13; w += 40; r.setAttribute('width', w.toFixed(0)); r.setAttribute('x', anchor === 'end' ? (-w).toFixed(0) : 0); t.setAttribute('x', (anchor === 'end' ? -w / 2 : w / 2).toFixed(0)); };
   let V = { wo: 780, wi: 640, town: 480, gate: 160, save: 140 }, TM = TIMES, LOT = [], lotI = -1;
+  /* the square crop of a city photo, sharp enough for the close-up */
+  const bigOf = ph => ph ? ph.u.replace(/\/500px-/, '/1000px-') : '';
   const nameOf = h => lang === 'en' ? h.cityEN : (h.city || h.cityEN);
   function dress() {
     const s = HV[lang], code = HERO ? HERO.code : HUBS[hi % HUBS.length]; H = Escale.get(code);
     V = HERO ? { wo: HERO.wo, wi: HERO.wi, town: HERO.town, gate: HERO.gate, save: HERO.wo - HERO.wi } : { wo: 780, wi: 640, town: 480, gate: 160, save: 140 };
     TM = HERO && HERO.times ? HERO.times : TIMES;
     const city = lang === 'en' ? H.cityEN : (H.city || H.cityEN), ph = PHOTOS[H.cityEN];
-    E.img.setAttribute('href', ph ? ph.u : '');
+    E.img.setAttribute('href', bigOf(ph));
     E.city.textContent = city;
     /* the lottery: the other cities on this person's route, or a mix of hubs before a search */
     let alts = (HERO && HERO.alts ? HERO.alts : []).filter(c => c !== code);
@@ -227,7 +229,7 @@ const HV = {
     [E.clip, E.ringbg, E.ring].forEach(c => c.setAttribute('r', Math.max(0, R).toFixed(1)));
     op(E.city, cl((e - T.win[0] - 350) / 250) * (1 - cl((e - T.fin[0]) / 300)));
     let li = -1; if (e >= LOT0 && e < LAND && LOT.length) { let acc = LOT0; for (let i = 0; i < DUR.length; i++) { acc += DUR[i]; if (e < acc) { li = i % LOT.length; break; } } }
-    if (li !== lotI) { lotI = li; const x = li >= 0 ? LOT[li] : null; E.img.setAttribute('href', x ? x.u : ((PHOTOS[H.cityEN] || {}).u || '')); E.city.textContent = x ? x.name : nameOf(H); }
+    if (li !== lotI) { lotI = li; const x = li >= 0 ? LOT[li] : null; E.img.setAttribute('href', x ? x.u : bigOf(PHOTOS[H.cityEN])); E.city.textContent = x ? x.name : nameOf(H); }
     const spin = e >= LOT0 && e < LAND ? 1 - (e - LOT0) / (LAND - LOT0) : 0;
     E.blur.setAttribute('stdDeviation', `0 ${(spin * 7).toFixed(2)}`);
     E.img.setAttribute('y', (60 - (li >= 0 ? 18 * spin * (1 - cl(((e - LOT0) % 120) / 120)) : 0)).toFixed(1));

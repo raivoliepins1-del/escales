@@ -496,8 +496,8 @@ function render() {
 }
 function credits(items) {
   const seen = new Set(), rows = [];
-  items.forEach(it => { const H = A(it.hub), p = H && PHOTOS[H.cityEN]; if (p && !seen.has(H.cityEN)) { seen.add(H.cityEN); rows.push(`<a href="${esc(p.p)}" target="_blank" rel="noopener">${esc(cn(H))}</a> : ${esc(p.a)}, ${esc(p.l)}`); } });
-  return rows.length ? `<details class="pcred"><summary>${esc(L.photoCred)}</summary><p>${rows.join(' · ')} · Wikimedia Commons</p></details>` : '';
+  items.forEach(it => { const H = A(it.hub), p = H && PHOTOS[H.cityEN]; if (p && !seen.has(H.cityEN)) { seen.add(H.cityEN); rows.push(`<a href="${esc(p.p)}" target="_blank" rel="noopener">${esc(cn(H))}</a> : ${esc(p.a)}, ${esc(p.l)}${/wikimedia\.org/.test(p.p || '') ? ', Wikimedia Commons' : ''}`); } });
+  return rows.length ? `<details class="pcred"><summary>${esc(L.photoCred)}</summary><p>${rows.join(' · ')}</p></details>` : '';
 }
 function mix(list) {
   const g = {}, order = [];
