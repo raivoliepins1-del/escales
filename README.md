@@ -19,7 +19,7 @@ Live site: https://laygo-app.netlify.app
 | `src/engine.js` | Layover maths: time zones, daylight, time in town, scoring, simulated schedules, real itinerary import |
 | `src/body.html` | Page markup and CSS |
 | `src/head.html` | `<head>` and base styles |
-| `src/data.json` | 87 airports: city names FR / EN, hubs, transfer times, entry rules (made by `tools/build_data.py`) |
+| `src/data.json` | 91 airports: city names FR / EN, hubs, transfer times, entry rules (made by `tools/build_data.py`) |
 | `src/build.py` | Glues everything into `public/index.html` |
 | `netlify/functions/flights.mts` | `/api/flights`: real flights (Kiwi.com, or Duffel with a live token) |
 | `netlify/functions/walk.mts` | `/api/walk`: AI walk through Netlify's AI Gateway (no API key needed) |

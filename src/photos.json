@@ -520,5 +520,29 @@
 "a": "Joshua Tsu",
 "l": "Unsplash",
 "p": "https://unsplash.com/photos/MhXkUUubNNw"
+},
+"Tashkent": {
+"u": "/img/c/500px-tashkent.webp",
+"a": "Dmitriy Efimov",
+"l": "Unsplash",
+"p": "https://unsplash.com/photos/IyeWrvpt7sQ"
+},
+"Ho Chi Minh City": {
+"u": "/img/c/500px-ho-chi-minh-city.webp",
+"a": "Dat Ninh",
+"l": "Unsplash",
+"p": "https://unsplash.com/photos/r7LOfmA8ZIY"
+},
+"Guangzhou": {
+"u": "/img/c/500px-guangzhou.webp",
+"a": "Bruce Hong",
+"l": "Unsplash",
+"p": "https://unsplash.com/photos/UHog023GM7o"
+},
+"Amman": {
+"u": "/img/c/500px-amman.webp",
+"a": "Eric Miyagi",
+"l": "Unsplash",
+"p": "https://unsplash.com/photos/i_2xZUbmyNM"
 }
 }

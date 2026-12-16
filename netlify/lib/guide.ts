@@ -239,7 +239,7 @@ async function wikiInfo(list: Sight[], lang: string): Promise<Map<Sight, Info>> 
   return out
 }
 const CHAIN = /madame tussaud|hard rock|starbucks|ikea|legoland|sea life|ripley|wax museum|musée de cire|\bpass\b|combopass|evjf|tourist (office|information)|office de tourisme|guided tours?|visites? guidées?|hop.on|bus tour/i
-const DULL = /\b(university|université|universidad|college|school|école|hospital|hôpital|ministry|ministère|stadium|stade|headquarters|siège|embassy|ambassade|office|bureau)\b/i
+const DULL = /\b(cinema|cinéma|university|université|universidad|college|school|école|hospital|hôpital|ministry|ministère|stadium|stade|headquarters|siège|embassy|ambassade|office|bureau)\b/i
 const thumbOk = (f: string | null) => !!f && !/\.(svg|pdf|tif|tiff|ogg|webm)$/i.test(f)
 function rank(all: Sight[], info: Map<Sight, Info>): Sight[] {
   const sc = (s: Sight) => { const v = s.kind === "see" ? info.get(s)?.views || 0 : 0; return Math.log10(v + 10) * 2 - (s.km == null ? 3 : s.km * .16) + (s.file ? .3 : 0) + (s.d.length > 60 ? .2 : 0) - (s.kind === "do" ? 1.5 : 0) - (DULL.test(s.n) ? 2.5 : 0) }
