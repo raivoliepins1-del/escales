@@ -54,3 +54,7 @@ Prices and schedules from Kiwi.com are real; booking happens on Kiwi.com. Entry 
 ## Mobile app
 
 The phone companion lives in [`mobile/`](mobile/README.md) (Expo). Run `npm run sync` there after changing `src/engine.js` or `src/data.json`.
+
+## Chat assistant
+
+The button in the corner (`src/chat.js`) talks to `POST /api/chat` (`netlify/functions/chat.mts`, prompt and tools in `netlify/lib/chat.ts`). The server runs one Claude turn and streams it. The tools (search, two layovers, city guide, day plan) run in the page, on the same results the visitor sees, so the chat cannot quote a price the page does not have. The API key stays on Netlify. The button only shows when `/api/health` says `ai: true`. `CHAT_MODEL` changes the model (default `claude-sonnet-5-5`). Limits: 20 requests a minute per visitor, 80 messages a chat.

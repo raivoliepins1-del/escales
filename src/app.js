@@ -257,6 +257,7 @@ function applyStatic() {
   ['#from', '#to'].forEach(s => { const c = code($(s).value); if (c) $(s).value = label(A(c)); });
   $('#tpl').textContent = promptFor(Object.assign({ bag: null }, L.tplPh));
   syncMin();
+  try { chText(); } catch (e) { }
 }
 
 let animNext = false, prevR = null;
@@ -611,7 +612,7 @@ const wkey = (k, it) => `${k}|${it.hub}|${it.legs[0].dep}|${it.legs[1].dep}`;
 const W = (() => { try { return JSON.parse(localStorage.getItem('escale_walk') || '{}'); } catch (e) { return {}; } })();
 const OLD = { 'Incontournables': 'must', 'Food': 'food', 'Art et musées': 'art', 'Architecture': 'arch', 'Shopping': 'shop', 'Nature': 'nature', 'Insolite': 'quirky', 'Vues': 'views', 'Tranquille': 'slow', 'Normal': 'normal', 'Sportif': 'brisk', 'Petit': 'low', 'Moyen': 'mid', 'Large': 'high' };
 const keyOf = v => OLD[v] || v;
-const wp = { ints: (W.ints || ['must']).map(keyOf).filter(k => T.fr.ints[k]), pace: keyOf(W.pace || 'normal'), budget: keyOf(W.budget || 'mid'), bag: W.bag ?? true, skip: (W.skip && typeof W.skip === 'object') ? W.skip : {}, tm: (W.tm && typeof W.tm === 'object') ? W.tm : {} };
+const wp = { ints: (W.ints || ['must']).map(keyOf).filter(k => T.fr.ints[k]), pace: keyOf(W.pace || 'normal'), budget: keyOf(W.budget || 'mid'), bag: W.bag ?? true, skip: (W.skip && typeof W.skip === 'object') ? W.skip : {}, pin: (W.pin && typeof W.pin === 'object') ? W.pin : {}, tm: (W.tm && typeof W.tm === 'object') ? W.tm : {} };
 const getSampler = async () => { if (sampler !== undefined) return sampler; try { sampler = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch (e) { sampler = null; } return sampler; };
 function openWalk() {
   const p = picks(); if (!p.length) return;
@@ -908,12 +909,14 @@ const QP = (() => { try { const q = new URLSearchParams(location.search), o = (q
   } else if (/^https?:$/.test(location.protocol)) {
     try { const r = await fetch('/api/health', { cache: 'no-store' }); if (r.ok) api = await r.json(); } catch (e) { api = null; }
   }
+  chReady();
   if (!liveOK()) { if (QP) { run(); toRes(); } return; }
   $('#srcBox').hidden = false; syncSrc();
   if (S.src !== 'demo') { src = 'live'; syncSrc(); }
   if (QP) { run(); toRes(); } else if (src === 'live' && trips.out) run();
 })();
 /*@live*/
+/*@chat*/
 /*@how*/
 $('#navHow').addEventListener('click', e => { e.preventDefault(); howOpen(); });
 { const hb = document.getElementById('howMore'); if (hb) hb.addEventListener('click', howOpen); }

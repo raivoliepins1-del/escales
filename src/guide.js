@@ -51,7 +51,7 @@ const GPACE = {
   brisk: { k: .85, per: 75, min: 4, cap: 11, mus: 2, meal: { breakfast: 25, lunch: 40, coffee: 0, dinner: 45 } }
 };
 const GMEAL = { breakfast: '🥐', lunch: '🍽️', dinner: '🍽️', coffee: '☕', free: '🌿', night: '🌙' };
-const gSkipL = c => ((wp.skip || {})[c] || []);
+const gSkipL = c => ((wp.skip || {})[c] || []), gPinL = c => ((wp.pin || {})[c] || []);
 /* drop dated sentences ("As of Sept 2021…") from the practical tips */
 const gFresh = v => (String(v).match(/[^.!?]+[.!?]*\s*/g) || []).filter(x => !/\b(as of|since|until|en|depuis|jusqu)\b[^.]{0,24}\b(19\d\d|20[01]\d|202[0-3])\b/i.test(x) && !/(\b(environ|approximately|about|toutes les|de)\s+\.|\benviron\.|\(env\. -\)|\|\})/i.test(x)).join('').trim();
 /* one plain sentence per practical card. Per country: currency FR, currency EN, how to pay (c card, k cash too, a Alipay), emergency numbers (all services, or police/ambulance).
@@ -175,10 +175,10 @@ function gPlan(d, it, H) {
 }
 function gPlanRun(d, it, H, pad, hours) {
   const C = CEN[H.cityEN] || [H.lat, H.lon], km_ = (a, b) => Escale.km({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] });
-  const PC = GPACE[wp.pace] || GPACE.normal, SK = gSkipL(H.c), M = 60000, r5 = ms => Math.ceil(ms / 3e5) * 3e5;
+  const PC = GPACE[wp.pace] || GPACE.normal, SK = gSkipL(H.c), PN = gPinL(H.c), M = 60000, r5 = ms => Math.ceil(ms / 3e5) * 3e5;
   const max = Math.min(PC.cap, Math.max(PC.min, Math.round(it.city / PC.per))), musMax = PC.mus + (it.city >= 540 ? 1 : 0), kinds = {};
   const S0 = d.sights.filter(s => s.lat != null && s.km != null && s.km <= 9 && s.kind !== 'do' && !SK.includes(s.n) && !gClosed(s));
-  const top = Math.max(10, max + 3), S = liked().length ? S0.slice(0, top).concat(S0.slice(top).filter(s => gLike(s) > 0).slice(0, 4)) : S0.slice(0, top);
+  const top = Math.max(10, max + 3), S = S0.slice(0, top).concat(S0.slice(top).filter((s, n, l) => PN.includes(s.n) || (liked().length && gLike(s) > 0 && l.filter(q => gLike(q) > 0).indexOf(s) < 4)));
   const end = it.s1, out = [], used = new Set(), ate = {}, lh = ms => { const [h, m] = t(H.tz, ms).split(':').map(Number); return h + m / 60; };
   let tm = it.s0, pos = C, nS = 0, mus = 0, bank = 0, run = 0, idle = 0, lastEat = it.s0, dayS = 0;
   const near = () => { for (let i = out.length - 1; i >= 0; i--) if (out[i].type === 'sight') return out[i].s.n; return null; };
@@ -218,7 +218,7 @@ function gPlanRun(d, it, H, pad, hours) {
       else if (gIndoor(s) && (lh(arrive) >= 22 || lh(arrive) < 7)) return;
       const leave = arrive + v * M;
       if (leave + back * M > end) return;
-      const sc = (S.length - i) - mv / 8 + gLike(s) * 4 - (gKind(s) && kinds[gKind(s)] ? 6 * kinds[gKind(s)] : 0); if (sc > bs) { bs = sc; best = { s, k, mv, v, v0, arrive, leave, i }; }
+      const sc = (PN.includes(s.n) ? 40 : 0) + (S.length - i) - mv / 8 + gLike(s) * 4 - (gKind(s) && kinds[gKind(s)] ? 6 * kinds[gKind(s)] : 0); if (sc > bs) { bs = sc; best = { s, k, mv, v, v0, arrive, leave, i }; }
     });
     if (best) {
       used.add(best.i); out.push({ type: 'sight', ...best }); tm = best.leave; pos = [best.s.lat, best.s.lon]; nS++; run++; dayS++;
@@ -345,7 +345,7 @@ document.addEventListener('click', e => {
   const pb = e.target.closest && e.target.closest('[data-gpace],[data-gskip],[data-gunskip]');
   if (pb) {
     if (pb.dataset.gpace) wp.pace = pb.dataset.gpace;
-    else if (pb.dataset.gskip) { const c = pb.dataset.gskip; wp.skip = wp.skip || {}; wp.skip[c] = [...new Set([...(wp.skip[c] || []), pb.dataset.n])]; }
+    else if (pb.dataset.gskip) { const c = pb.dataset.gskip; wp.skip = wp.skip || {}; wp.skip[c] = [...new Set([...(wp.skip[c] || []), pb.dataset.n])]; if (wp.pin && wp.pin[c]) wp.pin[c] = wp.pin[c].filter(n => n !== pb.dataset.n); }
     else if (wp.skip) delete wp.skip[pb.dataset.gunskip];
     saveW(); gRe(); return;
   }
