@@ -549,7 +549,7 @@ function card(it, alts = []) {
   const cityMs = it.city * 60000, trMs = it.tr * 60000, exMs = it.exit * 60000, air1 = it.city ? exMs : (l2.dep - l1.arr);
   let citySegs = '';
   if (it.city) {
-    citySegs = seg('s-c', it.s1 - it.s0, `${ico('city')}<span class="tb-t"><b>${hm(it.city)}</b><small>${esc(L.segCity)}</small></span>`, TP(ST.cityT, `${rng(it.s0, it.s1)}\t${hm(it.city)}`), cph ? `background-image:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.68)),url('${esc(cph.u)}')` : '');
+    citySegs = seg('s-c', it.s1 - it.s0, `${ico('city')}<span class="tb-t"><b>${hm(it.city)}</b><small>${esc(L.segCity)}</small></span><span class="tb-go" id="tbGo"></span>`, TP(ST.cityT, `${rng(it.s0, it.s1)}\t${hm(it.city)}`), cph ? `background-image:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.68)),url('${esc(cph.u)}')` : '');
   }
   const fl = l => `${alLogo(l, 'sm')}${ico('fly')}<span class="tb-t"><b>${hm(l.dur)}</b><small>${esc(l.car)}</small></span>`;
   const xA = l1.arr + exMs, bA = it.s1 + trMs;
