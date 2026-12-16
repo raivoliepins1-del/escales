@@ -73,9 +73,9 @@ const aiPlan = it => { const k = `|${it.hub}|${it.legs[0].dep}|${it.legs[1].dep}
 const aiN = s => norm(String(s || '')).replace(/[^a-z0-9]+/g, ' ').trim();
 /* a step of the AI plan found again in the guide: same name, or the same spot on the map */
 function aiFind(e, d) {
-  if (!d || d === 'err') return null; const n = aiN(e.nom), L_ = [...(d.sights || []), ...(d.eats || [])];
+  if (!d || d === 'err') return null; const n = aiN(e.nom), L_ = (e.repas ? d.eats : d.sights) || [];
   const same = s => [s.n, s.o].filter(Boolean).some(v => { const m = aiN(v.replace(/\(.*?\)/g, '')), q = (v.match(/\((.*?)\)/) || [])[1]; return (m.length > 4 && (n.includes(m) || m.includes(n))) || (q && aiN(q).length > 4 && n.includes(aiN(q))); });
-  return L_.find(same) || (e.lat != null ? (d.sights || []).find(s => s.img && s.lat != null && Escale.km({ lat: s.lat, lon: s.lon }, { lat: e.lat, lon: e.lon }) < .09) : null) || null;
+  return L_.find(same) || (!e.repas && e.lat != null ? (d.sights || []).find(s => s.img && s.lat != null && Escale.km({ lat: s.lat, lon: s.lon }, { lat: e.lat, lon: e.lon }) < .09) : null) || null;
 }
 const AIW = {};
 /* the other pictures come from Wikipedia, by the article title the AI gave */
