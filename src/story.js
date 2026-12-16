@@ -255,18 +255,32 @@ const HV = {
     let st = 0; CAP.forEach((t, i) => { if (e >= t) st = i; });
     if (st !== step) { step = st; const c = $('#hcap .hcx'), h = box._caps[st]; if (c) { c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); } if (c) c.innerHTML = h ? `<span class="ht">${HERO ? '' : `<i class="hex">${lang === 'en' ? 'Example' : 'Exemple'}</i>`}<b>${NUM[st]}/4</b>${esc(h[0])}</span><span class="hd">${esc(h[1])}</span>` : '<span class="ht">&nbsp;</span>'; }
   }
-  box._redraw = () => { dress(); frame(lastE); if (box._pLab) box._pLab(); };
+  box._redraw = () => { pkEnd(false); dress(); frame(lastE); if (box._pLab) box._pLab(); };
   box._route = hs => { const ok = hs.filter(c => Escale.get(c) && PHOTOS[Escale.get(c).cityEN]); HUBS = ok.length ? ok : ['AMS', 'IST', 'HEL', 'LIS', 'ZRH', 'CPH']; if (!HERO) { hi = 0; if (raf) { loopN = 0; t0 = performance.now(); } dress(); if (!raf) frame(0); } };
-  box._replay = () => { dress(); if (raf) { t0 = performance.now() - loopN * END; } else frame(0); };
+  box._replay = () => { pkEnd(false); dress(); if (raf) { t0 = performance.now() - loopN * END; } else frame(0); };
   let t0 = 0, raf = 0, loopN = -1;
   const loop = now => { if (!t0) t0 = now; const el = Math.max(0, now - t0), n = Math.floor(el / END); if (n !== loopN) { loopN = n; hi = n; dress(); } frame(el % END); raf = requestAnimationFrame(loop); };
+  /* a click on the city in the circle shows another sight: the film waits, then goes on by itself */
+  let pk = null, pkT = 0;
+  const pkName = (n, sub) => { E.city.textContent = n; E.city.style.fontSize = ''; let w = 0; try { w = E.city.getComputedTextLength(); } catch (e) { } if (w > 236) E.city.style.fontSize = Math.max(19, 44 * 236 / w).toFixed(1) + 'px'; E.more.textContent = sub || ''; };
+  const pkEnd = go => { clearTimeout(pkT); if (!pk) return; pk = null; lotI = -2; pkName(nameOf(H)); if (go && !paused && vis) { t0 = performance.now() - lastE - loopN * END; if (!raf && !reduced()) raf = requestAnimationFrame(loop); } if (!raf) frame(lastE); };
+  const inCity = () => lastE >= LAND && lastE < T.fin[0] - 100;
+  E.hit.addEventListener('click', async () => {
+    if (!inCity() || (pk && pk.ld)) return; const code = H.c; if (!pk) { stop(); pk = { i: 0 }; } clearTimeout(pkT); pk.ld = true; const me = pk;
+    const ph = PHOTOS[H.cityEN], all = [{ n: nameOf(H), u: bigOf(ph) }, ...sgList(await guideLoad(code)).map(s => ({ n: s.n, u: gim(s.img), u2: s.img }))]; let ok = false, i = me.i;
+    for (let n = 0; n < all.length && !ok; n++) { i = (i + 1) % all.length; ok = await sgImg(all[i].u); if (!ok && all[i].u2) { all[i].u = all[i].u2; ok = await sgImg(all[i].u); } }
+    if (pk !== me) return; me.ld = false; if (ok && all.length > 1) { me.i = i; E.img.setAttribute('href', all[i].u); pkName(all[i].n, `${i + 1}/${all.length} ›`); }
+    pkT = setTimeout(() => pkEnd(true), 6000);
+  });
+  E.hit.addEventListener('pointermove', () => { const y = inCity(); E.hit.style.cursor = y ? 'pointer' : ''; if (pk) return; E.more.textContent = y ? SGT[lang].tip + ' ›' : ''; if (y) guideLoad(H.c); });
+  E.hit.addEventListener('pointerleave', () => { if (!pk) E.more.textContent = ''; });
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const start = () => { if (raf) return; if (reduced()) { dress(); frame(O + 13900); return; } t0 = 0; loopN = -1; raf = requestAnimationFrame(loop); };
+  const start = () => { if (raf || pk) return; if (reduced()) { dress(); frame(O + 13900); return; } t0 = 0; loopN = -1; raf = requestAnimationFrame(loop); };
   const stop = () => { cancelAnimationFrame(raf); raf = 0; };
   let paused = false, pausedAt = 0, vis = false;
   const pb = $('#hvPause');
   const pLab = () => { if (!pb) return; const en = lang === 'en'; pb.setAttribute('aria-label', paused ? (en ? 'Play the animation' : 'Lancer l’animation') : (en ? 'Pause the animation' : 'Mettre l’animation en pause')); pb.classList.toggle('on', paused); };
-  if (pb) pb.addEventListener('click', () => { paused = !paused; if (paused) { pausedAt = lastE; stop(); } else if (vis) { t0 = performance.now() - pausedAt - loopN * END; raf = requestAnimationFrame(loop); } pLab(); });
+  if (pb) pb.addEventListener('click', () => { pkEnd(false); paused = !paused; if (paused) { pausedAt = lastE; stop(); } else if (vis) { t0 = performance.now() - pausedAt - loopN * END; raf = requestAnimationFrame(loop); } pLab(); });
   box._pLab = pLab;
   const phone = () => innerWidth <= 760;
   const home = box.parentNode, next = box.nextSibling;

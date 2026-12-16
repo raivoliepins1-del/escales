@@ -158,12 +158,7 @@ function withMode(it) {
   const k = tmKey(it), m = o.list.find(x => x.k === k).m, d = it.tr - m; if (!d) return { ...it, _src: it, mode: k };
   return { ...it, _src: it, mode: k, tr: m, s0: it.s0 - d * 6e4, s1: it.s1 + d * 6e4, city: it.city + 2 * d, explore: it.explore === it.city ? it.explore + 2 * d : it.explore };
 }
-const TMI = {
-  train: '<g class="v"><path class="bd" d="M22 22h72c14 0 24 9 24 20v6H22a6 6 0 0 1-6-6V28a6 6 0 0 1 6-6z"/><path class="gl" d="M26 28h14v10H26zM46 28h14v10H46zM66 28h14v10H66zM88 28h9c7 0 12 4 14 10H88z"/><path class="st" d="M16 43h102"/></g><path class="rl" d="M-20 52h200"/><path class="ds" d="M-20 56h240"/>',
-  bus: '<g class="v"><rect class="bd" x="20" y="12" width="92" height="37" rx="8"/><path class="gl" d="M27 18h14v12H27zM46 18h14v12H46zM65 18h14v12H65zM85 18h21v17H85z"/><g class="wh"><circle cx="42" cy="49" r="7"/><path d="M42 44v10M37 49h10"/></g><g class="wh w2"><circle cx="90" cy="49" r="7"/><path d="M90 44v10M85 49h10"/></g></g><path class="ds" d="M-20 58h240"/>',
-  taxi: '<g class="v"><path class="sg" d="M58 12h18v7H58z"/><path class="bd" d="M22 36c0-4 3-6 8-7l14-9c3-2 6-2 9-2h26c5 0 8 1 11 4l9 8 12 3c5 1 7 4 7 8v4c0 3-2 4-4 4H26c-3 0-4-2-4-4z"/><path class="gl" d="M48 22h16v9H38zM69 22h10c3 0 5 1 7 3l6 6H69z"/><path class="ck2" d="M30 39h80"/><g class="wh"><circle cx="44" cy="49" r="7"/><path d="M44 44v10M39 49h10"/></g><g class="wh w2"><circle cx="96" cy="49" r="7"/><path d="M96 44v10M91 49h10"/></g></g><path class="ds" d="M-20 58h240"/>'
-};
-const tmV = k => `<svg viewBox="12 6 104 52" aria-hidden="true">${TMI[k].replace(/<\/g><path class="(rl|ds)".*$/, '</g>')}</svg>`;
+const tmV = k => `<svg viewBox="0 0 48 48" fill="currentColor" aria-hidden="true"><g class="v">${TMP[k]}</g></svg>`;
 function tmHtml(it) {
   const x = PXL(), o = tmOpts(it); if (!o || !it.city) return ''; const H = A(it.hub), raw = rawIt(it), cur_ = tmKey(it), on = o.list.filter(v => v.on), v = on.find(y => y.k === cur_);
   const fast = Math.min(...on.map(y => y.m)), cheap = Math.min(...on.map(y => y.p)), d = (raw.tr - v.m) * 2;
@@ -187,7 +182,7 @@ function rideGo(R, k, min) {
   R.k = k; R.min = min; cancelAnimationFrame(R.raf); if (!R.m) return; const W = window.L, [col, bend] = RIDEC[k], a = [R.H.lat, R.H.lon], c = CEN[R.H.cityEN] || a, P = arc(a, c, bend, 90);
   (R.ly || []).forEach(l => l.remove());
   const base = W.polyline(P, { color: col, weight: 5, opacity: .35, dashArray: '1 10', lineCap: 'round' }).addTo(R.m), done = W.polyline([a], { color: col, weight: 6, opacity: 1, lineCap: 'round' }).addTo(R.m);
-  const car = W.marker(a, { icon: W.divIcon({ className: 'mk mk-ride k-' + k, html: `<span class="${c[1] < a[1] ? 'fl' : ''}">${tmV(k)}</span>`, iconSize: null }), keyboard: false, interactive: false, zIndexOffset: 900 }).addTo(R.m);
+  const car = W.marker(a, { icon: W.divIcon({ className: 'mk mk-ride k-' + k, html: `<span>${tmV(k)}</span>`, iconSize: null }), keyboard: false, interactive: false, zIndexOffset: 900 }).addTo(R.m);
   R.ly = [base, done, car];
   const put = u => { const n = u * 90, i = Math.min(89, Math.floor(n)), f = n - i, p = [P[i][0] + (P[i + 1][0] - P[i][0]) * f, P[i][1] + (P[i + 1][1] - P[i][1]) * f]; car.setLatLng(p); done.setLatLngs([...P.slice(0, i + 1), p]); };
   if (calm()) { put(.5); return; }
