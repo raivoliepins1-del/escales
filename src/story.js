@@ -245,7 +245,7 @@ const HV = {
     E.same.textContent = s.same; op(E.same, fin);
     const bump = 1 + .18 * Math.sin(Math.PI * cl((e - T.fin[0]) / 700));
     E.pWi.setAttribute('transform', `translate(300 206) scale(${bump.toFixed(3)}) translate(-300 -206)`);
-    op(E.strike, fin); E.strike.setAttribute('x2', (380 + 102 * fin).toFixed(1));
+    op(E.strike, fin); E.strike.setAttribute('x2', (458 + 94 * fin).toFixed(1));
     /* the close-up hides the usual route, the ending brings it back */
     [E.usual, E.gate, E.gateT, E.pWo].forEach(el => { const o = parseFloat(el.style.opacity || '1'); op(el, (isNaN(o) ? 1 : o) * (1 - Z)); });
     const pulse = [T.g2[1], T.l2[1]].map(t => (e - t) / 700).find(k => k >= 0 && k < 1);

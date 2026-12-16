@@ -99,8 +99,10 @@ const WXV = {};
 function wxFill(box, it) {
   const H = A(it.hub); if (!box || !H || it.city <= 0) { if (box) box.remove(); return; }
   const key = it.hub + it.s0;
+  const gone = () => { const x = box.parentNode; box.remove(); if (x) x.classList.add('nowx'); };
+  if (WXV[key] === null) { gone(); return; }
   box.innerHTML = wxHtml(WXV[key]);
-  wxFetch(H, it.s0, it.s1).then(w => { WXV[key] = w; if (box.isConnected) box.innerHTML = wxHtml(w); });
+  wxFetch(H, it.s0, it.s1).then(w => { WXV[key] = w; if (!box.isConnected) return; if (!w) gone(); else box.innerHTML = wxHtml(w); });
 }
 const wxFor = it => WXV[it.hub + it.s0] || null;
 

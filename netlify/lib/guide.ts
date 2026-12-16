@@ -10,8 +10,8 @@ const TITLE: Record<string, Record<string, string>> = {
 }
 const CEN_: Record<string, [number, number]> = CEN as any
 
-export type Sight = { n: string; d: string; lat: number | null; lon: number | null; km: number | null; img: string | null; file: string | null; wp: string | null; kind: "see" | "do" }
-export type Guide = { hub: string; city: string; lang: string; textLang: string; tipsLang: string; src: { title: string; url: string }; sights: Sight[]; tips: Record<string, string>; at: number }
+export type Sight = { n: string; d: string; lat: number | null; lon: number | null; km: number | null; img: string | null; file: string | null; wp: string | null; kind: "see" | "do" | "eat" }
+export type Guide = { hub: string; city: string; lang: string; textLang: string; tipsLang: string; src: { title: string; url: string }; sights: Sight[]; eats?: { n: string; d: string; lat: number; lon: number; km: number }[]; tips: Record<string, string>; at: number }
 
 const km = (a: [number, number], b: [number, number]) => {
   const R = 6371, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r
@@ -131,20 +131,20 @@ function sub(secs: Sec[], parent: RegExp, re: RegExp): string {
 }
 
 // ---------- listings ----------
-const SEE = /^(see|voir|do|faire|listing)$/
+const SEE = /^(see|voir|do|faire|listing|eat|manger)$/
 // "Forbidden City (紫禁城 Zǐjìnchéng) or Palace Museum" → "Forbidden City"
 function shortName(n: string): string {
   let o = n.replace(/\s*[(（][^)）]*[^\u0000-\u024F\s,.;:'’\-–()][^)）]*[)）]/g, "").replace(/\s+/g, " ").trim()
   if (o.length > 48) o = o.split(/\s+(?:or|ou|aka|alias)\s+|\s*[\/;–]\s*/)[0].trim()
   return o
 }
-function listingsIn(text: string, hint: "see" | "do" | null): Sight[] {
+function listingsIn(text: string, hint: "see" | "do" | "eat" | null): Sight[] {
   const out: Sight[] = []
   for (const t of scan(text)) {
     if (!SEE.test(t.name)) continue
     const p = t.p, type = (p.type || "").toLowerCase()
-    let kind: "see" | "do" | null = t.name === "see" || t.name === "voir" ? "see" : t.name === "do" || t.name === "faire" ? "do" : null
-    if (!kind) kind = /^(see|voir)$/.test(type) ? "see" : /^(do|faire)$/.test(type) ? "do" : !type ? hint : null
+    let kind: "see" | "do" | "eat" | null = t.name === "see" || t.name === "voir" ? "see" : t.name === "do" || t.name === "faire" ? "do" : t.name === "eat" || t.name === "manger" ? "eat" : null
+    if (!kind) kind = /^(see|voir)$/.test(type) ? "see" : /^(do|faire)$/.test(type) ? "do" : /^(eat|manger)$/.test(type) ? "eat" : !type ? hint : null
     if (!kind) continue
     const n = shortName(clean(p.name || p.nom || "")); if (!n || n.length > 80) continue
     const lat = parseFloat(p.lat || p.latitude || ""), lon = parseFloat(p.long || p.longitude || p.lon || "")
@@ -158,7 +158,7 @@ function listings(text: string): Sight[] {
   for (let i = 0; i < secs.length; i++) {
     if (secs[i].lvl !== 2) continue
     let body = secs[i].body; for (let j = i + 1; j < secs.length && secs[j].lvl > 2; j++) body += "\n" + secs[j].body
-    const h = secs[i].h, hint = /^(see|voir|à voir)/.test(h) ? "see" : /^(do|faire|à faire)/.test(h) ? "do" : null
+    const h = secs[i].h, hint = /^(see|voir|à voir)/.test(h) ? "see" : /^(do|faire|à faire)/.test(h) ? "do" : /^(eat|manger)/.test(h) ? "eat" : null
     out = out.concat(listingsIn(body, hint))
     if (hint === "see") {
       // attractions that have their own article (Forbidden City, Summer Palace…) are links, not listings
@@ -281,7 +281,8 @@ async function build(hub: any, lang: string, wantLang: string): Promise<Guide | 
   for (const s of all) if (s.lat != null && s.lon != null) s.km = Math.round(km(centre, [s.lat, s.lon]) * 10) / 10
   const links = all.filter((s: any) => s.link).slice(0, 30)
   const byKm = (a: Sight, b: Sight) => (a.km ?? 99) - (b.km ?? 99)
-  const pool = all.filter((s: any) => !s.link && (s.km == null || s.km <= 12) && !CHAIN.test(s.n))
+  const eats = all.filter((s) => s.kind === "eat" && s.lat != null && s.km != null && s.km <= 2.5 && !CHAIN.test(s.n) && !/mcdonald|burger king|kfc|subway|pizza hut|domino/i.test(s.n)).sort(byKm).slice(0, 12).map((s) => ({ n: s.n, d: cut(s.d, 140), lat: s.lat!, lon: s.lon!, km: s.km! }))
+  const pool = all.filter((s: any) => !s.link && s.kind !== "eat" && (s.km == null || s.km <= 12) && !CHAIN.test(s.n))
   const rich = pool.filter((s) => s.file || s.wp).sort(byKm).slice(0, 110), plain = pool.filter((s) => !s.file && !s.wp).sort(byKm).slice(0, 40)
   const cand = rich.concat(plain, links)
   const info = await wikiInfo(cand, lang)
@@ -303,7 +304,7 @@ async function build(hub: any, lang: string, wantLang: string): Promise<Guide | 
   const tips = tipsOf(main.text, hub.c)
   if (ctry) { const t2 = tipsOf(ctry.text, hub.c); for (const k of ["money", "net"]) if (!tips[k] && t2[k]) tips[k] = t2[k] }
   if (DEBUG) (globalThis as any).__dbg = { n: all.length, cand: cand.map((s) => [s.n, s.km, info.get(s)?.views || 0]), districts: districtTitles(main.text, main.title), country, ctry: !!ctry }
-  return { hub: hub.c, city: wantLang === "fr" ? hub.city : hub.cityEN, lang: wantLang, textLang: lang, tipsLang: lang, src: { title: main.title, url: `https://${host}/wiki/${encodeURIComponent(main.title.replace(/ /g, "_"))}` }, sights: near, tips, at: Date.now() }
+  return { hub: hub.c, city: wantLang === "fr" ? hub.city : hub.cityEN, lang: wantLang, textLang: lang, tipsLang: lang, src: { title: main.title, url: `https://${host}/wiki/${encodeURIComponent(main.title.replace(/ /g, "_"))}` }, sights: near, eats, tips, at: Date.now() }
 }
 
 const MEM = new Map<string, Guide>()

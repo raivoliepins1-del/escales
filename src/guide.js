@@ -33,6 +33,14 @@ const GL = {
     start: 'Arrive in the centre', meals: { lunch: 'Lunch: try a local dish nearby', dinner: 'Dinner: try a local dish nearby', coffee: 'Coffee or a local snack' }, end: 'Head back to the airport', walk: m => `🚶 ${m} walk`, transit: m => `🚇 ${m} by public transport`, stay: m => `${m} there`, free: m => `⏳ ${m} of extra margin`, noPlan: 'Not enough time for a real route: enjoy a coffee near the station.'
   }
 };
+Object.assign(GL.fr, { mealAt: { lunch: n => `Déjeuner : ${n}`, dinner: n => `Dîner : ${n}`, coffee: n => `Pause : ${n}` }, mealNear: { lunch: n => `Déjeuner dans le coin de ${n}`, dinner: n => `Dîner dans le coin de ${n}`, coffee: n => `Café près de ${n}` }, skip: 'Retirer', restore: n => `Remettre ${n} ${n > 1 ? 'étapes retirées' : 'étape retirée'}`, paceA: 'Rythme', live: 'LayGo Live' });
+Object.assign(GL.en, { mealAt: { lunch: n => `Lunch: ${n}`, dinner: n => `Dinner: ${n}`, coffee: n => `Break: ${n}` }, mealNear: { lunch: n => `Lunch near ${n}`, dinner: n => `Dinner near ${n}`, coffee: n => `Coffee near ${n}` }, skip: 'Skip', restore: n => `Bring back ${n} skipped ${n === 1 ? 'stop' : 'stops'}`, paceA: 'Pace', live: 'LayGo Live' });
+/* how much a plan holds, by pace: relaxed days keep 3 stops and one museum */
+const GPACE = { slow: { k: 1.25, max: 3, mus: 1 }, normal: { k: 1, max: 5, mus: 1 }, brisk: { k: .85, max: 8, mus: 2 } };
+const gSkipL = c => ((wp.skip || {})[c] || []);
+/* drop dated sentences ("As of Sept 2021…") from the practical tips */
+const gFresh = v => (String(v).match(/[^.!?]+[.!?]*\s*/g) || []).filter(x => !/\b(as of|since|until|en|depuis|jusqu)\b[^.]{0,24}\b(19\d\d|20[01]\d|202[0-3])\b/i.test(x)).join('').trim();
+let GM = null;
 const GI = {
   air: '<path d="M2 16l20-6-20-6 3 6zM5 10h9"/>',
   time: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
@@ -56,6 +64,10 @@ const gCap = s => s ? s.charAt(0).toLocaleUpperCase() + s.slice(1) : s;
 const gIco = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${GI[k] || GI.pin}</svg>`;
 /* Instant plan: the guide's best loved sights, ordered so each next one is close, timed to the layover. No AI, no form. */
 const gVisit = s => /museum|musée|museo|gallery|galerie|palace|palais|castle|château|fort|cité interdite|forbidden city/i.test(s.n) ? 75 : /park|parc|garden|jardin|market|marché|souk|bazaar|square|place|street|rue|quarter|quartier|bridge|pont/i.test(s.n) ? 40 : 45;
+const gKind = s => ((s.n || '').toLowerCase().match(/tower|museum|church|cathedral|temple|palace|gallery|mosque|basilica|shrine|market|park|garden|musée|museo|église|cathédrale|tour |palais|jardin|marché/) || [null])[0];
+/* lunch should taste of the city: favour traditional places, skip chains and generic food */
+const gEatGood = /tradition|typical|typique|local|classic|classique|famous|célèbre|institution|authentic|authentique|historic|histori|since 1|depuis 1|old.?town|home.?cook|grandmother|specialit|spécialit|schnitzel|tapas|trattoria|osteria|taverna|brasserie|bistro|beisl|izakaya|ramen|dim sum|street food|market|meyhane|lokanta|kebab|pho|dumpling/i;
+const gEatBad = /generic|chain|fast.?food|franchise|international|hotel restaurant|food court|michelin|gourmet|fine dining/i;
 const gMove = k => k <= 1.5 ? Math.max(5, Math.round(k / 4.5 * 60)) : Math.round(10 + k * 3.2);
 /* sight photos go through Netlify's image cache, so Wikimedia sees one request per photo, not one per visitor */
 const gim = u => u && /^https:\/\/(commons|upload)\.wikimedia\.org\//.test(u) ? `${IMG0}/.netlify/images?url=${encodeURIComponent(u)}&w=480&q=72` : u;
@@ -74,23 +86,30 @@ const gLikeK = s => { const txt = s.n + ' ' + (s.d || ''); return liked().find(k
 const gLike = s => { const ks = liked(); if (!ks.length) return 0; const txt = s.n + ' ' + (s.d || ''); return ks.reduce((t, k) => t + (GCAT[k] && GCAT[k].test(txt) ? 1 : 0), 0); };
 function gPlan(d, it, H) {
   const C = CEN[H.cityEN] || [H.lat, H.lon], km_ = (a, b) => Escale.km({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] });
-  const S0 = d.sights.filter(s => s.lat != null && s.km != null && s.km <= 9 && s.kind !== 'do'), S = liked().length ? S0.slice(0, 10).concat(S0.slice(10).filter(s => gLike(s) > 0).slice(0, 4)) : S0.slice(0, 10);
+  const PC = GPACE[wp.pace] || GPACE.normal, SK = gSkipL(H.c); let mus = 0, nS = 0; const kinds = {};
+  const S0 = d.sights.filter(s => s.lat != null && s.km != null && s.km <= 9 && s.kind !== 'do' && !SK.includes(s.n)), S = liked().length ? S0.slice(0, 10).concat(S0.slice(10).filter(s => gLike(s) > 0).slice(0, 4)) : S0.slice(0, 10);
   const end = it.s1, out = [], used = new Set(), lh = ms => { const [h, m] = t(H.tz, ms).split(':').map(Number); return h + m / 60; }; let tm = it.s0, pos = C, ate = false;
   for (;;) {
     let best = null, bs = -1e9;
     S.forEach((s, i) => {
-      if (used.has(i)) return;
-      const k = km_(pos, [s.lat, s.lon]), mv = gMove(k), v = gVisit(s), back = gMove(km_([s.lat, s.lon], C));
+      if (used.has(i) || (gVisit(s) >= 75 && mus >= PC.mus)) return;
+      const k = km_(pos, [s.lat, s.lon]), mv = gMove(k), v = Math.max(20, Math.round(gVisit(s) * PC.k / 5) * 5), back = gMove(km_([s.lat, s.lon], C));
       const arrive = tm + mv * 60000, leave = arrive + v * 60000;
       if (leave + back * 60000 > end) return;
-      const sc = (S.length - i) - mv / 8 - (v >= 75 && lh(arrive) < 9 ? 6 : 0) + gLike(s) * 4; if (sc > bs) { bs = sc; best = { s, k, mv, v, arrive, leave, i }; }
+      const sc = (S.length - i) - mv / 8 - (v >= 75 && lh(arrive) < 9 ? 6 : 0) + gLike(s) * 4 - (gKind(s) && kinds[gKind(s)] ? 6 * kinds[gKind(s)] : 0); if (sc > bs) { bs = sc; best = { s, k, mv, v, arrive, leave, i }; }
     });
     if (!best) break;
-    used.add(best.i); out.push({ type: 'sight', ...best }); tm = best.leave; pos = [best.s.lat, best.s.lon];
+    used.add(best.i); out.push({ type: 'sight', ...best }); tm = best.leave; pos = [best.s.lat, best.s.lon]; nS++; if (gVisit(best.s) >= 75) mus++; { const kk = gKind(best.s); if (kk) kinds[kk] = (kinds[kk] || 0) + 1; }
     if (!ate && end - tm > 100 * 60000) {
       const h = lh(tm), el = (tm - it.s0) / 60000, kind = h >= 11.25 && h <= 14.5 ? 'lunch' : h >= 18.25 && h <= 21.5 ? 'dinner' : null;
-      if ((kind && el > 80) || el > 170) { const dur = kind ? 45 : 25; out.push({ type: 'meal', kind: kind || 'coffee', dur, arrive: tm, leave: tm + dur * 60000 }); tm += dur * 60000; ate = true; }
+      if ((kind && el > 80) || el > 170) {
+        const dur = kind ? 45 : 25, E = (d.eats || []).map(x => ({ x, k: km_(pos, [x.lat, x.lon]) })).filter(z => z.k <= 1.2 && !gEatBad.test((z.x.n || '') + ' ' + (z.x.d || ''))).sort((a, b) => (a.k - (gEatGood.test(a.x.d || '') ? .8 : 0)) - (b.k - (gEatGood.test(b.x.d || '') ? .8 : 0)))[0];
+        const near = out.length ? out[out.length - 1].s : null, mv = E ? gMove(E.k) : 0;
+        out.push({ type: 'meal', kind: kind || 'coffee', dur, arrive: tm + mv * 60000, leave: tm + (mv + dur) * 60000, place: E ? E.x : null, mk: E ? E.k : 0, mv, near: near && near.n });
+        tm += (mv + dur) * 60000; if (E) pos = [E.x.lat, E.x.lon]; ate = true;
+      }
     }
+    if (nS >= PC.max) break;
   }
   const back = gMove(km_(pos, C));
   return { steps: out, home: tm + back * 60000, back, C, pts: out.filter(x => x.type === 'sight').map(x => [x.s.lat, x.s.lon]) };
@@ -101,11 +120,14 @@ function gPlanHtml(d, it, id, H) {
   const ll = p => `${(+p[0]).toFixed(5)},${(+p[1]).toFixed(5)}`;
   const maps = `https://www.google.com/maps/dir/?api=1&origin=${ll(P.C)}&destination=${ll(P.C)}&travelmode=walking&waypoints=${P.pts.map(ll).join('%7C')}`;
   const mv = (m, k) => k <= 1.5 ? g.walk(hm(m)) : g.transit(hm(m));
+  const mq = p => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.n)}%20${(+p.lat).toFixed(5)}%2C${(+p.lon).toFixed(5)}`;
   const row = x => x.type === 'meal'
-    ? `<li class="gp-s meal"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${x.kind === 'coffee' ? '☕' : '🍜'}</span><div><b>${esc(g.meals[x.kind])}</b><small>${esc(g.stay(hm(x.dur)))}</small></div></li>`
-    : `<li class="gp-s"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${x.s.img ? `<img src="${esc(gim(x.s.img))}" data-fb="${esc(x.s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin')}</span><div><b>${esc(x.s.n)}${(k => k ? ` <em class="gp-fy">${LKE[k]} ${esc(L.forYouC)}</em>` : '')(gLikeK(x.s))}</b><small>${esc(mv(x.mv, x.k))} · ${esc(g.stay(hm(x.v)))}</small></div></li>`;
-  const spare = it.s1 - P.home;
+    ? `<li class="gp-s meal"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${x.kind === 'coffee' ? '☕' : '🍜'}</span><div><b>${x.place ? `<a href="${esc(mq(x.place))}" target="_blank" rel="noopener noreferrer">${esc(g.mealAt[x.kind](x.place.n))}</a>` : esc(x.near ? g.mealNear[x.kind](x.near) : g.meals[x.kind])}</b><small>${x.place && x.mv ? esc(mv(x.mv, x.mk)) + ' · ' : ''}${esc(g.stay(hm(x.dur)))}${x.place && x.place.d ? ' · ' + esc(x.place.d.slice(0, 90)) : ''}</small></div></li>`
+    : `<li class="gp-s"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${x.s.img ? `<img src="${esc(gim(x.s.img))}" data-fb="${esc(x.s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin')}</span><div><b>${esc(x.s.n)}${(k => k ? ` <em class="gp-fy">${LKE[k]} ${esc(L.forYouC)}</em>` : '')(gLikeK(x.s))}</b><small>${esc(mv(x.mv, x.k))} · ${esc(g.stay(hm(x.v)))}</small></div><button type="button" class="gp-x" data-gskip="${esc(H.c)}" data-n="${esc(x.s.n)}" aria-label="${esc(g.skip)}: ${esc(x.s.n)}" title="${esc(g.skip)}">✕</button></li>`;
+  const spare = it.s1 - P.home, nsk = gSkipL(H.c).length;
+  const pace = `<div class="gp-pace" role="group" aria-label="${esc(g.paceA)}">${Object.keys(GPACE).map(k => `<button type="button" data-gpace="${k}" aria-pressed="${(GPACE[wp.pace] ? wp.pace : 'normal') === k}">${esc(L.paces[k])}</button>`).join('')}</div>`;
   return `<div class="gp"><div class="gp-h"><div><b>✨ ${esc(g.readyT)}</b><span>${esc(liked().length ? g.readyL(nb(hm(it.city)), liked().map(k => L.ints[k]).join(', ')) : g.readyS(nb(hm(it.city))))}</span></div><div class="gp-a"><a class="gp-map" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">${esc(g.route)}</a>${id != null ? `<button type="button" class="gp-ai" data-gplan="${id}">${esc(g.custom)}</button>` : ''}</div></div>
+   <div class="gp-bar">${pace}${nsk ? `<button type="button" class="gp-un" data-gunskip="${esc(H.c)}">${esc(g.restore(nsk))}</button>` : ''}</div>
    <ol class="gp-l">
     <li class="gp-s edge"><span class="gp-t">${t(tz, it.s0)}</span><span class="gp-im">🏁</span><div><b>${esc(g.start)}</b></div></li>
     ${P.steps.map(row).join('')}
@@ -128,9 +150,9 @@ function guideHtml(d, it, id, H) {
   else if (ok && d.sights.length) sights = `<div class="gd-row">${d.sights.map(s => `<article class="gd-c"><button type="button" class="gd-in" aria-expanded="false"><span class="gd-im">${s.img ? `<img src="${esc(gim(s.img))}" data-fb="${esc(s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin')}</span><span class="gd-tx"><b>${esc(s.n)}</b>${s.km != null ? `<small>${esc(g.km(s.km))}</small>` : ''}${s.d ? `<span class="gd-d">${esc(gCap(s.d))}</span>` : ''}</span></button>${s.lat != null ? `<a class="gd-go" href="https://www.google.com/maps/search/?api=1&amp;query=${(+s.lat).toFixed(5)},${(+s.lon).toFixed(5)}" target="_blank" rel="noopener noreferrer">${esc(g.maps)}</a>` : ''}</article>`).join('')}</div>`;
   else if (ok) sights = `<p class="gd-note">${esc(g.noSights)}</p>`;
   const T = [];
-  T.push(['air', g.airC(nb(hm(it.tr))) + (ok && d.tips.air ? ' ' + d.tips.air : '')]);
+  T.push(['air', g.airC(nb(hm(it.tr))) + (ok && d.tips.air ? ' ' + gFresh(d.tips.air) : '')]);
   T.push(['time', (h0 < 9 ? g.early(a, b) : (h0 >= 18 || h1 >= 21) ? g.late(a, b) : g.day(a, b)) + g.leave(b)]);
-  if (ok) ['money', 'safe', 'net', 'bag'].forEach(k => { if (d.tips[k]) T.push([k, d.tips[k]]); });
+  if (ok) ['money', 'safe', 'net', 'bag'].forEach(k => { const v = d.tips[k] && gFresh(d.tips[k]); if (v && v.length > 20) T.push([k, v]); });
   const tlang = ok && d.tipsLang && d.tipsLang !== lang;
   const tips = `<div class="gd-tips">${T.map(([k, v], i) => `<div class="gd-t"><span class="gd-ti">${gIco(k)}</span><div><b>${esc(g.tip[k])}${tlang && i > 1 ? ` <em class="gd-lang">${esc(g.en)}</em>` : ''}</b><p>${esc(v)}</p></div></div>`).join('')}</div>`;
   return `<div class="gd-h"><h3>${esc(g.h(cn(H)))}</h3>${ok ? `<a href="${esc(d.src.url)}" target="_blank" rel="noopener noreferrer">${esc(g.src)}</a>` : ''}</div>
@@ -142,7 +164,7 @@ function guideHtml(d, it, id, H) {
 function guideMount(ph, it, id) {
   const H = A(it.hub); if (!ph || !H) return;
   const k = gKey(H.c), v = GD[k], ready = v && !(v instanceof Promise);
-  ph.dataset.hub = H.c;
+  ph.dataset.hub = H.c; GM = { it, id };
   ph.innerHTML = guideHtml(ready ? v : null, it, id, H); gWire(ph); if (ready) gStrip(v);
   if (!ready) guideLoad(H.c).then(d => { const el = document.getElementById('guidePh'); if (el && el.dataset.hub === H.c && gKey(H.c) === k) { el.innerHTML = guideHtml(d, it, id, H); gWire(el); gStrip(d); } });
 }
@@ -150,7 +172,19 @@ function gWire(el) {
   el.querySelectorAll('.gp-im img').forEach(i => gErr(i, () => { const s = i.parentNode; if (!s) return; i.remove(); s.innerHTML = gIco('pin'); }));
   el.querySelectorAll('.gd-im img').forEach(i => gErr(i, () => { const s = i.parentNode; if (!s) return; i.remove(); s.innerHTML = gIco('pin'); }));
 }
+function gRe() {
+  const el = document.getElementById('guidePh'); if (!el || !GM) return; const H = A(GM.it.hub), d = GD[gKey(H.c)];
+  if (d && !(d instanceof Promise)) { el.innerHTML = guideHtml(d, GM.it, GM.id, H); gWire(el); gStrip(d); }
+  if (typeof liveRender === 'function') liveRender();
+}
 document.addEventListener('click', e => {
+  const pb = e.target.closest && e.target.closest('[data-gpace],[data-gskip],[data-gunskip]');
+  if (pb) {
+    if (pb.dataset.gpace) wp.pace = pb.dataset.gpace;
+    else if (pb.dataset.gskip) { const c = pb.dataset.gskip; wp.skip = wp.skip || {}; wp.skip[c] = [...new Set([...(wp.skip[c] || []), pb.dataset.n])]; }
+    else if (wp.skip) delete wp.skip[pb.dataset.gunskip];
+    saveW(); gRe(); return;
+  }
   const x = e.target.closest && e.target.closest('[data-gx]');
   if (x) { const c = document.querySelectorAll('#guidePh .gd-c')[+x.dataset.gx]; if (c) { c.classList.add('open'); const ib = c.querySelector('.gd-in'); if (ib) ib.setAttribute('aria-expanded', 'true'); c.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' }); } return; }
   const b = e.target.closest && e.target.closest('.gd-in'); if (!b) return;
