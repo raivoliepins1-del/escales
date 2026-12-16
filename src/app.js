@@ -750,7 +750,9 @@ async function genWalk() {
     if (!plan.etapes.length) throw { message: 'format' };
     /* the main meal gets a full hour when there is time for it */
     const ml = plan.etapes.filter(e => e.repas).sort((a, b) => b.duree - a.duree)[0]; if (ml && ml.duree < 60 && avail >= 240) ml.duree = 60;
-    walk.plan = plan; walk.sim = 0; plans[wkey(walk.k, walk.it)] = plan; aiDone(walk.it, plan);
+    walk.plan = plan; walk.sim = 0; plans[wkey(walk.k, walk.it)] = plan;
+    /* wait a moment for the pictures, so the page is drawn once and can scroll to the itinerary */
+    await Promise.race([aiDone(walk.it, plan), new Promise(f => setTimeout(f, 2500))]);
   } catch (e) {
     walk.err = e && e.code === 'not_granted' ? L.errNG : e && e.code === 'rate_limited' ? L.errRL : L.errFail;
   }
