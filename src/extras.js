@@ -128,7 +128,7 @@ function arc(a, b, k = .18, n = 28) {
   return out;
 }
 const isDark = el => { const m = getComputedStyle(el).color.match(/\d+/g); return m ? (+m[0] + +m[1] + +m[2]) / 3 > 140 : false; };
-function drawMap(el, H, stops) {
+function drawMap(el, H, stops, ride) {
   const W = window.L, a = [H.lat, H.lon], c = CEN[H.cityEN] || a, ink = getComputedStyle(el).color, dark = isDark(el), x = XL();
   const m = W.map(el, { zoomControl: false, scrollWheelZoom: false, dragging: !matchMedia('(pointer: coarse)').matches, tap: false, attributionControl: true });
   m.attributionControl.setPrefix(false);
@@ -137,7 +137,7 @@ function drawMap(el, H, stops) {
   W.tileLayer(base + 'Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: 'Tiles © Esri · © OpenStreetMap, HERE, Garmin' })
     .on('tileerror', () => { if (++bad === 2) el.classList.add('notiles'); }).addTo(m);
   W.tileLayer(base + 'Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 }).addTo(m);
-  W.polyline(arc(a, c), { color: ink, weight: 3, opacity: .85, dashArray: '1 7', lineCap: 'round' }).addTo(m);
+  if (ride) m.attributionControl.setPosition('topright'); else W.polyline(arc(a, c), { color: ink, weight: 3, opacity: .85, dashArray: '1 7', lineCap: 'round' }).addTo(m);
   const pin = (ll, cls, html, title) => W.marker(ll, { icon: W.divIcon({ className: 'mk ' + cls, html, iconSize: null }), title, keyboard: false }).addTo(m);
   pin(a, 'mk-air', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.8a1.5 1.5 0 0 0-3 0v4.7l-8 5v2l8-2.5v5.2l-2 1.5V21l3.5-1 3.5 1v-1.3l-2-1.5V13z" fill="currentColor"/></svg>', x.mapAir);
   pin(c, 'mk-cen', `<span>${esc(x.mapCen)}</span>`, x.mapCen);
@@ -149,7 +149,7 @@ function drawMap(el, H, stops) {
     m.fitBounds(W.latLngBounds([c, ...stops.map(s => [s.lat, s.lon])]), { padding: [34, 34], maxZoom: 15 });
     return m;
   }
-  m.fitBounds(W.latLngBounds(pts), { padding: [34, 34], maxZoom: 13 });
+  m.fitBounds(W.latLngBounds(pts), ride ? { paddingTopLeft: [70, 70], paddingBottomRight: [70, innerWidth <= 640 ? 250 : 170], maxZoom: 13 } : { padding: [34, 34], maxZoom: 13 });
   return m;
 }
 function fallbackMap(el, H, stops) {

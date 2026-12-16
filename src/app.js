@@ -180,10 +180,10 @@ Object.assign(T.fr, {
   moreCities: n => `Voir ${n} ${n > 1 ? 'autres villes' : 'autre ville'}`, altN: n => `+${n} ${n > 1 ? 'autres horaires' : 'autre horaire'}`,
   altH: c => `Autres vols via ${c}`, calcL: 'Comment on calcule ton temps',
   ckH: 'Avant de sortir de l’aéroport', ckBagOne: 'Ton bagage suit jusqu’à destination : sors léger.', ckBagMix: 'Deux billets : récupère ton bagage et réenregistre‑le, ou laisse‑le à la consigne.',
-  ckTr: (h, c) => `${h} en transports jusqu’au centre de ${c}.`, ckBack: (a, b, ap, d) => `Quitte le centre à ${a} au plus tard : retour à ${ap} vers ${b}, vol à ${d}.`,
+  ckTr: (h, c) => `${h} jusqu’au centre de ${c}.`, ckBack: (a, b, ap, d) => `Quitte le centre à ${a} au plus tard : retour à ${ap} vers ${b}, vol à ${d}.`,
   ckHotel: 'Escale de nuit : prévois un hôtel.',
   eTool: () => 'Les prix des vols n’ont pas chargé cette fois. C’est souvent passager : réessaie dans quelques secondes.', eOther: 'Les prix des vols n’ont pas chargé. Réessaie dans quelques secondes.', eDown: 'Le service de vols ne répond pas pour l’instant. Réessaie dans un moment.',
-  jump: { f: 'Vol', p: 'Plan', s: 'À voir', t: 'Infos' }, howMore: 'Tout comprendre en 2 minutes →',
+  jump: { f: 'Vol', r: 'Trajet', p: 'Plan', s: 'À voir', t: 'Infos' }, howMore: 'Tout comprendre en 2 minutes →',
   liveB: 'Ouvrir LayGo Live', liveS: 'Ton plan du jour J, avec compte à rebours',
 });
 Object.assign(T.en, {
@@ -194,10 +194,10 @@ Object.assign(T.en, {
   moreCities: n => `See ${n} more ${n === 1 ? 'city' : 'cities'}`, altN: n => `+${n} other ${n === 1 ? 'time' : 'times'}`,
   altH: c => `Other flights via ${c}`, calcL: 'How we work out your time',
   ckH: 'Before you leave the airport', ckBagOne: 'Your bag goes through to your destination: walk out light.', ckBagMix: 'Two tickets: collect your bag and check it in again, or leave it at left luggage.',
-  ckTr: (h, c) => `${h} by public transport to central ${c}.`, ckBack: (a, b, ap, d) => `Leave the centre by ${a}: back at ${ap} around ${b}, flight at ${d}.`,
+  ckTr: (h, c) => `${h} to central ${c}.`, ckBack: (a, b, ap, d) => `Leave the centre by ${a}: back at ${ap} around ${b}, flight at ${d}.`,
   ckHotel: 'Overnight layover: plan a hotel.',
   eTool: () => 'Flight prices didn’t load this time. It’s usually brief: try again in a few seconds.', eOther: 'Flight prices didn’t load. Try again in a few seconds.', eDown: 'The flight service isn’t answering right now. Try again in a moment.',
-  jump: { f: 'Flight', p: 'Plan', s: 'Sights', t: 'Tips' }, howMore: 'The full story in 2 minutes →',
+  jump: { f: 'Flight', r: 'Ride', p: 'Plan', s: 'Sights', t: 'Tips' }, howMore: 'The full story in 2 minutes →',
   liveB: 'Open LayGo Live', liveS: 'Your plan on the day, with a countdown',
 });
 let L = T[lang];
@@ -331,7 +331,7 @@ function liveError(e) {
   if (c === 'tool_error') return { msg: L.eTool(String(e.message || '').slice(0, 200), prov()), retry: true };
   return { msg: L.eOther, retry: true };
 }
-const skel = () => `<div class="circles skel" aria-hidden="true">${'<div class="cc"><span class="cc-ph"></span><span class="cc-body"><span class="sb"></span><span class="sb s"></span></span></div>'.repeat(4)}</div>`;
+const skel = () => `<div class="rows skel" aria-hidden="true">${'<div class="rw"><span class="rw-ph"></span><span class="rw-in"><span class="rw-m"><span class="sb"></span><span class="sb s"></span><span class="sb s"></span><span class="sb s"></span></span></span></div>'.repeat(4)}</div>`;
 let shareURL = ''; const share = (o, d, ds, rs) => { try { const u = new URL(location.href); u.search = ''; u.hash = lang; u.searchParams.set('o', o); u.searchParams.set('d', d); u.searchParams.set('dt', ds); if (rs) u.searchParams.set('rt', rs); shareURL = u.href; } catch (e) { } }; const shareOld = (o, d, ds, rs) => { try { const u = new URL(location.href); u.search = ''; u.searchParams.set('o', o); u.searchParams.set('d', d); u.searchParams.set('dt', ds); if (rs) u.searchParams.set('rt', rs); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) { } };
 async function runLive(o, d, ds, rs) {
   const id = ++reqId; busy = true;
@@ -399,6 +399,7 @@ function tripTabs() {
 const ALC = { 'Aegean': 'A3', 'Aer Lingus': 'EI', 'Aeroméxico': 'AM', 'Air Canada': 'AC', 'Air France': 'AF', 'Air India': 'AI', 'American Airlines': 'AA', 'Austrian': 'OS', 'Avianca': 'AV', 'British Airways': 'BA', 'Brussels Airlines': 'SN', 'Cathay Pacific': 'CX', 'China Eastern': 'MU', 'Copa Airlines': 'CM', 'Delta': 'DL', 'EVA Air': 'BR', 'EgyptAir': 'MS', 'Emirates': 'EK', 'Ethiopian Airlines': 'ET', 'Etihad': 'EY', 'Finnair': 'AY', 'ITA Airways': 'AZ', 'Iberia': 'IB', 'Icelandair': 'FI', 'Japan Airlines': 'JL', 'KLM': 'KL', 'Kenya Airways': 'KQ', 'Korean Air': 'KE', 'LATAM': 'LA', 'LOT': 'LO', 'Lufthansa': 'LH', 'Malaysia Airlines': 'MH', 'Qantas': 'QF', 'Qatar Airways': 'QR', 'Royal Air Maroc': 'AT', 'SAS': 'SK', 'Singapore Airlines': 'SQ', 'South African Airways': 'SA', 'Swiss': 'LX', 'TAP Air Portugal': 'TP', 'Thai Airways': 'TG', 'Turkish Airlines': 'TK', 'United': 'UA', 'Vueling': 'VY', 'airBaltic': 'BT', 'Air China': 'CA', 'ANA': 'NH', 'China Southern': 'CZ', 'Hainan Airlines': 'HU', 'easyJet': 'U2', 'Ryanair': 'FR', 'Wizz Air': 'W6', 'Norwegian': 'DY', 'Transavia': 'HV', 'Pegasus': 'PC', 'flydubai': 'FZ', 'Saudia': 'SV', 'Oman Air': 'WY', 'Gulf Air': 'GF', 'Air Europa': 'UX', 'Asiana Airlines': 'OZ', 'Vietnam Airlines': 'VN', 'Philippine Airlines': 'PR', 'Garuda Indonesia': 'GA', 'IndiGo': '6E', 'Air Astana': 'KC', 'Air Arabia': 'G9', 'Eurowings': 'EW', 'Condor': 'DE', 'Air Serbia': 'JU' };
 const alCode = l => { const m = String(l && l.fn || '').toUpperCase().match(/^([A-Z0-9]{2})(?=\s?\d)/); return m ? m[1] : (ALC[l && l.car] || ''); };
 const alLogo = (l, cls = '') => { const c = alCode(l); if (!c) return ''; return `<span class="alw ${cls}" title="${esc(l.car || c)}"><img src="https://pics.avs.io/120/40/${c}@2x.png" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><i aria-hidden="true">${c}</i></span>`; };
+const alNames = it => [...new Set(it.legs.map(l => l.car).filter(Boolean))].join(' + ');
 const alPair = it => { const a = it.legs[0], b = it.legs[1]; return alLogo(a, 'sm') + (b && alCode(b) !== alCode(a) ? alLogo(b, 'sm') : ''); };
 document.addEventListener('error', e => { const t = e.target, p = t && t.parentNode; if (t && t.tagName === 'IMG' && p && p.classList && p.classList.contains('alw')) p.classList.add('x'); }, true);
 const phead = it => { const H = A(it.hub), ph = PHOTOS[H.cityEN], big = ph ? ph.u.replace(/\/(\d+)px-/, '/960px-') : '';
@@ -442,7 +443,7 @@ function render() {
   const shown = list.slice(0, state.shown);
   const anim = animNext || r !== prevR; prevR = r; animNext = false;
   const nP = routePicks(list).length, RX = RM[lang];
-  const det = state.det != null && r.items[state.det] ? r.items[state.det] : null;
+  const det = state.det != null && r.items[state.det] ? withMode(r.items[state.det]) : null; DETC = det ? { it: det, alts: ALT[det.hub] || [] } : null;
   const dBest = r.direct.length ? r.direct.slice().sort((x, y) => x.price - y.price)[0] : null;
   const shortOne = r.items.filter(i => i.lay <= 240).sort((x, y) => x.dur - y.dur)[0] || r.items.filter(i => i.explore < 90).sort((x, y) => x.lay - y.lay)[0] || null;
   const base = dBest ? { k: 'direct', price: dBest.price } : shortOne ? { k: 'fast', price: shortOne.price } : null;
@@ -450,10 +451,9 @@ function render() {
     const nh = top && base ? { code: top.hub, town: top.explore, wi: top.price, wo: base.price, gate: base.k === 'direct' ? 0 : shortOne.lay, times: [0, 1, 2, 3].map(i => t(hz.tz, Math.round((top.s0 + (top.s1 - top.s0) * (.06 + i * .22)) / 9e5) * 9e5)), alts: [...new Set(shown.map(x => x.hub))].filter(h => h !== top.hub).slice(0, 9) } : null;
     const changed = JSON.stringify(nh) !== JSON.stringify(HERO); HERO = nh; const hb = $('#hmap'); if (changed && hb && hb._replay) hb._replay(); }
   const uRow = (x, isDirect) => { const l = x.legs[0], l2 = x.legs[x.legs.length - 1], H = isDirect ? null : A(x.hub);
-    return `<div class="urow" title="${esc(l.car + (!isDirect && l2.car !== l.car ? ' + ' + l2.car : '') + ' · ' + t(O.tz, l.dep) + ' → ' + t(D.tz, l2.arr))}">${isDirect ? alLogo(l) : alPair(x)}<div class="ui"><b>${esc(isDirect ? L.uDirect : L.uShort(hm(x.lay), cn(H)))} · ${hm(x.dur)}</b><small>${esc(isDirect ? L.uNoCity : L.uGate(hm(x.lay)))}</small></div><span class="up">${eur(x.price)}</span></div>`; };
+    return `<div class="urow" title="${esc(l.car + (!isDirect && l2.car !== l.car ? ' + ' + l2.car : '') + ' · ' + t(O.tz, l.dep) + ' → ' + t(D.tz, l2.arr))}">${isDirect ? alLogo(l) : alPair(x)}<div class="ui"><b>${esc(isDirect ? L.uDirect : L.uShort(hm(x.lay), cn(H)))} · ${hm(x.dur)}</b><small>${esc(isDirect ? l.car : alNames(x))} · ${esc(isDirect ? L.uNoCity : L.uGate(hm(x.lay)))}</small></div><span class="up">${eur(x.price)}</span></div>`; };
   const usual = dBest || shortOne ? `<section class="usual" aria-label="${esc(L.usualH)}"><div class="uh"><h3>${esc(L.usualH)}</h3><span>${esc(L.usualS)}</span></div><div class="urows">${dBest ? uRow(dBest, true) : ''}${shortOne ? uRow(shortOne, false) : ''}</div></section>` : '';
   const dayN = (tz, ms) => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms)); return Date.parse(p + 'T00:00:00Z') / 864e5; };
-  const arrLine = it => { const l1 = it.legs[0], l2 = it.legs[1], dz = r.D.tz, plus = dayN(dz, l2.arr) - dayN(r.O.tz, l1.dep), hh = t(dz, l2.arr) + (plus > 0 ? `<sup>+${plus}</sup>` : ''); const x = Math.max(0, it.extra || 0); return `<span class="ca" title="${esc(L.cArrA(cn(r.D), t(dz, l2.arr), x))}">${L.cArr(esc(cn(r.D)), hh, x)}</span>`; };
   const pool = shown, BEST = pool.length > 2 ? { town: Math.max(...pool.map(x => x.explore)), price: Math.min(...pool.map(x => x.price)), fast: Math.min(...pool.map(x => x.extra || 0)) } : null;
   const why = it => !BEST ? null : it.explore === BEST.town ? 'town' : it.price === BEST.price ? 'price' : (it.extra || 0) === BEST.fast ? 'fast' : it.explore >= 240 && (it.day || 0) >= it.explore - 10 ? 'day' : null;
   /* what each city is known for: its strongest taste, the least common one among the cards on screen */
@@ -463,20 +463,20 @@ function render() {
     const id = r.items.indexOf(it), H = A(it.hub);
     const delta = base ? it.price - base.price : null;
     const xt = Math.max(0, it.extra || 0), nAlt = state.hub ? 0 : ((ALT[it.hub] || []).length - 1);
-    const money = `<span class="cprice"><b>${eur(it.price)}</b></span><span class="cdel">${delta === null ? '' : `<em class="${delta < 0 ? 'save' : delta > 0 ? 'dear' : ''}">${esc(delta < 0 ? L.vsLess(eur(-delta), base.k) : delta > 0 ? L.vsMore(eur(delta), base.k) : L.vsSame(base.k))}</em>`}<em class="tcost${xt > 15 ? '' : ' fast'}">${esc(xt > 15 ? L.tLonger(xt) : L.tSameT)}</em></span>`;
-    const ph = PHOTOS[H.cityEN], tag = lang === 'en' ? H.stEN : H.st, emo = (tag.match(/(\p{Extended_Pictographic}\uFE0F?)\s*$/u) || [, '✈️'])[1];
-    const pp = (Math.max(0.03, Math.min(1, it.explore / Math.max(it.lay, 1))) * 94.25).toFixed(1);
-    return `<button class="cc${ph ? '' : ' nop'}" style="--i:${ci}" data-det="${id}" aria-pressed="${state.det === id}" aria-label="${esc(nb(L.cAria(cn(H), hm(it.explore) + (ticket(it).k === 'mix' ? ', ' + XL().tkRisk : ''), eur(it.price) + (delta === null ? '' : ', ' + (delta < 0 ? L.vsLess(eur(-delta), base.k) : delta > 0 ? L.vsMore(eur(delta), base.k) : L.vsSame(base.k))))))}"><span class="cc-ph">${ph ? `<img src="${esc(ph.u)}" alt="" loading="lazy" decoding="async">` : `<i class="cc-emo" aria-hidden="true">${emo}</i>`}<span class="cc-time"><svg class="cc-ring" viewBox="0 0 36 36" aria-hidden="true"><circle class="bgc" cx="18" cy="18" r="15"/><circle class="rg" cx="18" cy="18" r="15" style="--p:${pp}"/></svg><b>${hm(it.explore)}</b> ${esc(L.cTown)}</span>${ticket(it).k === 'mix' ? '<span class="crisk" aria-hidden="true">!</span>' : ''}<span class="cc-top"><span class="cn">${esc(cn(H))}</span><span class="cs">${esc(tag)}</span></span></span><span class="cc-body"><span class="cw">${esc(L.cWin(t(H.tz, it.s0), t(H.tz, it.s1)))}${nAlt > 0 ? ` <i class="calt">${esc(L.altN(nAlt))}</i>` : ''}</span>${arrLine(it)}${money}<span class="cv"><span>${(f => f ? `<b class="fy">${LKE[f]} ${esc(L.forYou[f])}</b>` : why(it) ? `<b class="fy">${esc(L.cBest[why(it)])}</b>` : (k => k ? `${LKE[k]} ${esc(L.forYou[k])}` : esc(L.verdict[it.vk]))(known(H)))(likeTop(H))}</span><span class="cair">${alPair(it)}</span></span></span></button>`;
+    const ph = PHOTOS[H.cityEN], tag = lang === 'en' ? H.stEN : H.st, emo = (tag.match(/(\p{Extended_Pictographic}\uFE0F?)\s*$/u) || [, '✈️'])[1], [l1, l2] = it.legs, x = PXL();
+    const best = (f => f ? `${LKE[f]} ${L.forYou[f]}` : why(it) ? L.cBest[why(it)] : (k => k ? `${LKE[k]} ${L.forYou[k]}` : L.verdict[it.vk])(known(H)))(likeTop(H));
+    const leg = (l, a, b) => `<span class="rw-l">${alLogo(l, 'sm')}<span><b>${t(a.tz, l.dep)}${plus(a.tz, l.dep, r.ds)} ${esc(l.a)} → ${t(b.tz, l.arr)}${plus(b.tz, l.arr, r.ds)} ${esc(l.b)}</b><small>${esc(l.car + (l.fn ? ' ' + l.fn : ''))} · ${hm(l.dur)}</small></span></span>`;
+    return `<button class="rw${ph ? '' : ' nop'}" style="--i:${ci}" data-det="${id}" aria-pressed="${state.det === id}" aria-label="${esc(nb(L.cAria(cn(H), hm(it.explore) + (ticket(it).k === 'mix' ? ', ' + XL().tkRisk : ''), eur(it.price) + (delta === null ? '' : ', ' + (delta < 0 ? L.vsLess(eur(-delta), base.k) : delta > 0 ? L.vsMore(eur(delta), base.k) : L.vsSame(base.k))))) + ', ' + alNames(it))}"><span class="rw-ph">${ph ? `<img src="${esc(ph.u)}" alt="" loading="lazy" decoding="async">` : `<i aria-hidden="true">${emo}</i>`}</span><span class="rw-in"><span class="rw-m"><span class="rw-c"><b>${esc(cn(H))}</b><small>${esc(tag)}</small></span><span class="rw-a"><span class="rw-al">${alPair(it)}</span><small>${esc(alNames(it))}${ticket(it).k === 'mix' ? ` <i class="crisk" title="${esc(XL().tkRisk)}">!</i>` : ''}</small></span><span class="rw-h"><b>${hm(it.explore)}</b><small>${esc(L.cTown)} · ${t(H.tz, it.s0)} → ${t(H.tz, it.s1)}</small></span><span class="rw-p"><b>${eur(it.price)}</b>${delta === null ? '' : `<small class="${delta < 0 ? 'save' : ''}">${esc(delta < 0 ? L.vsLess(eur(-delta), base.k) : delta > 0 ? L.vsMore(eur(delta), base.k) : L.vsSame(base.k))}</small>`}</span></span><span class="rw-x" aria-hidden="true"><span class="rw-xi"><span class="rw-ls">${leg(l1, r.O, H)}${leg(l2, H, r.D)}</span><span class="rw-f"><em>${esc(best)}</em><em>${esc(xt > 15 ? L.tLonger(xt) : L.tSameT)}</em>${nAlt > 0 ? `<em>${esc(L.altN(nAlt))}</em>` : ''}<strong>${esc(x.open)} →</strong></span></span></span></span></button>`;
   };
   $('#res').innerHTML = tripTabs() + `
    <div class="head${anim ? ' anim' : ''}"><button class="shr" data-share>${esc(L.share)}</button><h2>${hubList.length ? `${esc(L.citiesOn(hubList.length, cn(D)))} <span class="q">${esc(L.whichOne)}</span>` : esc(title)}</h2><p>${esc(L.headP(good.length, nb(hm(min)), hubList.length))}</p></div>
    ${r.live ? `<p class="livenote">${r.test ? `<b>${esc(L.eTest(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at)))}</b>` : esc(L.liveNote(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at), prov()))}${r.skipped && r.skipped.length ? esc(L.skipNote(r.skipped.slice(0, 4).join(', '))) : ''}</p>` : ''}
    ${usual}
    ${list.length ? `<div class="lgh"><h3 class="allh">${esc(L.laygoH)}</h3><span>${esc(liked().length ? L.forYouS(liked().map(k => L.ints[k]).join(', ')) : L.laygoS)}</span></div>` : ''}
-   <div class="rtop"><div class="tabs" role="group" aria-label="${esc(L.sortAria)}">${['best', 'city', 'price', 'fast'].map(k => `<button data-sort="${k}" aria-pressed="${state.sort === k}">${L.sorts[k]}</button>`).join('')}</div><span class="hint">${esc(L.cHint)}</span></div><div class="lkph"></div>
-   ${list.length ? `<div class="circles${anim ? ' anim' : ''}">${shown.map(circ).join('')}</div>${credits(shown)}` : `<div class="empty">${esc(L.emptyList(nb(hm(min)), !!state.hub))}</div>`}
+   <div class="lkph"></div>
+   ${list.length ? `<div class="rows${anim ? ' anim' : ''}">${shown.map(circ).join('')}</div>${credits(shown)}` : `<div class="empty">${esc(L.emptyList(nb(hm(min)), !!state.hub))}</div>`}
    ${list.length > state.shown ? `<button class="more" data-more>${state.hub ? L.more(list.length - state.shown) : L.moreCities(list.length - state.shown)}</button>` : ''}
-   ${det ? `<div class="modal${mEnter ? ' enter' : ''}" role="dialog" aria-modal="true" aria-label="${esc(cn(A(det.hub)))}"><button class="mbg" data-det="-1" tabindex="-1" aria-label="${esc(L.closeDet)}"></button><div class="mpanel detail" id="det"><div class="dhead"><button class="x bk" data-det="-1">${esc(L.backRes)}</button><nav class="djump" aria-label="Sections">${[['f', '.mpanel .card'], ['p', '#guidePh .gd-h'], ['s', '#guidePh .gd-row'], ['t', '#guidePh .gd-tips']].map(([k, q]) => `<button type="button" data-jump="${q}">${esc(L.jump[k])}</button>`).join('')}</nav><button class="x xx" data-det="-1" aria-label="${esc(L.closeDet)}">✕</button></div>${phead(det)}${card(det, ALT[det.hub] || [])}<div class="xpl"><div id="wxBox"></div><div id="mapPh"></div></div><section class="gd" id="guidePh" aria-label="Guide"></section>${det.book ? `<div class="bbar"><div class="bb-t"><b>${esc(L.bbFrom(eur(det.price), cn(A(det.hub)), hm(det.explore)))}</b><small>${esc(BOOK_WRAP ? L.bbFine : L.bbEst)} ${esc(L.bbGuard)}</small></div><div class="bb-a"><button type="button" class="bb-live" data-live="${state.det}" title="${esc(L.liveS)}">${esc(L.liveB)}</button><a class="bb-go" href="${esc(tagBook(det.book))}" target="_blank" rel="${bookRel}" aria-label="${esc(L.bookAria)}">${esc(L.book)}</a></div></div>` : `<div class="bbar"><div class="bb-t"><b>${esc(L.bbFrom(eur(det.price), cn(A(det.hub)), hm(det.explore)))}</b><small>${esc(L.liveS)}</small></div><div class="bb-a"><button type="button" class="bb-live" data-live="${state.det}">${esc(L.liveB)}</button></div></div>`}</div></div>` : ''}
+   ${det ? `<div class="modal${mEnter ? ' enter' : ''}" role="dialog" aria-modal="true" aria-label="${esc(cn(A(det.hub)))}"><button class="mbg" data-det="-1" tabindex="-1" aria-label="${esc(L.closeDet)}"></button><div class="mpanel detail" id="det"><div class="dhead"><button class="x bk" data-det="-1">${esc(L.backRes)}</button><div class="dh-t"><b>${esc(cn(A(det.hub)))}</b><span>${hm(det.explore)} ${esc(L.cTown)} · ${eur(det.price)}</span></div><nav class="djump" aria-label="Sections">${[['f', '.mpanel .card'], ['r', '#tmSec'], ['p', '#guidePh .gd-h'], ['s', '#guidePh .gd-row'], ['t', '#guidePh .gd-tips']].map(([k, q]) => `<button type="button" data-jump="${q}">${esc(L.jump[k])}</button>`).join('')}</nav><button class="x xx" data-det="-1" aria-label="${esc(L.closeDet)}">✕</button></div>${phead(det)}${card(det, ALT[det.hub] || [])}${tmHtml(det)}<section class="gd" id="guidePh" aria-label="Guide"></section>${ckHtml(det)}${det.book ? `<div class="bbar"><div class="bb-t"><b>${esc(L.bbFrom(eur(det.price), cn(A(det.hub)), hm(det.explore)))}</b><small>${esc(BOOK_WRAP ? L.bbFine : L.bbEst)} ${esc(L.bbGuard)}</small></div><div class="bb-a"><button type="button" class="bb-live" data-live="${state.det}" title="${esc(L.liveS)}">${esc(L.liveB)}</button><a class="bb-go" href="${esc(tagBook(det.book))}" target="_blank" rel="${bookRel}" aria-label="${esc(L.bookAria)}">${esc(L.book)}</a></div></div>` : `<div class="bbar"><div class="bb-t"><b>${esc(L.bbFrom(eur(det.price), cn(A(det.hub)), hm(det.explore)))}</b><small>${esc(L.liveS)}</small></div><div class="bb-a"><button type="button" class="bb-live" data-live="${state.det}">${esc(L.liveB)}</button></div></div>`}</div></div>` : ''}
    <details class="xtra"${state.xtra ? ' open' : ''}><summary>${esc(L.moreInfo)}</summary>
    <div class="kpis">
     <div class="kpi hot" tabindex="0" data-tip="${TP(L.tBestH, L.tBest.map(x => '• ' + x), best ? `${cn(A(best.hub))}\t${hm(best.explore)} · ${eur(best.price)}` : '')}"><span>${L.kBest}</span><strong>${best ? esc(cn(A(best.hub))) : L.kNoneF}</strong><em>${best ? L.kBestSub(hm(best.explore), eur(best.price)) : L.kLower}</em></div>
@@ -491,7 +491,7 @@ function render() {
    </details>`;
   { const ph = $('#res .lkph'), lk = document.getElementById('likes'); if (ph && lk) ph.replaceWith(lk); }
   document.body.classList.toggle('mopen', !!det); const wasEnter = mEnter; mEnter = false;
-  if (det) { try { guideMount($('#guidePh'), det, state.det); } catch (e) { } try { wxFill($('#wxBox'), det); mapMount($('#mapPh'), det, plans[wkey(cur, det)]); if (wasEnter) setTimeout(() => { if (MAP && MAP.m) MAP.m.invalidateSize(); }, 420); } catch (e) { } }
+  if (det) { try { guideMount($('#guidePh'), det, state.det); } catch (e) { } try { wxFill($('#wxBox'), rawIt(det)); } catch (e) { } try { rideMount(det); } catch (e) { } }
   try { photosFor([...new Set(shown.map(i => (A(i.hub) || {}).cityEN))]).then(ch => { if (ch && view !== 'walk' && last === r) show(); }); } catch (e) { }
 }
 function credits(items) {
@@ -519,29 +519,49 @@ function why(it, H, delta) {
   if (it.dark) s += L.whyDark; else if (it.overnight) s += L.whyNight;
   return s;
 }
+/* before you leave the airport: the last thing in the window, right above the booking bar */
+function ckHtml(it) {
+  const r = last, H = A(it.hub), tz = H.tz, l2 = it.legs[1], ent = it.ent === 'ok' && r.pass !== 'other', stp = stopText(it, H);
+  return `<div class="ck"><h4>${esc(L.ckH)}</h4><ul>
+    <li class="${ent ? 'ok' : 'warn'}"><span aria-hidden="true">${ent ? '✓' : '!'}</span>${esc(entryText(it, H, r.pass))}</li>
+    <li class="${ticket(it).k === 'mix' ? 'warn' : 'ok'}"><span aria-hidden="true">${ticket(it).k === 'mix' ? '!' : '✓'}</span>${esc(ticket(it).k === 'mix' ? L.ckBagMix : L.ckBagOne)}</li>
+    ${it.city ? `<li><span aria-hidden="true">→</span>${esc(L.ckTr(tmBy(it), cn(H)))}</li><li class="key"><span aria-hidden="true">⏱</span><b>${esc(L.ckBack(t(tz, it.s1), t(tz, it.s1 + it.tr * 60000), l2.a, t(tz, l2.dep)))}</b></li>` : ''}
+    ${it.overnight ? `<li class="warn"><span aria-hidden="true">!</span>${esc(L.ckHotel)}</li>` : ''}
+    ${stp ? `<li class="ok"><span aria-hidden="true">★</span>${esc(stp)}</li>` : ''}
+   </ul></div>`;
+}
+/* what each part of the time bar stands for */
+const TBI = {
+  fly: '<path d="M21 15.5v-2l-8-5V3.8a1.5 1.5 0 0 0-3 0v4.7l-8 5v2l8-2.5v5.2l-2 1.5V21l3.5-1 3.5 1v-1.3l-2-1.5V13z" fill="currentColor" stroke="none" transform="rotate(90 12 12)"/>',
+  exit: '<rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="10.5" r="3.2"/><path d="M9 17h6"/>',
+  train: '<rect x="5" y="3" width="14" height="14" rx="3.5"/><path d="M5 11h14M8 20.5 10 17M16 20.5 14 17"/><path d="M9 14h.01M15 14h.01"/>',
+  bus: '<rect x="4" y="4" width="16" height="14" rx="2.5"/><path d="M4 12h16M12 4v8M7.5 18v2.5M16.5 18v2.5M8 15h.01M16 15h.01"/>',
+  taxi: '<path d="M3 16v-3l2-1 2-4.5h10L19 12l2 1v3zM10 7.500V5h4v2.500M5.500 12h13"/><circle cx="7.500" cy="17" r="1.800"/><circle cx="16.500" cy="17" r="1.800"/>',
+  city: '<path d="M3 21h18M5 21V10l5-3v14M10 21V4l6 3v14M16 11h3v10M13 10v.01M13 14v.01M7.500 13v.01M7.500 17v.01"/>',
+  safe: '<path d="M12 3 5 6v5.500c0 4.500 3 7.800 7 9.500 4-1.700 7-5 7-9.500V6z"/><path d="m9 12 2.200 2.200L15.500 10"/>'
+};
 function card(it, alts = []) {
-  const r = last, O = r.O, D = r.D, H = A(it.hub), [l1, l2] = it.legs, tot = l2.arr - l1.dep, id = r.items.indexOf(it), ST = L.segT;
-  const seg = (cls, ms, txt = '', tip = '') => `<div class="${cls}" style="flex:${Math.max(ms, 1)} 1 0" data-tip="${tip}">${txt}</div>`;
+  const r = last, O = r.O, D = r.D, H = A(it.hub), [l1, l2] = it.legs, tot = l2.arr - l1.dep, id = r.items.indexOf(rawIt(it)), ST = L.segT;
+  const seg = (cls, ms, txt = '', tip = '', st = '') => `<div class="${cls}" style="flex-grow:${Math.max(ms / 6e4, 1)};${st}" data-tip="${tip}">${txt}</div>`;
+  const ico = k => `<svg class="tb-i" viewBox="0 0 24 24" aria-hidden="true">${TBI[k]}</svg>`, rideK = it.mode || tmKey(it) || 'bus', cph = PHOTOS[H.cityEN];
   const tz = H.tz, rng = (a, b) => `${t(tz, a)} → ${t(tz, b)}`, C = L.calc;
   const fnum = l => l.car + (l.fn ? ' ' + l.fn : '');
   const cityMs = it.city * 60000, trMs = it.tr * 60000, exMs = it.exit * 60000, air1 = it.city ? exMs : (l2.dep - l1.arr);
   let citySegs = '';
   if (it.city) {
-    citySegs = seg('s-c', it.s1 - it.s0, (it.s1 - it.s0) / tot > .1 ? L.segCity : '', TP(ST.cityT, `${rng(it.s0, it.s1)}\t${hm(it.city)}`));
+    citySegs = seg('s-c', it.s1 - it.s0, `${ico('city')}<span class="tb-t"><b>${hm(it.city)}</b><small>${esc(L.segCity)}</small></span>`, TP(ST.cityT, `${rng(it.s0, it.s1)}\t${hm(it.city)}`), cph ? `background-image:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.68)),url('${esc(cph.u)}')` : '');
   }
-  const mid = it.city ? Math.min(78, Math.max(22, ((it.s0 + it.s1) / 2 - l1.dep) / tot * 100)) : 50;
-  const fl = l => (l.arr - l.dep) / tot > .13 ? `✈ ${hm(l.dur)}` : (l.arr - l.dep) / tot > .05 ? '✈' : '';
+  const fl = l => `${alLogo(l, 'sm')}${ico('fly')}<span class="tb-t"><b>${hm(l.dur)}</b><small>${esc(l.car)}</small></span>`;
   const xA = l1.arr + exMs, bA = it.s1 + trMs;
   const track = [seg('s-f', l1.arr - l1.dep, fl(l1), TP(`${ST.f1} · ${fnum(l1)}`, `${t(O.tz, l1.dep)} ${l1.a} → ${t(tz, l1.arr)} ${l1.b}\t${hm(l1.dur)}`)),
-    seg('s-a', air1, '', it.city ? TP(ST.exit, `${rng(l1.arr, xA)}\t${hm(it.exit)}`) : TP(ST.airport, `${rng(l1.arr, l2.dep)}\t${hm(it.lay)}`)),
-    it.city ? seg('s-t', trMs, '', TP(ST.toC, `${rng(xA, it.s0)}\t${hm(it.tr)}`)) : '', citySegs,
-    it.city ? seg('s-t', trMs, '', TP(ST.back, `${rng(it.s1, bA)}\t${hm(it.tr)}`)) : '', it.city ? seg('s-a', it.buf * 60000, '', TP(ST.margin, `${rng(bA, l2.dep)}\t${hm(it.buf)}`)) : '',
+    seg('s-a', air1, ico('exit'), it.city ? TP(ST.exit, `${rng(l1.arr, xA)}\t${hm(it.exit)}`) : TP(ST.airport, `${rng(l1.arr, l2.dep)}\t${hm(it.lay)}`)),
+    it.city ? seg('s-t k-' + rideK, trMs, ico(rideK), TP(ST.toC, `${rng(xA, it.s0)}\t${hm(it.tr)}`)) : '', citySegs,
+    it.city ? seg('s-t k-' + rideK, trMs, ico(rideK), TP(ST.back, `${rng(it.s1, bA)}\t${hm(it.tr)}`)) : '', it.city ? seg('s-a', it.buf * 60000, ico('safe'), TP(ST.margin, `${rng(bA, l2.dep)}\t${hm(it.buf)}`)) : '',
     seg('s-f', l2.arr - l2.dep, fl(l2), TP(`${ST.f2} · ${fnum(l2)}`, `${t(tz, l2.dep)} ${l2.a} → ${t(D.tz, l2.arr)} ${l2.b}\t${hm(l2.dur)}`))].join('');
   const dayTxt = it.days.map(([a, b]) => rng(a, b)).join(L.and);
   const tipExp = TP(L.tExpH, `${C[0]}\t${hm(it.lay)}`, `${C[1]}\t− ${hm(it.exit)}`, `${C[2]}\t− ${hm(it.tr * 2)}`, `${C[3]}\t− ${hm(it.buf)}`, `= ${C[4]}\t${hm(it.city)}`, it.explore < it.city ? [`${C[5]}\t${hm(it.explore)}`, L.tExpNight] : '', L.tLocal(cn(H)));
   const tipDay = TP(L.tDayH, dayTxt ? L.tDay(dayTxt) : L.tNoDayT);
   const fd = r.fastest, tipDur = TP(L.tDurH, `${ST.f1}\t${hm(l1.dur)}`, `${L.tLay(cn(H))}\t${hm(it.lay)}`, `${ST.f2}\t${hm(l2.dur)}`, `= ${L.tTot}\t${hm(it.dur)}`, it.extra > 0 ? [`${L.tFastest} (${fd.hub ? L.kFastVia(cn(A(fd.hub))) : L.kFastDirect})\t${hm(fd.dur)}`, `= ${L.tMore}\t${hm(it.extra)}`] : '');
-  const tipLab = it.city ? TP(L.tLocal(cn(H)), `${L.tInC}\t${t(tz, it.s0)}`, `${L.tOutC}\t${t(tz, it.s1)}`) : '';
   const dmin = r.direct.length ? Math.min(...r.direct.map(x => x.price)) : null, delta = dmin ? it.price - dmin : null;
   const ent = it.ent === 'ok' && r.pass !== 'other', stp = stopText(it, H);
   const badges = [`<span class="badge ${ent ? 'ok' : 'warn'}">${ent ? '✓ ' : '! '}${esc(entryText(it, H, r.pass))}</span>`,
@@ -554,22 +574,10 @@ function card(it, alts = []) {
    <div class="c1"><div><h3 class="city">${esc(cn(H))}<span class="pill${it.explore < 180 ? ' low' : ''}" tabindex="0" data-tip="${TP(L.tVerdictH, L.tVerdict.map(x => '• ' + x))}">${esc(L.verdict[it.vk])}</span></h3><div class="tag">${esc(lang === 'en' ? H.tagEN : H.tag)}</div>
      <div class="big"><span class="tip" tabindex="0" data-tip="${tipExp}">${L.toExplore(hm(it.explore))}</span></div><div class="why">${why(it, H, delta)}</div></div>
     <div class="price">${it.real && !r.test ? `<span>${L.bookNote}</span>` : ''}<strong class="tip" tabindex="0" data-tip="${TP(L.tPriceH, L.tPrice(!!r.live, r.live ? t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at) : '', prov()))}">${eur(it.price)}</strong>${delta !== null ? `<span class="tip${delta < 0 ? ' cheap' : ''}" tabindex="0" data-tip="${TP(L.tDeltaH, `${L.kDirect}\t${eur(dmin)}`, `${L.tThis}\t${eur(it.price)}`, `= ${delta < 0 ? L.tLess : L.tMoreP}\t${eur(Math.abs(delta))}`)}">${delta < 0 ? L.lessDirect(eur(-delta)) : L.moreDirect(eur(delta))}</span>` : ''}<span class="tip" tabindex="0" data-tip="${tipDur}">${L.journey(hm(it.dur))}${it.extra > 0 ? L.moreFast(hm(it.extra)) : ''}</span></div></div>
-   <div class="tl"><div class="lab"><span style="left:${mid}%" ${tipLab ? `class="tip" tabindex="0" data-tip="${tipLab}"` : ''}>${it.city ? esc(L.tlCity(`${t(H.tz, it.s0)} → ${t(H.tz, it.s1)}`, cn(H))) + plus(H.tz, it.s1, Escale.localDate(H.tz, it.s0)) : L.atAirport(hm(it.lay))}</span></div><div class="track" role="img" aria-label="${esc(nb(L.tlAria(hm(l1.dur), it.city ? L.inTown(hm(it.city)) : L.atAirport(hm(it.lay)), hm(l2.dur))))}">${track}</div>
-    <div class="ticks"><div><b>${t(O.tz, l1.dep)}</b> ${esc(l1.a)}</div><div class="r"><b>${t(D.tz, l2.arr)}</b>${plus(D.tz, l2.arr, r.ds)} ${esc(l2.b)}</div></div></div>
-   <div class="legs">
-    <div class="leg">${alLogo(l1)}<div><b>${t(O.tz, l1.dep)} ${esc(l1.a)} → ${t(H.tz, l1.arr)}${plus(H.tz, l1.arr, r.ds)} ${esc(l1.b)}</b><br><span>${esc(L.flightOf(l1.car + (l1.fn ? ' ' + l1.fn : ''), hm(l1.dur)))}</span></div></div>
-    <div class="leg">${alLogo(l2)}<div><b>${t(H.tz, l2.dep)}${plus(H.tz, l2.dep, r.ds)} ${esc(l2.a)} → ${t(D.tz, l2.arr)}${plus(D.tz, l2.arr, r.ds)} ${esc(l2.b)}</b><br><span>${esc(L.flightOf(l2.car + (l2.fn ? ' ' + l2.fn : ''), hm(l2.dur)) + L.layoverOf(hm(it.lay)))}</span></div></div>
-   </div>
-   ${(o => o.length ? `<div class="alts"><span>${esc(L.altH(cn(H)))}</span>${o.map(x => { const j = r.items.indexOf(x); return `<button type="button" data-det="${j}">${t(tz, x.legs[0].dep)} → ${t(D.tz, x.legs[1].arr)}${plus(D.tz, x.legs[1].arr, r.ds)} · <b>${hm(x.explore)}</b> ${esc(L.cTown)} · ${eur(x.price)}</button>`; }).join('')}</div>` : '')(alts.filter(x => x !== it).slice(0, 4))}
-   <div class="ck"><h4>${esc(L.ckH)}</h4><ul>
-    <li class="${ent ? 'ok' : 'warn'}"><span aria-hidden="true">${ent ? '✓' : '!'}</span>${esc(entryText(it, H, r.pass))}</li>
-    <li class="${ticket(it).k === 'mix' ? 'warn' : 'ok'}"><span aria-hidden="true">${ticket(it).k === 'mix' ? '!' : '✓'}</span>${esc(ticket(it).k === 'mix' ? L.ckBagMix : L.ckBagOne)}</li>
-    ${it.city ? `<li><span aria-hidden="true">→</span>${esc(L.ckTr(hm(it.tr), cn(H)))}</li><li class="key"><span aria-hidden="true">⏱</span><b>${esc(L.ckBack(t(tz, it.s1), t(tz, it.s1 + it.tr * 60000), l2.a, t(tz, l2.dep)))}</b></li>` : ''}
-    ${it.overnight ? `<li class="warn"><span aria-hidden="true">!</span>${esc(L.ckHotel)}</li>` : ''}
-    ${stp ? `<li class="ok"><span aria-hidden="true">★</span>${esc(stp)}</li>` : ''}
-   </ul></div>
-   <div class="acts">${trips && trips.ret ? `<button class="pick" data-pick="${id}">${state.sel === id ? L.picked : L.pick}</button>${state.sel === id && it.city >= 60 ? `<button data-walk>${L.walkPlan}</button>` : ''}` : ''}<button class="lnk" data-calc="${id}" aria-expanded="${open}">${open ? L.hideCalc : L.calcL}</button></div>
-   ${open ? `<div class="calc"><div><span>${C[0]}</span><b>${hm(it.lay)}</b></div><div><span>${C[1]}</span><span>− ${hm(it.exit)}</span></div><div><span>${C[2]}</span><span>− ${hm(it.tr * 2)}</span></div><div><span>${C[3]}</span><span>− ${hm(it.buf)}</span></div><div class="tot"><span>${C[4]}</span><span>${hm(it.city)}</span></div><div><span>${C[5]}</span><b>${hm(it.explore)}</b></div><p>${esc(nb(L.calcNote(cn(H), hm(it.tr))))}</p></div>` : ''}
+   <div class="tl"><div class="track" role="img" aria-label="${esc(nb(L.tlAria(hm(l1.dur), it.city ? L.inTown(hm(it.city)) : L.atAirport(hm(it.lay)), hm(l2.dur))))}">${track}</div>
+    <div class="ticks"><div><b>${t(O.tz, l1.dep)}</b> ${esc(l1.a)}<small>${esc(PXL().local(cn(O)))}</small></div><div class="m"><b>${t(tz, l1.arr)}${plus(tz, l1.arr, r.ds)} → ${t(tz, l2.dep)}${plus(tz, l2.dep, r.ds)}</b> ${esc(l1.b)}<small>${esc(PXL().landed(cn(H)))} · ${esc(tzSay(tzGap(tz, O.tz, l1.arr), cn(O)))}</small></div><div class="r"><b>${t(D.tz, l2.arr)}${plus(D.tz, l2.arr, r.ds)}</b> ${esc(l2.b)}<small>${esc(PXL().local(cn(D)))}</small></div></div></div>
+   ${qkHtml(it, alts)}
+   <div class="acts"${trips && trips.ret ? '' : ' hidden'}>${trips && trips.ret ? `<button class="pick" data-pick="${id}">${state.sel === id ? L.picked : L.pick}</button>${state.sel === id && it.city >= 60 ? `<button data-walk>${L.walkPlan}</button>` : ''}` : ''}</div>
   </article>`;
 }
 
@@ -593,7 +601,7 @@ const wkey = (k, it) => `${k}|${it.hub}|${it.legs[0].dep}|${it.legs[1].dep}`;
 const W = (() => { try { return JSON.parse(localStorage.getItem('escale_walk') || '{}'); } catch (e) { return {}; } })();
 const OLD = { 'Incontournables': 'must', 'Food': 'food', 'Art et musées': 'art', 'Architecture': 'arch', 'Shopping': 'shop', 'Nature': 'nature', 'Insolite': 'quirky', 'Vues': 'views', 'Tranquille': 'slow', 'Normal': 'normal', 'Sportif': 'brisk', 'Petit': 'low', 'Moyen': 'mid', 'Large': 'high' };
 const keyOf = v => OLD[v] || v;
-const wp = { ints: (W.ints || ['must']).map(keyOf).filter(k => T.fr.ints[k]), pace: keyOf(W.pace || 'normal'), budget: keyOf(W.budget || 'mid'), bag: W.bag ?? true, skip: (W.skip && typeof W.skip === 'object') ? W.skip : {} };
+const wp = { ints: (W.ints || ['must']).map(keyOf).filter(k => T.fr.ints[k]), pace: keyOf(W.pace || 'normal'), budget: keyOf(W.budget || 'mid'), bag: W.bag ?? true, skip: (W.skip && typeof W.skip === 'object') ? W.skip : {}, tm: (W.tm && typeof W.tm === 'object') ? W.tm : {} };
 const getSampler = async () => { if (sampler !== undefined) return sampler; try { sampler = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch (e) { sampler = null; } return sampler; };
 function openWalk() {
   const p = picks(); if (!p.length) return;
@@ -808,7 +816,7 @@ function setLang(l) {
   document.body.classList.add('lfade'); setTimeout(() => { swap(); requestAnimationFrame(() => document.body.classList.remove('lfade')); }, 160);
 }
 function anchorNow() {
-  const sels = ['.cc', '.detail', '#res .head', '.kpi', '.card', '.step', '.hcenter', '.hiw h2', '.rights h2', 'section', 'footer'];
+  const sels = ['.rw', '.detail', '#res .head', '.kpi', '.card', '.step', '.hcenter', '.hiw h2', '.rights h2', 'section', 'footer'];
   for (const y of [90, 140, 220, 320]) {
     const e = document.elementFromPoint(innerWidth / 2, y); if (!e) continue;
     for (const s of sels) { const el = e.closest(s); if (el) { const i = [...document.querySelectorAll(s)].indexOf(el); if (i >= 0) return { s, i, y: el.getBoundingClientRect().top }; } }
@@ -837,14 +845,14 @@ $('#cpT').addEventListener('click', async () => { const b = $('#cpT'); try { awa
 $('#res').addEventListener('input', e => { if (e.target.id === 'simR' && walk) { walk.sim = +e.target.value; const y = window.scrollY; renderWalk(); window.scrollTo(0, y); const r = $('#simR'); if (r) r.focus(); } });
 $('#nextT').addEventListener('click', () => { cur = picks()[0].k === 'out' ? 'ret' : 'out'; render(); $('#res').scrollIntoView({ behavior: 'smooth' }); });
 $('#copy').addEventListener('click', async () => { const b = $('#copy'); try { await navigator.clipboard.writeText(summary()); b.textContent = L.copied; } catch (e) { b.textContent = L.copyFail; } setTimeout(() => b.textContent = L.copy, 1800); });
-$('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#from').value = label(A(b.dataset.o)); $('#to').value = label(A(b.dataset.d)); if (!$('#date').value) { needHint(L.needDate, $('#dateB')); return; } run(); toRes(); });
+$('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('#from').value = label(A(b.dataset.o)); $('#to').value = label(A(b.dataset.d)); if (!$('#date').value) { setTimeout(() => needHint(L.needDate, $('#dateB')), calm() ? 0 : 2000); return; } run(); setTimeout(toRes, calm() ? 0 : 2000); });
 $('#res').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if ('relive' in b.dataset) { run(); return; }
   if ('share' in b.dataset) { const u = shareURL || location.href, ok = () => { b.textContent = L.shared; setTimeout(() => { b.textContent = L.share; }, 1800); }; try { navigator.clipboard.writeText(u).then(ok, () => { prompt('', u); }); } catch (e) { prompt('', u); } return; }
   if (b.dataset.rsel !== undefined && view === 'list') { const v = +b.dataset.rsel; if (state.rsel === v) openDet(v, String(v)); else rSelect(v); return; }
   if (b.dataset.jump) { const tg = document.querySelector(b.dataset.jump); if (tg) tg.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }); return; }
-  if (b.dataset.live !== undefined) { const it = last && last.items[+b.dataset.live]; if (it) openLive(it); return; }
+  if (b.dataset.live !== undefined) { const it = last && withMode(last.items[+b.dataset.live]); if (it) openLive(it); return; }
   if (b.dataset.det !== undefined && view === 'list') { const v = +b.dataset.det; if (v < 0 || state.det === v) closeDet(); else openDet(v, b.dataset.det); return; }
   if ('todemo' in b.dataset) { src = 'demo'; save({ src: 'demo' }); syncSrc(); run(); return; }
   if (view === 'walk') {

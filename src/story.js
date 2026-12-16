@@ -139,7 +139,7 @@ const HV = {
   const CAP = [0, O, O + 4200, LAND, O + 8200, O + 12900], NUM = [0, 1, 2, 2, 3, 4], CHIP = [O + 8600, O + 9300, O + 10000, O + 10700], TIMES = ['09:30', '11:00', '13:00', '15:00'];
   const POOL = ['IST', 'HEL', 'LIS', 'ZRH', 'CPH', 'DOH', 'SIN', 'MUC', 'VIE', 'FCO', 'DXB', 'ICN', 'BCN', 'MAD', 'ARN', 'PRG', 'BUD', 'AMS', 'KEF', 'ATH'];
   const fr = (k, e) => cl((e - T[k][0]) / (T[k][1] - T[k][0]));
-  const HUBS = ['AMS', 'IST', 'HEL', 'LIS', 'ZRH', 'CPH'];
+  let HUBS = ['AMS', 'IST', 'HEL', 'LIS', 'ZRH', 'CPH'];
   let hi = 0, H = null, step = -1, lastE = 0;
   const cityOf = v => String(v || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
   const chipW = (g, txt, anchor) => { const t = g.querySelector('text'), r = g.querySelector('rect'); t.textContent = txt; let w = 0; try { w = t.getComputedTextLength(); } catch (e) { } if (!w) w = txt.length * 13; w += 40; r.setAttribute('width', w.toFixed(0)); r.setAttribute('x', anchor === 'end' ? (-w).toFixed(0) : 0); t.setAttribute('x', (anchor === 'end' ? -w / 2 : w / 2).toFixed(0)); };
@@ -158,8 +158,8 @@ const HV = {
     LOT = alts.slice(0, DUR.length).map(c => Escale.get(c)).filter(h => h && PHOTOS[h.cityEN]).map(h => ({ name: nameOf(h), u: PHOTOS[h.cityEN].u }));
     LOT.forEach(x => { const im = new Image(); im.src = x.u; }); lotI = -1;
     const fromN = cityOf($('#from') && $('#from').value), toN = cityOf($('#to') && $('#to').value);
-    E.i1.textContent = HERO && fromN && toN ? `${fromN} → ${toN}` : s.i1;
-    const i2 = HERO ? s.i2h : s.i2;
+    E.i1.textContent = fromN && toN ? `${fromN} → ${toN}` : s.i1;
+    const i2 = HERO || (fromN && toN) ? s.i2h : s.i2;
     if (innerWidth <= 760) { const w = i2.split(' '), m = Math.ceil(w.length / 2); E.i2.innerHTML = `<tspan x="800" dy="0">${esc(w.slice(0, m).join(' '))}</tspan><tspan x="800" dy="44">${esc(w.slice(m).join(' '))}</tspan>`; }
     else E.i2.textContent = i2;
     E.from.textContent = cityOf($('#from') && $('#from').value) || 'Paris';
@@ -254,9 +254,10 @@ const HV = {
     if (st !== step) { step = st; const c = $('#hcap .hcx'), h = box._caps[st]; if (c) { c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); } if (c) c.innerHTML = h ? `<span class="ht">${HERO ? '' : `<i class="hex">${lang === 'en' ? 'Example' : 'Exemple'}</i>`}<b>${NUM[st]}/4</b>${esc(h[0])}</span><span class="hd">${esc(h[1])}</span>` : '<span class="ht">&nbsp;</span>'; }
   }
   box._redraw = () => { dress(); frame(lastE); if (box._pLab) box._pLab(); };
+  box._route = hs => { const ok = hs.filter(c => Escale.get(c) && PHOTOS[Escale.get(c).cityEN]); HUBS = ok.length ? ok : ['AMS', 'IST', 'HEL', 'LIS', 'ZRH', 'CPH']; if (!HERO) { hi = 0; if (raf) { loopN = 0; t0 = performance.now(); } dress(); if (!raf) frame(0); } };
   box._replay = () => { dress(); if (raf) { t0 = performance.now() - loopN * END; } else frame(0); };
   let t0 = 0, raf = 0, loopN = -1;
-  const loop = now => { if (!t0) t0 = now; const el = now - t0, n = Math.floor(el / END); if (n !== loopN) { loopN = n; hi = n; dress(); } frame(el % END); raf = requestAnimationFrame(loop); };
+  const loop = now => { if (!t0) t0 = now; const el = Math.max(0, now - t0), n = Math.floor(el / END); if (n !== loopN) { loopN = n; hi = n; dress(); } frame(el % END); raf = requestAnimationFrame(loop); };
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const start = () => { if (raf) return; if (reduced()) { dress(); frame(O + 13900); return; } t0 = 0; loopN = -1; raf = requestAnimationFrame(loop); };
   const stop = () => { cancelAnimationFrame(raf); raf = 0; };

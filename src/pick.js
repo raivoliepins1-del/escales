@@ -57,7 +57,7 @@ function sugClose() { if (sg.hidden) return; sg.hidden = true; if (sgIn) { sgIn.
 function sugPick(i) {
   const a = sgItems[i], inp = sgIn; if (!a || !inp) return;
   inp.value = label(a); sugClose();
-  if (inp.id === 'from') { $('#to').focus(); } else { const b = $('#dateB'); if (b) b.focus(); }
+  if (inp.id === 'from') { $('#to').focus(); } else { heroSync($('#toW')); const b = $('#dateB'); if (b) b.focus(); }
 }
 ['#from', '#to'].forEach(s => {
   const inp = $(s);

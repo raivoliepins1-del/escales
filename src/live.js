@@ -10,7 +10,7 @@ const LVT = {
     tooShort: 'Avec ce retard, sortir n’en vaut plus la peine : reste côté aéroport et profite d’un bon café.',
     s: {
       pre: (ap, tm) => `Atterrissage à ${ap} à ${tm}`, preS: c => `Dans ${c}. Ton plan est prêt.`,
-      toTown: h => `Direction le centre`, toTownS: (h, tm) => `${h} en transports. Ton plan commence à ${tm}.`,
+      toTown: h => `Direction le centre`, toTownS: (h, tm) => `${h}. Ton plan commence à ${tm}.`,
       town: c => `Quitte le centre dans ${c}`, townS: tm => `Au plus tard à ${tm}.`,
       now: (n, tm) => `Maintenant : ${n}, jusqu’à ${tm}`, next: (n, tm, mv) => `Ensuite : ${n} à ${tm} · ${mv}`,
       back: tm => `Repars maintenant`, backS: (ap, tm) => `Tu seras à ${ap} vers ${tm}.`,
@@ -28,7 +28,7 @@ const LVT = {
     tooShort: 'With this delay, going into town is no longer worth it: stay airside and enjoy a good coffee.',
     s: {
       pre: (ap, tm) => `Landing at ${ap} at ${tm}`, preS: c => `In ${c}. Your plan is ready.`,
-      toTown: h => `Head to the centre`, toTownS: (h, tm) => `${h} by public transport. Your plan starts at ${tm}.`,
+      toTown: h => `Head to the centre`, toTownS: (h, tm) => `${h}. Your plan starts at ${tm}.`,
       town: c => `Leave the centre in ${c}`, townS: tm => `By ${tm} at the latest.`,
       now: (n, tm) => `Now: ${n}, until ${tm}`, next: (n, tm, mv) => `Next: ${n} at ${tm} · ${mv}`,
       back: tm => `Head back now`, backS: (ap, tm) => `You will be at ${ap} around ${tm}.`,
@@ -42,8 +42,8 @@ const LVT = {
 let LIVE = null;
 const b64e = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const b64d = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
-const lvPack = it => ({ h: it.hub, s0: it.s0, s1: it.s1, tr: it.tr, buf: it.buf, ex: it.exit, c: it.city, e: it.explore, p: it.price, b: it.book || '', d: last && last.D ? last.D.c : '', l: it.legs.map(l => ({ a: l.a, b: l.b, dep: l.dep, arr: l.arr, car: l.car, fn: l.fn || '', dur: l.dur })) });
-const lvItem = P => ({ hub: P.h, s0: P.s0, s1: P.s1, tr: P.tr, buf: P.buf, exit: P.ex, city: P.c, explore: P.e, price: P.p, book: P.b, legs: P.l, dest: P.d, days: [] });
+const lvPack = it => ({ h: it.hub, s0: it.s0, s1: it.s1, tr: it.tr, buf: it.buf, ex: it.exit, c: it.city, e: it.explore, p: it.price, b: it.book || '', d: last && last.D ? last.D.c : '', m: it.mode || '', l: it.legs.map(l => ({ a: l.a, b: l.b, dep: l.dep, arr: l.arr, car: l.car, fn: l.fn || '', dur: l.dur })) });
+const lvItem = P => ({ hub: P.h, s0: P.s0, s1: P.s1, tr: P.tr, buf: P.buf, exit: P.ex, city: P.c, explore: P.e, price: P.p, book: P.b, legs: P.l, dest: P.d, days: [], mode: P.m || null });
 const lvURL = it => `${location.origin}${location.pathname}?live=${b64e(JSON.stringify(lvPack(it)))}#${lang}`;
 
 function openLive(it, fromLink) {
@@ -86,7 +86,7 @@ function liveRender() {
   let ph, big, sub, cur = -1, urgent = false;
   if (now < arr) { ph = 'pre'; big = S.pre(l1.b, tt(arr)); sub = S.preS(cd(arr - now)); }
   else if (short && now < dep) { ph = 'gate'; big = S.gate(`${l2.car} ${l2.fn}`.trim(), tt(dep)); sub = X.tooShort; }
-  else if (now < s0) { ph = 'to'; big = S.toTown(); sub = S.toTownS(hm(it.tr), tt(s0)); }
+  else if (now < s0) { ph = 'to'; big = S.toTown(); sub = S.toTownS(tmBy(it), tt(s0)); }
   else if (now < s1) {
     ph = 'town'; urgent = s1 - now < 30 * 60000; big = S.town(cd(s1 - now)); sub = S.townS(tt(s1));
     if (P && P.steps) { cur = P.steps.findIndex(s => now >= s.arrive && now < s.leave); const nx = P.steps.find(s => s.arrive > now);
@@ -115,7 +115,7 @@ function liveRender() {
   const apLL = `${(+H.lat).toFixed(5)},${(+H.lon).toFixed(5)}`;
   el.innerHTML = `<div class="lv-in">
    <div class="lv-top"><button type="button" class="lv-back" data-lv="close">${esc(X.back)}</button><span class="lv-brand">LayGo<b>.</b> <em>${esc(preview ? X.previewAt : X.live)}</em></span><button type="button" class="lv-sh" data-lv="share">${esc(X.share)}</button></div>
-   <div class="lv-head"><span class="lv-city">${esc(cn(H))} · ${esc(dateL)}</span>
+   <div class="lv-head"><span class="lv-city">${esc(cn(H))} · ${esc(dateL)} · ${esc(PXL().local(cn(H)))} (${tzGmt(tz, now)})</span>
     <div class="lv-card ${ph}${urgent ? ' urgent' : ''}"><span class="lv-clock">${tt(now)}</span><h2>${esc(big)}</h2><p>${esc(sub)}</p>${bar}</div></div>
    <div class="lv-acts"><a class="lv-go" href="https://www.google.com/maps/dir/?api=1&destination=${apLL}&travelmode=transit" target="_blank" rel="noopener noreferrer">${esc(X.home)}</a><button type="button" data-lv="ics">${esc(X.ics)}</button></div>
    <div class="lv-ctl">
