@@ -923,6 +923,7 @@ const QP = (() => { try { const q = new URLSearchParams(location.search), o = (q
 })();
 /*@live*/
 /*@sights*/
+/*@face*/
 /*@chat*/
 /*@how*/
 $('#navHow').addEventListener('click', e => { e.preventDefault(); howOpen(); });

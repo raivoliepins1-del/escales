@@ -5,13 +5,13 @@ const CHT = {
   fr: { open: 'Besoin d’aide ?', openA: 'Ouvrir l’assistant LayGo', title: 'Assistant LayGo', sub: 'IA · vols réels', close: 'Fermer l’assistant', fresh: 'Nouvelle discussion', ph: 'Où vas-tu, et quand ?', send: 'Envoyer', stop: 'Arrêter',
     hi: 'Salut ! Dis‑moi où tu vas et quand, je cherche les meilleures escales et je prépare ta visite.', hi2: 'Je suis une IA : je peux me tromper, vérifie les infos importantes.',
     s0: ['Paris → Tokyo, le moins cher', 'Une escale pour bien manger', 'C’est quoi une escale LayGo ?'], s1: ['Laquelle choisir ?', 'La moins chère de jour', 'Avec deux villes ?'], s2: c => [`Que faire ${aV(c)} ?`, 'Fais‑moi un programme tranquille', 'Ça vaut le coup ?'],
-    think: 'Je réfléchis…', tools: { search_layovers: i => `Je cherche les vols ${i}…`, two_layovers: () => 'Je regarde les trajets à deux escales…', city_guide: i => `J’ouvre le guide : ${i}…`, make_plan: () => 'Je prépare ton programme…' },
+    think: 'Je réfléchis…', write: 'Je t’écris…', tools: { search_layovers: i => `Je cherche les vols ${i}…`, two_layovers: () => 'Je regarde les trajets à deux escales…', city_guide: i => `J’ouvre le guide : ${i}…`, make_plan: () => 'Je prépare ton programme…' },
     town: h => `${h} en ville`, dep: d => `départ ${d}`, plan: c => `Ton programme ${aV(c)}`, go: 'Voir l’escale', goP: 'Ouvrir le programme', leave: 'Retour vers l’aéroport', two: 'les deux villes', night: 'nuit sur place',
     err: 'Je n’ai pas pu répondre. Réessaie dans un instant.', busy: 'Beaucoup de demandes en ce moment. Réessaie dans une minute.', long: 'Cette discussion est devenue longue. Commence‑en une nouvelle pour continuer.', no: 'Je ne peux pas t’aider sur ce sujet. Parlons plutôt de ton escale !', retry: 'Réessayer', you: 'Toi', gone: 'Je relance la recherche pour ce trajet…' },
   en: { open: 'Need help?', openA: 'Open the LayGo assistant', title: 'LayGo assistant', sub: 'AI · real flights', close: 'Close the assistant', fresh: 'New chat', ph: 'Where are you going, and when?', send: 'Send', stop: 'Stop',
     hi: 'Hi! Tell me where you’re going and when. I’ll find the best layovers and plan your visit.', hi2: 'I’m an AI and can make mistakes, so check anything important.',
     s0: ['Paris → Tokyo, the cheapest', 'A layover with great food', 'What is a LayGo layover?'], s1: ['Which one should I pick?', 'The cheapest in daytime', 'What about two cities?'], s2: c => [`What can I do in ${c}?`, 'Make me a relaxed plan', 'Is it worth it?'],
-    think: 'Thinking…', tools: { search_layovers: i => `Searching flights ${i}…`, two_layovers: () => 'Looking at trips with two layovers…', city_guide: i => `Opening the guide: ${i}…`, make_plan: () => 'Building your plan…' },
+    think: 'Thinking…', write: 'Writing…', tools: { search_layovers: i => `Searching flights ${i}…`, two_layovers: () => 'Looking at trips with two layovers…', city_guide: i => `Opening the guide: ${i}…`, make_plan: () => 'Building your plan…' },
     town: h => `${h} in town`, dep: d => `leaves ${d}`, plan: c => `Your plan in ${c}`, go: 'See this layover', goP: 'Open the plan', leave: 'Head back to the airport', two: 'both cities', night: 'night in the city',
     err: 'I couldn’t answer. Please try again in a moment.', busy: 'Lots of questions right now. Please try again in a minute.', long: 'This chat has become long. Start a new one to continue.', no: 'I can’t help with that one. Let’s talk about your layover instead!', retry: 'Try again', you: 'You', gone: 'Searching this trip again…' }
 };
@@ -112,10 +112,9 @@ function chPage() {
 const chB = document.createElement('button'), chP = document.createElement('section');
 chB.type = 'button'; chB.id = 'chB'; chB.hidden = true; chB.setAttribute('aria-expanded', 'false'); chB.setAttribute('aria-controls', 'chP');
 chP.id = 'chP'; chP.hidden = true; chP.setAttribute('role', 'dialog');
-const chIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v11H11l-4.5 3.6v-3.6H4z"/><path d="M8 9.6h8M8 12.6h5"/></svg>';
 const chX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>', chNew = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg>';
 const chUp = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>', chSq = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/></svg>';
-chP.innerHTML = `<header class="ch-h"><div><b></b><small></small></div><button type="button" class="ch-i" data-ch="new">${chNew}</button><button type="button" class="ch-i" data-ch="close">${chX}</button></header><div class="ch-l" id="chL" role="log" tabindex="0"></div><form class="ch-f" novalidate><textarea id="chT" rows="1" maxlength="1000" enterkeyhint="send"></textarea><button class="ch-s"></button></form>`;
+chP.innerHTML = `<header class="ch-h">${fcSvg('f-top')}<div><b></b><small></small></div><button type="button" class="ch-i" data-ch="new">${chNew}</button><button type="button" class="ch-i" data-ch="close">${chX}</button></header><div class="ch-l" id="chL" role="log" tabindex="0"></div><form class="ch-f" novalidate><textarea id="chT" rows="1" maxlength="1000" enterkeyhint="send"></textarea><button class="ch-s"></button></form>`;
 document.body.append(chB, chP);
 const chL = chP.querySelector('#chL'), chT = chP.querySelector('#chT'), chS = chP.querySelector('.ch-s');
 const chRich = s => esc(s).replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').split(/\n{2,}/).map(p => p.trim()).filter(Boolean).map(p => {
@@ -144,28 +143,28 @@ function chBody(txt, live) {
 function chDraw() {
   const x = CX(), n = CH.log.length; let asks = [];
   const it = state && state.det != null && last ? last.items[state.det] : null;
-  let h = `<div class="ch-m bot"><p>${esc(x.hi)}</p><p class="ch-n">${esc(x.hi2)}</p></div>`;
+  let h = `${n ? '' : `<div class="ch-hi">${fcSvg('f-hi')}</div>`}<div class="ch-m bot"><p>${esc(x.hi)}</p><p class="ch-n">${esc(x.hi2)}</p></div>`;
   CH.log.forEach((m, i) => {
     if (m.me) { h += `<div class="ch-m me"><span class="vh">${esc(x.you)}: </span>${esc(m.txt)}</div>`; return; }
     const b = chBody(m.txt, m.live); if (b.html) h += `<div class="ch-m bot">${b.html}</div>`;
-    if (m.live) h += `<div class="ch-w" role="status"><i></i><span>${esc(m.st || x.think)}</span></div>`;
+    if (m.live) h += `<div class="ch-w${m.txt ? ' wr' : ''}" role="status">${fcSvg('f-big', true)}<span>${esc(m.st || (m.txt ? x.write : x.think))}</span></div>`;
     if (m.err) h += `<div class="ch-e" role="alert">${esc(x[m.err])}${m.err === 'err' || m.err === 'busy' ? `<button type="button" data-ch="retry">${esc(x.retry)}</button>` : m.err === 'long' ? `<button type="button" data-ch="new">${esc(x.fresh)}</button>` : ''}</div>`;
     if (i === n - 1 && !m.live && !m.err) asks = b.asks;
   });
   if (!n) asks = it ? x.s2(cn(A(it.hub))) : trips.out && trips.out.items.length ? x.s1 : x.s0;
   if (asks.length) h += `<div class="ch-q">${asks.map(a => `<button type="button" data-cha="${esc(a)}">${esc(a)}</button>`).join('')}</div>`;
   chL.innerHTML = h; chL.setAttribute('aria-busy', String(CH.busy)); if (CH.pin) { const q = [...chL.querySelectorAll('.ch-m.me')].pop(); chL.scrollTop = q ? q.offsetTop - chL.offsetTop - 12 : 0; } else if (CH.jump) chL.scrollTop = chL.scrollHeight; CH.jump = false;
-  chS.innerHTML = CH.busy ? chSq : chUp; chS.setAttribute('aria-label', CH.busy ? x.stop : x.send); chP.querySelector('[data-ch=new]').hidden = !n;
+  chS.innerHTML = CH.busy ? chSq : chUp; chS.setAttribute('aria-label', CH.busy ? x.stop : x.send); chP.querySelector('[data-ch=new]').hidden = !n; fcDraw();
 }
 let chRaf = 0; const chSoon = () => { if (!chRaf) chRaf = requestAnimationFrame(() => { chRaf = 0; chDraw(); }); };
 function chText() {
-  const x = CX(); chB.innerHTML = `${chIco}<span>${esc(x.open)}</span>`; chB.setAttribute('aria-label', x.openA); chP.setAttribute('aria-label', x.title);
+  const x = CX(); chB.innerHTML = `${fcSvg('f-btn')}<span>${esc(x.open)}</span>`; chB.setAttribute('aria-label', x.openA); chP.setAttribute('aria-label', x.title);
   chP.querySelector('.ch-h b').textContent = x.title; chP.querySelector('.ch-h small').textContent = x.sub; chT.placeholder = x.ph; chT.setAttribute('aria-label', x.ph);
   [['new', x.fresh], ['close', x.close]].forEach(([k, l]) => { const b = chP.querySelector(`.ch-h [data-ch=${k}]`); b.title = l; b.setAttribute('aria-label', l); }); if (CH.on) chDraw();
 }
 function chOpen() { if (CH.on) return; CH.on = true; CH.jump = true; chP.hidden = false; chB.setAttribute('aria-expanded', 'true'); document.body.classList.add('chon'); hideTip(); chDraw(); if (matchMedia('(hover:hover)').matches) chT.focus({ preventScroll: true }); else chL.focus({ preventScroll: true }); }
 function chClose(quiet) { if (!CH.on) return; CH.on = false; chP.hidden = true; chB.setAttribute('aria-expanded', 'false'); document.body.classList.remove('chon'); if (!quiet) chB.focus({ preventScroll: true }); }
-function chReset() { if (CH.ctl) CH.ctl.abort(); CH.msgs = []; CH.log = []; CH.busy = false; CH.ctl = null; CH.jump = true; chDraw(); chT.focus({ preventScroll: true }); }
+function chReset() { if (CH.ctl) CH.ctl.abort(); CH.msgs = []; CH.log = []; CH.busy = false; CH.ctl = null; CH.jump = true; fcMood('idle'); chDraw(); chT.focus({ preventScroll: true }); }
 
 /* opening a card: the trip is still on the page, or its search runs again first */
 async function chGo(id, plan) {
@@ -190,12 +189,12 @@ async function chTurn(m, sig) {
   for (;;) {
     const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i;
     while ((i = buf.indexOf('\n\n')) >= 0) { const l = buf.slice(0, i).replace(/^data: /, ''); buf = buf.slice(i + 2); let o; try { o = JSON.parse(l); } catch (e) { continue; }
-      if (o.t) { m.txt += o.t; m.st = ''; chSoon(); } else if (o.error) throw { k: o.error === 'rate_limited' ? 'busy' : 'err' }; else if (o.done) end = o; }
+      if (o.t) { m.txt += o.t; m.st = ''; fcMood('talk'); chSoon(); } else if (o.error) throw { k: o.error === 'rate_limited' ? 'busy' : 'err' }; else if (o.done) end = o; }
   }
   if (!end) throw { k: 'err' }; return end;
 }
 async function chRun() {
-  const x = CX(), m = { txt: '', live: true, st: '' }, ctl = CH.ctl = new AbortController(), keep = CH.msgs.length; CH.busy = true; CH.log.push(m); CH.pin = true; chDraw();
+  const x = CX(), m = { txt: '', live: true, st: '' }, ctl = CH.ctl = new AbortController(), keep = CH.msgs.length; CH.busy = true; CH.log.push(m); CH.pin = true; fcMood('think'); chDraw();
   try {
     for (let n = 0; ; n++) {
       if (n > 7) throw { k: 'err' };
@@ -204,18 +203,18 @@ async function chRun() {
       if (!r.content.length) throw { k: 'err' };
       CH.msgs.push({ role: 'assistant', content: r.content });
       const use = r.content.filter(c => c.type === 'tool_use'); if (r.stop !== 'tool_use' || !use.length) { if (use.length) throw { k: 'err' }; break; }
-      const i = use[0].input || {}, nm = c => A(String(c || '').toUpperCase()) ? cn(A(String(c).toUpperCase())) : ''; m.txt = ''; /* only the final answer stays */
+      const i = use[0].input || {}, nm = c => A(String(c || '').toUpperCase()) ? cn(A(String(c).toUpperCase())) : ''; m.txt = ''; fcMood('think'); /* only the final answer stays */
       m.st = x.tools[use[0].name](use[0].name === 'city_guide' ? nm(i.city) : `${nm(i.from)} → ${nm(i.to)}`); chDraw();
       const out = []; /* one after the other: they share the page */
       for (const u of use) { let c, bad = false; try { c = JSON.stringify(await CHX[u.name](u.input || {})); } catch (e) { bad = true; c = e && e.message ? String(e.message).slice(0, 300) : 'failed'; } if (ctl.signal.aborted) throw { k: 'stop' }; out.push({ type: 'tool_result', tool_use_id: u.id, content: c.slice(0, 13900), ...(bad ? { is_error: true } : {}) }); }
-      CH.msgs.push({ role: 'user', content: out }); m.st = ''; chDraw();
+      CH.msgs.push({ role: 'user', content: out }); m.st = ''; fcMood('think'); chDraw();
     }
   } catch (e) {
     if (CH.ctl !== ctl) return; /* the chat was reset */
     CH.msgs.length = keep; m.txt = ''; const stop = ctl.signal.aborted; if (!stop) m.err = (e && e.k) || 'err';
     if (stop || m.err === 'no') CH.msgs.pop(); /* this question is dropped, the chat goes on */
   }
-  if (CH.ctl !== ctl) return; m.live = false; CH.busy = false; CH.ctl = null; chDraw();
+  if (CH.ctl !== ctl) return; m.live = false; CH.busy = false; CH.ctl = null; if (m.err || !m.txt) fcMood('idle'); else { fcMood('talk', 1100, 'happy'); clearTimeout(CH.ft); CH.ft = setTimeout(() => { if (!CH.busy && FC.mood === 'happy') fcMood('happy', 1500); }, 1250); } chDraw();
 }
 function chSend(txt) {
   txt = String(txt || '').trim().slice(0, 1000); if (!txt || CH.busy) return; const L_ = CH.msgs[CH.msgs.length - 1]; if (L_ && L_.role === 'user') CH.msgs.pop();
@@ -225,7 +224,8 @@ const chFit = () => { chT.style.height = 'auto'; chT.style.height = Math.min(120
 /* a new question goes to the top and its answer is read from its first line, until the visitor scrolls */
 ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(k => chL.addEventListener(k, () => { CH.pin = false; }, { passive: true }));
 chB.addEventListener('click', () => CH.on ? chClose() : chOpen());
-chT.addEventListener('input', chFit);
+chT.addEventListener('input', () => { chFit(); if (!CH.busy) fcMood('read', 1400); });
+chB.addEventListener('pointerenter', () => { if (!CH.busy) fcMood('happy', 1400); });
 chT.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (!CH.busy) chP.querySelector('form').requestSubmit(); } });
 chP.querySelector('form').addEventListener('submit', e => { e.preventDefault(); if (CH.busy) { CH.ctl && CH.ctl.abort(); return; } const v = chT.value; if (!v.trim()) { chT.focus(); return; } chT.value = ''; chFit(); chSend(v); });
 chP.addEventListener('click', e => {
@@ -235,4 +235,4 @@ chP.addEventListener('click', e => {
   else if (b.dataset.ch === 'retry') { CH.log.pop(); chRun(); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && CH.on && !document.querySelector('dialog[open]')) { e.stopPropagation(); chClose(); } }, true);
-const chReady = () => { if (api && api.ai && !mcp) { chText(); chB.hidden = false; } };
+const chReady = () => { if (api && api.ai && !mcp) { chText(); chB.hidden = false; fcGo(); } };

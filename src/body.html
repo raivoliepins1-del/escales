@@ -1535,6 +1535,8 @@ button.tb-gc{border:0;margin:0;background:none;color:#fff;font:inherit;text-alig
 .hcenter{pointer-events:none}.hcenter>*{pointer-events:auto}
 @media(max-width:640px){.mpanel .track .s-t .tb-i{width:24px;height:24px}.mpanel .track.tgo>div:not(.s-c){min-width:17px}.mpanel .track.tgo>div:not(.s-c) .tb-i{width:15px;height:15px}}
 /* ---------- chat assistant ---------- */
+#chB svg.chf,#chP svg.chf{flex:none;overflow:visible;stroke-width:5}.chf .f-e,.chf .f-p,.chf .f-d{fill:currentColor;stroke:none}.chf .f-c path{stroke-width:4}
+#chB svg.f-btn{width:40px;height:34px;margin-left:-4px}#chP svg.f-top{width:50px;height:43px}#chP svg.f-big{width:112px;height:112px;margin:-4px -18px 0 -3px}.ch-w span{margin-top:38px}.ch-w.wr svg.f-big{margin-top:-30px}#chP svg.f-hi{width:104px;height:89px}.ch-hi{padding:6px 0 2px}
 #chB{position:fixed;right:calc(22px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));z-index:75;display:inline-flex;align-items:center;gap:10px;min-height:54px;padding:0 22px 0 18px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:inherit;font-size:16px;font-weight:700;cursor:pointer;box-shadow:0 14px 36px rgba(0,0,0,.24);transition:transform .35s var(--ez),bottom .35s var(--ez)}
 #chB[hidden],#chP[hidden],body.chon #chB{display:none}#chB svg,#chP svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #chB:focus-visible,#chP button:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
@@ -1542,7 +1544,7 @@ button.tb-gc{border:0;margin:0;background:none;color:#fff;font:inherit;text-alig
 body:has(.dock.on) #chB{bottom:calc(96px + env(safe-area-inset-bottom))}body.mopen #chB{bottom:calc(118px + env(safe-area-inset-bottom))}
 #chP{position:fixed;right:calc(22px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));z-index:80;width:min(410px,calc(100vw - 44px));height:min(660px,calc(100dvh - 44px));display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:26px;box-shadow:0 24px 70px rgba(0,0,0,.26);animation:chIn .4s var(--ez)}
 @keyframes chIn{from{opacity:0;transform:translateY(18px) scale(.98)}}
-.ch-h{display:flex;align-items:center;gap:6px;padding:14px 12px 12px 20px;border-bottom:1px solid var(--line)}.ch-h div{flex:1;min-width:0}.ch-h b{display:block;font-size:17px;letter-spacing:-.02em}.ch-h small{font-size:13px;color:var(--mute)}
+.ch-h{display:flex;align-items:center;gap:12px;padding:12px 12px 10px 16px;border-bottom:1px solid var(--line)}.ch-h div{flex:1;min-width:0}.ch-h b{display:block;font-size:17px;letter-spacing:-.02em}.ch-h small{font-size:13px;color:var(--mute)}
 .ch-i{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}.ch-i[hidden]{display:none}.ch-i:hover{background:var(--panel)}
 .ch-l{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 18px 10px;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.5}.ch-l:focus{outline:none}.ch-l:focus-visible{box-shadow:inset 0 0 0 2px #3b82f6}
 .ch-m p{margin:0 0 8px;text-wrap:pretty}.ch-m p:last-child,.ch-m ul:last-child{margin-bottom:0}.ch-m ul{margin:0 0 8px;padding-left:20px}.ch-m li+li{margin-top:3px}.ch-m .ch-n{font-size:13px;color:var(--mute)}
@@ -1555,12 +1557,12 @@ body:has(.dock.on) #chB{bottom:calc(96px + env(safe-area-inset-bottom))}body.mop
 .ch-p{margin:4px 0 10px;padding:16px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}.ch-p>b{font-size:16px}.ch-p ol{list-style:none;margin:12px 0 14px;padding:0;display:grid;gap:9px}.ch-p li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;margin:0!important;font-size:14.5px;line-height:1.4}.ch-p time{font-weight:700;font-variant-numeric:tabular-nums}.ch-p .end{padding-top:9px;border-top:1px solid var(--line)}
 .ch-p>button{width:100%;min-height:44px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .ch-q{display:flex;flex-wrap:wrap;gap:8px;padding-top:2px}.ch-q button,.ch-e button{min-height:40px;padding:8px 15px;border:1.5px solid var(--line);border-radius:20px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:600;line-height:1.25;text-align:left;cursor:pointer}.ch-q button:hover,.ch-e button:hover{border-color:var(--ink)}
-.ch-w{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}.ch-w i{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:chSp .9s linear infinite}@keyframes chSp{to{transform:rotate(1turn)}}
+.ch-w{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute)}.ch-w svg{color:var(--ink)}
 .ch-e{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px}
 .ch-f{display:flex;align-items:flex-end;gap:8px;margin:0;padding:10px 12px calc(12px);border-top:1px solid var(--line)}.ch-f textarea{flex:1;min-width:0;min-height:46px;max-height:120px;padding:11px 16px;border:1.5px solid var(--line);border-radius:23px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;line-height:1.35;resize:none}.ch-f textarea:focus{outline:none;border-color:var(--ink)}
 .ch-s{flex:none;width:46px;height:46px;display:grid;place-items:center;border:0;border-radius:50%;background:var(--ink);color:var(--bg);cursor:pointer}
-@media(max-width:640px){#chB{right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:54px;padding:0;justify-content:center}#chB span{display:none}body.mopen #chB{bottom:calc(150px + env(safe-area-inset-bottom))}
+@media(max-width:640px){#chB svg.f-btn{margin:0}#chB{right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:58px;height:58px;padding:0;justify-content:center}#chB span{display:none}body.mopen #chB{bottom:calc(150px + env(safe-area-inset-bottom))}
  #chP{right:0;left:0;bottom:0;width:auto;height:calc(100dvh - 28px);border-radius:26px 26px 0 0;border-width:1px 0 0}.ch-f{padding-bottom:calc(12px + env(safe-area-inset-bottom))}body.chon{overflow:hidden}}
-@media(prefers-reduced-motion:reduce){#chP,.ch-w i{animation:none}#chB,.ch-c{transition:none}}
+@media(prefers-reduced-motion:reduce){#chP{animation:none}#chB,.ch-c{transition:none}}
 </style>
 
