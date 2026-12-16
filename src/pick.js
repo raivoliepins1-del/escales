@@ -1,7 +1,7 @@
 /* LayGo pickers: airport suggestions + calendar. Inserted into app.js scope by build.py */
 const P = {
-  fr: { sRecent: 'Recherches récentes', sPop: 'Grands départs', sIdeas: 'Idées de destinations', sMatch: 'Aéroports', sNone: 'Aucun aéroport trouvé. Essaie une ville ou un code (ex. NRT).', sHub: 'escale possible', calPrev: 'Mois précédent', calNext: 'Mois suivant', noRet: 'Aller simple', addRet: 'Ajouter un retour', calAria: 'Choisir une date', today: 'Aujourd’hui', nights: n => `${n} nuit${n > 1 ? 's' : ''} sur place` },
-  en: { sRecent: 'Recent searches', sPop: 'Big departure cities', sIdeas: 'Destination ideas', sMatch: 'Airports', sNone: 'No airport found. Try a city or a code (e.g. NRT).', sHub: 'layover city', calPrev: 'Previous month', calNext: 'Next month', noRet: 'One way', addRet: 'Add a return', calAria: 'Choose a date', today: 'Today', nights: n => `${n} night${n > 1 ? 's' : ''} at destination` }
+  fr: { sRecent: 'Recherches récentes', sPop: 'Grands départs', sIdeas: 'Idées de destinations', sMatch: 'Aéroports', sNone: 'Aucun aéroport trouvé. Essaie une ville ou un code (ex. NRT).', sHub: 'escale possible', calPrev: 'Mois précédent', calNext: 'Mois suivant', noRet: 'Aller simple', addRet: 'Ajouter un retour', calAria: 'Choisir les dates', today: 'Aujourd’hui', s1: '1. Choisis ton aller', s2: '2. Choisis ton retour', oneW: 'Aller simple, sans retour', ok: 'Valider', edit: 'Modifier l’aller', nights: n => `${n} nuit${n > 1 ? 's' : ''} sur place` },
+  en: { sRecent: 'Recent searches', sPop: 'Big departure cities', sIdeas: 'Destination ideas', sMatch: 'Airports', sNone: 'No airport found. Try a city or a code (e.g. NRT).', sHub: 'layover city', calPrev: 'Previous month', calNext: 'Next month', noRet: 'One way', addRet: 'Add a return', calAria: 'Choose your dates', today: 'Today', s1: '1. Pick your outbound day', s2: '2. Pick your return day', oneW: 'One way, no return', ok: 'Done', edit: 'Change the outbound', nights: n => `${n} night${n > 1 ? 's' : ''} at destination` }
 };
 const PL = () => P[lang];
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
@@ -14,11 +14,16 @@ const CLOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="1
 /* ---------- airport suggestions ---------- */
 const sg = document.createElement('div'); sg.className = 'sug'; sg.id = 'sug'; sg.setAttribute('role', 'listbox'); sg.hidden = true; document.body.appendChild(sg);
 let sgIn = null, sgIdx = -1, sgItems = [];
-function place(pop, anchor, minW) {
+/* opens right against the field, under it or above it. It is called again each time the list changes size,
+   so a short list above the field stays next to it instead of hanging higher up */
+function place(pop, anchor, minW, fit) {
   const r = anchor.getBoundingClientRect(), w = Math.max(r.width, minW || 0), vw = document.documentElement.clientWidth;
   let x = r.left + scrollX; if (x + w > scrollX + vw - 12) x = Math.max(scrollX + 12, scrollX + vw - 12 - w);
-  pop.style.left = x + 'px'; pop.style.top = (r.bottom + scrollY + 8) + 'px'; pop.style.width = Math.min(w, vw - 24) + 'px';
-  const h = pop.offsetHeight; if (h && r.bottom + 8 + h > innerHeight - 8 && r.top - 8 - h > 64) pop.style.top = (r.top + scrollY - 8 - h) + 'px';
+  pop.style.left = x + 'px'; pop.style.width = Math.min(w, vw - 24) + 'px'; pop.style.maxHeight = '';
+  const h = pop.offsetHeight, under = innerHeight - r.bottom - 16, over = r.top - 76;
+  if (pop._up == null) pop._up = h > under && over > under;
+  if (fit) pop.style.maxHeight = Math.max(150, Math.min(420, pop._up ? over : Math.max(under, 220))) + 'px';
+  pop.style.top = (pop._up ? r.top + scrollY - 8 - pop.offsetHeight : r.bottom + scrollY + 8) + 'px';
 }
 function score(a, q) {
   if (!q) return 0;
@@ -51,8 +56,9 @@ function sugRender() {
   });
   sg.innerHTML = h || `<div class="sgn">${esc(PL().sNone)}</div>`;
   sgIn.setAttribute('aria-activedescendant', sgIdx >= 0 ? 'sgo' + sgIdx : '');
+  if (!sg.hidden) place(sg, sgIn, 320, true);
 }
-function sugOpen(inp) { calClose(); sgIn = inp; sgIdx = -1; sugRender(); sg.hidden = false; place(sg, inp, 320); inp.setAttribute('aria-expanded', 'true'); }
+function sugOpen(inp) { calClose(); sgIn = inp; sgIdx = -1; sg._up = null; sugRender(); sg.hidden = false; place(sg, inp, 320, true); inp.setAttribute('aria-expanded', 'true'); }
 function sugClose() { if (sg.hidden) return; sg.hidden = true; if (sgIn) { sgIn.setAttribute('aria-expanded', 'false'); sgIn.removeAttribute('aria-activedescendant'); } sgIn = null; }
 function sugPick(i) {
   const a = sgItems[i], inp = sgIn; if (!a || !inp) return;
@@ -90,7 +96,7 @@ function dLabel(v) { return v ? dfmt({ weekday: 'short', day: 'numeric', month: 
 function syncDates() {
   [['#date', '#dateB'], ['#ret', '#retB']].forEach(([i, b]) => {
     const inp = $(i), btn = $(b); if (!btn) return; const v = inp.value;
-    btn.innerHTML = `${CAL}<span class="${v ? '' : 'ph'}">${i === '#date' && v ? `<em class="dpre">${esc(L.outDate)}</em>` : ''}${esc(v ? dLabel(v) : i === '#date' ? L.pickDate : PL().addRet)}</span>${i === '#ret' && v ? `<i class="dclr" role="button" tabindex="-1" aria-label="${esc(PL().noRet)}">×</i>` : ''}`;
+    btn.innerHTML = `${CAL}<span class="${v ? '' : 'ph'}">${esc(v ? dLabel(v) : i === '#date' ? L.pickDate : PL().addRet)}</span>${i === '#ret' && v ? `<i class="dclr" role="button" tabindex="-1" aria-label="${esc(PL().noRet)}">×</i>` : ''}`;
     btn.setAttribute('aria-label', `${(btn.closest('label').querySelector('[data-t]') || {}).textContent || ''} ${v ? dfmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }, v) : i === '#date' ? L.pickDate : PL().addRet}`);
   });
 }
@@ -98,16 +104,27 @@ function mkDateBtn(inpSel, btnId) {
   const inp = $(inpSel); inp.type = 'hidden';
   const b = document.createElement('button'); b.type = 'button'; b.className = 'dbtn'; b.id = btnId; b.setAttribute('aria-haspopup', 'dialog'); b.setAttribute('aria-expanded', 'false');
   inp.after(b);
-  b.addEventListener('click', e => { if (e.target.closest('.dclr')) { inp.value = ''; syncDates(); inp.dispatchEvent(new Event('change')); calClose(); return; } if (calBtn === b) calClose(); else calOpen(inp, b); });
+  b.addEventListener('click', e => { if (e.target.closest('.dclr')) { inp.value = ''; syncDates(); if (cal.hidden) inp.dispatchEvent(new Event('change')); else calClose(); return; } if (calBtn === b) calClose(); else if (calBtn) calStep(inp, b); else calOpen(inp, b); });
 }
+/* one calendar for both dates: the first click is the outbound, the second one the return. The search runs once, when it closes. */
+let calWas = '';
+const calPlace = () => place(cal, $('#dW'), document.documentElement.clientWidth > 720 ? 600 : 320), calNow = () => $('#date').value + '|' + $('#ret').value;
 function calOpen(inp, btn) {
-  sugClose(); calIn = inp; calBtn = btn; btn.setAttribute('aria-expanded', 'true');
-  const base = inp.value || (inp.id === 'ret' && $('#date').value ? addD($('#date').value, 7) : addD(today(), 21));
-  calM = mStart(base); calFocus = inp.value || base;
-  calRender(); cal.hidden = false; place(cal, btn, document.documentElement.clientWidth > 720 ? 600 : 320);
-  const f = cal.querySelector('[data-d="' + calFocus + '"]'); if (f) f.focus({ preventScroll: true });
+  sugClose(); calWas = calNow(); cal._up = null; cal.hidden = false;
+  calStep(inp.id === 'ret' && !$('#date').value ? $('#date') : inp, btn);
+  const low = cal.getBoundingClientRect().bottom - innerHeight + 12; if (low > 0) scrollBy({ top: low, behavior: calm() ? 'auto' : 'smooth' });
 }
-function calClose(back) { if (cal.hidden) return; cal.hidden = true; if (calBtn) { calBtn.setAttribute('aria-expanded', 'false'); if (back) calBtn.focus(); } calIn = calBtn = null; }
+function calStep(inp, btn, stay) {
+  if (inp.id === 'ret' && !$('#date').value) inp = $('#date');
+  calIn = inp; calBtn = $(inp.id === 'ret' ? '#retB' : '#dateB'); ['#dateB', '#retB'].forEach(b => $(b).setAttribute('aria-expanded', $(b) === calBtn));
+  const base = inp.value || (inp.id === 'ret' ? addD($('#date').value, 7) : addD(today(), 21));
+  calFocus = inp.value || (stay ? $('#date').value : base); if (!stay) calM = mStart(base);
+  calRender(); const f = cal.querySelector('[data-d="' + calFocus + '"]'); if (f) f.focus({ preventScroll: true });
+}
+function calClose(back) {
+  if (cal.hidden) return; cal.hidden = true; ['#dateB', '#retB'].forEach(b => $(b).setAttribute('aria-expanded', 'false')); if (calBtn && back) calBtn.focus({ preventScroll: true }); calIn = calBtn = null;
+  if (calNow() !== calWas) { calWas = calNow(); $('#date').dispatchEvent(new Event('change')); }
+}
 const CPC = {};
 function calPriceMap(ms, n) {
   const out = {}; if (!calIn) return out;
@@ -127,7 +144,7 @@ function calPriceMap(ms, n) {
 function monthGrid(ms) {
   const d0 = new Date(ms + 'T00:00:00Z'), y = d0.getUTCFullYear(), m = d0.getUTCMonth();
   const lead = (d0.getUTCDay() + 6) % 7, n = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
-  const min = calIn.id === 'ret' ? ($('#date').value || today()) : today(), t0 = today();
+  const min = today(), t0 = min;
   const out = $('#date').value, ret = $('#ret').value, sel = calIn.value;
   let h = `<div class="cm"><div class="cmh">${esc(dfmt({ month: 'long', year: 'numeric' }, ms))}</div><div class="cwk">`;
   for (let i = 0; i < 7; i++) h += `<span>${esc(dfmt({ weekday: 'narrow' }, addD('2024-01-01', i)))}</span>`;
@@ -135,31 +152,35 @@ function monthGrid(ms) {
   const pr = calPriceMap(ms, n);
   for (let i = 1; i <= n; i++) {
     const s = `${y}-${String(m + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`, off = s < min;
-    const cls = [s === sel ? 'sel' : '', s === t0 ? 'tod' : '', out && ret && s > out && s < ret ? 'rng' : '', out && ret && s === out ? 'rs' : '', out && ret && s === ret ? 're' : '', calIn.id === 'ret' && s === out ? 'anc' : ''].filter(Boolean).join(' ');
+    const cls = [s === sel ? 'sel' : '', s === t0 ? 'tod' : '', out && ret && s > out && s < ret ? 'rng' : '', out && ret && s === out ? 'rs' : '', out && ret && s === ret ? 're' : '', out && s === out ? 'isO' : '', ret && s === ret ? 'isR' : ''].filter(Boolean).join(' ');
     h += `<button type="button" data-d="${s}" class="${cls}" ${off ? 'disabled' : ''} tabindex="${s === calFocus ? 0 : -1}" aria-pressed="${s === sel}" aria-label="${esc(dfmt({ weekday: 'long', day: 'numeric', month: 'long' }, s))}${!off && pr[s] ? ', ' + esc(eur(pr[s].p)) : ''}">${i}${!off && pr[s] ? `<small class="cpr${pr[s].lo ? ' lo' : ''}">${esc(eur(pr[s].p))}</small>` : ''}</button>`;
   }
   return h + '</div></div>';
 }
 function calRender() {
-  const two = document.documentElement.clientWidth > 720, minM = mStart(calIn.id === 'ret' ? ($('#date').value || today()) : today());
+  const two = document.documentElement.clientWidth > 720, minM = mStart(today()), isR = calIn.id === 'ret';
   cal.setAttribute('aria-label', PL().calAria);
   const out = $('#date').value, ret = $('#ret').value;
-  const foot = calIn.id === 'ret'
-    ? `<div class="cft"><span>${out && ret ? esc(PL().nights(Math.round((Date.parse(ret) - Date.parse(out)) / 864e5))) : ''}</span><button type="button" class="cbt" data-clr>${esc(PL().noRet)}</button></div>`
-    : `<div class="cft"><span>${code($('#from').value) && code($('#to').value) ? esc(L.calEst) : esc(L.calHint)}</span><button type="button" class="cbt" data-tod>${esc(PL().today)}</button></div>`;
-  cal.innerHTML = `<div class="cnav"><button type="button" class="cnb" data-mv="-1" aria-label="${esc(PL().calPrev)}" ${calM <= minM ? 'disabled' : ''}>‹</button><button type="button" class="cnb" data-mv="1" aria-label="${esc(PL().calNext)}">›</button></div><div class="cms">${monthGrid(calM)}${two ? monthGrid(addM(calM, 1)) : ''}</div>${foot}`;
+  const nN = out && ret ? PL().nights(Math.round((Date.parse(ret) - Date.parse(out)) / 864e5)) : '';
+  const foot = `<div class="cft"><span>${nN ? esc(nN) : code($('#from').value) && code($('#to').value) ? esc(L.calEst) : esc(L.calHint)}</span>${out ? `<span class="cfa">${isR || ret ? `<button type="button" class="cbt" data-clr>${esc(PL().oneW)}</button>` : ''}<button type="button" class="cbt pri" data-ok>${esc(PL().ok)}</button></span>` : ''}</div>`;
+  const tab = (k, lab, v, on) => `<button type="button" class="cst" data-step="${k}" aria-pressed="${on}"${k === 'ret' && !out ? ' disabled' : ''}><small>${esc(lab)}</small><b>${esc(v ? dLabel(v) : k === 'ret' ? PL().addRet : L.pickDate)}</b></button>`;
+  const steps = `<div class="csts">${tab('date', L.outDate, out, !isR)}<i aria-hidden="true">→</i>${tab('ret', L.retDate, ret, isR)}</div><p class="csh" aria-live="polite">${esc(isR ? PL().s2 : PL().s1)}</p>`;
+  cal.innerHTML = `${steps}<div class="cmw"><div class="cnav"><button type="button" class="cnb" data-mv="-1" aria-label="${esc(PL().calPrev)}" ${calM <= minM ? 'disabled' : ''}>‹</button><button type="button" class="cnb" data-mv="1" aria-label="${esc(PL().calNext)}">›</button></div><div class="cms">${monthGrid(calM)}${two ? monthGrid(addM(calM, 1)) : ''}</div></div>${foot}`;
+  calPlace();
 }
 function calSet(s) {
-  calIn.value = s;
-  if (calIn.id === 'date' && $('#ret').value && $('#ret').value < s) $('#ret').value = '';
-  const inp = calIn; syncDates(); calClose(true); inp.dispatchEvent(new Event('change'));
+  const out = $('#date').value;
+  /* in the return step, a day before the outbound means the outbound moves */
+  if (calIn.id === 'date' || s < out) { $('#date').value = s; if ($('#ret').value && $('#ret').value < s) $('#ret').value = ''; syncDates(); calStep($('#ret'), null, true); return; }
+  $('#ret').value = s; syncDates(); calRender(); clearTimeout(calSet.t); calSet.t = setTimeout(() => calClose(true), 420);
 }
 cal.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   if (b.dataset.mv) { calM = addM(calM, +b.dataset.mv); calFocus = calM; calRender(); return; }
   if (b.dataset.d) { calSet(b.dataset.d); return; }
-  if ('clr' in b.dataset) { const inp = calIn; inp.value = ''; syncDates(); calClose(true); inp.dispatchEvent(new Event('change')); return; }
-  if ('tod' in b.dataset) { calSet(today()); }
+  if (b.dataset.step) { calStep($('#' + b.dataset.step)); return; }
+  if ('clr' in b.dataset) { $('#ret').value = ''; syncDates(); calClose(true); return; }
+  if ('ok' in b.dataset) calClose(true);
 });
 cal.addEventListener('keydown', e => {
   const b = e.target.closest('[data-d]'); if (e.key === 'Escape') { calClose(true); e.preventDefault(); return; }
@@ -174,10 +195,13 @@ cal.addEventListener('keydown', e => {
   }
 });
 document.addEventListener('mousedown', e => {
-  if (!cal.hidden && !cal.contains(e.target) && !(calBtn && calBtn.contains(e.target))) calClose();
+  if (!cal.hidden && !cal.contains(e.target) && !$('#dW').contains(e.target)) calClose();
   if (!sg.hidden && !sg.contains(e.target) && e.target !== sgIn) sugClose();
 });
-document.addEventListener('focusin', e => { if (!cal.hidden && !cal.contains(e.target) && e.target !== calBtn) calClose(); });
-window.addEventListener('resize', () => { if (!sg.hidden && sgIn) place(sg, sgIn, 320); if (!cal.hidden && calBtn) { calRender(); place(cal, calBtn, document.documentElement.clientWidth > 720 ? 600 : 320); } });
+document.addEventListener('focusin', e => { if (!cal.hidden && !cal.contains(e.target) && !$('#dW').contains(e.target)) calClose(); });
+window.addEventListener('resize', () => { if (!sg.hidden && sgIn) { sg._up = null; place(sg, sgIn, 320, true); } if (!cal.hidden && calBtn) { cal._up = null; calRender(); } });
+addEventListener('scroll', () => { if (!sg.hidden && sgIn) place(sg, sgIn, 320, true); if (!cal.hidden && calBtn) calPlace(); }, { passive: true });
 mkDateBtn('#date', 'dateB'); mkDateBtn('#ret', 'retB'); syncDates();
 const remember = (o, d) => { const r = (S.recent || []).filter(p => !(p[0] === o && p[1] === d)); r.unshift([o, d]); save({ recent: r.slice(0, 6) }); };
+/* while the return is being picked, the days between the two dates light up under the mouse */
+cal.addEventListener('mouseover', e => { const b = e.target.closest('[data-d]'), o = $('#date').value; if (!calIn || calIn.id !== 'ret' || !b || $('#ret').value) return; cal.querySelectorAll('[data-d]').forEach(x => x.classList.toggle('hov', x.dataset.d > o && x.dataset.d <= b.dataset.d)); });

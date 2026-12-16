@@ -275,17 +275,10 @@ function tbFill(d) {
   if (list.length < 2) return;
   go.innerHTML = `<span class="tb-gh"><b>${esc(PXL().goH(hm(it.city), cn(H)))}</b><small>${t(H.tz, it.s0)} → ${t(H.tz, it.s1)}</small></span><span class="tb-gr">${list.map(({ s, at }) => `<button type="button" class="tb-gc" aria-pressed="false"><img src="${esc(gim(s.img))}" data-fb="${esc(s.img)}" alt="" decoding="async" referrerpolicy="no-referrer"><b>${esc(s.n)}</b>${at ? `<small>${t(H.tz, at)}</small>` : ''}${s.d ? `<em>${esc(gCap(s.d))}</em>` : ''}</button>`).join('')}</span>`;
   go.querySelectorAll('img').forEach(i => gErr(i, () => { const c = i.closest('.tb-gc'); if (c) c.remove(); }));
-  sc.classList.add('has'); sc.removeAttribute('data-tip'); sc.tabIndex = 0; sc.setAttribute('role', 'group'); sc.setAttribute('aria-label', `${PXL().goH(hm(it.city), cn(H))}: ${list.map(x => x.s.n).join(', ')}`);
+  sc.classList.add('has'); sc.setAttribute('aria-label', `${PXL().goH(hm(it.city), cn(H))}: ${list.map(x => x.s.n).join(', ')}`);
   /* a click opens one sight, a click on the open one goes to the next */
   const cards = () => [...go.querySelectorAll('.tb-gc')], show = c => { cards().forEach(y => { y.classList.toggle('sel', y === c); y.setAttribute('aria-pressed', y === c); }); go.classList.toggle('one', !!c); };
-  go.addEventListener('click', e => { const c = e.target.closest('.tb-gc'); if (!c || !sc.parentNode.classList.contains('tgo')) return; e.stopPropagation(); const l = cards(), n = c.classList.contains('sel') ? l[(l.indexOf(c) + 1) % l.length] : c; show(n); if (document.activeElement === c && n !== c) n.focus({ preventScroll: true }); });
-  const tr = sc.parentNode; tr.setAttribute('role', 'group');
-  const set = on => tr.classList.toggle('tgo', on);
-  let tm = 0;
-  sc.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') { clearTimeout(tm); tm = setTimeout(() => { hideTip(); set(true); }, 90); } });
-  tr.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') { clearTimeout(tm); tm = setTimeout(() => { if (!sc.contains(document.activeElement) || !document.activeElement.matches(':focus-visible')) { set(false); show(null); } }, 120); } });
-  sc.addEventListener('click', e => { e.stopPropagation(); if (matchMedia('(hover:none)').matches) set(!tr.classList.contains('tgo')); });
-  sc.addEventListener('focus', () => { if (sc.matches(':focus-visible')) set(true); }); sc.addEventListener('focusout', e => { if (!sc.contains(e.relatedTarget) && !sc.matches(':hover')) { set(false); show(null); } });
+  go.addEventListener('click', e => { const c = e.target.closest('.tb-gc'); if (!c || !sc.classList.contains('on')) return; e.stopPropagation(); const l = cards(), n = c.classList.contains('sel') ? l[(l.indexOf(c) + 1) % l.length] : c; show(n); if (document.activeElement === c && n !== c) n.focus({ preventScroll: true }); });
 }
 function gStrip(d) {
   try { tbFill(d); } catch (e) { }

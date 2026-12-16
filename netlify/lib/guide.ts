@@ -11,7 +11,10 @@ const TITLE: Record<string, Record<string, string>> = {
 const CEN_: Record<string, [number, number]> = CEN as any
 
 export type Sight = { n: string; d: string; lat: number | null; lon: number | null; km: number | null; img: string | null; file: string | null; wp: string | null; kind: "see" | "do" | "eat" }
-export type Guide = { hub: string; city: string; lang: string; textLang: string; tipsLang: string; src: { title: string; url: string }; sights: Sight[]; eats?: { n: string; d: string; lat: number; lon: number; km: number }[]; tips: Record<string, string>; at: number }
+export type Guide = { hub: string; city: string; lang: string; textLang: string; tipsLang: string; src: { title: string; url: string }; sights: Sight[]; eats?: Eat[]; tips: Record<string, string>; at: number }
+
+// l = price level: 1 budget, 2 mid-range, 3 splurge, taken from the Wikivoyage section the place is listed in (null when it says nothing)
+export type Eat = { n: string; d: string; lat: number; lon: number; km: number; l: number | null; p?: string; h?: string; u?: string; a?: string; file?: string | null; img?: string | null }
 
 const km = (a: [number, number], b: [number, number]) => {
   const R = 6371, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r
@@ -132,13 +135,16 @@ function sub(secs: Sec[], parent: RegExp, re: RegExp): string {
 
 // ---------- listings ----------
 const SEE = /^(see|voir|do|faire|listing|eat|manger)$/
+// the price level from a section title such as "Budget", "Mid-range", "Bon marché" or "Luxe"
+const levelOf = (h: string): number | null => /budget|cheap|bon march|[ée]conomique|petits? prix|pas cher|street food|food (stall|court|cart|truck)|hawker|fast/i.test(h) ? 1 : /splurge|expensive|upscale|luxe|haut de gamme|gastronomi|^cher|fine dining|[ée]lev[ée]/i.test(h) ? 3 : /mid|moyen|mod[ée]r/i.test(h) ? 2 : null
+const levelText = (d: string): number | null => /fine dining|michelin|gourmet|upscale|high.?end|expensive|haute cuisine|gastronomique|tasting menu|splurge|pricey|très cher|luxueu|five.star|5.star/i.test(d) && !/not (too |very )?(expensive|pricey)|inexpensive|in expensive|pas (trop )?cher/i.test(d) ? 3 : /\b(cheap|inexpensive|budget|affordable|bon marché|pas cher|abordable|economical|street food|prix raisonnables?|good value|self.service|food stall|takeaway|take-away)\b/i.test(d) ? 1 : null
 // "Forbidden City (紫禁城 Zǐjìnchéng) or Palace Museum" → "Forbidden City"
 function shortName(n: string): string {
   let o = n.replace(/\s*[(（][^)）]*[^\u0000-\u024F\s,.;:'’\-–()][^)）]*[)）]/g, "").replace(/\s+/g, " ").trim()
   if (o.length > 48) o = o.split(/\s+(?:or|ou|aka|alias)\s+|\s*[\/;–]\s*/)[0].trim()
   return o
 }
-function listingsIn(text: string, hint: "see" | "do" | "eat" | null): Sight[] {
+function listingsIn(text: string, hint: "see" | "do" | "eat" | null, lvl: number | null = null): Sight[] {
   const out: Sight[] = []
   for (const t of scan(text)) {
     if (!SEE.test(t.name)) continue
@@ -149,7 +155,8 @@ function listingsIn(text: string, hint: "see" | "do" | "eat" | null): Sight[] {
     const n = shortName(clean(p.name || p.nom || "")); if (!n || n.length > 80) continue
     const lat = parseFloat(p.lat || p.latitude || ""), lon = parseFloat(p.long || p.longitude || p.lon || "")
     const file = clean(p.image || "").replace(/^(File|Fichier|Image):/i, "") || null
-    out.push({ n, d: cut(clean(p.content || p.description || ""), 230), lat: Number.isFinite(lat) ? lat : null, lon: Number.isFinite(lon) ? lon : null, km: null, img: null, file, wp: clean(p.wikipedia || p["wikipédia"] || "") || null, kind })
+    out.push({ n, d: cut(clean(p.content || p.description || ""), 230), lat: Number.isFinite(lat) ? lat : null, lon: Number.isFinite(lon) ? lon : null, km: null, img: null, file, wp: clean(p.wikipedia || p["wikipédia"] || "") || null, kind,
+      ...(kind === "eat" ? { l: lvl ?? levelText(clean(p.content || p.description || "")), p: clean(p.price || p.prix || "").slice(0, 60), h: clean(p.hours || p.horaire || "").slice(0, 90), u: /^https?:\/\/[^\s"<>]+$/.test((p.url || "").trim()) ? p.url.trim() : "", a: clean(p.address || p.adresse || "").slice(0, 90) } : {}) } as any)
   }
   return out
 }
@@ -159,7 +166,11 @@ function listings(text: string): Sight[] {
     if (secs[i].lvl !== 2) continue
     let body = secs[i].body; for (let j = i + 1; j < secs.length && secs[j].lvl > 2; j++) body += "\n" + secs[j].body
     const h = secs[i].h, hint = /^(see|voir|à voir)/.test(h) ? "see" : /^(do|faire|à faire)/.test(h) ? "do" : /^(eat|manger)/.test(h) ? "eat" : null
-    out = out.concat(listingsIn(body, hint))
+    if (hint === "eat") {
+      out = out.concat(listingsIn(secs[i].body, hint))
+      let up: number | null = null
+      for (let j = i + 1; j < secs.length && secs[j].lvl > 2; j++) { const l = levelOf(secs[j].h); if (secs[j].lvl === 3) up = l; out = out.concat(listingsIn(secs[j].body, hint, l ?? (secs[j].lvl > 3 ? up : null))) }
+    } else out = out.concat(listingsIn(body, hint))
     if (hint === "see") {
       // attractions that have their own article (Forbidden City, Summer Palace…) are links, not listings
       let prose = "", last = 0; for (const t of scan(body)) { prose += body.slice(last, t.start); last = t.end } prose += body.slice(last)
@@ -254,6 +265,16 @@ function rank(all: Sight[], info: Map<Sight, Info>): Sight[] {
   return out
 }
 
+// ---------- places to eat ----------
+// LayGo is for people travelling on a budget: mostly cheap and mid-range places, and only a few expensive ones for those who ask
+export function pickEats(all: any[]): Eat[] {
+  const ok = all.filter((s) => s.kind === "eat" && s.lat != null && s.km != null && s.km <= 5 && !CHAIN.test(s.n) && !/mcdonald|burger king|\bkfc\b|subway|pizza hut|domino|starbucks/i.test(s.n))
+  const sc = (s: any) => s.km - (s.d.length > 60 ? .6 : 0) - (s.file ? .8 : 0) - (s.p ? .3 : 0)
+  const take = (f: (s: any) => boolean, n: number) => ok.filter(f).sort((a, b) => sc(a) - sc(b)).slice(0, n)
+  return [...take((s) => s.l === 1, 12), ...take((s) => s.l === 2 || s.l == null, 12), ...take((s) => s.l === 3, 5)]
+    .map((s) => ({ n: s.n, d: cut(s.d, 200), lat: s.lat, lon: s.lon, km: s.km, l: s.l, p: s.p || undefined, h: s.h || undefined, u: s.u || undefined, a: s.a || undefined, file: thumbOk(s.file) ? s.file : null, img: thumbOk(s.file) ? thumb(s.file) : null }))
+}
+
 // ---------- main ----------
 async function build(hub: any, lang: string, wantLang: string): Promise<Guide | null> {
   const host = `${lang}.wikivoyage.org`
@@ -267,7 +288,8 @@ async function build(hub: any, lang: string, wantLang: string): Promise<Guide | 
   const centre: [number, number] = CEN_[hub.cityEN] || [hub.lat, hub.lon]
   let all = listings(main.text)
   const geo = () => all.filter((s) => s.lat != null && s.kind === "see").length
-  if (geo() < 40) {
+  const fed = () => all.filter((s) => s.lat != null && s.kind === "eat").length
+  if (geo() < 40 || fed() < 24) {
     const ds = districtTitles(main.text, main.title)
     if (ds.length) {
       try {
@@ -281,7 +303,7 @@ async function build(hub: any, lang: string, wantLang: string): Promise<Guide | 
   for (const s of all) if (s.lat != null && s.lon != null) s.km = Math.round(km(centre, [s.lat, s.lon]) * 10) / 10
   const links = all.filter((s: any) => s.link).slice(0, 30)
   const byKm = (a: Sight, b: Sight) => (a.km ?? 99) - (b.km ?? 99)
-  const eats = all.filter((s) => s.kind === "eat" && s.lat != null && s.km != null && s.km <= 2.5 && !CHAIN.test(s.n) && !/mcdonald|burger king|kfc|subway|pizza hut|domino/i.test(s.n)).sort(byKm).slice(0, 12).map((s) => ({ n: s.n, d: cut(s.d, 140), lat: s.lat!, lon: s.lon!, km: s.km! }))
+  const eats = pickEats(all as any[])
   const pool = all.filter((s: any) => !s.link && s.kind !== "eat" && (s.km == null || s.km <= 12) && !CHAIN.test(s.n))
   const rich = pool.filter((s) => s.file || s.wp).sort(byKm).slice(0, 110), plain = pool.filter((s) => !s.file && !s.wp).sort(byKm).slice(0, 40)
   const cand = rich.concat(plain, links)
