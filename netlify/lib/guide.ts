@@ -283,6 +283,7 @@ export const MORE: Record<string, string[]> = {
   FRA: ["Frankfurt/Altstadt", "Frankfurt/Innenstadt", "Frankfurt/Süd", "Frankfurt/West"], ORD: ["Chicago/Loop", "Chicago/Near North", "Chicago/Near South", "Chicago/Near West Side"],
   JFK: ["Manhattan/Theater District", "Manhattan/Midtown East", "Manhattan/Chelsea", "Manhattan/Greenwich Village", "Manhattan/Chinatown", "Manhattan/Financial District", "Manhattan/Central Park"],
   DEL: ["Delhi/Central", "New Delhi/Central", "New Delhi/North", "Delhi/Old Delhi"], GRU: ["São Paulo/Downtown", "São Paulo/West Side", "São Paulo/South Central"], BOG: ["Bogotá/La Candelaria", "Bogotá/Santa Fé-Los Mártires", "Bogotá/Parque 93"],
+  DPS: ["Denpasar", "Kuta", "Seminyak", "Sanur", "Canggu", "Jimbaran"], MRU: ["Port Louis", "Mahebourg"], RUN: ["Saint-Denis (Réunion)"],
   JNB: ["Johannesburg/Inner City", "Johannesburg/Sandton"], PVG: ["Shanghai/Huangpu", "Shanghai/Jing'an", "Shanghai/French Concession", "Shanghai/Old City"], MIA: ["Miami/Downtown", "Miami/Little Havana", "Miami/Midtown", "Miami Beach/South Beach"],
 }
 async function build(hub: any, lang: string, wantLang: string): Promise<Guide | null> {

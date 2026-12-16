@@ -19,11 +19,11 @@ for (let i = 0; i < need.length; i += 45) {
 }
 fs.writeFileSync(PF, JSON.stringify(PICS))
 const thumb = f => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f.replace(/ /g, '_'))}?width=480`
-const BAD = /temporarily closed|permanently closed|closed permanently|closed down|closed until/i
+const BAD = /temporarily closed|permanently closed|currently closed|closed (permanently|temporarily|down|until|for (renovation|repair|now|work))|(now|is|has) closed\b|no longer (open|exists)|out of business|actuellement ferm|ferm(é|ée) (pour|temporair|définitiv|jusqu)|n[’']existe plus/i
 const r1 = x => Math.max(0, Math.round(+x || 0)); let n = 0, few = [], nopic = 0, tot = 0
 for (const h of Object.keys(T)) {
   const en = J(`${raw}/${h}.en.json`), fr = J(`${raw}/${h}.fr.json`), { s, eats } = T[h]
-  const E = eats.map(e => ({ ...e, x: en.eats[e.i] })).filter(e => e.x && e.t !== 'no' && Array.isArray(e.e) && !BAD.test((e.x.h || '') + ' ' + (e.x.d || '')))
+  const E = eats.map(e => ({ ...e, x: en.eats[e.i] })).filter(e => e.x && e.t !== 'no' && Array.isArray(e.e) && !BAD.test([e.x.h, e.x.d, e.x.fr, e.fr, e.en].join(' ')))
   for (const l of ['en', 'fr']) {
     const base = l === 'en' ? en : fr && fr.textLang === 'fr' ? fr : { ...en, lang: 'fr', sights: en.sights.map((q, i) => s.sights && s.sights[i] && s.sights[i].n ? { ...q, n: s.sights[i].n, d: s.sights[i].d || q.d, ...(s.sights[i].n !== q.n ? { o: q.n } : {}) } : q) }
     const list = E.map(e => { const a = [r1(e.e[0]), Math.max(r1(e.e[0]), r1(e.e[1]))], m = (a[0] + a[1]) / 2, f = !e.x.img && PICS[wOf(e)]; return { n: e.x.n, d: (l === 'fr' ? e.fr : e.en) || '', lat: +e.x.lat.toFixed(5), lon: +e.x.lon.toFixed(5), km: e.x.km, l: m <= 15 ? 1 : m <= 35 ? 2 : 3, e: a, t: e.t, dish: (l === 'fr' ? e.df : e.de) || undefined, img: e.x.img || undefined, dimg: f ? thumb(f) : undefined, h: e.x.h || undefined, u: e.x.u || undefined, a: e.x.a || undefined } }).sort((a, b) => a.l - b.l || a.km - b.km)
