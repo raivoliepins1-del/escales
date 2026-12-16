@@ -13,10 +13,20 @@ const minutes = (a: string, b: string) => (Date.parse(b + "Z") - Date.parse(a + 
 
 
 const KIWI = "https://mcp.kiwi.com"
+// Kiwi.com filters anonymous clients: a request without a real User-Agent mostly gets "Something went wrong".
+const KIWI_HEADERS = { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "User-Agent": "LayGo/1.0 (+https://laygo-app.netlify.app)" }
 async function kiwi(args: Record<string, unknown>, id: number): Promise<any[]> {
+  try { return await kiwiOnce(args, id) } catch (e: any) {
+    if (e?.name === "TimeoutError") throw e
+    console.log("kiwi retry", id, e?.message)
+    await new Promise((r) => setTimeout(r, 400))
+    return kiwiOnce(args, id + 10)
+  }
+}
+async function kiwiOnce(args: Record<string, unknown>, id: number): Promise<any[]> {
   const res = await fetch(KIWI, {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+    headers: KIWI_HEADERS,
     body: JSON.stringify({ jsonrpc: "2.0", id, method: "tools/call", params: { name: "search-flight", arguments: args } }),
     signal: AbortSignal.timeout(25000),
   })
@@ -30,7 +40,7 @@ async function kiwi(args: Record<string, unknown>, id: number): Promise<any[]> {
   const r = msg.result || {}
   let p: any = r.structuredContent
   if (!p || !Array.isArray(p.itineraries)) { try { p = JSON.parse((r.content || []).find((c: any) => c.type === "text")?.text || "{}") } catch { p = {} } }
-  if (r.isError || p?.error) throw new Error("kiwi tool")
+  if (r.isError || p?.error) throw new Error("kiwi tool: " + String(p?.error || "isError").slice(0, 80))
   return Array.isArray(p?.itineraries) ? p.itineraries : []
 }
 
@@ -75,6 +85,7 @@ export default async (req: Request) => {
       ])
       return Response.json({ conn: [...a, ...b], direct: c, currency: "EUR", provider: "kiwi", mode: "live", at: now }, { headers: cache })
     } catch (e: any) {
+      console.log("kiwi failed", from, to, date, e?.message)
       return Response.json({ error: "upstream", message: "Kiwi.com search failed" }, { status: e?.name === "TimeoutError" ? 504 : 502 })
     }
   }
