@@ -58,3 +58,7 @@ The phone companion lives in [`mobile/`](mobile/README.md) (Expo). Run `npm run 
 ## Chat assistant
 
 The button in the corner (`src/chat.js`) talks to `POST /api/chat` (`netlify/functions/chat.mts`, prompt and tools in `netlify/lib/chat.ts`). The server runs one Claude turn and streams it. The tools (search, two layovers, city guide, day plan) run in the page, on the same results the visitor sees, so the chat cannot quote a price the page does not have. The API key stays on Netlify. The button only shows when `/api/health` says `ai: true`. `CHAT_MODEL` changes the model (default `claude-sonnet-5-5`). Limits: 20 requests a minute per visitor, 80 messages a chat.
+
+## City guides
+
+Every city guide is a ready made file, `public/guides/<airport>.<fr|en>.json` (sights, tips, places to eat with price levels, pictures). `/api/guide` is only the backup. Sources: Wikivoyage, Wikimedia Commons, OpenStreetMap. French texts and the price per person are written by Claude, so prices are estimates. `tools/build_guides.ts` collects the raw guides, `tools/compose_guides.mjs` joins them with the texts.
