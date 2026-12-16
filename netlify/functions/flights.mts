@@ -76,6 +76,23 @@ export default async (req: Request) => {
     if (!O || !D) return Response.json({ error: "bad_request" }, { status: 400 })
     const [d, m, y] = [date.slice(8, 10), date.slice(5, 7), date.slice(0, 4)]
     const base = { flyFrom: O.cityEN, flyTo: D.cityEN, departureDate: `${d}/${m}/${y}`, adults: 1, currency: "EUR", locale: "en" }
+    // ?stops=2: trips with two layovers, asked for separately so the first results stay quick.
+    // One search only returns 15 trips, mostly with one stop, so the day is split in three to see more of them.
+    if (u.searchParams.get("stops") === "2") {
+      const two = { ...base, max_sector_stopovers: 2, allow_diff_airport_connection: false, stopover_from: 4, stopover_to: 24 }
+      const all = await Promise.allSettled([
+        kiwi({ ...two, allow_self_transfer: true, sort: "price", dtime_from: 0, dtime_to: 9 }, 1),
+        kiwi({ ...two, allow_self_transfer: true, sort: "price", dtime_from: 9, dtime_to: 14 }, 2),
+        kiwi({ ...two, allow_self_transfer: true, sort: "price", dtime_from: 14, dtime_to: 23 }, 3),
+        kiwi({ ...two, allow_self_transfer: false, sort: "duration" }, 4),
+      ])
+      const good = all.filter((r) => r.status === "fulfilled") as PromiseFulfilledResult<any[]>[]
+      if (!good.length) return Response.json({ error: "upstream", message: "Kiwi.com search failed" }, { status: 502 })
+      const seen = new Set<string>()
+      const trips = good.flatMap((r) => r.value).filter((t) => t?.outbound?.segments?.length === 3 && !seen.has(t.id) && seen.add(t.id))
+      // when part of the search failed, keep the answer only for a minute so the next visitor gets the full one
+      return Response.json({ conn: trips, currency: "EUR", provider: "kiwi", mode: "live", at: now }, { headers: good.length === all.length ? cache : { ...cache, "Netlify-CDN-Cache-Control": "public, s-maxage=60" } })
+    }
     const conn = { ...base, max_sector_stopovers: 1, allow_self_transfer: false, allow_diff_airport_connection: false, stopover_from: min, stopover_to: 24 }
     try {
       const [a, b, c] = await Promise.all([
@@ -90,6 +107,7 @@ export default async (req: Request) => {
     }
   }
 
+  if (u.searchParams.get("stops") === "2") return Response.json({ conn: [], currency: "EUR", provider: "duffel", mode: "live", at: now }, { headers: cache })
   let res: Response
   try {
     res = await fetch("https://api.duffel.com/air/offer_requests?return_offers=true&supplier_timeout=25000", {
@@ -154,5 +172,5 @@ export default async (req: Request) => {
 export const config: Config = {
   path: "/api/flights",
   method: "GET",
-  rateLimit: { action: "rate_limit", aggregateBy: ["ip", "domain"], windowSize: 60, windowLimit: 12 },
+  rateLimit: { action: "rate_limit", aggregateBy: ["ip", "domain"], windowSize: 60, windowLimit: 24 },
 }

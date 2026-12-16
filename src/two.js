@@ -1,0 +1,92 @@
+/* ---------- trips with two layovers ----------
+   They are searched after the first results and live next to them: trips[k].two = { st, on, r }, where r has the same
+   shape as a normal result (one item per stay), so the city window, the plan, the map and LayGo Live work unchanged. */
+const TWT = {
+  fr: { one: '1 escale', two: '2 escales', from: p => `dès ${p}`, less: p => `${p} de moins`, load: 'Recherche en cours…', none: 'Aucun trajet ce jour‑là', err: 'Recherche indisponible, réessayer', aria: 'Nombre d’escales',
+    h: (n, d) => `${n} trajet${n > 1 ? 's' : ''} vers ${d} avec deux villes`, p: 'Deux escales, deux villes à visiter, un seul prix pour tout le trajet.',
+    note: 'Ces trajets sont souvent en billets séparés. À chaque escale, tu récupères ton bagage et tu refais l’enregistrement. Si tu rates un vol, tu n’es couvert que si tu ajoutes la Kiwi.com Guarantee au paiement. Vérifie aussi les bagages inclus.',
+    small: '🎒 Petit sac seulement', no: 'trop court pour sortir', night: c => `🌙 Nuit à ${c}`, sep: 'Billets séparés', one1: 'Un seul billet', total: h => `${h} de trajet`, less1: p => `${p} de moins qu’avec 1 escale`, more1: p => `${p} de plus qu’avec 1 escale`, same1: 'même prix qu’avec 1 escale', less0: p => `${p} de moins que le direct`,
+    tab: (i, h) => `Escale ${i} · ${h}`, town: h => `${h} en ville`, bag: 'Billets séparés : récupère ton bagage, passe la frontière et réenregistre‑le pour le vol suivant.',
+    sepT: 'Ce trajet réunit plusieurs réservations. Tu récupères ton bagage et tu refais l’enregistrement à chaque escale, et tu dois avoir le droit d’entrer dans chaque pays. Si un vol a du retard, la compagnie suivante n’a pas à te replacer, sauf si tu ajoutes la Kiwi.com Guarantee au paiement.',
+    bb: (p, t) => `${p} pour tout le trajet · ${t.stays.map(s => cn(A(s.hub))).join(' + ')}`, via: c => `Aucun trajet à deux escales ne passe par ${c} ce jour‑là.`, more: n => `Voir ${n} autre${n > 1 ? 's' : ''} trajet${n > 1 ? 's' : ''}`, times: 'Choisis ton horaire', ar: (a, b, p) => `${a} puis ${b}, ${p}` },
+  en: { one: '1 layover', two: '2 layovers', from: p => `from ${p}`, less: p => `${p} less`, load: 'Searching…', none: 'No trips that day', err: 'Search unavailable, try again', aria: 'Number of layovers',
+    h: (n, d) => `${n} trip${n > 1 ? 's' : ''} to ${d} with two cities`, p: 'Two layovers, two cities to visit, one price for the whole trip.',
+    note: 'These trips are often on separate tickets. At each stop you collect your bag and check in again. If you miss a flight, you are only covered if you add the Kiwi.com Guarantee at checkout. Check which bags are included too.',
+    small: '🎒 Small bag only', no: 'too short to go out', night: c => `🌙 Night in ${c}`, sep: 'Separate tickets', one1: 'One ticket', total: h => `${h} journey`, less1: p => `${p} less than 1 layover`, more1: p => `${p} more than 1 layover`, same1: 'same price as 1 layover', less0: p => `${p} less than direct`,
+    tab: (i, h) => `Layover ${i} · ${h}`, town: h => `${h} in town`, bag: 'Separate tickets: collect your bag, go through border control and check it in again for the next flight.',
+    sepT: 'This trip is made of several bookings. You collect your bag and check in again at each stop, and you need the right to enter each country. If a flight is late, the next airline does not have to rebook you, unless you add the Kiwi.com Guarantee at checkout.',
+    bb: (p, t) => `${p} for the whole trip · ${t.stays.map(s => cn(A(s.hub))).join(' + ')}`, via: c => `No two layover trip goes through ${c} that day.`, more: n => `See ${n} more trip${n > 1 ? 's' : ''}`, times: 'Pick your time', ar: (a, b, p) => `${a} then ${b}, ${p}` }
+};
+const TW = () => TWT[lang];
+const twAct = x => x && x.two && x.two.on ? x.two.r : x;
+const twOne = r => { const min = $('#min').value * 60, p = r.items.filter(i => i.explore >= min && (night || !i.overnight)).map(i => i.price); return p.length ? Math.min(...p) : null; };
+async function twFetch(r) {
+  const O = r.O, D = r.D, ds = r.ds;
+  if (!mcp) { const x = await fetch(`/api/flights?from=${O.c}&to=${D.c}&date=${ds}&stops=2`); if (!x.ok) throw new Error(String(x.status)); return (await x.json()).conn || []; }
+  const q = { flyFrom: O.cityEN, flyTo: D.cityEN, departureDate: dmy(ds), adults: 1, currency: 'EUR', locale: lang, max_sector_stopovers: 2, allow_diff_airport_connection: false, stopover_from: 4, stopover_to: 24 };
+  const all = await Promise.allSettled([[0, 9], [9, 14], [14, 23]].map(([a, b]) => kiwiRetry({ ...q, allow_self_transfer: true, sort: 'price', dtime_from: a, dtime_to: b })).concat(kiwiRetry({ ...q, allow_self_transfer: false, sort: 'duration' })));
+  const ok = all.filter(x => x.status === 'fulfilled'); if (!ok.length) throw all[0].reason; return ok.flatMap(x => x.value.list);
+}
+/* runs once the first results are on screen; only the switch changes when it is done */
+async function twLoad(r) {
+  if (!r || !r.live || r.test) return; const T = r.two = { st: 'load', on: false, r: null }; twPaint(r);
+  try {
+    const list = await twFetch(r), x = Escale.fromReal2(r.O.c, r.D.c, list, r.direct, opts());
+    Object.assign(x, { ds: r.ds, pass: r.pass, strip: [], at: r.at, cur: r.cur, one: r, st: { sort: 'best', hub: null, sel: null, shown: 8, open: null, det: null } });
+    T.r = x; T.st = x.trips.length ? 'ok' : 'none';
+  } catch (e) { T.st = 'err'; }
+  twPaint(r);
+}
+const twPaint = r => { if (view !== 'list' || trips[cur] !== r) return; const p = document.querySelector('#res .twph'); if (p) p.innerHTML = twSwitch(r); };
+function twSwitch(r) {
+  const T = r.two, x = TW(); if (!T) return '';
+  const p1 = twOne(r), p2 = T.st === 'ok' ? Math.min(...T.r.trips.map(t => t.price)) : null;
+  const s2 = T.st === 'load' ? esc(x.load) : T.st === 'none' ? esc(x.none) : T.st === 'err' ? esc(x.err) : `${esc(x.from(eur(p2)))}${p1 && p2 < p1 ? ` · <em>${esc(x.less(eur(p1 - p2)))}</em>` : ''}`;
+  return `<div class="tw" role="group" aria-label="${esc(x.aria)}"><button type="button" data-two="1" aria-pressed="${!T.on}"><b>${esc(x.one)}</b><small>${p1 ? esc(x.from(eur(p1))) : '–'}</small></button><button type="button" data-two="2" aria-pressed="${!!T.on}"${T.st === 'ok' || T.st === 'err' ? '' : ' disabled'}><b>${esc(x.two)}</b><small aria-live="polite">${s2}</small></button></div>`;
+}
+function twSet(on) {
+  const r = trips[cur], T = r && r.two; if (!T) return; if (on && T.st === 'err') { twLoad(r); return; } if (T.on === on || (on && T.st !== 'ok')) return;
+  T.on = on; animNext = true; render(); dock(); const b = document.querySelector(`.tw [data-two="${on ? 2 : 1}"]`); if (b) b.focus({ preventScroll: true });
+}
+const twKey = t => t.stays.map(s => s.hub).join('+');
+function renderTwo(base) {
+  const r = last = base.two.r, x = TW(), D = r.D, via = $('#via').value || null, all = r.trips.filter(t => !via || t.stays.some(s => s.hub === via)); state = r.st;
+  const sc = t => t.score + t.stays.reduce((n, s) => n + likeB(s.hub), 0), by = {};
+  all.slice().sort((a, b) => sc(b) - sc(a)).forEach(t => (by[twKey(t)] = by[twKey(t)] || []).push(t));
+  /* best first, but the cheapest trip is always on top of the list when it beats one layover */
+  let list = Object.values(by).map(g => g[0]); const p1 = twOne(base), low = all.slice().sort((a, b) => a.price - b.price)[0];
+  if (low && (p1 === null || low.price < p1)) list = [low, ...list.filter(t => twKey(t) !== twKey(low))];
+  const shown = list.slice(0, state.shown), anim = animNext; animNext = false; prevR = null;
+  const dmin = r.direct.length ? Math.min(...r.direct.map(y => y.price)) : null;
+  const row = (t, i) => {
+    const P = [r.O, ...t.stays.map(s => A(s.hub)), r.D], d = p1 === null ? (dmin === null ? null : t.price - dmin) : t.price - p1, nAlt = by[twKey(t)].length - 1;
+    const cmp = d === null ? '' : p1 === null ? (d < 0 ? x.less0(eur(-d)) : '') : d < 0 ? x.less1(eur(-d)) : d > 0 ? x.more1(eur(d)) : x.same1;
+    const cars = [...new Set(t.legs.map(l => l.car).filter(Boolean))], logos = t.legs.filter((l, k) => t.legs.findIndex(m => alCode(m) === alCode(l)) === k);
+    const pic = H => { const ph = PHOTOS[H.cityEN]; return `<span>${ph ? `<img src="${esc(ph.u)}" alt="" loading="lazy" decoding="async">` : ''}</span>`; };
+    const ws = t.stays.map(withMode);
+    return `<button class="rw rw2" style="--i:${i}" data-det="${r.items.indexOf(t.stays[0])}" aria-label="${esc(nb(x.ar(cn(P[1]), cn(P[2]), eur(t.price)) + (t.sep ? ', ' + x.sep : '')))}"><span class="rw-ph">${pic(P[1])}${pic(P[2])}</span><span class="rw-in"><span class="rw-m"><span class="tw-c">${ws.map((s, k) => `<span><i>${k + 1}</i><b>${esc(cn(P[k + 1]))}</b>${s.explore >= 45 ? `<em${s.overnight ? ` title="${esc(x.night(cn(P[k + 1])))}"` : ''}>${s.overnight ? '🌙 ' : ''}${esc(x.town(hm(s.explore)))}</em>` : `<em class="no">${esc(x.no)}</em>`}</span>`).join('')}</span><span class="rw-a"><span class="rw-al">${logos.map(l => alLogo(l, 'sm')).join('')}</span><small>${esc(cars.join(' + '))}</small>${nAlt > 0 ? `<em class="rw-n">${esc(PXL().moreN(nAlt))}</em>` : ''}</span><span class="rw-p"><b>${eur(t.price)}</b>${cmp ? `<small class="${d < 0 ? 'save' : ''}">${esc(cmp)}</small>` : ''}</span></span>
+     <span class="rw-x" aria-hidden="true"><span class="rw-xi"><span class="rw-ls">${t.legs.map((l, k) => `<span class="rw-l">${alLogo(l, 'sm')}<span><b>${tAt(P[k], l.dep, r.ds)} ${esc(l.a)} → ${tAt(P[k + 1], l.arr, r.ds)} ${esc(l.b)}</b><small>${esc(l.car + (l.fn ? ' ' + l.fn : ''))} · ${hm(l.dur)}</small></span></span>`).join('')}</span><span class="rw-f"><em>${esc(t.sep ? '! ' + x.sep : '✓ ' + x.one1)}</em>${t.small ? `<em>${esc(x.small)}</em>` : ''}${t.stays.filter(s => s.overnight).map(s => `<em>${esc(x.night(cn(A(s.hub))))}</em>`).join('')}<em>${esc(x.total(hm(t.dur)))}</em><strong>${esc(PXL().open)} →</strong></span></span></span></span></button>`;
+  };
+  const det = state.det != null && r.items[state.det] ? withMode(r.items[state.det]) : null; DETC = det ? { it: det, alts: [] } : null;
+  $('#res').innerHTML = `${tripTabs()}<div class="head${anim ? ' anim' : ''}"><button class="shr" data-share>${esc(L.share)}</button><h2>${esc(x.h(list.length, cn(D)))}</h2><p>${esc(x.p)}</p></div>
+   <div class="twph">${twSwitch(base)}</div>
+   ${shown.some(t => t.sep) ? `<p class="tw-n"><i aria-hidden="true">!</i><span>${esc(x.note)}</span></p>` : ''}
+   <div class="lkph"></div>
+   ${list.length ? `<div class="rows${anim ? ' anim' : ''}">${shown.map(row).join('')}</div>${credits(shown.flatMap(t => t.stays))}` : `<div class="empty">${esc(via ? x.via(cn(A(via))) : x.none)}</div>`}
+   ${list.length > state.shown ? `<button class="more" data-more>${esc(x.more(list.length - state.shown))}</button>` : ''}
+   ${det ? detHtml(det, []) : ''}`;
+  { const ph = $('#res .lkph'), lk = document.getElementById('likes'); if (ph && lk) ph.replaceWith(lk); }
+  detMount(det);
+}
+const tAt = (a, ms, ds) => `${t(a.tz, ms)}${plus(a.tz, ms, ds)}`;
+/* in the city window: one button per city of the trip */
+function twTabs(it) {
+  if (!it.trip) return ''; const r = last, x = TW();
+  return `<div class="tw-t" role="group" aria-label="${esc(x.two)}">${it.trip.stays.map((s, i) => { const H = A(s.hub), ph = PHOTOS[H.cityEN], w = withMode(s); return `<button type="button" data-det="${r.items.indexOf(s)}" class="twb" aria-pressed="${s === rawIt(it)}">${ph ? `<img src="${esc(ph.u)}" alt="">` : ''}<span><b>${esc(cn(H))}</b><small>${esc(x.tab(i + 1, w.explore >= 45 ? x.town(hm(w.explore)) : x.no))}</small></span></button>`; }).join('')}</div>`;
+}
+/* other departures through the same two cities */
+function twTimes(it) {
+  const r = last, x = TW(), k = twKey(it.trip), all = r.trips.filter(t => twKey(t) === k).sort((a, b) => a.legs[0].dep - b.legs[0].dep || a.legs[2].arr - b.legs[2].arr); if (all.length < 2) return '';
+  const low = Math.min(...all.map(y => y.price));
+  return `<section class="ot"><div class="ot-h"><h4>${esc(x.times)}</h4><span>${esc(PXL().timesN(all.length))}</span></div><div class="ot-r">${all.map(y => { const on = y === it.trip; return `<button type="button" class="ot-b" ${on ? 'aria-pressed="true"' : `aria-pressed="false" data-det="${r.items.indexOf(y.stays[it.si])}"`}><b>${tAt(r.O, y.legs[0].dep, r.ds)} → ${tAt(r.D, y.legs[2].arr, r.ds)}</b><span>${y.stays.map(s => `${s.hub} ${hm(withMode(s).explore)}`).join(' · ')}</span><span class="ot-p${y.price === low && all.some(z => z.price > low) ? ' low' : ''}">${eur(y.price)}</span><small>${esc([...new Set(y.legs.map(l => l.car).filter(Boolean))].join(' + '))}</small></button>`; }).join('')}</div></section>`;
+}

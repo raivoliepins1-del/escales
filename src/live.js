@@ -42,7 +42,7 @@ const LVT = {
 let LIVE = null;
 const b64e = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const b64d = s => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
-const lvPack = it => ({ h: it.hub, s0: it.s0, s1: it.s1, tr: it.tr, buf: it.buf, ex: it.exit, c: it.city, e: it.explore, p: it.price, b: it.book || '', d: last && last.D ? last.D.c : '', m: it.mode || '', l: it.legs.map(l => ({ a: l.a, b: l.b, dep: l.dep, arr: l.arr, car: l.car, fn: l.fn || '', dur: l.dur })) });
+const lvPack = it => ({ h: it.hub, s0: it.s0, s1: it.s1, tr: it.tr, buf: it.buf, ex: it.exit, c: it.city, e: it.explore, p: it.price, b: it.book || '', d: it.D ? it.D.c : last && last.D ? last.D.c : '', m: it.mode || '', l: it.legs.map(l => ({ a: l.a, b: l.b, dep: l.dep, arr: l.arr, car: l.car, fn: l.fn || '', dur: l.dur })) });
 const lvItem = P => ({ hub: P.h, s0: P.s0, s1: P.s1, tr: P.tr, buf: P.buf, exit: P.ex, city: P.c, explore: P.e, price: P.p, book: P.b, legs: P.l, dest: P.d, days: [], mode: P.m || null });
 const lvURL = it => `${location.origin}${location.pathname}?live=${b64e(JSON.stringify(lvPack(it)))}#${lang}`;
 

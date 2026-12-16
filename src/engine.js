@@ -180,6 +180,39 @@ const Escale = (() => {
     return r;
   }
 
+  /* Trips with two layovers. Each stay becomes a normal item (so the city page works for it as it is), tied to its trip:
+     item.trip = { legs, stays, price, book, sep }, item.O and item.D = where its two flights start and end. */
+  function fromReal2(oc, dc, list, direct, opt = {}) {
+    const O = get(oc), D = get(dc); if (!O || !D) return null;
+    const same = (a, X, city) => a ? metro(a) === metro(X) : String(city || '').toLowerCase() === X.cityEN.toLowerCase();
+    const apOf = (code, X) => { const a = get(code); return a && metro(a) === metro(X) ? a : X; };
+    const leg = (s, A, B) => { const dep = isoUtc(A.tz, s.departureTime), arr = isoUtc(B.tz, s.arrivalTime); return { a: String(s.from), b: String(s.to), dep, arr, dur: Math.round((arr - dep) / 60000), km: Math.round(km(A, B)), car: String(s.carrierName || s.carrier || ''), fn: String(s.flightNumber || '') }; };
+    const trips = [], seen = new Set();
+    for (const it of list || []) {
+      const S = it && it.outbound && it.outbound.segments; if (!Array.isArray(S) || S.length !== 3) continue;
+      const [a, b, c] = S; if (a.to !== b.from || b.to !== c.from) continue;
+      const h1 = get(a.to), h2 = get(b.to); if (!h1 || !h2 || !h1.tz || !h2.tz) continue;
+      const m = [O, h1, h2, D].map(metro); if (new Set(m).size !== 4) continue;
+      if (!same(get(a.from), O, a.fromCity) || !same(get(c.to), D, c.toCity)) continue;
+      const O1 = apOf(a.from, O), D1 = apOf(c.to, D), legs = [leg(a, O1, h1), leg(b, h1, h2), leg(c, h2, D1)];
+      if (!legs.every(l => isFinite(l.dep) && isFinite(l.arr)) || !(legs[1].dep > legs[0].arr) || !(legs[2].dep > legs[1].arr)) continue;
+      const price = Math.round(+it.price || 0); if (!price) continue;
+      const key = legs.map(l => l.fn + l.dep).join('|'); if (seen.has(key)) continue; seen.add(key);
+      /* the search id lists one code per ticket: more than one means separate bookings, so more time is kept at the airport */
+      const sep = new Set(String(it.id || '').split('|').map(p => p.replace(/_\d+$/, ''))).size > 1, op = sep ? { ...opt, serene: true } : opt;
+      const book = typeof it.bookingUrl === 'string' && it.bookingUrl.startsWith('https://') ? it.bookingUrl : null;
+      const bg = it.baggage, tp = { legs, price, book, sep, small: !!bg && !bg.cabinBag && !bg.checkedBag, dur: (legs[2].arr - legs[0].dep) / 60000 };
+      tp.stays = [evalPair(O1, h1, h2, legs[0], legs[1], price, op), evalPair(h1, h2, D1, legs[1], legs[2], price, op)];
+      tp.stays.forEach((x, i) => Object.assign(x, { trip: tp, si: i, O: i ? h1 : O1, D: i ? D1 : h2, dur: tp.dur, book, real: true }));
+      tp.town = tp.stays[0].explore + tp.stays[1].explore;
+      if (Math.max(...tp.stays.map(x => x.explore)) >= 90) trips.push(tp);
+    }
+    const r = finish(O, D, trips.flatMap(t => t.stays), direct || [], null, false);
+    trips.forEach(t => { t.score = t.stays[0].score + t.stays[1].score - (t.stays.some(x => x.explore < 60) ? 12 : 0) + (t.sep ? 0 : 6); });
+    r.trips = trips; r.live = true; r.skipped = [];
+    return r;
+  }
+
   function search(oc, dc, ds, opt = {}) {
     const O = get(oc), D = get(dc); if (!O || !D || O === D) return null;
     const kOD = km(O, D), maxR = kOD > 5000 ? 1.3 : 1.4;
@@ -229,6 +262,6 @@ const Escale = (() => {
     }
     return out;
   }
-  return { init, get, search, scan, fromReal, km, parts, localDate, addDays, list: () => AP };
+  return { init, get, search, scan, fromReal, fromReal2, km, parts, localDate, addDays, list: () => AP };
 })();
 if (typeof module !== 'undefined') module.exports = Escale;

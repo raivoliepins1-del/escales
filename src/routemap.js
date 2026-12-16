@@ -207,6 +207,7 @@ function qkHtml(it, alts) {
 }
 /* every departure through this city, earliest first; the one on screen is marked */
 function timesHtml(it, alts) {
+  if (it.trip) return twTimes(it);
   const r = last, x = PXL(), cur_ = rawIt(it); if (alts.length < 2) return '';
   const all = [...alts].sort((a, b) => a.legs[0].dep - b.legs[0].dep || a.legs[1].arr - b.legs[1].arr), low = Math.min(...all.map(y => y.price));
   return `<section class="ot"><div class="ot-h"><h4>${esc(x.timesH(cn(A(it.hub))))}</h4><span>${esc(x.timesN(all.length))}</span></div><div class="ot-r">${all.map(y => {
@@ -218,6 +219,7 @@ let DETC = null;
 function popFlights(it, alts) {
   const r = last, O = r.O, D = r.D, H = A(it.hub), [l1, l2] = it.legs, x = PXL(), tz = H.tz;
   const leg = (l, a, b, extra) => `<div class="pf"><div class="pf-a">${alLogo(l)}<span>${esc(L.flightOf(l.car + (l.fn ? ' ' + l.fn : ''), hm(l.dur)))}</span></div><div class="pf-r"><div><strong>${t(a.tz, l.dep)}${plus(a.tz, l.dep, r.ds)}</strong><b>${esc(l.a)}</b><small>${esc(x.local(cn(a)))} · ${tzGmt(a.tz, l.dep)}</small></div><i aria-hidden="true"><span>✈</span></i><div><strong>${t(b.tz, l.arr)}${plus(b.tz, l.arr, r.ds)}</strong><b>${esc(l.b)}</b><small>${esc(x.local(cn(b)))} · ${tzGmt(b.tz, l.arr)}</small></div></div></div>${extra || ''}`;
+  if (it.trip) { const P = [O, ...it.trip.stays.map(s => A(s.hub)), D]; pop(x.flights, it.trip.legs.map((l, i) => leg(l, P[i], P[i + 1], it.trip.stays[i] ? `<p class="pf-l">${esc(cn(P[i + 1]))} · ${hm(it.trip.stays[i].lay)}</p>` : '')).join('')); return; }
   pop(x.flights, leg(l1, O, H, `<p class="pf-l">${esc(cn(H))} · ${hm(it.lay)}</p>`) + leg(l2, H, D));
 }
 function popCalc(it) {

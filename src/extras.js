@@ -34,6 +34,7 @@ const ALLY = {
 const ally = n => { n = norm(n); for (const [k, v] of Object.entries(ALLY)) if (v.some(x => n === x || n.startsWith(x + ' ') || n.includes(x))) return k; return null; };
 function ticket(it) {
   if (!it.real) return { k: 'one' };
+  if (it.trip) return { k: it.trip.sep ? 'mix' : 'one' };
   const [a, b] = it.legs, ca = norm(a.car), cb = norm(b.car);
   if (ca && ca === cb) return { k: 'one' };
   const x = ally(a.car), y = ally(b.car);
@@ -42,6 +43,7 @@ function ticket(it) {
 }
 function tkBadge(it) {
   const T = ticket(it), x = XL();
+  if (it.trip && it.trip.sep) return `<span class="badge warn tip" tabindex="0" data-tip="${esc(TW().sepT)}">! ${esc(TW().sep)}</span>`;
   if (T.k === 'one') return `<span class="badge tip" tabindex="0" data-tip="${esc(x.tkOneT)}">${esc(x.tkOne)}</span>`;
   if (T.k === 'ally') return `<span class="badge tip" tabindex="0" data-tip="${esc(x.tkAllyT(T.n))}">${esc(x.tkAlly(T.n))}</span>`;
   return `<span class="badge warn tip" tabindex="0" data-tip="${esc(x.tkMixT)}">! ${esc(x.tkMix)}</span>`;

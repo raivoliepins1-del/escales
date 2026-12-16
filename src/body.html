@@ -1441,6 +1441,20 @@ main#res{padding-top:56px;padding-bottom:120px}
 .k-train{--c:#3b82f6}.k-bus{--c:#16a56b}.k-taxi{--c:#f5b81f}
 .mpanel .ticks{display:grid;grid-template-columns:1fr auto 1fr;margin-top:14px;font-size:14px}.mpanel .ticks .m{text-align:center}.mpanel .ticks b{font-size:16px}
 .qk{grid-template-columns:repeat(3,minmax(0,1fr))}.qk.nowx{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* one or two layovers */
+.tw{display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:26px;padding:6px;border-radius:24px;background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.07))}
+.twph:not(:empty)+.livenote{margin-top:14px}.tw button{display:block;min-width:230px;padding:13px 22px;border:0;border-radius:18px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:background .3s,box-shadow .3s}
+.tw b{display:block;font-size:17px;letter-spacing:-.02em}.tw small{display:block;margin-top:3px;font-size:13.5px;color:var(--mute)}.tw small em{font-style:normal;font-weight:700;color:var(--ok)}
+.tw button[aria-pressed=true]{background:var(--bg);box-shadow:0 0 0 2px var(--ink)}.tw button:disabled{cursor:default;opacity:.6}.tw button:not(:disabled):not([aria-pressed=true]):hover{background:light-dark(rgba(0,0,0,.05),rgba(255,255,255,.08))}
+.tw-n{display:flex;gap:12px;align-items:flex-start;max-width:820px;margin:22px 0 0;padding:16px 20px;border-radius:18px;background:light-dark(#fff6dc,rgba(224,161,0,.13));font-size:15px;line-height:1.5}.tw-n i{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#e0a100;color:#1a1300;font-style:normal;font-size:13px;font-weight:800}
+.rw2{grid-template-columns:260px minmax(0,1fr)}.rw2 .rw-ph{grid-template-columns:1fr 1fr;gap:3px;place-items:stretch}.rw2 .rw-ph span{position:relative;overflow:hidden}
+.rw2 .rw-m{grid-template-columns:minmax(0,1.9fr) minmax(0,1.1fr) minmax(130px,auto)}
+.tw-c{display:grid;gap:12px}.tw-c>span{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:12px}.tw-c i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--panel);font-style:normal;font-size:13px;font-weight:700}
+.tw-c b{font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.1}.tw-c em{font-style:normal;font-size:15px;font-weight:600;white-space:nowrap}.tw-c em.no{font-weight:500;color:var(--mute)}
+.rw2 .rw-ls{grid-template-columns:repeat(3,minmax(0,1fr))}.rw2 .rw-l{align-items:flex-start;flex-direction:column;gap:8px}
+.tw-t{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.tw-t button{display:flex;align-items:center;gap:14px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:20px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.tw-t button[aria-pressed=true]{border-color:transparent;box-shadow:0 0 0 2px #3b82f6}
+.tw-t img{flex:none;width:64px;height:52px;border-radius:13px;object-fit:cover}.tw-t span{min-width:0}.tw-t b{display:block;font-size:17px;letter-spacing:-.02em}.tw-t small{display:block;margin-top:2px;font-size:13.5px;color:var(--mute)}
 /* the city part opens on hover: a few photos of what there is to do */
 .mpanel .track{transition:height .5s var(--ez)}.mpanel .track>div{transition:min-width .5s var(--ez),flex-grow .5s var(--ez),filter .3s}
 .mpanel .track .s-c{position:relative}.mpanel .track .s-c.has{cursor:pointer;outline-offset:-4px}
@@ -1468,10 +1482,14 @@ main#res{padding-top:56px;padding-bottom:120px}
 .rd-d p{margin:8px 0 0;font-size:14.5px;line-height:1.45;color:var(--mute)}.rd-g{display:flex;flex-wrap:wrap;gap:6px}.rd-g em{font-style:normal;font-size:13px;font-weight:700;padding:5px 11px;border-radius:999px;background:color-mix(in srgb,var(--c) 20%,transparent)}.rd-g em.dn{background:var(--panel);color:var(--mute)}.rd-g em.up{background:light-dark(#e3f1e8,#14301f);color:var(--ok)}
 .tmsw .dh-t span,.tmsw .big,.tmsw .track .s-c .tb-t,.tmsw .rd>*{animation:capIn .6s var(--ez) both}
 @media(prefers-reduced-motion:no-preference){@supports(animation-timeline:view()){.rt,.ride{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}}
+@media(max-width:900px){.rw2{grid-template-columns:170px minmax(0,1fr)}.rw2 .rw-m{grid-template-columns:minmax(0,1fr) auto}.rw2 .tw-c{grid-column:1/-1}.rw2 .rw-a{order:2;justify-self:start;text-align:left}.rw2 .rw-al{justify-content:flex-start}.rw2 .rw-p{order:3}}
 @media(max-width:900px){.rw{grid-template-columns:150px minmax(0,1fr)}.rw-in{padding:20px 22px}.rw-m{grid-template-columns:minmax(0,1fr) auto;gap:14px 18px}.rw-h{order:3}.rw-a{order:4;justify-self:end;text-align:right}.rw-al{justify-content:flex-end}.rw-ls{grid-template-columns:minmax(0,1fr)}.rd{grid-template-columns:auto 1fr}.rd-d{grid-column:1/-1}}
 @media(max-width:640px){
  .rows{gap:12px}.rw{grid-template-columns:104px minmax(0,1fr);border-radius:22px;min-height:0}.rw-in{padding:16px}.rw-c b{font-size:21px}.rw-h b,.rw-p b{font-size:19px}.rw-c small{display:none}.rw small{font-size:12px}.rw-m{gap:12px 10px}.rw-a{order:2;grid-column:1/-1;justify-self:start;text-align:left;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rw-a small{margin:0}.rw-h{grid-column:1/-1}.rw-h{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.rw-h small{margin:0}
  .rw-p small{white-space:nowrap}
+ .tw{display:grid}.tw button{min-width:0;padding:11px 14px}.tw b{font-size:15.5px}.tw small{font-size:12.5px}.tw-n{font-size:14px;padding:14px 16px}
+ .rw2{grid-template-columns:minmax(0,1fr)}.rw2 .rw-ph{height:112px}.rw2 .rw-m{grid-template-columns:minmax(0,1fr) auto}.rw2 .tw-c{grid-column:1/-1}.tw-c b{font-size:19px}.rw2 .rw-a{grid-column:1}.rw2 .rw-ls{grid-template-columns:minmax(0,1fr)}
+ .tw-t button{gap:10px;padding:8px}.tw-t img{width:46px;height:46px}.tw-t b{font-size:15px}.tw-t small{font-size:12px}
  .mpanel .track{height:88px;border-radius:18px;gap:2px}.mpanel .track>div{min-width:24px}.tb-i{width:17px;height:17px}.mpanel .track .s-c .tb-i{display:none}.tb-t b{font-size:14px}.tb-t small{font-size:11px}
  .mpanel .track.tgo{height:300px}.mpanel .track.tgo .s-c{min-width:calc(100% - 100px)}.mpanel .track.tgo>div:not(.s-c){min-width:14px}.tb-go{padding:12px}.tb-gh{flex-direction:column;gap:2px}.tb-gh b{font-size:15px}.tb-gr{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tb-gc{padding:8px}.tb-gc b{font-size:12.5px}
  .mpanel .ticks{gap:6px;font-size:12px}.mpanel .ticks b{font-size:13.5px}.ticks small{font-size:11px}
