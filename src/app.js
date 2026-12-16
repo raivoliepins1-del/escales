@@ -693,7 +693,7 @@ Rules:
 - Leave real time to eat: at least 60 minutes for a lunch or a dinner, 75 to 90 at a relaxed pace, about 30 for a coffee or a snack.
 - For a stop where they eat or drink, "repas" is true and "prix" is [low, high], the price per person in euros. Otherwise "repas" is false and "prix" is the entry price: [0,0] only when you are sure that going in is free, and null when you are not sure. Big museums and palaces are almost never free.
 - "wiki" is the exact title of the English Wikipedia article about the place or, for a meal, about the dish to try. Leave it empty when there is none.
-- 3 to 7 stops. Short sentences in English, friendly tone.
+- 3 to 7 stops. Short sentences in English, friendly tone. "depart" is only the name of the starting place, and "budget_estime" only a short amount, such as "about €20 per person".
 - For each stop give lat and lon: its approximate GPS coordinates, as numbers.
 
 Reply only with this JSON, no text around it (keep the keys exactly as written):
@@ -714,7 +714,7 @@ Règles :
 - Laisse un vrai temps pour manger : au moins 60 minutes pour un déjeuner ou un dîner, 75 à 90 si le rythme est tranquille, environ 30 pour un café ou un en‑cas.
 - Pour une étape où l’on mange ou boit, "repas" vaut true et "prix" donne [bas, haut], le prix par personne en euros. Sinon "repas" vaut false et "prix" donne le prix d’entrée : [0,0] seulement si tu es sûr que l’entrée est gratuite, et null si tu n’es pas sûr. Les grands musées et les palais ne sont presque jamais gratuits.
 - "wiki" est le titre exact de l’article Wikipédia en anglais sur le lieu ou, pour un repas, sur le plat à goûter. Laisse vide s’il n’y en a pas.
-- 3 à 7 étapes. Phrases courtes en français, tutoiement.
+- 3 à 7 étapes. Phrases courtes en français, tutoiement. "depart" est seulement le nom du lieu de départ, et "budget_estime" seulement un montant court, comme « environ 20 € par personne ».
 - Pour chaque étape, donne lat et lon : ses coordonnées GPS approximatives, en nombres.
 
 Réponds uniquement avec ce JSON, sans texte autour (garde les clés exactement) :
@@ -743,11 +743,13 @@ async function genWalk() {
     const m = text.match(/\{[\s\S]*\}/);
     const plan = m ? JSON.parse(m[0]) : null;
     if (!plan || !Array.isArray(plan.etapes) || !plan.etapes.length) throw { message: 'format' };
-    const str = (v, n) => String(v == null ? '' : v).slice(0, n);
-    plan.etapes = plan.etapes.slice(0, 8).filter(e => e && e.nom).map(e => ({ nom: str(e.nom, 80), type: str(e.type, 44), duree: Math.min(240, Math.max(e.repas === true ? 25 : 10, parseInt(e.duree, 10) || 30)), trajet_avant: { minutes: Math.min(60, Math.max(0, parseInt((e.trajet_avant || {}).minutes, 10) || 0)), mode: str((e.trajet_avant || {}).mode || L.onFoot, 30) }, pourquoi: str(e.pourquoi, 220), conseil: str(e.conseil, 160), interieur: e.interieur === true, repas: e.repas === true, wiki: str(e.wiki, 80), prix: Array.isArray(e.prix) && e.prix.length === 2 && e.prix.every(v => isFinite(+v)) && (e.repas !== true || +e.prix[1] > 0) ? e.prix.map(v => Math.round(Math.max(0, Math.min(500, +v)))) : null, ...(isFinite(+e.lat) && isFinite(+e.lon) && Math.abs(+e.lat) <= 90 && Math.abs(+e.lon) <= 180 && (+e.lat || +e.lon) ? { lat: +e.lat, lon: +e.lon } : {}) }));
+    const str = (v, n) => { v = String(v == null ? '' : v).trim(); return v.length > n ? v.slice(0, n).replace(/[\s,;:(]+\S*$/, '') + '…' : v; };
+    plan.etapes = plan.etapes.slice(0, 8).filter(e => e && e.nom).map(e => ({ nom: str(e.nom, 80), type: str(e.type, 44), duree: Math.min(240, Math.max(e.repas === true ? 25 : 10, parseInt(e.duree, 10) || 30)), trajet_avant: { minutes: Math.min(60, Math.max(0, parseInt((e.trajet_avant || {}).minutes, 10) || 0)), mode: str((e.trajet_avant || {}).mode || L.onFoot, 30) }, pourquoi: str(e.pourquoi, 220), conseil: str(e.conseil, 160), interieur: e.interieur === true, repas: e.repas === true, wiki: String(e.wiki || '').slice(0, 90), prix: Array.isArray(e.prix) && e.prix.length === 2 && e.prix.every(v => isFinite(+v)) && (e.repas !== true || +e.prix[1] > 0) ? e.prix.map(v => Math.round(Math.max(0, Math.min(500, +v)))) : null, ...(isFinite(+e.lat) && isFinite(+e.lon) && Math.abs(+e.lat) <= 90 && Math.abs(+e.lon) <= 180 && (+e.lat || +e.lon) ? { lat: +e.lat, lon: +e.lon } : {}) }));
     ['titre', 'depart', 'budget_estime'].forEach(k => plan[k] = str(plan[k], 90));
     plan.retour = { depuis: str((plan.retour || {}).depuis, 60), mode: str((plan.retour || {}).mode, 80) };
     if (!plan.etapes.length) throw { message: 'format' };
+    /* the main meal gets a full hour when there is time for it */
+    const ml = plan.etapes.filter(e => e.repas).sort((a, b) => b.duree - a.duree)[0]; if (ml && ml.duree < 60 && avail >= 240) ml.duree = 60;
     walk.plan = plan; walk.sim = 0; plans[wkey(walk.k, walk.it)] = plan; aiDone(walk.it, plan);
   } catch (e) {
     walk.err = e && e.code === 'not_granted' ? L.errNG : e && e.code === 'rate_limited' ? L.errRL : L.errFail;

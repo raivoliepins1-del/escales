@@ -19,7 +19,7 @@ Rules:
 - Leave real time to eat: at least 60 minutes for a lunch or a dinner, 75 to 90 at a relaxed pace, about 30 for a coffee or a snack.
 - For a stop where they eat or drink, "repas" is true and "prix" is [low, high], the price per person in euros. Otherwise "repas" is false and "prix" is the entry price: [0,0] only when you are sure that going in is free, and null when you are not sure. Big museums and palaces are almost never free.
 - "wiki" is the exact title of the English Wikipedia article about the place or, for a meal, about the dish to try. Leave it empty when there is none.
-- 3 to 7 stops. Short sentences in English, friendly tone.
+- 3 to 7 stops. Short sentences in English, friendly tone. "depart" is only the name of the starting place, and "budget_estime" only a short amount, such as "about €20 per person".
 - For each stop give lat and lon: its approximate GPS coordinates, as numbers.
 
 Reply only with this JSON, no text around it (keep the keys exactly as written):
@@ -40,7 +40,7 @@ Règles :
 - Laisse un vrai temps pour manger : au moins 60 minutes pour un déjeuner ou un dîner, 75 à 90 si le rythme est tranquille, environ 30 pour un café ou un en‑cas.
 - Pour une étape où l’on mange ou boit, "repas" vaut true et "prix" donne [bas, haut], le prix par personne en euros. Sinon "repas" vaut false et "prix" donne le prix d’entrée : [0,0] seulement si tu es sûr que l’entrée est gratuite, et null si tu n’es pas sûr. Les grands musées et les palais ne sont presque jamais gratuits.
 - "wiki" est le titre exact de l’article Wikipédia en anglais sur le lieu ou, pour un repas, sur le plat à goûter. Laisse vide s’il n’y en a pas.
-- 3 à 7 étapes. Phrases courtes en français, tutoiement.
+- 3 à 7 étapes. Phrases courtes en français, tutoiement. "depart" est seulement le nom du lieu de départ, et "budget_estime" seulement un montant court, comme « environ 20 € par personne ».
 - Pour chaque étape, donne lat et lon : ses coordonnées GPS approximatives, en nombres.
 
 Réponds uniquement avec ce JSON, sans texte autour (garde les clés exactement) :
