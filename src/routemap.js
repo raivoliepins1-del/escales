@@ -98,13 +98,13 @@ setTimeout(() => heroSync(null), 500);
 
 /* ---------- details in pop ups: one small dialog for everything that does not need to be on the page ---------- */
 const PX = {
-  fr: { close: 'Fermer', open: 'Voir le plan', landed: c => `à ${c}, heure locale`, flights: 'Tes vols', flightsS: n => n ? `Horaires, compagnies et ${n} autre${n > 1 ? 's' : ''} horaire${n > 1 ? 's' : ''}` : 'Horaires et compagnies', calc: 'Ton temps en ville', calcS: 'Comment on le calcule', more: 'Lire',
+  fr: { close: 'Fermer', open: 'Voir le plan', landed: c => `à ${c}, heure locale`, flights: 'Tes vols', flightsS: 'Horaires et compagnies', timesH: c => `Choisis ton horaire via ${c}`, timesN: n => `${n} horaires possibles`, moreN: n => `+ ${n} autre${n > 1 ? 's' : ''} horaire${n > 1 ? 's' : ''}`, leaveAt: 'Départ', calc: 'Ton temps en ville', calcS: 'Comment on le calcule', more: 'Lire',
     same: 'même heure', ahead: (d, c) => `${d} de plus qu’à ${c}`, behind: (d, c) => `${d} de moins qu’à ${c}`, local: c => `heure de ${c}`,
     tmH: c => `Rejoindre le centre de ${c}`, tmS: 'Choisis ton trajet. Ton temps en ville et ton plan s’adaptent.', k: { train: 'Train', bus: 'Bus', taxi: 'Taxi' }, by: { train: 'en train', bus: 'en bus', taxi: 'en taxi' },
     d: { train: 'Pas de bouchons, horaires réguliers. Le plus sûr pour revenir à temps.', bus: 'Simple et direct, souvent le moins cher. Le trafic peut le ralentir.', taxi: 'De porte à porte, idéal avec des bagages ou à plusieurs. Évite les heures de pointe.' },
     none: { train: 'Pas de train direct depuis cet aéroport.', bus: 'Pas de bus direct pratique vers le centre.' }, one: 'aller simple', per: { train: 'par personne', bus: 'par personne', taxi: 'par voiture' }, fast: 'Le plus rapide', cheap: 'Le moins cher', gain: d => `${d} de plus en ville`, lose: d => `${d} de moins en ville`, sel: 'Choisi', pick: 'Choisir',
     note: 'Temps et prix estimés, à vérifier avant de partir. Le tracé est indicatif.', book: p => `Réserver un transfert privé dès ${p} ↗`, moreT: 'Voir les visites guidées en ville', sel2: 'Ton trajet' },
-  en: { close: 'Close', open: 'See the plan', landed: c => `in ${c}, local time`, flights: 'Your flights', flightsS: n => n ? `Times, airlines and ${n} other ${n > 1 ? 'options' : 'option'}` : 'Times and airlines', calc: 'Your time in town', calcS: 'How we work it out', more: 'Read',
+  en: { close: 'Close', open: 'See the plan', landed: c => `in ${c}, local time`, flights: 'Your flights', flightsS: 'Times and airlines', timesH: c => `Pick your time via ${c}`, timesN: n => `${n} times to choose from`, moreN: n => `+ ${n} other ${n > 1 ? 'times' : 'time'}`, leaveAt: 'Departure', calc: 'Your time in town', calcS: 'How we work it out', more: 'Read',
     same: 'same time', ahead: (d, c) => `${d} ahead of ${c}`, behind: (d, c) => `${d} behind ${c}`, local: c => `${c} time`,
     tmH: c => `Getting to central ${c}`, tmS: 'Pick your ride. Your time in town and your plan adapt.', k: { train: 'Train', bus: 'Bus', taxi: 'Taxi' }, by: { train: 'by train', bus: 'by bus', taxi: 'by taxi' },
     d: { train: 'No traffic and regular departures. The safest way to be back on time.', bus: 'Simple and direct, often the cheapest. Traffic can slow it down.', taxi: 'Door to door, great with bags or as a group. Avoid rush hour.' },
@@ -202,15 +202,23 @@ function tmPrivate(T) { const el = document.getElementById('tmTr'); if (el) el.i
 const QI = { fl: '<path d="M2 16l20-6-20-6 3 6zM5 10h9"/>', ca: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>' };
 const qTile = (k, ic, b, s) => `<button type="button" class="qk-t" data-pop="${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${QI[ic]}</svg><span><b>${esc(b)}</b><small>${esc(s)}</small></span></button>`;
 function qkHtml(it, alts) {
-  const x = PXL(), n = Math.min(4, alts.filter(y => y !== rawIt(it)).length);
-  return `<div class="qk">${it.city > 0 ? '<div id="wxBox"></div>' : ''}${qTile('fl', 'fl', x.flights, x.flightsS(n))}${qTile('ca', 'ca', x.calc, x.calcS)}</div>`;
+  const x = PXL();
+  return `<div class="qk">${it.city > 0 ? '<div id="wxBox"></div>' : ''}${qTile('fl', 'fl', x.flights, x.flightsS)}${qTile('ca', 'ca', x.calc, x.calcS)}</div>`;
+}
+/* every departure through this city, earliest first; the one on screen is marked */
+function timesHtml(it, alts) {
+  const r = last, x = PXL(), cur_ = rawIt(it); if (alts.length < 2) return '';
+  const all = [...alts].sort((a, b) => a.legs[0].dep - b.legs[0].dep || a.legs[1].arr - b.legs[1].arr), low = Math.min(...all.map(y => y.price));
+  return `<section class="ot"><div class="ot-h"><h4>${esc(x.timesH(cn(A(it.hub))))}</h4><span>${esc(x.timesN(all.length))}</span></div><div class="ot-r">${all.map(y => {
+    const w = withMode(y), [a, b] = y.legs, on = y === cur_;
+    return `<button type="button" class="ot-b" ${on ? 'aria-pressed="true"' : `aria-pressed="false" data-det="${r.items.indexOf(y)}"`}><b>${t(r.O.tz, a.dep)} → ${t(r.D.tz, b.arr)}${plus(r.D.tz, b.arr, r.ds)}</b><span>${hm(w.explore)} ${esc(L.cTown)}</span><span class="ot-p${y.price === low && all.some(z => z.price > low) ? ' low' : ''}">${eur(y.price)}</span><small>${esc(y.hub)} ${t(A(y.hub).tz, a.arr)} → ${t(A(y.hub).tz, b.dep)}<br>${esc(alNames(y))}</small></button>`;
+  }).join('')}</div></section>`;
 }
 let DETC = null;
 function popFlights(it, alts) {
   const r = last, O = r.O, D = r.D, H = A(it.hub), [l1, l2] = it.legs, x = PXL(), tz = H.tz;
   const leg = (l, a, b, extra) => `<div class="pf"><div class="pf-a">${alLogo(l)}<span>${esc(L.flightOf(l.car + (l.fn ? ' ' + l.fn : ''), hm(l.dur)))}</span></div><div class="pf-r"><div><strong>${t(a.tz, l.dep)}${plus(a.tz, l.dep, r.ds)}</strong><b>${esc(l.a)}</b><small>${esc(x.local(cn(a)))} · ${tzGmt(a.tz, l.dep)}</small></div><i aria-hidden="true"><span>✈</span></i><div><strong>${t(b.tz, l.arr)}${plus(b.tz, l.arr, r.ds)}</strong><b>${esc(l.b)}</b><small>${esc(x.local(cn(b)))} · ${tzGmt(b.tz, l.arr)}</small></div></div></div>${extra || ''}`;
-  const o = alts.filter(y => y !== rawIt(it)).slice(0, 4);
-  pop(x.flights, leg(l1, O, H, `<p class="pf-l">${esc(cn(H))} · ${hm(it.lay)}</p>`) + leg(l2, H, D) + (o.length ? `<h4>${esc(L.altH(cn(H)))}</h4><div class="pf-o">${o.map(y => `<button type="button" data-det="${r.items.indexOf(y)}"><span>${t(O.tz, y.legs[0].dep)} → ${t(D.tz, y.legs[1].arr)}${plus(D.tz, y.legs[1].arr, r.ds)}</span><b>${hm(y.explore)} ${esc(L.cTown)}</b><strong>${eur(y.price)}</strong></button>`).join('')}</div>` : ''));
+  pop(x.flights, leg(l1, O, H, `<p class="pf-l">${esc(cn(H))} · ${hm(it.lay)}</p>`) + leg(l2, H, D));
 }
 function popCalc(it) {
   const C = L.calc, H = A(it.hub);
@@ -245,6 +253,12 @@ document.addEventListener('click', e => {
 /* ---------- popup ---------- */
 let mEnter = false, mFrom = null;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* another time for the same city: the page stays where it is */
+function swapTime(id) {
+  const p = document.querySelector('.mpanel'), y = p.scrollTop, r_ = p.querySelector('.ot-r'), x0 = r_ ? r_.scrollLeft : 0, on = p.querySelector('.phd'), shown = on && on.dataset.on; mEnter = false; state.det = id; render();
+  const n = document.querySelector('.mpanel'); if (!n) return; n.style.scrollBehavior = 'auto'; n.scrollTop = y; n.classList.add('tmsw');
+  const row = n.querySelector('.ot-r'), b = n.querySelector('.ot-b[aria-pressed=true]'); if (row) row.scrollLeft = x0; if (b) b.focus({ preventScroll: true }); if (shown > -1) phSwap(+shown);
+}
 function openDet(id, from) { mFrom = from || null; mEnter = !document.querySelector('.modal'); state.det = id; render(); try { if (!history.state || history.state.lg !== 'det') history.pushState({ lg: 'det' }, ''); } catch (e) { } const x = document.querySelector('.modal .x'); if (x) x.focus({ preventScroll: true }); }
 function closeDet() { try { if (history.state && history.state.lg === 'det') { history.back(); return; } } catch (e) { } closeDetNow(); }
 function closeDetNow() {
