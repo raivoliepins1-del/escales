@@ -18,6 +18,8 @@ for (let i = 0; i < need.length; i += 45) {
   b.forEach(w => { let x = hop[w] || w; x = hop[x] || x; PICS[w] = im[x] || null }); await wait(500)
 }
 fs.writeFileSync(PF, JSON.stringify(PICS))
+// lead pictures of Wikipedia articles that show an animal, a raw ingredient or something else than the dish, checked by eye: another photo, or null for none
+const FIX = J('tools/picture_fixes.json') || {}, pic = w => { const f = PICS[w] && PICS[w].replace(/ /g, '_'); return f in FIX ? FIX[f] : f }
 const thumb = f => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f.replace(/ /g, '_'))}?width=480`
 const BAD = /temporarily closed|permanently closed|currently closed|closed (permanently|temporarily|down|until|for (renovation|repair|now|work))|(now|is|has) closed\b|no longer (open|exists)|out of business|actuellement ferm|ferm(é|ée) (pour|temporair|définitiv|jusqu)|n[’']existe plus/i
 const r1 = x => Math.max(0, Math.round(+x || 0)); let n = 0, few = [], nopic = 0, tot = 0
@@ -26,7 +28,7 @@ for (const h of Object.keys(T)) {
   const E = eats.map(e => ({ ...e, x: en.eats[e.i] })).filter(e => e.x && e.t !== 'no' && Array.isArray(e.e) && !BAD.test([e.x.h, e.x.d, e.x.fr, e.fr, e.en].join(' ')))
   for (const l of ['en', 'fr']) {
     const base = l === 'en' ? en : fr && fr.textLang === 'fr' ? fr : { ...en, lang: 'fr', sights: en.sights.map((q, i) => s.sights && s.sights[i] && s.sights[i].n ? { ...q, n: s.sights[i].n, d: s.sights[i].d || q.d, ...(s.sights[i].n !== q.n ? { o: q.n } : {}) } : q) }
-    const list = E.map(e => { const a = [r1(e.e[0]), Math.max(r1(e.e[0]), r1(e.e[1]))], m = (a[0] + a[1]) / 2, f = !e.x.img && PICS[wOf(e)]; return { n: e.x.n, d: (l === 'fr' ? e.fr : e.en) || '', lat: +e.x.lat.toFixed(5), lon: +e.x.lon.toFixed(5), km: e.x.km, l: m <= 15 ? 1 : m <= 35 ? 2 : 3, e: a, t: e.t, dish: (l === 'fr' ? e.df : e.de) || undefined, img: e.x.img || undefined, dimg: f ? thumb(f) : undefined, h: e.x.h || undefined, u: e.x.u || undefined, a: e.x.a || undefined } }).sort((a, b) => a.l - b.l || a.km - b.km)
+    const list = E.map(e => { const a = [r1(e.e[0]), Math.max(r1(e.e[0]), r1(e.e[1]))], m = (a[0] + a[1]) / 2, f = !e.x.img && pic(wOf(e)); return { n: e.x.n, d: (l === 'fr' ? e.fr : e.en) || '', lat: +e.x.lat.toFixed(5), lon: +e.x.lon.toFixed(5), km: e.x.km, l: m <= 15 ? 1 : m <= 35 ? 2 : 3, e: a, t: e.t, dish: (l === 'fr' ? e.df : e.de) || undefined, img: e.x.img || undefined, dimg: f ? thumb(f) : undefined, h: e.x.h || undefined, u: e.x.u || undefined, a: e.x.a || undefined } }).sort((a, b) => a.l - b.l || a.km - b.km)
     const tips = (s.tips && s.tips[l]) || {}
     fs.writeFileSync(`${out}/${h}.${l}.json`, JSON.stringify({ ...base, lang: l, textLang: l, tipsLang: l, tips, eats: list, at: undefined }))
     if (l === 'fr') { n++; tot += list.length; nopic += list.filter(x => !x.img && !x.dimg).length; if (list.filter(x => x.t === 'meal').length < 8) few.push(h + ':' + list.filter(x => x.t === 'meal').length) }
