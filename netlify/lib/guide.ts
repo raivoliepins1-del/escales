@@ -298,7 +298,7 @@ async function build(hub: any, lang: string, wantLang: string): Promise<Guide | 
       for (const s of bare) { const e = ex[info.get(s)!.title!]; if (e) s.d = cut(e.replace(/\s*\([^)]*\)/g, "").replace(/\s+/g, " ").trim(), 230) }
     } catch { CTX.partial = true }
   }
-  for (const s of near as any[]) delete s.link
+  for (const s of near as any[]) { delete s.link; s.v = info.get(s)?.views || 0 }
   for (const s of near) { if (!thumbOk(s.file)) s.file = info.get(s)?.file || null; if (!thumbOk(s.file)) s.file = null }
   for (const s of near) s.img = s.file ? thumb(s.file) : null
   const tips = tipsOf(main.text, hub.c)

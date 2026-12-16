@@ -183,7 +183,7 @@ Object.assign(T.fr, {
   ckTr: (h, c) => `${h} en transports jusqu’au centre de ${c}.`, ckBack: (a, b, ap, d) => `Quitte le centre à ${a} au plus tard : retour à ${ap} vers ${b}, vol à ${d}.`,
   ckHotel: 'Escale de nuit : prévois un hôtel.',
   eTool: () => 'Les prix des vols n’ont pas chargé cette fois. C’est souvent passager : réessaie dans quelques secondes.', eOther: 'Les prix des vols n’ont pas chargé. Réessaie dans quelques secondes.', eDown: 'Le service de vols ne répond pas pour l’instant. Réessaie dans un moment.',
-  jump: { f: 'Vol', p: 'Plan', s: 'À voir', t: 'Infos' },
+  jump: { f: 'Vol', p: 'Plan', s: 'À voir', t: 'Infos' }, howMore: 'Tout comprendre en 2 minutes →',
   liveB: 'Ouvrir LayGo Live', liveS: 'Ton plan du jour J, avec compte à rebours',
 });
 Object.assign(T.en, {
@@ -197,7 +197,7 @@ Object.assign(T.en, {
   ckTr: (h, c) => `${h} by public transport to central ${c}.`, ckBack: (a, b, ap, d) => `Leave the centre by ${a}: back at ${ap} around ${b}, flight at ${d}.`,
   ckHotel: 'Overnight layover: plan a hotel.',
   eTool: () => 'Flight prices didn’t load this time. It’s usually brief: try again in a few seconds.', eOther: 'Flight prices didn’t load. Try again in a few seconds.', eDown: 'The flight service isn’t answering right now. Try again in a moment.',
-  jump: { f: 'Flight', p: 'Plan', s: 'Sights', t: 'Tips' },
+  jump: { f: 'Flight', p: 'Plan', s: 'Sights', t: 'Tips' }, howMore: 'The full story in 2 minutes →',
   liveB: 'Open LayGo Live', liveS: 'Your plan on the day, with a countdown',
 });
 let L = T[lang];
@@ -450,8 +450,8 @@ function render() {
     const nh = top && base ? { code: top.hub, town: top.explore, wi: top.price, wo: base.price, gate: base.k === 'direct' ? 0 : shortOne.lay, times: [0, 1, 2, 3].map(i => t(hz.tz, Math.round((top.s0 + (top.s1 - top.s0) * (.06 + i * .22)) / 9e5) * 9e5)), alts: [...new Set(shown.map(x => x.hub))].filter(h => h !== top.hub).slice(0, 9) } : null;
     const changed = JSON.stringify(nh) !== JSON.stringify(HERO); HERO = nh; const hb = $('#hmap'); if (changed && hb && hb._replay) hb._replay(); }
   const uRow = (x, isDirect) => { const l = x.legs[0], l2 = x.legs[x.legs.length - 1], H = isDirect ? null : A(x.hub);
-    return `<div class="urow">${isDirect ? alLogo(l) : alPair(x)}<div class="ui"><b>${esc(isDirect ? L.uDirect : L.uShort(hm(x.lay), cn(H)))}</b><small>${esc(l.car)}${!isDirect && l2.car !== l.car ? ' + ' + esc(l2.car) : ''} · ${t(O.tz, l.dep)} → ${t(D.tz, l2.arr)}${plus(D.tz, l2.arr, r.ds)}</small></div><span class="ud">${hm(x.dur)}</span><span class="ut">${esc(isDirect ? L.uNoCity : L.uGate(hm(x.lay)))}</span><span class="up">${eur(x.price)}</span></div>`; };
-  const usual = dBest || shortOne ? `<section class="usual" aria-label="${esc(L.usualH)}"><div class="uh"><h3>${esc(L.usualH)}</h3><span>${esc(L.usualS)}</span></div>${dBest ? uRow(dBest, true) : ''}${shortOne ? uRow(shortOne, false) : ''}</section>` : '';
+    return `<div class="urow" title="${esc(l.car + (!isDirect && l2.car !== l.car ? ' + ' + l2.car : '') + ' · ' + t(O.tz, l.dep) + ' → ' + t(D.tz, l2.arr))}">${isDirect ? alLogo(l) : alPair(x)}<div class="ui"><b>${esc(isDirect ? L.uDirect : L.uShort(hm(x.lay), cn(H)))} · ${hm(x.dur)}</b><small>${esc(isDirect ? L.uNoCity : L.uGate(hm(x.lay)))}</small></div><span class="up">${eur(x.price)}</span></div>`; };
+  const usual = dBest || shortOne ? `<section class="usual" aria-label="${esc(L.usualH)}"><div class="uh"><h3>${esc(L.usualH)}</h3><span>${esc(L.usualS)}</span></div><div class="urows">${dBest ? uRow(dBest, true) : ''}${shortOne ? uRow(shortOne, false) : ''}</div></section>` : '';
   const dayN = (tz, ms) => { const p = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms)); return Date.parse(p + 'T00:00:00Z') / 864e5; };
   const arrLine = it => { const l1 = it.legs[0], l2 = it.legs[1], dz = r.D.tz, plus = dayN(dz, l2.arr) - dayN(r.O.tz, l1.dep), hh = t(dz, l2.arr) + (plus > 0 ? `<sup>+${plus}</sup>` : ''); const x = Math.max(0, it.extra || 0); return `<span class="ca" title="${esc(L.cArrA(cn(r.D), t(dz, l2.arr), x))}">${L.cArr(esc(cn(r.D)), hh, x)}</span>`; };
   const pool = shown, BEST = pool.length > 2 ? { town: Math.max(...pool.map(x => x.explore)), price: Math.min(...pool.map(x => x.price)), fast: Math.min(...pool.map(x => x.extra || 0)) } : null;
@@ -821,7 +821,7 @@ const toRes = () => { if (!document.body.classList.contains('searched')) return;
 $('#f').addEventListener('submit', e => { e.preventDefault(); run(); toRes(); });
 $('#moreF').addEventListener('click', () => { const f = $('#filters'); f.hidden = !f.hidden; $('#moreF').setAttribute('aria-expanded', !f.hidden); $('#moreF span').textContent = f.hidden ? L.moreF : L.lessF; });
 const toHow = () => { if (isRights()) { location.hash = lang; setTimeout(() => $('#how').scrollIntoView({ behavior: 'smooth' }), 80); } else $('#how').scrollIntoView({ behavior: 'smooth' }); };
-$('#navHow').addEventListener('click', toHow); $('#down').addEventListener('click', () => { if (document.body.classList.contains('searched') && $('#res') && !isRights()) $('#res').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); else toHow(); });
+$('#down').addEventListener('click', () => { if (document.body.classList.contains('searched') && $('#res') && !isRights()) $('#res').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); else toHow(); });
 const downLab = () => { const s = $('#down span'); if (s) s.textContent = document.body.classList.contains('searched') ? L.downRes : L.downT; };
 new MutationObserver(downLab).observe(document.body, { attributes: true, attributeFilter: ['class'] }); downLab();
 $('#res').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('xtra')) state.xtra = e.target.open; }, true);
@@ -889,10 +889,13 @@ const QP = (() => { try { const q = new URLSearchParams(location.search), o = (q
   } else if (/^https?:$/.test(location.protocol)) {
     try { const r = await fetch('/api/health', { cache: 'no-store' }); if (r.ok) api = await r.json(); } catch (e) { api = null; }
   }
-  if (!liveOK()) { if (QP) run(); return; }
+  if (!liveOK()) { if (QP) { run(); toRes(); } return; }
   $('#srcBox').hidden = false; syncSrc();
   if (S.src !== 'demo') { src = 'live'; syncSrc(); }
-  if (QP || (src === 'live' && trips.out)) run();
+  if (QP) { run(); toRes(); } else if (src === 'live' && trips.out) run();
 })();
 /*@live*/
+/*@how*/
+$('#navHow').addEventListener('click', e => { e.preventDefault(); howOpen(); });
+{ const hb = document.getElementById('howMore'); if (hb) hb.addEventListener('click', howOpen); }
 }

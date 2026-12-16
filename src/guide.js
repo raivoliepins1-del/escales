@@ -33,6 +33,14 @@ const GL = {
     start: 'Arrive in the centre', meals: { lunch: 'Lunch: try a local dish nearby', dinner: 'Dinner: try a local dish nearby', coffee: 'Coffee or a local snack' }, end: 'Head back to the airport', walk: m => `🚶 ${m} walk`, transit: m => `🚇 ${m} by public transport`, stay: m => `${m} there`, free: m => `⏳ ${m} of extra margin`, noPlan: 'Not enough time for a real route: enjoy a coffee near the station.'
   }
 };
+Object.assign(GL.fr, { must: 'Incontournable', from: p => `dès ${p}`, fc: 'Annulation gratuite', tkL: 'Billets et visites',
+  tzLayH: 'Escales clés en main', tzLayS: 'Prise en charge et retour à l’aéroport inclus, calés sur ta correspondance.', tzToursH: h => `Visites guidées qui tiennent dans tes ${h}`, tzToursH2: 'Ou rejoins une visite guidée en ville', tzToursS: 'Bien notées, assez courtes pour ton temps en ville.',
+  tzTr: p => `Pas envie des transports ? Transfert privé depuis l’aéroport dès ${p}`, gygS: c => `Plus d’activités à ${c} sur GetYourGuide`, gygAll: 'Tout voir sur GetYourGuide ↗', tzLoad: 'Recherche de visites qui tiennent dans ton escale…',
+  tzFine: 'Prix par personne, relevés aujourd’hui chez nos partenaires ; le prix final s’affiche sur leur site. LayGo peut toucher une commission, sans frais pour toi.' });
+Object.assign(GL.en, { must: 'Must see', from: p => `from ${p}`, fc: 'Free cancellation', tkL: 'Tickets & tours',
+  tzLayH: 'Ready-made layover tours', tzLayS: 'Airport pickup and drop-off included, timed around your connection.', tzToursH: h => `Guided tours that fit your ${h}`, tzToursH2: 'Or join a guided tour in town', tzToursS: 'Well rated and short enough for your time in town.',
+  tzTr: p => `Rather skip public transport? Private airport transfer from ${p}`, gygS: c => `More ${c} activities on GetYourGuide`, gygAll: 'See all on GetYourGuide ↗', tzLoad: 'Finding tours that fit your layover…',
+  tzFine: 'Prices per person, checked today with our partners; the final price shows on their site. LayGo may earn a commission, at no extra cost to you.' });
 Object.assign(GL.fr, { mealAt: { lunch: n => `Déjeuner : ${n}`, dinner: n => `Dîner : ${n}`, coffee: n => `Pause : ${n}` }, mealNear: { lunch: n => `Déjeuner dans le coin de ${n}`, dinner: n => `Dîner dans le coin de ${n}`, coffee: n => `Café près de ${n}` }, skip: 'Retirer', restore: n => `Remettre ${n} ${n > 1 ? 'étapes retirées' : 'étape retirée'}`, paceA: 'Rythme', live: 'LayGo Live' });
 Object.assign(GL.en, { mealAt: { lunch: n => `Lunch: ${n}`, dinner: n => `Dinner: ${n}`, coffee: n => `Break: ${n}` }, mealNear: { lunch: n => `Lunch near ${n}`, dinner: n => `Dinner near ${n}`, coffee: n => `Coffee near ${n}` }, skip: 'Skip', restore: n => `Bring back ${n} skipped ${n === 1 ? 'stop' : 'stops'}`, paceA: 'Pace', live: 'LayGo Live' });
 /* how much a plan holds, by pace: relaxed days keep 3 stops and one museum */
@@ -84,6 +92,48 @@ const GCAT = {
 };
 const gLikeK = s => { const txt = s.n + ' ' + (s.d || ''); return liked().find(k => GCAT[k] && GCAT[k].test(txt)) || null; };
 const gLike = s => { const ks = liked(); if (!ks.length) return 0; const txt = s.n + ' ' + (s.d || ''); return ks.reduce((t, k) => t + (GCAT[k] && GCAT[k].test(txt) ? 1 : 0), 0); };
+/* ---------- partners: Viator (via /api/tours) and GetYourGuide (official widget) ---------- */
+const TV = {}, GYGO = {};
+const tvKey = (it, H, ss) => [H.c, Escale.localDate(H.tz, it.s0), Math.round(it.city), ss.join('|'), lang, CUR].join('#');
+function toursFor(it, H, ss) {
+  const k = tvKey(it, H, ss), v = TV[k];
+  if (v !== undefined) return v instanceof Promise ? null : v;
+  if (!/^https?:$/.test(location.protocol)) { TV[k] = 'err'; return 'err'; }
+  const q = new URLSearchParams({ hub: H.c, date: Escale.localDate(H.tz, it.s0), win: String(Math.max(0, Math.round(it.lay - (it.exit || 0) - (it.buf || 0)))), town: String(Math.round(it.city)), s: ss.join('|'), lang, cur: CUR });
+  TV[k] = fetch('/api/tours?' + q, { signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined }).then(r => r.ok ? r.json() : 'err').catch(() => 'err')
+    .then(d => { TV[k] = d && d.provider ? d : 'err'; gRe(); return TV[k]; });
+  return null;
+}
+const tvImg = (u, w = 480, h = 320) => !u ? '' : u.includes('{w}') ? u.replace('{w}x{h}', `${w}x${h}`) : u;
+const tvR = x => x.r ? `★ ${String(x.r.toFixed(1)).replace('.', lang === 'fr' ? ',' : '.')}${x.n ? ` <i>(${new Intl.NumberFormat(LOC()).format(x.n)})</i>` : ''}` : '';
+const tvD = x => x.d == null ? '' : x.d2 && x.d2 !== x.d ? `${hm(x.d)}–${hm(x.d2)}` : hm(x.d);
+function gTourCard(x) {
+  const g = GL[lang], im = tvImg(x.img);
+  return `<a class="tz-c" href="${esc(x.u)}" target="_blank" rel="sponsored noopener"><span class="tz-im">${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}${x.fc ? `<em>${esc(g.fc)}</em>` : ''}</span><span class="tz-tx"><b>${esc(x.t)}</b><span class="tz-m">${[tvR(x), tvD(x)].filter(Boolean).join(' · ')}</span><span class="tz-p">${x.p != null ? `<strong>${esc(g.from(eur(x.p)))}</strong>` : ''}<i>Viator ↗</i></span></span></a>`;
+}
+function gToursHtml(it, H, T) {
+  const g = GL[lang], city = H.cityEN || cn(H);
+  const gy = (api && api.gyg) || '', gyL = `https://www.getyourguide.com/s/?q=${encodeURIComponent(city)}${gy ? `&partner_id=${encodeURIComponent(gy)}&utm_medium=online_publisher` : ''}`;
+  const gyg = `<details class="tz-gyg"${GYGO[H.c] ? ' open' : ''} data-city="${esc(city)}" data-hub="${esc(H.c)}"><summary>${esc(g.gygS(cn(H)))}</summary><div class="gyg-slot"></div><a class="tz-all" href="${esc(gyL)}" target="_blank" rel="sponsored noopener">${esc(g.gygAll)}</a></details>`;
+  if (T === null) return `<section class="tz" aria-busy="true"><p class="tz-ld">${esc(g.tzLoad)}</p><div class="tz-row sk">${'<span class="tz-c"><span class="tz-im"></span><span class="tz-tx"><b></b></span></span>'.repeat(3)}</div></section>`;
+  const ok = T && T !== 'err', lay = ok ? T.layover || [] : [], tours = ok ? T.tours || [] : [];
+  return `<section class="tz">
+   ${lay.length ? `<div class="tz-h"><h4>${esc(g.tzLayH)}</h4><span>${esc(g.tzLayS)}</span></div><div class="tz-row">${lay.map(gTourCard).join('')}</div>` : ''}
+   ${tours.length ? `<div class="tz-h"><h4>${esc(lay.length ? g.tzToursH2 : g.tzToursH(nb(hm(it.city))))}</h4><span>${esc(g.tzToursS)}</span></div><div class="tz-row">${tours.map(gTourCard).join('')}</div>` : ''}
+   ${ok && T.transfer && T.transfer.p != null ? `<a class="tz-tr" href="${esc(T.transfer.u)}" target="_blank" rel="sponsored noopener"><span aria-hidden="true">🚕</span><span>${esc(g.tzTr(eur(T.transfer.p)))}</span><i>Viator ↗</i></a>` : ''}
+   ${gyg}
+   ${lay.length || tours.length ? `<p class="tz-fine">${esc(g.tzFine)}</p>` : ''}
+  </section>`;
+}
+function gygMount(slot, city) {
+  if (!slot || slot.dataset.on) return; slot.dataset.on = '1';
+  const gy = (api && api.gyg) || '';
+  slot.innerHTML = `<div data-gyg-href="https://widget.getyourguide.com/default/activities.frame" data-gyg-locale-code="${lang === 'fr' ? 'fr-FR' : 'en-US'}" data-gyg-widget="activities" data-gyg-number-of-items="${innerWidth < 640 ? 2 : 3}"${gy ? ` data-gyg-partner-id="${esc(gy)}"` : ''} data-gyg-q="${esc(city)}" data-gyg-currency="${esc(CUR)}"></div>`;
+  const sc = document.createElement('script'); sc.async = true; sc.src = 'https://widget.getyourguide.com/dist/pa.umd.production.min.js'; if (gy) sc.setAttribute('data-gyg-partner-id', gy);
+  document.body.appendChild(sc);
+}
+/* which stops lead the plan: the most visited sights, never more than two */
+const gHeroes = P => { const S = P.steps.filter(x => x.type === 'sight'); return S.slice().sort((a, b) => ((b.s.v || 0) - (a.s.v || 0)) || (a.i - b.i)).slice(0, S.length >= 4 ? 2 : 1).map(x => x.s.n); };
 function gPlan(d, it, H) {
   const C = CEN[H.cityEN] || [H.lat, H.lon], km_ = (a, b) => Escale.km({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] });
   const PC = GPACE[wp.pace] || GPACE.normal, SK = gSkipL(H.c); let mus = 0, nS = 0; const kinds = {};
@@ -114,16 +164,23 @@ function gPlan(d, it, H) {
   const back = gMove(km_(pos, C));
   return { steps: out, home: tm + back * 60000, back, C, pts: out.filter(x => x.type === 'sight').map(x => [x.s.lat, x.s.lon]) };
 }
-function gPlanHtml(d, it, id, H) {
-  const g = GL[lang], tz = H.tz, P = gPlan(d, it, H), hh = ms => hm(Math.round(ms / 60000));
+function gPlanHtml(d, it, id, H, P, hero, T) {
+  const g = GL[lang], tz = H.tz, hh = ms => hm(Math.round(ms / 60000));
+  P = P || gPlan(d, it, H); hero = hero || gHeroes(P);
   if (!P.steps.length) return `<div class="gp"><div class="gp-h"><div><b>✨ ${esc(g.readyT)}</b><span>${esc(g.noPlan)}</span></div>${id != null ? `<div class="gp-a"><button type="button" class="gp-ai" data-gplan="${id}">${esc(g.custom)}</button></div>` : ''}</div></div>`;
   const ll = p => `${(+p[0]).toFixed(5)},${(+p[1]).toFixed(5)}`;
   const maps = `https://www.google.com/maps/dir/?api=1&origin=${ll(P.C)}&destination=${ll(P.C)}&travelmode=walking&waypoints=${P.pts.map(ll).join('%7C')}`;
   const mv = (m, k) => k <= 1.5 ? g.walk(hm(m)) : g.transit(hm(m));
   const mq = p => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.n)}%20${(+p.lat).toFixed(5)}%2C${(+p.lon).toFixed(5)}`;
+  const skip = x => `<button type="button" class="gp-x" data-gskip="${esc(H.c)}" data-n="${esc(x.s.n)}" aria-label="${esc(g.skip)}: ${esc(x.s.n)}" title="${esc(g.skip)}">✕</button>`;
+  const img = (x, w) => x.s.img ? `<img src="${esc(gim(x.s.img))}" data-fb="${esc(x.s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin');
+  const fy = x => (k => k ? ` <em class="gp-fy">${LKE[k]} ${esc(L.forYouC)}</em>` : '')(gLikeK(x.s));
+  const tk = x => { const p = T && T !== 'err' && T.sights && T.sights[x.s.n]; return p ? `<a class="gp-tk" href="${esc(p.u)}" target="_blank" rel="sponsored noopener"><span class="gp-tkl">${esc(g.tkL)}</span><span class="gp-tkt">${esc(p.t)}</span><span class="gp-tkm">${[tvR(p), p.p != null ? esc(g.from(eur(p.p))) : ''].filter(Boolean).join(' · ')} <i>Viator ↗</i></span></a>` : ''; };
   const row = x => x.type === 'meal'
-    ? `<li class="gp-s meal"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${x.kind === 'coffee' ? '☕' : '🍜'}</span><div><b>${x.place ? `<a href="${esc(mq(x.place))}" target="_blank" rel="noopener noreferrer">${esc(g.mealAt[x.kind](x.place.n))}</a>` : esc(x.near ? g.mealNear[x.kind](x.near) : g.meals[x.kind])}</b><small>${x.place && x.mv ? esc(mv(x.mv, x.mk)) + ' · ' : ''}${esc(g.stay(hm(x.dur)))}${x.place && x.place.d ? ' · ' + esc(x.place.d.slice(0, 90)) : ''}</small></div></li>`
-    : `<li class="gp-s"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${x.s.img ? `<img src="${esc(gim(x.s.img))}" data-fb="${esc(x.s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin')}</span><div><b>${esc(x.s.n)}${(k => k ? ` <em class="gp-fy">${LKE[k]} ${esc(L.forYouC)}</em>` : '')(gLikeK(x.s))}</b><small>${esc(mv(x.mv, x.k))} · ${esc(g.stay(hm(x.v)))}</small></div><button type="button" class="gp-x" data-gskip="${esc(H.c)}" data-n="${esc(x.s.n)}" aria-label="${esc(g.skip)}: ${esc(x.s.n)}" title="${esc(g.skip)}">✕</button></li>`;
+    ? `<li class="gp-s meal"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${x.kind === 'coffee' ? '☕' : '🍽️'}</span><div><b>${x.place ? `<a href="${esc(mq(x.place))}" target="_blank" rel="noopener noreferrer" title="${esc(x.place.d || '')}">${esc(g.mealAt[x.kind](x.place.n))}</a>` : esc(x.near ? g.mealNear[x.kind](x.near) : g.meals[x.kind])}</b><small>${x.place && x.mv ? esc(mv(x.mv, x.mk)) + ' · ' : ''}${esc(g.stay(hm(x.dur)))}</small></div></li>`
+    : hero.includes(x.s.n)
+    ? `<li class="gp-s key"><span class="gp-t">${t(tz, x.arrive)}</span><div class="gp-hc"><span class="gp-hi">${img(x)}<em class="gp-must">★ ${esc(g.must)}</em></span><div class="gp-ht"><b>${esc(x.s.n)}${fy(x)}</b>${x.s.d ? `<p>${esc(gCap(x.s.d))}</p>` : ''}<small>${t(tz, x.arrive)}–${t(tz, x.leave)} · ${esc(mv(x.mv, x.k))} · ${esc(g.stay(hm(x.v)))}</small>${tk(x)}</div></div>${skip(x)}</li>`
+    : `<li class="gp-s"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${img(x)}</span><div><b>${esc(x.s.n)}${fy(x)}</b><small>${esc(mv(x.mv, x.k))} · ${esc(g.stay(hm(x.v)))}</small></div>${skip(x)}</li>`;
   const spare = it.s1 - P.home, nsk = gSkipL(H.c).length;
   const pace = `<div class="gp-pace" role="group" aria-label="${esc(g.paceA)}">${Object.keys(GPACE).map(k => `<button type="button" data-gpace="${k}" aria-pressed="${(GPACE[wp.pace] ? wp.pace : 'normal') === k}">${esc(L.paces[k])}</button>`).join('')}</div>`;
   return `<div class="gp"><div class="gp-h"><div><b>✨ ${esc(g.readyT)}</b><span>${esc(liked().length ? g.readyL(nb(hm(it.city)), liked().map(k => L.ints[k]).join(', ')) : g.readyS(nb(hm(it.city))))}</span></div><div class="gp-a"><a class="gp-map" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">${esc(g.route)}</a>${id != null ? `<button type="button" class="gp-ai" data-gplan="${id}">${esc(g.custom)}</button>` : ''}</div></div>
@@ -143,7 +200,11 @@ function gStrip(d) {
 function guideHtml(d, it, id, H) {
   const g = GL[lang], tz = H.tz, a = t(tz, it.s0), b = t(tz, it.s1), h0 = +a.slice(0, 2), h1 = +b.slice(0, 2);
   const loading = d == null, ok = d && d !== 'err';
-  const plan = it.city < 60 ? '' : ok && d.sights.length ? gPlanHtml(d, it, id, H) : id != null ? `<div class="gd-plan"><div><b>${esc(g.planT(nb(hm(it.city))))}</b><span>${esc(g.planS)}</span></div><button type="button" data-gplan="${id}">${esc(g.planB)}</button></div>` : '';
+  const P = it.city >= 60 && ok && d.sights.length ? gPlan(d, it, H) : null, hero = P ? gHeroes(P) : [];
+  const partners = it.city >= 60 && !loading && !!(api && api.tours);
+  const TT = partners ? toursFor(it, H, hero) : 'err';
+  const tz_ = partners ? gToursHtml(it, H, TT) : '';
+  const plan = (it.city < 60 ? '' : P ? gPlanHtml(d, it, id, H, P, hero, TT) : id != null ? `<div class="gd-plan"><div><b>${esc(g.planT(nb(hm(it.city))))}</b><span>${esc(g.planS)}</span></div><button type="button" data-gplan="${id}">${esc(g.planB)}</button></div>` : '');
   const other = ok && d.textLang !== lang ? ` <em class="gd-lang">${esc(g.en)}</em>` : '';
   let sights = '';
   if (loading) sights = `<div class="gd-row" aria-busy="true" aria-label="${esc(g.load)}">${'<div class="gd-c gd-sk"><div class="gd-im"></div><div class="gd-tx"><b></b><small></small></div></div>'.repeat(3)}</div>`;
@@ -157,6 +218,7 @@ function guideHtml(d, it, id, H) {
   const tips = `<div class="gd-tips">${T.map(([k, v], i) => `<div class="gd-t"><span class="gd-ti">${gIco(k)}</span><div><b>${esc(g.tip[k])}${tlang && i > 1 ? ` <em class="gd-lang">${esc(g.en)}</em>` : ''}</b><p>${esc(v)}</p></div></div>`).join('')}</div>`;
   return `<div class="gd-h"><h3>${esc(g.h(cn(H)))}</h3>${ok ? `<a href="${esc(d.src.url)}" target="_blank" rel="noopener noreferrer">${esc(g.src)}</a>` : ''}</div>
    ${plan}
+   ${tz_}
    ${loading || (ok && d.sights.length) || ok ? `<h4>${esc(g.see)}${other}</h4>${sights}` : ''}
    <h4>${esc(g.tips)}</h4>${tips}
    ${ok ? `<p class="gd-cred">${esc(g.cred)}</p>` : d === 'err' ? `<p class="gd-cred">${esc(g.none)}</p>` : ''}`;
@@ -169,6 +231,7 @@ function guideMount(ph, it, id) {
   if (!ready) guideLoad(H.c).then(d => { const el = document.getElementById('guidePh'); if (el && el.dataset.hub === H.c && gKey(H.c) === k) { el.innerHTML = guideHtml(d, it, id, H); gWire(el); gStrip(d); } });
 }
 function gWire(el) {
+  el.querySelectorAll('.tz-gyg').forEach(dd => { const go = () => { GYGO[dd.dataset.hub] = dd.open; if (dd.open) gygMount(dd.querySelector('.gyg-slot'), dd.dataset.city); }; dd.addEventListener('toggle', go); if (dd.open) go(); });
   el.querySelectorAll('.gp-im img').forEach(i => gErr(i, () => { const s = i.parentNode; if (!s) return; i.remove(); s.innerHTML = gIco('pin'); }));
   el.querySelectorAll('.gd-im img').forEach(i => gErr(i, () => { const s = i.parentNode; if (!s) return; i.remove(); s.innerHTML = gIco('pin'); }));
 }

@@ -104,11 +104,13 @@ function liveRender() {
     <div class="lv-ticks"><span>${tt(a0)} ${esc(l1.b)}</span>${short ? '' : `<span class="m">${tt(s0)} → ${tt(s1)}</span>`}<span>${tt(a1)} ✈</span></div>`;
   const preview = LIVE.clock != null;
   const dateL = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'fr-FR', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(it.s0));
+  const KEY = P && P.steps && P.steps.length ? gHeroes(P) : [];
   const rows = !P ? `<p class="lv-note">${esc(LIVE.d === 'err' ? X.noGuide : X.load)}</p>` : short ? '' : `<ol class="lv-plan">${P.steps.map((s, i) => {
       const name = s.type === 'meal' ? (s.place ? g.mealAt[s.kind](s.place.n) : s.near ? g.mealNear[s.kind](s.near) : g.meals[s.kind]) : s.s.n;
-      const st = now >= s.leave ? 'done' : i === cur ? 'cur' : '';
+      const st = (now >= s.leave ? 'done' : i === cur ? 'cur' : '') + (s.type === 'meal' ? ' meal' : KEY.includes(s.s.n) ? ' key' : '');
       const ll = s.type === 'meal' ? s.place : s.s, q = ll ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ll.n)}%20${(+ll.lat).toFixed(5)}%2C${(+ll.lon).toFixed(5)}` : '';
-      return `<li class="${st}"><span class="lt">${tt(s.arrive)}</span><span class="ld"></span><div><b>${q ? `<a href="${esc(q)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>` : esc(name)}</b><small>${s.type === 'meal' ? esc(g.stay(hm(s.dur))) : esc(mvT(s.mv, s.k)) + ' · ' + esc(g.stay(hm(s.v)))}</small></div></li>`; }).join('')}
+      const pic = s.type !== 'meal' && KEY.includes(s.s.n) && s.s.img ? `<span class="lk-im"><img src="${esc(gim(s.s.img))}" alt="" loading="lazy" referrerpolicy="no-referrer"><em>★ ${esc(g.must)}</em></span>` : '';
+      return `<li class="${st}"><span class="lt">${tt(s.arrive)}</span><span class="ld"></span><div>${pic}<b>${q ? `<a href="${esc(q)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a>` : esc(name)}</b><small>${s.type === 'meal' ? esc(g.stay(hm(s.dur))) : esc(mvT(s.mv, s.k)) + ' · ' + esc(g.stay(hm(s.v)))}</small></div></li>`; }).join('')}
       <li class="end"><span class="lt">${tt(s1)}</span><span class="ld"></span><div><b>${esc(X.leaveBy(tt(s1)))}</b><small>${esc(X.at(l2.a, tt(bA)))}</small></div></li></ol>`;
   const apLL = `${(+H.lat).toFixed(5)},${(+H.lon).toFixed(5)}`;
   el.innerHTML = `<div class="lv-in">
