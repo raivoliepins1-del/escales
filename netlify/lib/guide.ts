@@ -244,7 +244,9 @@ async function wikiInfo(list: Sight[], lang: string): Promise<Map<Sight, Info>> 
         if (!j?.continue) break
         cont = Object.fromEntries(Object.entries(j.continue).map(([k, v]) => [k, String(v)]))
       }
-      part.forEach((s, k) => { let t = titles[k]; t = hop[t] || t; t = hop[t] || t; if (by[t]) out.set(s, by[t]) })
+      // an article found by name alone must be about a place right there: "Rotunda" or "Bank of America" would lend a building the fame of something else
+      const same = (s: Sight, o: Info) => !!s.wp || (o.lat != null && (s.lat == null || s.lon == null || km([s.lat, s.lon], [o.lat, o.lon!]) <= 2.5))
+      part.forEach((s, k) => { let t = titles[k]; t = hop[t] || t; t = hop[t] || t; if (by[t] && same(s, by[t])) out.set(s, by[t]) })
     } catch { CTX.partial = true }
   }
   return out

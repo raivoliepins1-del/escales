@@ -1,0 +1,733 @@
+{
+ "about": "Choices made by a person, used by tools/fix_sights.mjs. add: titles of English Wikipedia articles about famous places the guide pages leave out, with a position when the article has none. drop: sights that are not a place to visit.",
+ "AKL": {},
+ "AUH": {
+  "add": [
+   "Sheikh Zayed Grand Mosque"
+  ]
+ },
+ "AMS": {
+  "add": [
+   "Begijnhof, Amsterdam",
+   "Jordaan"
+  ],
+  "drop": [
+   "Bijlmermonument",
+   "Vol El Al 1862"
+  ]
+ },
+ "ARN": {
+  "add": [
+   "Vasa Museum",
+   "Gamla stan",
+   {
+    "t": "Skansen",
+    "at": [
+     59.327,
+     18.103
+    ]
+   }
+  ],
+  "drop": [
+   "Solna",
+   "Mojang Studios",
+   "Parliament House, Stockholm"
+  ]
+ },
+ "ATH": {
+  "add": [
+   "Parthenon",
+   "Acropolis Museum",
+   "Plaka"
+  ],
+  "low": [
+   "Plato's Academy",
+   "Académie de Platon"
+  ]
+ },
+ "ATL": {
+  "add": [
+   "Georgia Aquarium",
+   "World of Coca-Cola"
+  ]
+ },
+ "BER": {
+  "add": [
+   {
+    "t": "East Side Gallery",
+    "at": [
+     52.505,
+     13.4397
+    ]
+   },
+   "Museum Island"
+  ]
+ },
+ "BKK": {
+  "add": [
+   "Wat Pho",
+   "Wat Arun",
+   "Temple of the Emerald Buddha",
+   "Khaosan Road"
+  ]
+ },
+ "BOD": {
+  "add": [
+   "Place de la Bourse",
+   "Cité du Vin"
+  ]
+ },
+ "BOG": {
+  "add": [
+   "Monserrate",
+   "Botero Museum"
+  ]
+ },
+ "BOS": {
+  "add": [
+   "Freedom Trail",
+   "Fenway Park",
+   "Faneuil Hall"
+  ],
+  "low": [
+   "Cambridge"
+  ]
+ },
+ "BRU": {
+  "add": [
+   "Atomium",
+   "Royal Galleries of Saint-Hubert",
+   "Mont des Arts"
+  ],
+  "drop": [
+   "European Commission",
+   "Field of Honour",
+   "Pieter Bruegel the Elder",
+   "Seconde Guerre mondiale",
+   "Maison de Pieter Brueghel l'Ancien"
+  ]
+ },
+ "BUD": {
+  "add": [
+   "Buda Castle",
+   "Széchenyi thermal bath",
+   "St. Stephen's Basilica"
+  ],
+  "drop": [
+   "Royal Guard",
+   "Garde royale"
+  ]
+ },
+ "CAI": {
+  "add": [
+   "Giza pyramid complex",
+   "Great Sphinx of Giza",
+   "Cairo Citadel",
+   "Grand Egyptian Museum"
+  ],
+  "drop": [
+   "Cairo",
+   "Le Caire"
+  ]
+ },
+ "CDG": {
+  "add": [
+   {
+    "t": "Sacré-Cœur, Paris",
+    "at": [
+     48.8867,
+     2.3431
+    ]
+   },
+   "Musée d'Orsay",
+   "Montmartre"
+  ]
+ },
+ "ORY": {
+  "add": [
+   {
+    "t": "Sacré-Cœur, Paris",
+    "at": [
+     48.8867,
+     2.3431
+    ]
+   },
+   "Musée d'Orsay",
+   "Montmartre"
+  ]
+ },
+ "CPH": {
+  "add": [
+   "The Little Mermaid (statue)"
+  ],
+  "drop": [
+   "Tivoli Gardens",
+   "Jardins de Tivoli",
+   "Tivoli"
+  ]
+ },
+ "CPT": {
+  "add": [
+   "Table Mountain",
+   "Robben Island"
+  ],
+  "low": [
+   "Robben Island"
+  ]
+ },
+ "DEL": {
+  "add": [
+   "Red Fort",
+   "Qutb Minar",
+   "Lotus Temple",
+   "Jama Masjid, Delhi"
+  ],
+  "drop": [
+   "New Delhi",
+   "Seva Teerth"
+  ],
+  "low": [
+   "Parliament House"
+  ]
+ },
+ "DPS": {
+  "add": [
+   "Uluwatu Temple",
+   "Tanah Lot"
+  ],
+  "drop": [
+   "Denpasar"
+  ]
+ },
+ "DUB": {
+  "add": [
+   "Trinity College Library",
+   "St Patrick's Cathedral, Dublin",
+   "Guinness Storehouse",
+   "Temple Bar, Dublin"
+  ],
+  "drop": [
+   "Jameson Irish Whiskey"
+  ],
+  "low": [
+   "The Old Jameson Distillery"
+  ]
+ },
+ "DXB": {
+  "add": [
+   "Palm Jumeirah",
+   "Dubai Frame"
+  ]
+ },
+ "EDI": {
+  "add": [
+   "Arthur's Seat",
+   "Royal Mile",
+   "Calton Hill"
+  ],
+  "drop": [
+   "Sherlock Holmes"
+  ]
+ },
+ "EZE": {
+  "add": [
+   "Caminito"
+  ]
+ },
+ "FCO": {
+  "add": [
+   "St. Peter's Basilica",
+   "Sistine Chapel",
+   "Spanish Steps",
+   "Piazza Navona"
+  ]
+ },
+ "FRA": {
+  "drop": [
+   "Frankfurt Airport Tours"
+  ]
+ },
+ "GIG": {
+  "add": [
+   "Christ the Redeemer (statue)",
+   "Copacabana, Rio de Janeiro",
+   "Ipanema"
+  ]
+ },
+ "GRU": {
+  "add": [
+   "São Paulo Museum of Art",
+   "Paulista Avenue"
+  ]
+ },
+ "HAM": {
+  "add": [
+   "Speicherstadt"
+  ]
+ },
+ "HEL": {
+  "add": [
+   "Temppeliaukio Church",
+   "Market Square, Helsinki"
+  ]
+ },
+ "HKG": {
+  "add": [
+   "Victoria Peak",
+   {
+    "t": "Star Ferry",
+    "at": [
+     22.2937,
+     114.1687
+    ]
+   },
+   "Tian Tan Buddha",
+   "Man Mo Temple (Hong Kong)"
+  ]
+ },
+ "HND": {
+  "add": [
+   "Sensō-ji",
+   "Meiji Shrine",
+   "Akihabara"
+  ],
+  "low": [
+   "Yasukuni Shrine",
+   "Yasukuni-jinja"
+  ]
+ },
+ "IAD": {
+  "add": [
+   "United States Capitol",
+   "National Air and Space Museum",
+   "Library of Congress"
+  ]
+ },
+ "ICN": {
+  "add": [
+   "Bukchon Hanok Village"
+  ]
+ },
+ "IST": {
+  "add": [
+   "Grand Bazaar, Istanbul"
+  ]
+ },
+ "JFK": {
+  "add": [
+   "Central Park",
+   "Brooklyn Bridge"
+  ],
+  "drop": [
+   "Manhattan"
+  ]
+ },
+ "JNB": {
+  "add": [
+   "Apartheid Museum"
+  ],
+  "low": [
+   "Hillbrow Tower"
+  ]
+ },
+ "KEF": {
+  "add": [
+   "Harpa (concert hall)",
+   "Sun Voyager"
+  ],
+  "low": [
+   "The Icelandic Phallological Museum",
+   "Musée national des Phallus"
+  ]
+ },
+ "KIX": {
+  "add": [
+   "Dōtonbori"
+  ],
+  "drop": [
+   "Tobita Shinchi"
+  ]
+ },
+ "KUL": {
+  "add": [
+   "Batu Caves",
+   "Petaling Street"
+  ],
+  "drop": [
+   "Galeria Sri Perdana",
+   "Art Deco architecture",
+   "Victoria Institution"
+  ]
+ },
+ "LAX": {
+  "add": [
+   "Griffith Observatory",
+   "Walt Disney Concert Hall",
+   "Santa Monica Pier",
+   "Hollywood Sign"
+  ],
+  "low": [
+   "Los Angeles Memorial Coliseum"
+  ]
+ },
+ "LHR": {
+  "add": [
+   "Tower of London",
+   "Tower Bridge",
+   "Big Ben",
+   "Buckingham Palace",
+   "Westminster Abbey"
+  ]
+ },
+ "LIM": {
+  "add": [
+   "Larco Museum",
+   "Huaca Pucllana",
+   "Miraflores District, Lima"
+  ]
+ },
+ "LIS": {
+  "add": [
+   "Belém Tower",
+   "Alfama"
+  ],
+  "low": [
+   "Pastel de nata",
+   "Fábrica dos pastéis de Belém"
+  ]
+ },
+ "MEX": {
+  "add": [
+   "Chapultepec Castle",
+   "Frida Kahlo Museum",
+   "Mexico City Metropolitan Cathedral"
+  ]
+ },
+ "MIA": {
+  "add": [
+   "South Beach",
+   {
+    "t": "Wynwood Walls",
+    "at": [
+     25.801,
+     -80.1994
+    ]
+   },
+   "Little Havana"
+  ]
+ },
+ "MUC": {
+  "add": [
+   "Marienplatz",
+   "Englischer Garten",
+   "Viktualienmarkt"
+  ]
+ },
+ "MXP": {
+  "add": [
+   "Galleria Vittorio Emanuele II",
+   "La Scala",
+   "The Last Supper (Leonardo)"
+  ]
+ },
+ "NBO": {
+  "add": [
+   "Giraffe Centre",
+   "Karen Blixen Museum, Kenya"
+  ]
+ },
+ "NCE": {
+  "add": [
+   {
+    "t": "Promenade des Anglais",
+    "at": [
+     43.695,
+     7.265
+    ]
+   }
+  ]
+ },
+ "OPO": {
+  "add": [
+   "Dom Luís I Bridge",
+   "Clérigos Church",
+   "São Bento railway station"
+  ]
+ },
+ "ORD": {
+  "add": [
+   "Cloud Gate",
+   "Navy Pier"
+  ]
+ },
+ "PEK": {
+  "add": [
+   "Temple of Heaven",
+   "Tiananmen Square",
+   "Summer Palace"
+  ],
+  "drop": [
+   "Zhongnanhai"
+  ]
+ },
+ "PRG": {
+  "drop": [
+   "Cinq promenades à Prague",
+   "Sous une voûte de verdure",
+   "Guides de Prague autorisés",
+   "Prague Advent Choral Meeting",
+   "Prague Folklore Days",
+   "Printemps de Prague",
+   "Croisières de Prague",
+   "Sex Machines Museum"
+  ]
+ },
+ "RIX": {
+  "add": [
+   {
+    "t": "Old Riga",
+    "at": [
+     56.9489,
+     24.1064
+    ]
+   },
+   "Riga Central Market",
+   "Three Brothers, Riga"
+  ],
+  "drop": [
+   "Methodist church",
+   "Tir d'un AK-47"
+  ]
+ },
+ "SCL": {
+  "add": [
+   "La Moneda Palace",
+   "Plaza de Armas (Santiago)"
+  ],
+  "low": [
+   "Estadio Nacional 'Julio Martínez Prádanos'",
+   "Estadio Nacional Julio Martínez Prádanos"
+  ]
+ },
+ "SEA": {
+  "add": [
+   "Pike Place Market"
+  ],
+  "drop": [
+   "Water Tower"
+  ]
+ },
+ "SFO": {
+  "add": [
+   "Golden Gate Bridge",
+   "Alcatraz Island",
+   "Fisherman's Wharf, San Francisco",
+   "Chinatown, San Francisco"
+  ],
+  "drop": [
+   "Golden Gate",
+   "Bank of America"
+  ],
+  "low": [
+   "Alcatraz Island",
+   "Alcatraz",
+   "Île d'Alcatraz"
+  ]
+ },
+ "SGN": {
+  "add": [
+   "Bến Thành Market",
+   "Saigon Central Post Office"
+  ],
+  "drop": [
+   "IMAX cinema",
+   "Landmark 61"
+  ]
+ },
+ "SIN": {
+  "add": [
+   "Marina Bay Sands",
+   "Singapore Botanic Gardens",
+   "Chinatown, Singapore"
+  ]
+ },
+ "SYD": {
+  "add": [
+   "Sydney Harbour Bridge",
+   "The Rocks, Sydney",
+   "Royal Botanic Garden, Sydney",
+   "Bondi Beach"
+  ]
+ },
+ "TPE": {
+  "add": [
+   "Taipei 101",
+   "National Palace Museum"
+  ]
+ },
+ "TAS": {
+  "add": [
+   "Chorsu Bazaar"
+  ]
+ },
+ "VIE": {
+  "add": [
+   "Schönbrunn Palace",
+   "Hofburg",
+   "Belvedere, Vienna",
+   "Wiener Riesenrad"
+  ]
+ },
+ "WAW": {
+  "add": [
+   "Warsaw Old Town",
+   "Łazienki Park",
+   "Wilanów Palace"
+  ],
+  "drop": [
+   "Metropolitan",
+   "Warsaw Stock Exchange"
+  ]
+ },
+ "YUL": {
+  "add": [
+   "Notre-Dame Basilica (Montreal)",
+   "Old Montreal",
+   "Montreal Botanical Garden"
+  ],
+  "drop": [
+   "Formula 1 Grand Prix",
+   "Canadiens de Montréal",
+   "Montreal Canadiens"
+  ]
+ },
+ "YVR": {
+  "add": [
+   "Stanley Park",
+   "Granville Island",
+   "Gastown",
+   "Capilano Suspension Bridge"
+  ],
+  "drop": [
+   "Vancouver Whitecaps FC",
+   "Whitecaps de Vancouver"
+  ],
+  "low": [
+   "BC Place",
+   "Rogers Arena"
+  ]
+ },
+ "YYZ": {
+  "add": [
+   "Casa Loma",
+   "Royal Ontario Museum",
+   {
+    "t": "Distillery District",
+    "at": [
+     43.6503,
+     -79.3596
+    ]
+   },
+   "Toronto Islands",
+   {
+    "t": "St. Lawrence Market",
+    "at": [
+     43.6487,
+     -79.3716
+    ]
+   }
+  ],
+  "drop": [
+   "Kim's Convenience"
+  ],
+  "low": [
+   "BMO Field",
+   "Coca-Cola Coliseum"
+  ]
+ },
+ "ZRH": {
+  "add": [
+   "Uetliberg"
+  ],
+  "drop": [
+   "Street Parade"
+  ]
+ },
+ "MAN": {
+  "drop": [
+   "Stockport"
+  ]
+ },
+ "MAD": {
+  "low": [
+   "Palacio de la Moncloa",
+   "Palais de la Moncloa"
+  ]
+ },
+ "TLS": {
+  "drop": [
+   "Blagnac"
+  ]
+ },
+ "PVG": {
+  "low": [
+   "Défense de l'entrepôt Sihang"
+  ]
+ },
+ "GVA": {
+  "drop": [
+   "Organisation européenne pour la recherche nucléaire"
+  ]
+ },
+ "names": {
+  "Clérigos Church": "Église des Clérigos"
+ },
+ "fr": {
+  "Bukchon Hanok Village": "Quartier de maisons traditionnelles coréennes, les hanok, sur une colline entre les palais Gyeongbokgung et Changdeokgung. Des habitants y vivent toujours, alors restez discrets dans les ruelles.",
+  "Petaling Street": "La rue la plus animée du quartier chinois de Kuala Lumpur : un marché couvert avec des étals de vêtements et de souvenirs, et beaucoup de stands de cuisine.",
+  "Giraffe Centre": "Centre de protection de la girafe de Rothschild, au sud-ouest de Nairobi. Depuis une plateforme en hauteur, on peut nourrir les girafes à la main.",
+  "Clérigos Church": "Église baroque du XVIIIe siècle dessinée par Nicolau Nasoni. Sa tour de 75 mètres se voit de toute la ville et offre une belle vue sur Porto.",
+  "Place de la Vieille-Ville": "La grande place historique de Prague, bordée par l'hôtel de ville et son horloge astronomique, l'église Notre-Dame de Týn et des façades baroques.",
+  "Bondi Beach": "La plage la plus célèbre de Sydney, à environ 7 km du centre : sable doré, vagues pour le surf et sentier côtier jusqu'à Coogee."
+ },
+ "photos": {
+  "\"Red Terror\" Martyrs' Memorial Museum.JPG": "Red Terror Martyrs' Memorial Museum in Addis Ababa 02.jpg",
+  "Medhane Alem Cathedral.jpeg": "Medhane Alem Cathedral Addis Ababa (1).jpg",
+  "African Hall Addis Abeba.jpg": null,
+  "Abrahamic House AD.jpg": null,
+  "Qasr Al Watan in March 2022 02.jpg": "Qasr Al Watan in March 2022 10.jpg",
+  "Sheikh Zayed Mosque view.jpg": "Abu dhabi, Moschea dello Sceicco Zayed, atrio della sala di preghiera 01.jpg",
+  "LouvreAD exterior.jpg": "Louvre abu dhabi, interno, cortile coperto 01.jpg",
+  "Cite du vin Bordeaux 2017 (37500642606).jpg": "Bordeaux Cité du Vin Vue panoramique 2.jpg",
+  "Sign for Oxygen Park in Education City.jpg": null,
+  "Unnamed-QA.jpg": "National Museum of Qatar 18.jpg",
+  "Museum of Islamic Art in Doha, Qatar (32673171432).jpg": null,
+  "Hassan II mosque, Casablanca 2.jpg": "مسجد الحسن الثاني.jpg",
+  "Emirates Towers 1.jpg": null,
+  "Etihad Museum, Dubai, UAE.jpg": "UAE flat with Etihad Museum in background, Dubai, UAE.jpg",
+  "The Dubai Frame.jpg": "DONIS Dubai Frame Nighttime.jpg",
+  "Burj Al Arab, Dubai, by Joi Ito Dec2007.jpg": "Burj Al Arab and the beach (Pexels 823696).jpg",
+  "Museum of the future, Dubai.jpeg": "Museum of the Future 9.jpg",
+  "Perlan in April 2013.jpg": "20190623 Perlan 8841 (48469867211).jpg",
+  "Ponte City Apartments (3464450399).jpg": "Ponte City (3464450399).jpg",
+  "Confluence museum from Raymond Barre bridge.jpg": "Musée des Confluences 018.jpg",
+  "Mucem, Marseille.jpeg": null,
+  "Unité d'habitation Marseille, France.jpg": null,
+  "Bosco Verticale Milano.jpg": "ComplessoPortaNuova.JPG",
+  "Zinātņu akadēmija - ogre11 - Panoramio.jpg": "Zinatnu akademija Riga 2012-08-07.jpg",
+  "Uzbekistan State Art Museum.JPG": null,
+  "Acropolis Museum": "20211116 athenes234.jpg",
+  "Musée de l'Acropole d'Athènes": "20211116 athenes234.jpg",
+  "Paulista Avenue": "At Avenida Paulista, São Paulo 2019 40.jpg",
+  "Avenue Paulista": "At Avenida Paulista, São Paulo 2019 40.jpg",
+  "Taipei 101": "Taipei City - panoramio.jpg",
+  "Stanley Park": "Aerial view of Vancouver and Stanley Park, 2006-09-12.jpg",
+  "Parc Stanley": "Aerial view of Vancouver and Stanley Park, 2006-09-12.jpg"
+ },
+ "more": {
+  "The Last Supper": "Tickets must be booked ahead and often sell out weeks before.",
+  "La Cène": "Réservation obligatoire, souvent complet des semaines à l'avance.",
+  "Alcatraz Island": "Only by boat with a ticket booked ahead: count about 3 hours.",
+  "Île d'Alcatraz": "Seulement en bateau, avec un billet réservé à l'avance : compte environ 3 heures."
+ }
+}
