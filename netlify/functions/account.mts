@@ -14,7 +14,7 @@ const keys = async () => {
 }
 
 export default async (req: Request) => {
-  const s = getStore({ name: "people", consistency: "strong" })
+  const s = getStore({ name: "people", region: "eu-central-1", consistency: "strong" })   // Frankfurt; keep the region, other regions look empty
   try {
     return await handle(req, {
       get: (id) => s.get(id, { type: "json" }) as Promise<Person | null>,
