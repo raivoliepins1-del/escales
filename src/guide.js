@@ -154,7 +154,14 @@ function gToursHtml(it, H, T) {
   </section>`;
 }
 function gygMount(slot, city) {
-  if (!slot || slot.dataset.on) return; slot.dataset.on = '1';
+  if (!slot || slot.dataset.on) return;
+  if (!lgConsent.ok()) {   // GetYourGuide sets cookies: ask first, the plain link below works without them
+    slot.innerHTML = `<p class="gyg-ask">${lang === 'fr' ? 'Ces activités utilisent des cookies partenaires.' : 'These activities use partner cookies.'}<button type="button">${lang === 'fr' ? 'Choisir' : 'Choose'}</button></p>`;
+    slot.querySelector('button').onclick = e => lgConsent.open(e.currentTarget);
+    document.addEventListener('lgconsent', () => { if (slot.isConnected) gygMount(slot, city); }, { once: true });
+    return;
+  }
+  slot.dataset.on = '1';
   const gy = (api && api.gyg) || '';
   slot.innerHTML = `<div data-gyg-href="https://widget.getyourguide.com/default/activities.frame" data-gyg-locale-code="${lang === 'fr' ? 'fr-FR' : 'en-US'}" data-gyg-widget="activities" data-gyg-number-of-items="${innerWidth < 640 ? 2 : 3}"${gy ? ` data-gyg-partner-id="${esc(gy)}"` : ''} data-gyg-q="${esc(city)}" data-gyg-currency="${esc(CUR)}"></div>`;
   const sc = document.createElement('script'); sc.async = true; sc.src = 'https://widget.getyourguide.com/dist/pa.umd.production.min.js'; if (gy) sc.setAttribute('data-gyg-partner-id', gy);
