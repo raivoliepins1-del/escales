@@ -75,7 +75,7 @@ function renderTwo(base) {
    <div class="twph">${twSwitch(base)}</div>
    ${shown.some(t => t.sep) ? `<p class="tw-n"><i aria-hidden="true">!</i><span>${esc(x.note)}</span></p>` : ''}
    <div class="lkph"></div>
-   ${list.length ? `<div class="rows${anim ? ' anim' : ''}">${shown.map(row).join('')}</div>${credits(shown.flatMap(t => t.stays))}` : `<div class="empty">${esc(via ? x.via(cn(A(via))) : x.noFit(hm($('#min').value * 60)))}</div>`}
+   ${list.length ? `<div class="rows${anim ? ' anim' : ''}">${shown.map(row).join('')}</div>${credits(shown.flatMap(t => t.stays))}` : `<div class="empty none">${esc(via ? x.via(cn(A(via))) : x.noFit(hm($('#min').value * 60)))}</div>`}
    ${list.length > state.shown ? `<button class="more" data-more>${esc(x.more(list.length - state.shown))}</button>` : ''}
    ${det ? detHtml(det, []) : ''}`;
   { const ph = $('#res .lkph'), lk = document.getElementById('likes'); if (ph && lk) ph.replaceWith(lk); }

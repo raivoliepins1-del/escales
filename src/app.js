@@ -21,7 +21,7 @@ const T = {
   usualH: 'Le trajet habituel', usualS: 'Ce que proposent les comparateurs classiques', uDirect: 'Vol direct', uShort: (h, c) => `Escale de ${h} à ${c}`, uNoCity: '😴 Aucune ville en route', uGate: h => `🪑 ${h} à l’aéroport`, laygoH: '✨ Avec LayGo : une ville en plus', laygoS: 'Même destination, avec des heures pour visiter une ville en route. Du moins cher au plus cher.', vsLess: (e, k) => `−${e} vs ${k === 'direct' ? 'le direct' : 'le plus rapide'}`, vsMore: (e, k) => `+${e} vs ${k === 'direct' ? 'le direct' : 'le plus rapide'}`, vsSame: k => `même prix que ${k === 'direct' ? 'le direct' : 'le plus rapide'}`, tot: 'au total', 
   cTown: 'en ville', photoCred: 'Crédits photos', cDay: 'de jour', cDusk: 'en partie de nuit', cWin: (a, b) => `En ville ${a} → ${b}`, cBest: { town: '⏳ Le plus de temps en ville', price: '💸 Le moins cher', fast: '⚡ Le plus rapide', day: '☀️ Tout en plein jour' }, cArr: (c, h, x) => `Arrivée à ${c} ${h}${x > 15 ? ` · ${hm(x)} de plus` : ' · aussi rapide'}`, cArrA: (c, h, x) => `Arrivée à ${c} à ${h}, ${x > 15 ? `${hm(x)} de plus que le trajet le plus rapide` : 'aussi rapide que le trajet le plus rapide'}`, share: 'Copier le lien', shared: 'Lien copié', searching: 'On cherche tes escales…', cSaved: e => `${e} économisés`, cExtra: e => `+${e} vs direct`, cAria: (c, h, m) => `${c} : ${h} en ville, ${m}. Voir le détail`, cHint: 'Touche une ville pour voir le détail.', closeDet: 'Fermer', moreInfo: '📅 Moins cher un autre jour ? Compare les dates et le vol direct',
   navRights: 'Tes droits', navRightsS: 'Droits', navHowS: 'Le concept', backRights: '← Retour à la recherche',
-  heroA: 'Va jusqu’à ta destination,', heroB: 'mais explore plus.', heroS: 'LayGo planifie ton voyage : il trouve les meilleures escales, souvent moins chères, et organise ton temps dans la ville.', v1: '🏙️ Une ville en plus sur ta route', v2: '💶 Souvent moins cher que le direct', v3: '⏱️ Toujours à l’heure pour ton vol', j1: 'Départ', j2: 'Escale : la ville en bonus', j3: 'Destination',
+  heroA: 'Va jusqu’à ta destination,', heroB: 'mais explore plus.', campA: 'Un billet.', campB: 'Une ville', campC: 'en plus.', campQ: 'On sort ?', heroS: 'LayGo planifie ton voyage : il trouve les meilleures escales, souvent moins chères, et organise ton temps dans la ville.', v1: '🏙️ Une ville en plus sur ta route', v2: '💶 Souvent moins cher que le direct', v3: '⏱️ Toujours à l’heure pour ton vol', j1: 'Départ', j2: 'Escale : la ville en bonus', j3: 'Destination',
   skip: 'Aller aux résultats', pitch: 'Ton escale n’est plus une attente. C’est une ville. LayGo trouve le vol qui te laisse le temps de la découvrir.', demo: 'Prototype · horaires et prix simulés',
   from: 'Départ', to: 'Arrivée', outDate: 'Aller', retDate: 'Retour (facultatif)', pass: 'Passeport', passEU: 'UE / Schengen', passOther: 'Autre passeport', go: 'Trouver mon escale',
   atLeast: 'Au moins', inTownS: 'en ville', serene: 'Mode serein (30 min de marge en plus)', dayMode: 'En journée', nightMode: 'Avec une nuit', segAria: 'Type d’escale', viaL: 'Escale souhaitée', viaAny: 'Peu importe', short: 'Correspondances courtes aussi', swap: 'Inverser départ et arrivée', resAria: 'Résultats',
@@ -100,7 +100,7 @@ const T = {
   usualH: 'The usual way', usualS: 'What regular flight search shows you', uDirect: 'Direct flight', uShort: (h, c) => `${h} layover in ${c}`, uNoCity: '😴 No city on the way', uGate: h => `🪑 ${h} at the airport`, laygoH: '✨ With LayGo: one more city', laygoS: 'Same destination, with hours to explore a city on the way. Cheapest first.', vsLess: (e, k) => `${e} less than ${k === 'direct' ? 'direct' : 'the fastest'}`, vsMore: (e, k) => `+${e} vs ${k === 'direct' ? 'direct' : 'the fastest'}`, vsSame: k => `same price as ${k === 'direct' ? 'direct' : 'the fastest'}`, tot: 'total', 
   cTown: 'in town', photoCred: 'Photo credits', cDay: 'in daylight', cDusk: 'partly after dark', cWin: (a, b) => `Exploring ${a} → ${b}`, cBest: { town: '⏳ Most time in town', price: '💸 Cheapest', fast: '⚡ Quickest trip', day: '☀️ All in daylight' }, cArr: (c, h, x) => `Lands in ${c} ${h}${x > 15 ? ` · ${hm(x)} longer` : ' · as fast as it gets'}`, cArrA: (c, h, x) => `Lands in ${c} at ${h}, ${x > 15 ? `${hm(x)} longer than the fastest trip` : 'as fast as the fastest trip'}`, share: 'Copy link', shared: 'Link copied', searching: 'Finding your layovers…', cSaved: e => `${e} saved`, cExtra: e => `+${e} vs direct`, cAria: (c, h, m) => `${c}: ${h} in town, ${m}. Show details`, cHint: 'Tap a city to see the details.', closeDet: 'Close', moreInfo: '📅 Cheaper on another day? Compare dates and the direct flight',
   navRights: 'Your rights', navRightsS: 'Rights', navHowS: 'How it works', backRights: '← Back to search',
-  heroA: 'Go to your destination,', heroB: 'but explore more.', heroS: 'LayGo plans your trip: it finds the best layovers, often cheaper, and plans your time in the city.', v1: '🏙️ One more city on your way', v2: '💶 Often cheaper than direct', v3: '⏱️ Always back in time for your flight', j1: 'Departure', j2: 'Layover: a bonus city', j3: 'Destination',
+  heroA: 'Go to your destination,', heroB: 'but explore more.', campA: 'One ticket.', campB: 'One more', campC: 'city.', campQ: 'Heading out?', heroS: 'LayGo plans your trip: it finds the best layovers, often cheaper, and plans your time in the city.', v1: '🏙️ One more city on your way', v2: '💶 Often cheaper than direct', v3: '⏱️ Always back in time for your flight', j1: 'Departure', j2: 'Layover: a bonus city', j3: 'Destination',
   skip: 'Skip to results', pitch: 'Your layover isn’t a wait any more. It’s a city. LayGo finds the flight that gives you time to discover it.', demo: 'Prototype · simulated schedules and prices',
   from: 'From', to: 'To', outDate: 'Outbound', retDate: 'Return (optional)', pass: 'Passport', passEU: 'EU / Schengen', passOther: 'Other passport', go: 'Find my layover',
   atLeast: 'At least', inTownS: 'in town', serene: 'Relaxed mode (30 min extra margin)', dayMode: 'Daytime', nightMode: 'With a night', segAria: 'Layover type', viaL: 'Preferred layover', viaAny: 'Any', short: 'Short connections too', swap: 'Swap departure and arrival', resAria: 'Results',
@@ -337,7 +337,7 @@ const skel = () => `<div class="rows skel" aria-hidden="true">${'<div class="rw"
 let shareURL = ''; const share = (o, d, ds, rs) => { try { const u = new URL(location.href); u.search = ''; u.hash = lang; u.searchParams.set('o', o); u.searchParams.set('d', d); u.searchParams.set('dt', ds); if (rs) u.searchParams.set('rt', rs); shareURL = u.href; } catch (e) { } }; const shareOld = (o, d, ds, rs) => { try { const u = new URL(location.href); u.search = ''; u.searchParams.set('o', o); u.searchParams.set('d', d); u.searchParams.set('dt', ds); if (rs) u.searchParams.set('rt', rs); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch (e) { } };
 async function runLive(o, d, ds, rs) {
   const id = ++reqId; busy = true;
-  $('#res').innerHTML = `<div class="loading" role="status"><i></i><div><b>${esc(L.loading(cn(A(o)), cn(A(d)), prov()))}</b>${rs ? `<br><span style="color:var(--mute)">${esc(L.loadingRT)}</span>` : ''}</div></div>` + skel();
+  $('#res').innerHTML = `<div class="loading" role="status"><img class="lmo" src="/brand/motion.webp" alt="" width="480" height="270"><i></i><div><b>${esc(L.loading(cn(A(o)), cn(A(d)), prov()))}</b>${rs ? `<br><span style="color:var(--mute)">${esc(L.loadingRT)}</span>` : ''}</div></div>` + skel();
   $('#go').disabled = true;
   try {
     const [out, ret] = await Promise.all([liveTrip(o, d, ds), rs ? liveTrip(d, o, rs) : null]);
@@ -422,7 +422,7 @@ function render() {
   if (trips[cur].two && trips[cur].two.on) { renderTwo(trips[cur]); return; }
   last = trips[cur]; state = last.st; const strip = last.strip;
   const r = last, O = r.O, D = r.D, min = $('#min').value * 60, short = $('#short').checked;
-  if (!r.items.length) { $('#res').innerHTML = tripTabs() + `<div class="twph">${twSwitch(r)}</div><div class="empty">${r.live ? L.noLive(esc(cn(O)), esc(cn(D)), esc(prov())) : L.noRoute(esc(cn(O)), esc(cn(D)), r.direct.length)}</div>`; return; }
+  if (!r.items.length) { $('#res').innerHTML = tripTabs() + `<div class="twph">${twSwitch(r)}</div><div class="empty none">${r.live ? L.noLive(esc(cn(O)), esc(cn(D)), esc(prov())) : L.noRoute(esc(cn(O)), esc(cn(D)), r.direct.length)}</div>`; return; }
   const ok = i => i.explore >= min && (night ? true : !i.overnight);
   const sc = i => i.score + (night && i.overnight ? 10 : 0) + likeB(i.hub);
   const via = $('#via').value || null;
@@ -430,7 +430,7 @@ function render() {
   if (via && !good.length) {
     const V = A(via), any = r.items.some(i => i.hub === via), vn = r.viaNote;
     const msg = vn ? (vn.code === 'same' ? L.viaSame(cn(V)) : vn.code === 'nocar' ? L.viaNoCar(vn.car, cn(V)) : L.viaDetour(cn(V), vn.pct)) : any ? L.viaShort(cn(V), nb(hm(min))) : L.viaNone(cn(V));
-    $('#res').innerHTML = tripTabs() + `<div class="empty"><b>${esc(L.viaHead(cn(O), cn(D), cn(V)))}</b>${lang === 'en' ? ':' : ' :'} ${esc(msg)}<div style="margin-top:14px"><button class="more" data-clearvia style="margin:0">${esc(L.seeAll)}</button></div></div>${vn || !strip.length ? '' : `<div class="dlab" style="margin-top:18px">${esc(L.nearVia(cn(V)))}</div><div class="days">${strip.map(dayCell).join('')}</div>`}`;
+    $('#res').innerHTML = tripTabs() + `<div class="empty none"><b>${esc(L.viaHead(cn(O), cn(D), cn(V)))}</b>${lang === 'en' ? ':' : ' :'} ${esc(msg)}<div style="margin-top:14px"><button class="more" data-clearvia style="margin:0">${esc(L.seeAll)}</button></div></div>${vn || !strip.length ? '' : `<div class="dlab" style="margin-top:18px">${esc(L.nearVia(cn(V)))}</div><div class="days">${strip.map(dayCell).join('')}</div>`}`;
     return;
   }
   let list = (short ? r.items.filter(i => !via || i.hub === via) : good).filter(i => !state.hub || i.hub === state.hub);
@@ -486,7 +486,7 @@ function render() {
    ${usual}
    ${list.length ? `<div class="lgh"><h3 class="allh">${esc(L.laygoH)}</h3><span>${esc(liked().length ? L.forYouS(liked().map(k => L.ints[k]).join(', ')) : L.laygoS)}</span></div>` : ''}
    <div class="lkph"></div>
-   ${list.length ? `<div class="rows${anim ? ' anim' : ''}">${shown.map(circ).join('')}</div>${credits(shown)}` : `<div class="empty">${esc(L.emptyList(nb(hm(min)), !!state.hub))}</div>`}
+   ${list.length ? `<div class="rows${anim ? ' anim' : ''}">${shown.map(circ).join('')}</div>${credits(shown)}` : `<div class="empty none">${esc(L.emptyList(nb(hm(min)), !!state.hub))}</div>`}
    ${list.length > state.shown ? `<button class="more" data-more>${state.hub ? L.more(list.length - state.shown) : L.moreCities(list.length - state.shown)}</button>` : ''}
    ${det ? detHtml(det, ALT[det.hub] || []) : ''}
    <details class="xtra"${state.xtra ? ' open' : ''}><summary>${esc(L.moreInfo)}</summary>
@@ -853,6 +853,7 @@ const downLab = () => { const s = $('#down span'); if (s) s.textContent = docume
 new MutationObserver(downLab).observe(document.body, { attributes: true, attributeFilter: ['class'] }); downLab();
 $('#res').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('xtra')) state.xtra = e.target.open; }, true);
 $('#swap').addEventListener('click', () => { const a = $('#from').value; $('#from').value = $('#to').value; $('#to').value = a; });
+$('#campGo').addEventListener('click', () => { scrollTo({ top: 0, behavior: calm() ? 'instant' : 'smooth' }); setTimeout(() => $($('#from').value ? '#to' : '#from').focus({ preventScroll: true }), calm() ? 0 : 700); });
 $('#min').addEventListener('input', () => { syncMin(); if (last && !busy && view === 'list') { state.shown = 8; render(); } });
 $('#short').addEventListener('change', () => last && !busy && view === 'list' && render());
 $('#nightSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; night = b.dataset.night === '1'; document.querySelectorAll('#nightSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (last && !busy && view === 'list') { state.shown = 8; render(); } });
