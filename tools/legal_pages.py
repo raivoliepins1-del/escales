@@ -29,7 +29,7 @@ MENTIONS = f"""# Mentions légales
 
 **Prix, horaires et règles d’entrée.** Ils sont donnés à titre indicatif et peuvent changer. Vérifie toujours le prix final chez le partenaire, et les règles de visa auprès des autorités du pays.
 {chr(10) + '**Médiateur de la consommation.** ' + D['mediator'] + chr(10) if D.get('mediator') else ''}
-**Photos et textes.** Les photos de villes viennent d’Unsplash, de Wikimedia Commons et de nos partenaires, avec leurs crédits dans les pages. Les guides s’appuient sur Wikivoyage et Wikipédia (licence CC BY-SA). Les photos de la marque LayGo (étapes, affiches, page des droits) sont créées avec une IA. Les itinéraires et les réponses de l’assistant sont écrits par une IA et peuvent contenir des erreurs.
+**Photos et textes.** Les photos de villes viennent d’Unsplash, de Wikimedia Commons et de nos partenaires, avec leurs crédits dans les pages. Les guides s’appuient sur Wikivoyage et Wikipédia (licence CC BY-SA). Les cartes hors ligne de l’app utilisent les données © les contributeurs d’OpenStreetMap (licence ODbL : https://www.openstreetmap.org/copyright ). Les photos de la marque LayGo (étapes, affiches, page des droits) sont créées avec une IA. Les itinéraires et les réponses de l’assistant sont écrits par une IA et peuvent contenir des erreurs.
 
 **Données personnelles.** Voir la politique de confidentialité : https://laygo.fr/privacy#fr
 """
@@ -47,7 +47,7 @@ NOTICE = f"""# Legal notice
 
 **Prices, times and entry rules.** They are indicative and can change. Always check the final price with the partner, and visa rules with the country’s authorities.
 {chr(10) + '**Consumer mediator.** ' + D['mediator'] + chr(10) if D.get('mediator') else ''}
-**Photos and texts.** City photos come from Unsplash, Wikimedia Commons and our partners, credited on the pages. The guides build on Wikivoyage and Wikipedia (CC BY-SA licence). The LayGo brand photos (steps, posters, rights page) are made with AI. Itineraries and the assistant’s answers are written by AI and can contain mistakes.
+**Photos and texts.** City photos come from Unsplash, Wikimedia Commons and our partners, credited on the pages. The guides build on Wikivoyage and Wikipedia (CC BY-SA licence). The app’s offline maps use data © OpenStreetMap contributors (ODbL licence: https://www.openstreetmap.org/copyright ). The LayGo brand photos (steps, posters, rights page) are made with AI. Itineraries and the assistant’s answers are written by AI and can contain mistakes.
 
 **Personal data.** See the privacy policy: https://laygo.fr/privacy#en
 """
