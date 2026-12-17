@@ -152,7 +152,7 @@ const HV = {
     V = HERO ? { wo: HERO.wo, wi: HERO.wi, town: HERO.town, gate: HERO.gate, save: HERO.wo - HERO.wi } : { wo: 780, wi: 640, town: 480, gate: 160, save: 140 };
     TM = HERO && HERO.times ? HERO.times : TIMES;
     const city = lang === 'en' ? H.cityEN : (H.city || H.cityEN), ph = PHOTOS[H.cityEN];
-    E.img.setAttribute('href', bigOf(ph));
+    E.img.setAttribute('href', bigOf(ph)); { const m = document.getElementById('hmap'); if (m) m.style.cssText = cityCss(H.c); }
     E.city.textContent = city;
     /* the lottery: the other cities on this person's route, or a mix of hubs before a search */
     let alts = (HERO && HERO.alts ? HERO.alts : []).filter(c => c !== code);

@@ -3,6 +3,7 @@ const RM = {
   fr: { n: ['', 'Un chemin', 'Deux chemins', 'Trois chemins', 'Quatre chemins', 'Cinq chemins'], to: d => `vers ${d}.`, q: 'Lequel passe par ta ville ?', inC: 'Arrive en ville', outC: 'Quitte le centre à', margin: 'Marge', border: 'Frontière', see: 'Voir cette escale', all: 'Toutes les escales', noTown: 'Reste à l’aéroport', mapAria: 'Carte des escales possibles' },
   en: { n: ['', 'One way', 'Two ways', 'Three ways', 'Four ways', 'Five ways'], to: d => `to ${d}.`, q: 'Which one goes through your city?', inC: 'In town at', outC: 'Leave the centre at', margin: 'Margin', border: 'Border', see: 'See this layover', all: 'All layovers', noTown: 'Stay at the airport', mapAria: 'Map of possible layovers' }
 };
+const RCOL = ['#4c6ef5', '#e8590c', '#2f9e44', '#ae3ec9', '#1098ad'];
 const rVert = () => window.innerWidth < 700;
 function routePicks(list) { const seen = new Set(), out = []; for (const it of list) { if (seen.has(it.hub)) continue; seen.add(it.hub); out.push(it); if (out.length === 5) break; } return out; }
 function rGeo(n, vert) {
@@ -56,36 +57,54 @@ function rSelect(id) {
 let rWasVert = rVert();
 addEventListener('resize', () => { const v = rVert(); if (v !== rWasVert) { rWasVert = v; if (trips.out && view === 'list') show(); } });
 
-/* ---------- the hero photo: one city at a time, in its own colour. A click shows another one; the chosen destination takes over ---------- */
-const HP = ['CPH', 'IST', 'LIS', 'SIN', 'HND', 'ATH', 'RAK', 'ICN'].filter(c => A(c) && PHOTOS[A(c).cityEN]);
-let hpOn = HP[Math.floor(Math.random() * HP.length)];
-function heroPic(c) {
-  const box = $('#hpic'), a = c && A(c), ph = a && PHOTOS[a.cityEN]; if (!box || !ph) return; hpOn = c;
-  const big = ph.u.replace(/\/(\d+)px-/, '/1280px-');
-  box.style.cssText = cityCss(c);
-  box.innerHTML = `<button type="button" id="hpNext" aria-label="${esc(cn(a) + '. ' + L.nextCity)}"><img src="${esc(big)}" data-fb="${esc(ph.u)}" alt="" fetchpriority="high"><span class="hp-c"><b>${esc(a.c)}</b><span>${esc(cn(a))}</span><i>${esc(L.outQ)}</i></span></button>`;
+/* ---------- the hero takes the colours, the photo and the mood of the chosen destination ---------- */
+const HSC = {
+  HND: ['#ff5f93', '#7b61ff', '#ffd1e0', ['🌸', '🌸', '🏮', '🍣']], KIX: ['#ff5f93', '#ff8a5c', '#ffd1e0', ['🌸', '🏯', '🌸', '🍜']], JFK: ['#ffb62e', '#2f7bff', '#ff6a3d', ['🗽', '🚕', '🌆', '🥯']], YUL: ['#ff5340', '#3f7dff', '#ffc46b', ['🍁', '🍁', '❄️', '🥞']], BKK: ['#ffb020', '#13b8a6', '#ff5f7e', ['🌺', '🛕', '🍜', '🌺']], GIG: ['#18c37d', '#ffd02e', '#2a9dff', ['🌴', '🎶', '☀️', '🥥']],
+  CDG: ['#6f8bff', '#ff8fb1', '#ffe0a8', ['🥐', '🎨', '🌷', '☕']], LHR: ['#e5484d', '#3b5bdb', '#b6c3ff', ['☕', '🎡', '☂️', '🚌']], IST: ['#ff7a45', '#12b5cb', '#ffd08a', ['🕌', '🌷', '☕', '🧿']], DXB: ['#ffb454', '#8a5cff', '#ffe3b0', ['🌴', '🏙️', '✨', '☀️']], SIN: ['#12c48b', '#8a5cff', '#ff7aa8', ['🌿', '🦁', '🌺', '🍜']], SYD: ['#22a7ff', '#ffc14d', '#8fe3ff', ['🌊', '🐨', '☀️', '🏄']], RIX: ['#b3364c', '#e9b949', '#6fb7a5', ['🌲', '⛪', '🌾', '❄️']]
+};
+const HSR = { JP: 'HND', US: 'JFK', CA: 'YUL', TH: 'BKK', BR: 'GIG', FR: 'CDG', GB: 'LHR', TR: 'IST', AE: 'DXB', QA: 'DXB', SG: 'SIN', AU: 'SYD', NZ: 'SYD', LV: 'RIX' };
+function heroLook(a) {
+  if (HSC[a.c]) return HSC[a.c]; if (HSR[a.cc]) return HSC[HSR[a.cc]];
+  const x = [...a.c].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 7), g = hubLk(a), e = LKK.filter(k => g(k) >= 2).map(k => LKE[k]);
+  return [`hsl(${x} 90% 62%)`, `hsl(${(x + 70) % 360} 85% 60%)`, `hsl(${(x + 160) % 360} 80% 70%)`, (e.length ? e : ['✨']).concat('✨', '☁️').slice(0, 4)];
 }
-$('#hpic').addEventListener('click', () => { heroPic(HP[(HP.indexOf(hpOn) + 1) % HP.length]); const b = $('#hpNext'); if (b) b.focus({ preventScroll: true }); });
-const heroScene = c => { if (c && c !== hpOn) heroPic(c); heroRoute(); };
+let hsOn = null;
+/* from = the element that was clicked: the colour grows out of it */
+function heroScene(code_, from) {
+  const box = document.getElementById('hscene'), hero = $('.herov'), a = code_ && A(code_); if (!box || !hero || !a) return;
+  setTimeout(heroRoute, 0); if (hsOn === a.c) return; hsOn = a.c;
+  const em = heroLook(a)[3], [c1, c2, c3] = cityTints(a.c), hr = hero.getBoundingClientRect(), fr = from && from.getBoundingClientRect ? from.getBoundingClientRect() : null;
+  const x = fr ? (fr.left + fr.width / 2 - hr.left) / hr.width * 100 : 78, y = fr ? (fr.top + fr.height / 2 - hr.top) / hr.height * 100 : 55;
+  hero.style.setProperty('--h1', c1); hero.style.setProperty('--h2', c2); hero.style.setProperty('--h3', c3); hero.classList.add('lit');
+  const ph = PHOTOS[a.cityEN], el = document.createElement('div'); el.className = 'hs'; el.style.setProperty('--x', x.toFixed(1) + '%'); el.style.setProperty('--y', y.toFixed(1) + '%');
+  const name = cn(a), put = [[5, 62, 52, 0], [11, 28, 32, 2.2], [3, 40, 24, 4.1], [13, 82, 30, 1.2], [21, 34, 24, 3.1], [77, 36, 26, 5], [87, 80, 32, .7], [89, 27, 48, 2.7], [94, 58, 38, 4.6], [96, 40, 22, 3.6]];
+  el.innerHTML = `${ph ? `<img src="${esc(ph.u.replace(/\/(\d+)px-/, '/960px-'))}" data-fb="${esc(ph.u)}" alt="">` : ''}<u></u><span class="hs-w"></span><span class="hs-w w2"></span><strong style="--n:${Math.max(5, name.length)}">${esc(name)}</strong>${put.map(([l, tp, s, d], i) => `<em style="left:${l}%;top:${tp}%;font-size:${s}px;--d:${d}s;--b:${s < 28 ? 1.4 : 0}px">${em[i % em.length]}</em>`).join('')}`;
+  const old = [...box.children]; box.appendChild(el); setTimeout(() => old.forEach(o => o.remove()), 1500);
+  if (!calm()) { hero.classList.add('hs-play'); clearTimeout(heroScene.t); heroScene.t = setTimeout(() => hero.classList.remove('hs-play'), 2000); }
+}
+/* the film shows cities that really sit on this route; read once the fields are filled in */
+let hsRt = '';
 function heroRoute() {
-  const o = code($('#from').value), d = code($('#to').value);
+  const o = code($('#from').value), d = code($('#to').value), hb = $('#hmap');
   document.querySelectorAll('#chips button').forEach(b => b.setAttribute('aria-pressed', b.dataset.d === d && b.dataset.o === o));
+  if (!o || !d || o === d || !hb || !hb._route || hsRt === o + d) return; hsRt = o + d;
+  try { const r = Escale.search(o, d, $('#date').value || addD(today(), 30), opts()); hb._route([...new Set(r.items.slice().sort((p, q) => q.score - p.score).map(i => i.hub))].slice(0, 6)); } catch (e) { hb._route([]); }
 }
 const heroSync = from => { const c = code($('#to').value); if (c) heroScene(c, from); };
 $('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) heroScene(b.dataset.d, b); }, true);
 $('#to').addEventListener('change', () => heroSync($('#to'))); $('#to').addEventListener('blur', () => setTimeout(() => heroSync($('#to')), 180));
 $('#swap').addEventListener('click', () => setTimeout(() => heroSync($('#swap')), 0));
-heroPic(hpOn); setTimeout(() => heroSync(null), 500);
+setTimeout(() => heroSync(null), 500);
 
 /* ---------- details in pop ups: one small dialog for everything that does not need to be on the page ---------- */
 const PX = {
-  fr: { goH: (h, c) => `Que faire en ${h} à ${c}`, close: 'Fermer', open: 'Voir le plan', choose: 'Choisir cette escale', landed: c => `à ${c}, heure locale`, flights: 'Tes vols', flightsS: 'Horaires et compagnies', timesH: c => `Choisis ton horaire via ${c}`, timesN: n => `${n} horaires possibles`, moreN: n => `+ ${n} autre${n > 1 ? 's' : ''} horaire${n > 1 ? 's' : ''}`, leaveAt: 'Départ', calc: 'Ton temps en ville', calcS: 'Comment on le calcule', more: 'Lire',
+  fr: { goH: (h, c) => `Que faire en ${h} à ${c}`, close: 'Fermer', open: 'Voir le plan', landed: c => `à ${c}, heure locale`, flights: 'Tes vols', flightsS: 'Horaires et compagnies', timesH: c => `Choisis ton horaire via ${c}`, timesN: n => `${n} horaires possibles`, moreN: n => `+ ${n} autre${n > 1 ? 's' : ''} horaire${n > 1 ? 's' : ''}`, leaveAt: 'Départ', calc: 'Ton temps en ville', calcS: 'Comment on le calcule', more: 'Lire',
     same: 'même heure', ahead: (d, c) => `${d} de plus qu’à ${c}`, behind: (d, c) => `${d} de moins qu’à ${c}`, local: c => `heure de ${c}`,
     tmH: c => `Rejoindre le centre de ${c}`, tmS: 'Choisis ton trajet. Ton temps en ville et ton plan s’adaptent.', k: { train: 'Train', bus: 'Bus', taxi: 'Taxi' }, by: { train: 'en train', bus: 'en bus', taxi: 'en taxi' },
     d: { train: 'Pas de bouchons, horaires réguliers. Le plus sûr pour revenir à temps.', bus: 'Simple et direct, souvent le moins cher. Le trafic peut le ralentir.', taxi: 'De porte à porte, idéal avec des bagages ou à plusieurs. Évite les heures de pointe.' },
     none: { train: 'Pas de train direct depuis cet aéroport.', bus: 'Pas de bus direct pratique vers le centre.' }, one: 'aller simple', per: { train: 'par personne', bus: 'par personne', taxi: 'par voiture' }, fast: 'Le plus rapide', cheap: 'Le moins cher', gain: d => `${d} de plus en ville`, lose: d => `${d} de moins en ville`, sel: 'Choisi', pick: 'Choisir',
     note: 'Temps et prix estimés, à vérifier avant de partir. Le tracé est indicatif.', book: p => `Réserver un transfert privé dès ${p} ↗`, moreT: 'Voir les visites guidées en ville', sel2: 'Ton trajet' },
-  en: { goH: (h, c) => `What fits in ${h} in ${c}`, close: 'Close', open: 'See the plan', choose: 'Choose this layover', landed: c => `in ${c}, local time`, flights: 'Your flights', flightsS: 'Times and airlines', timesH: c => `Pick your time via ${c}`, timesN: n => `${n} times to choose from`, moreN: n => `+ ${n} other ${n > 1 ? 'times' : 'time'}`, leaveAt: 'Departure', calc: 'Your time in town', calcS: 'How we work it out', more: 'Read',
+  en: { goH: (h, c) => `What fits in ${h} in ${c}`, close: 'Close', open: 'See the plan', landed: c => `in ${c}, local time`, flights: 'Your flights', flightsS: 'Times and airlines', timesH: c => `Pick your time via ${c}`, timesN: n => `${n} times to choose from`, moreN: n => `+ ${n} other ${n > 1 ? 'times' : 'time'}`, leaveAt: 'Departure', calc: 'Your time in town', calcS: 'How we work it out', more: 'Read',
     same: 'same time', ahead: (d, c) => `${d} ahead of ${c}`, behind: (d, c) => `${d} behind ${c}`, local: c => `${c} time`,
     tmH: c => `Getting to central ${c}`, tmS: 'Pick your ride. Your time in town and your plan adapt.', k: { train: 'Train', bus: 'Bus', taxi: 'Taxi' }, by: { train: 'by train', bus: 'by bus', taxi: 'by taxi' },
     d: { train: 'No traffic and regular departures. The safest way to be back on time.', bus: 'Simple and direct, often the cheapest. Traffic can slow it down.', taxi: 'Door to door, great with bags or as a group. Avoid rush hour.' },
@@ -150,7 +169,7 @@ function tmHtml(it) {
 }
 /* the map stays in place between two choices; only the line and the vehicle change */
 let RIDE = null;
-const RIDEC = { train: ['#000000', .07], bus: ['#000000', .24], taxi: ['#000000', -.16] };
+const RIDEC = { train: ['#3b82f6', .07], bus: ['#16a56b', .24], taxi: ['#f5b81f', -.16] };
 function rideMount(it) {
   const ph = document.getElementById('ridePh'); if (!ph || !it) return; const H = A(it.hub), k = tmKey(it), key = [H.c, lang, isDark(document.body)].join('#');
   if (RIDE && RIDE.key === key) { ph.replaceWith(RIDE.box); if (RIDE.m) RIDE.m.invalidateSize(); rideGo(RIDE, k, it.tr); return; }
@@ -160,7 +179,7 @@ function rideMount(it) {
   leaflet().then(() => { if (RIDE !== rec) return; try { rec.m = drawMap(box, H, [], true); rideGo(rec, rec.k, rec.min); } catch (e) { fallbackMap(box, H, []); } }).catch(() => { if (RIDE === rec) fallbackMap(box, H, []); });
 }
 function rideGo(R, k, min) {
-  R.k = k; R.min = min; cancelAnimationFrame(R.raf); if (!R.m) return; const W = window.L, [col, bend] = RIDEC[k], a = [R.H.lat, R.H.lon], c = CEN[R.H.cityEN] || a, P = arc(a, c, bend, 90);
+  R.k = k; R.min = min; cancelAnimationFrame(R.raf); if (!R.m) return; const W = window.L, bend = RIDEC[k][1], col = cityLine(R.H.c), a = [R.H.lat, R.H.lon], c = CEN[R.H.cityEN] || a, P = arc(a, c, bend, 90);
   (R.ly || []).forEach(l => l.remove());
   const base = W.polyline(P, { color: col, weight: 5, opacity: .35, dashArray: '1 10', lineCap: 'round' }).addTo(R.m), done = W.polyline([a], { color: col, weight: 6, opacity: 1, lineCap: 'round' }).addTo(R.m);
   const car = W.marker(a, { icon: W.divIcon({ className: 'mk mk-ride k-' + k, html: `<span>${tmV(k)}</span>`, iconSize: null }), keyboard: false, interactive: false, zIndexOffset: 900 }).addTo(R.m);

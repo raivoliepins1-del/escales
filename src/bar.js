@@ -39,7 +39,7 @@ function barStay(it, tot, pass) {
   const map = `<button type="button" class="tb-b" data-jump="#tmSec">${esc(x.map)}</button>`;
   return barSeg('s-a', it.exit * 6e4 / tot, barIco('exit'), barPanel(x.exitH, `${r2(l1.arr, xA)} · ${hm(it.exit)}`, barTile('1', x.exit1s, x.exit1) + barTile('2', entryText(it, H, pass), x.exit2) + (sep ? barTile('3', x.exit4s, x.exit4) : barTile('3', x.exit3s, x.exit3)), ''), `${x.exitH}, ${r2(l1.arr, xA)}`)
     + barSeg('s-t k-' + k, tr / tot, barIco(k), barPanel(x.toH(cn(H), by), `${r2(xA, it.s0)} · ${hm(it.tr)}`, ln + pr + barTile(x.tip, x.tkt), '', map), `${x.toH(cn(H), by)}, ${r2(xA, it.s0)}`)
-    + barSeg('s-c', (it.s1 - it.s0) / tot, `${barIco('city')}<span class="tb-t"><b>${hm(it.city)}</b><small>${esc(L.segCity)}</small></span>`, `<span class="tb-go" id="tbGo">${barCity(it, H)}</span>`, `${x.inH(hm(it.city), cn(H))}, ${r2(it.s0, it.s1)}`, cityCss(H.c))
+    + barSeg('s-c', (it.s1 - it.s0) / tot, `${barIco('city')}<span class="tb-t"><b>${hm(it.city)}</b><small>${esc(L.segCity)}</small></span>`, `<span class="tb-go" id="tbGo">${barCity(it, H)}</span>`, `${x.inH(hm(it.city), cn(H))}, ${r2(it.s0, it.s1)}`, cityPh(H) ? `background-image:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.68)),url('${esc(cityPh(H))}');${cityCss(H.c)}` : cityCss(H.c))
     + barSeg('s-t k-' + k, tr / tot, barIco(k), barPanel(x.backH(by), `${r2(it.s1, bA)} · ${hm(it.tr)}`, barTile(x.latest, x.latestS(cn(H)), t(tz, it.s1)) + ln + pr + barTile(x.tip, PXL().d[k]), '', map), `${x.backH(by)}, ${r2(it.s1, bA)}`)
     + barSeg('s-a', it.buf * 6e4 / tot, barIco('safe'), barPanel(x.safeH, `${r2(bA, l2.dep)} · ${hm(it.buf)}`, (sep ? barTile('', x.s0s, x.s0) : '') + barTile('', x.s1s, x.s1) + barTile('', x.s2s, x.s2) + barTile(x.s3, x.s3s(cn(it.D || last.D)), t(tz, l2.dep)), ''), `${x.safeH}, ${r2(bA, l2.dep)}`);
 }
@@ -53,7 +53,7 @@ function twFull(it) {
   const stay = (s, i) => {
     const H = P[i + 1], raw = tp.stays[i], lay = raw.legs[1].dep - raw.legs[0].arr, town = s.explore >= 45, ph = cityPh(H), btn = `<button type="button" class="tb-b twb" data-det="${r.items.indexOf(raw)}" data-go="1">${esc(x.see)} →</button>`;
     return barSeg('s-c', lay / tot, `<span class="tb-n">${i + 1}</span><span class="tb-t"><b>${esc(cn(H))}</b><small>${esc(town ? w.town(hm(s.explore)) : w.no)}</small></span>`,
-      town ? `<span class="tb-p">${barCity(s, H, btn)}</span>` : barPanel(x.stayH(cn(H)), hm(raw.lay), barTile(x.stay1, x.stay1s, hm(raw.lay)), '', btn), `${cn(H)}, ${town ? w.town(hm(s.explore)) : w.no}`, cityCss(H.c));
+      town ? `<span class="tb-p">${barCity(s, H, btn)}</span>` : barPanel(x.stayH(cn(H)), hm(raw.lay), barTile(x.stay1, x.stay1s, hm(raw.lay)), '', btn), `${cn(H)}, ${town ? w.town(hm(s.explore)) : w.no}`, ph ? `background-image:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,.66)),url('${esc(ph)}');${cityCss(H.c)}` : cityCss(H.c));
   };
   const track = barFly(tp.legs[0], P[0], P[1], tp.legs[0].dur * 6e4 / tot, ds) + stay(ws[0], 0) + barFly(tp.legs[1], P[1], P[2], tp.legs[1].dur * 6e4 / tot, ds) + stay(ws[1], 1) + barFly(tp.legs[2], P[2], P[3], tp.legs[2].dur * 6e4 / tot, ds);
   const tk = (i, a, b) => `<div><b>${a ? `<span>${a}</span>` : ''}${a && b ? '<i aria-hidden="true">→</i>' : ''}${b ? `<span>${b}</span>` : ''}</b><em>${esc(cn(P[i]))}</em><small>${esc(i === 0 ? tp.legs[0].a : i === 3 ? tp.legs[2].b : PXL().local(cn(P[i])))}</small></div>`;
