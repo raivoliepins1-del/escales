@@ -14,3 +14,15 @@
 
 [images]
   remote_images = ["https://commons\\.wikimedia\\.org/.*", "https://upload\\.wikimedia\\.org/.*"]
+
+# One address for visitors and Google. Only the pages move: the iPhone app still uses /api and /guides on the old address.
+[[redirects]]
+  from = "https://laygo-app.netlify.app/"
+  to = "https://laygo.fr/"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://laygo-app.netlify.app/en"
+  to = "https://laygo.fr/en"
+  status = 301
+  force = true

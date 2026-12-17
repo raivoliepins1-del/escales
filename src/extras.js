@@ -189,7 +189,7 @@ function mapMount(ph, it, plan) {
 
 /* ---------- 5. city photos (Wikimedia Commons, fetched by the visitor's browser, cached 30 days) ---------- */
 /* city photos are hosted on the LayGo site itself; the artifact copy loads them from there */
-const IMG0 = /(^|\.)netlify\.app$|^localhost$|^127\./.test(location.hostname) ? '' : 'https://laygo-app.netlify.app';
+const IMG0 = /(^|\.)netlify\.app$|^laygo\.fr$|^localhost$|^127\./.test(location.hostname) ? '' : 'https://laygo-app.netlify.app';
 for (const k in PHOTOS) if (PHOTOS[k].u && PHOTOS[k].u[0] === '/') PHOTOS[k].u = IMG0 + PHOTOS[k].u;
 const PH_KEY = 'laygo_photos_v2', PH_TTL = 30 * 864e5;
 const PH_TITLE = { 'New York': 'New York City', 'Washington': 'Washington, D.C.', 'Paris Orly': 'Paris', 'Bali': 'Denpasar', 'Réunion': 'Saint-Denis, Réunion', 'Mauritius': 'Port Louis' };

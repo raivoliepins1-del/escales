@@ -27,8 +27,47 @@ html = (read('head.html').replace('<!--@consent-->', read('consent.js')).replace
         + read('app.js').replace('/*@brand*/', BRAND).replace('/*@pick*/', read('pick.js')).replace('/*@extras*/', read('extras.js').replace('/*@cen*/', read('centres.json').strip())).replace('/*@routemap*/', read('routemap.js') + read('two.js') + read('bar.js')).replace('/*@story*/', read('story.js')).replace('/*@guide*/', read('guide.js') + read('food.js')).replace('/*@live*/', read('live.js')).replace('/*@face*/', read('face.js')).replace('/*@sights*/', read('sights.js')).replace('/*@chat*/', read('chat.js')).replace('/*@how*/', read('how.js')) + '</script>\n</body>\n</html>\n')
 out = os.path.join(here, '..', 'public', 'index.html')
 os.makedirs(os.path.dirname(out), exist_ok=True)
-open(out, 'w', encoding='utf-8').write(html)
-print('built public/index.html,', len(html), 'chars')
+
+# Two pages for search engines: / in French and /en in English. Same app; the texts, title and description differ.
+import re
+from html import escape
+SITE = 'https://laygo.fr'
+SEO = {
+    'fr': ('/', 'LayGo : vols avec longue escale pour visiter une ville en plus',
+           'LayGo compare les vols avec une longue escale, calcule ton vrai temps en ville et prépare ta visite. 90 villes, prix en direct, souvent moins cher que le direct.'),
+    'en': ('/en', 'LayGo: layover planner for flights with a long stopover',
+           'LayGo is a layover planner. It finds flights with a long layover, works out your real time in the city and plans your visit. 90 cities, live prices.')}
+def meta(l):
+    path, title, desc = SEO[l]; e = lambda s: escape(s, quote=True)
+    ld = {'@context': 'https://schema.org', '@graph': [
+        {'@type': 'WebSite', '@id': SITE + '/#site', 'url': SITE + '/', 'name': 'LayGo', 'alternateName': ['LayGo layover planner', 'laygo.fr'], 'inLanguage': ['fr', 'en'], 'publisher': {'@id': SITE + '/#org'}},
+        {'@type': 'Organization', '@id': SITE + '/#org', 'name': 'LayGo', 'url': SITE + '/', 'logo': SITE + '/img/icon-180.png', 'email': 'hello@laygo.fr'},
+        {'@type': 'WebApplication', 'name': 'LayGo', 'url': SITE + path, 'description': desc, 'inLanguage': l, 'applicationCategory': 'TravelApplication', 'operatingSystem': 'Web', 'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'EUR'}}]}
+    return (f'<title>{e(title)}</title>\n<meta name="description" content="{e(desc)}">\n<link rel="canonical" href="{SITE}{path}">\n'
+            f'<link rel="alternate" hreflang="fr" href="{SITE}/"><link rel="alternate" hreflang="en" href="{SITE}/en"><link rel="alternate" hreflang="x-default" href="{SITE}/en">\n'
+            f'<meta property="og:type" content="website"><meta property="og:site_name" content="LayGo"><meta property="og:locale" content="{"fr_FR" if l == "fr" else "en_GB"}">\n'
+            f'<meta property="og:url" content="{SITE}{path}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">\n'
+            f'<meta property="og:image" content="{SITE}/brand/og.jpg">\n'
+            '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('</', '<\\/') + '</script>')
+src = read('app.js'); cut = src.index('\n en: {')
+def words(block):
+    d = {}
+    for k, v in re.findall(r"(?<![\w$])(\w+): '((?:\\\\.|[^'\\\\])*)'", block): d.setdefault(k, re.sub(r"\\\\(.)", r"\1", v))
+    return d
+TXT = {'fr': words(src[src.index('const T = {'):cut]), 'en': words(src[cut:src.index('\n};', cut)])}
+for l in TXT:   # texts added further down with Object.assign(T.fr, {…
+    for part in src.split(f'Object.assign(T.{l}, {{')[1:]: TXT[l] = {**words(part[:part.index('\n}')]), **TXT[l]}
+def page(l):
+    # every text marked data-t is written into the page, so it can be read without running any script
+    t = re.sub(r'(<\w+[^>]*\sdata-t="(\w+)"[^>]*>)([^<]*)(?=</)', lambda m: m[1] + (escape(TXT[l][m[2]], quote=False) if m[2] in TXT[l] else m[3]), html)
+    return t.replace('<!--@meta-->', meta(l)).replace('<!--@lang-->', l)
+pubdir = os.path.dirname(out)
+for l, n in (('fr', 'index.html'), ('en', 'en.html')): open(os.path.join(pubdir, n), 'w', encoding='utf-8').write(page(l))
+open(os.path.join(pubdir, 'robots.txt'), 'w').write(f'User-agent: *\nDisallow: /api/\n\nSitemap: {SITE}/sitemap.xml\n')
+ALT = ''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{SITE}{p}"/>' for h, p in (('fr', '/'), ('en', '/en'), ('x-default', '/en')))
+open(os.path.join(pubdir, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
+    + ''.join(f'<url><loc>{SITE}{p}</loc>{ALT}</url>' for p in ('/', '/en')) + '</urlset>\n')
+print('built index.html and en.html,', len(html), 'chars, robots.txt and sitemap.xml')
 
 # Mentions légales, privacy and support: the publisher's details stay in laygo/legal.json, outside this public repo
 import subprocess, sys

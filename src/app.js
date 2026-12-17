@@ -6,7 +6,9 @@ const A = c => Escale.get(c);
 /*@brand*/
 const S = (() => { try { return JSON.parse(localStorage.getItem('escale') || '{}'); } catch (e) { return {}; } })();
 const save = o => { try { localStorage.setItem('escale', JSON.stringify(Object.assign(S, o))); } catch (e) { } };
-let lang = location.hash === '#en' ? 'en' : location.hash === '#fr' ? 'fr' : (S.lang === 'en' ? 'en' : 'fr');
+// laygo.fr/en is the English page, so search engines can find it
+const EN_PAGE = /^\/en(\.html)?$/.test(location.pathname);
+let lang = location.hash === '#en' ? 'en' : location.hash === '#fr' ? 'fr' : EN_PAGE ? 'en' : (S.lang === 'en' ? 'en' : 'fr');
 
 // French grammar helpers
 const aV = c => c.startsWith('Le ') ? 'au ' + c.slice(3) : 'à ' + c;
@@ -822,13 +824,14 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') hideTip(); }
 addEventListener('scroll', hideTip, { passive: true }); addEventListener('resize', hideTip);
 
 // ---------- events ----------
+const pagePath = () => /^(\/|\/en)$/.test(location.pathname) ? (lang === 'en' ? '/en' : '/') : location.pathname;
 function setLang(l) {
   if (l === lang) return;
   const swap = () => {
     lang = l; L = T[lang]; save({ lang }); setTimeout(() => { try { downLab(); } catch (e) { } }, 0);
     const pin = anchorNow();
-    if (isRights()) { try { history.replaceState(history.state, '', location.pathname + location.search + (lang === 'en' ? '#rights' : '#droits')); } catch (e) { } }
-    else { try { history.replaceState(history.state, '', location.pathname + location.search + '#' + lang); } catch (e) { location.hash = lang; } }
+    if (isRights()) { try { history.replaceState(history.state, '', pagePath() + location.search + (lang === 'en' ? '#rights' : '#droits')); } catch (e) { } }
+    else { try { history.replaceState(history.state, '', pagePath() + location.search + '#' + lang); } catch (e) { location.hash = lang; } }
     document.body.classList.add('lswap'); try { sugClose(); calClose(); } catch (e) { }
     const ae = document.activeElement, fid = ae && ae.id;
     applyStatic(); show();
