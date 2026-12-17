@@ -38,7 +38,7 @@ main#res{padding-top:36px;padding-bottom:64px}
  <div class="hbg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><div id="hscene"></div></div>
  <div class="wrap hnav">
   <a class="brand" href="#" id="home"><!--@logo--></a>
-  <nav class="tr" aria-label="Menu"><button type="button" class="navr" id="navHow"><span class="nl" data-t="navHow">Comment ça marche</span><span class="ns" data-t="navHowS">Le concept</span></button><a class="navr" id="navR" href="#droits"><span class="nl" data-t="navRights">Tes droits</span><span class="ns" data-t="navRightsS">Droits</span></a><div class="lang" role="group" aria-label="Langue / Language" data-l="fr"><i aria-hidden="true"></i><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></nav>
+  <nav class="tr" aria-label="Menu"><button type="button" class="navr" id="navHow"><span class="nl" data-t="navHow">Comment ça marche</span><span class="ns" data-t="navHowS">Le concept</span></button><a class="navr" id="navApp" href="#app"><span class="nl" data-t="navApp">L’app</span><span class="ns" data-t="navAppS">App</span></a><a class="navr" id="navR" href="#droits"><span class="nl" data-t="navRights">Tes droits</span><span class="ns" data-t="navRightsS">Droits</span></a><div class="lang" role="group" aria-label="Langue / Language" data-l="fr"><i aria-hidden="true"></i><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></nav>
  </div>
  <div class="wrap hcenter">
   <h1 class="hero"><span class="h-a" data-t="heroA">Va jusqu’à ta destination,</span> <em class="h-b" data-t="heroB">mais explore plus.</em></h1>
@@ -383,6 +383,23 @@ details pre{white-space:pre-wrap;font-size:13px;line-height:1.5;margin:10px 0 0;
 .rgrid div{background:var(--panel);border-radius:8px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;font-size:15px;line-height:1.5}
 .rgrid b{font-size:17px}
 </style>
+<section class="wrap app" id="app" aria-labelledby="appH">
+ <div class="ap-top">
+  <div class="ap-t"><h2 id="appH"><span data-t="apA">Profite de la ville.</span> <b data-t="apB">On surveille l’heure.</b></h2>
+   <p class="lead" data-t="apLead">L’app LayGo t’accompagne pendant ton escale.</p>
+   <ul><li data-t="apL1"></li><li data-t="apL2"></li><li data-t="apL3"></li></ul>
+   <p class="ap-cta" data-app="store"></p></div>
+  <div class="ap-ph"><figure><img data-shot="search" width="640" height="1391" loading="lazy" decoding="async" alt="" data-talt="apS1"></figure><figure><img data-shot="day" width="640" height="1391" loading="lazy" decoding="async" alt="" data-talt="apS2"></figure></div>
+ </div>
+ <div class="ap-plus">
+  <div class="ap-c"><h3><!--@logo--><em>Plus+</em></h3>
+   <table><thead><tr><th scope="col"><span class="vh" data-t="apWhat">Fonction</span></th><th scope="col" data-t="apFree">Gratuit</th><th scope="col">Plus+</th></tr></thead><tbody><tr><th scope="row"><span data-t="apR1"></span></th><td><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh" data-t="apYes">Inclus</span></td><td><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh" data-t="apYes">Inclus</span></td></tr><tr><th scope="row"><span data-t="apR2"></span></th><td><span aria-hidden="true">–</span><span class="vh" data-t="apNo">Non inclus</span></td><td><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh" data-t="apYes">Inclus</span></td></tr><tr><th scope="row"><span data-t="apR3"></span></th><td><span aria-hidden="true">–</span><span class="vh" data-t="apNo">Non inclus</span></td><td><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh" data-t="apYes">Inclus</span></td></tr><tr><th scope="row"><span data-t="apR4"></span></th><td><span aria-hidden="true">–</span><span class="vh" data-t="apNo">Non inclus</span></td><td><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh" data-t="apYes">Inclus</span></td></tr><tr><th scope="row"><span data-t="apR5"></span></th><td><span aria-hidden="true">–</span><span class="vh" data-t="apNo">Non inclus</span></td><td><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh" data-t="apYes">Inclus</span></td></tr><tr><th scope="row"><span data-t="apR6"></span><small data-t="apSoon">En préparation</small></th><td><span aria-hidden="true">–</span><span class="vh" data-t="apNo">Non inclus</span></td><td><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh" data-t="apYes">Inclus</span></td></tr></tbody></table></div>
+  <div class="ap-pr">
+   <div class="ap-o hot"><span data-t="apY">Tous tes voyages</span><strong data-t="apYp">19,99 € par an</strong><p data-t="apYs"></p><p class="ap-cta" data-app="year"></p></div>
+   <div class="ap-o"><span data-t="apP">Un voyage</span><strong data-t="apPp">4,99 €</strong><p data-t="apPs"></p><p class="ap-cta" data-app="pass"></p></div>
+   <p class="ap-n" data-t="apNote"></p></div>
+ </div>
+</section>
 <section class="wrap camp" aria-labelledby="campH">
  <div class="camp-t"><h2 id="campH"><span data-t="campA">Un billet.</span> <b data-t="campB">Une ville</b> <em data-t="campC">en plus.</em></h2>
  <button type="button" class="go" id="campGo" data-t="go">Trouver mon escale</button></div>

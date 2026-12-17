@@ -90,11 +90,28 @@ html[lang=en] .camp figure em{font-size:12.6cqw}.camp figure:last-child em{top:5
 @media(max-width:374px){.bbar .bb-a{gap:6px}.bbar .bb-a>.bb-go{font-size:12.5px;padding:0 8px}.bbar .bb-a>.bb-live{font-size:12px;padding:0 8px}.djump button{font-size:12px!important;padding:7px 2px!important;letter-spacing:-.03em}}
 @media(max-width:339px){.bbar .bb-a>.bb-go,.bbar .bb-a>.bb-live{font-size:11.5px;padding:0 6px}}
 .legal{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:10px;font-size:15px}.legal a{color:inherit;padding:10px 0}
+/* the iPhone app and LayGo Plus+ */
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.app{padding-top:72px;padding-bottom:40px;scroll-margin-top:60px}body.p-rights .app{display:none}
+.ap-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.app h2{margin:0 0 20px;font-family:var(--fd);font-size:clamp(34px,4.6vw,64px);line-height:1;letter-spacing:-.035em;font-weight:300}.app h2>*{display:block}.app h2 b{font-weight:900}
+.app .lead{max-width:34em;margin:0 0 18px}.ap-t ul{margin:0 0 26px;padding:0;list-style:none}.ap-t li{padding:12px 0;border-top:1px solid var(--line);font-weight:500}.ap-t li:last-child{border-bottom:1px solid var(--line)}
+.ap-cta{margin:0}.ap-cta>*{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:8px 22px;border:1px solid var(--ink);border-radius:6px;font-weight:700;text-align:center;text-decoration:none;color:inherit}.ap-cta>a{background:var(--ink);color:var(--bg)}
+.ap-ph{display:flex;justify-content:center;gap:22px;height:560px;overflow:hidden;padding:34px 20px 0;border-radius:12px;background:light-dark(#A8F6CC,#12382a)}
+.ap-ph figure{flex:0 1 250px;align-self:flex-start;margin:0;padding:7px;border-radius:40px;background:#000;box-shadow:0 18px 40px rgba(0,0,0,.22)}.ap-ph figure+figure{margin-top:56px}.ap-ph img{display:block;width:100%;height:auto;border-radius:33px;background:#f4f4f4}
+.ap-plus{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:48px;align-items:start;margin-top:56px}
+.ap-c h3{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:30px}.ap-c h3 em{padding:5px 10px 6px;border-radius:4px;background:#A8F6CC;color:#000;font-family:var(--fd);font-size:22px;line-height:1;font-weight:800;font-style:italic;letter-spacing:-.025em}
+.ap-c table{width:100%;border-collapse:collapse}.ap-c th,.ap-c td{padding:14px 0;border-bottom:1px solid var(--line);text-align:center}.ap-c thead th{padding:6px 0;font-size:14px;font-weight:700}.ap-c th:first-child{padding-right:14px;text-align:left;font-weight:500}.ap-c td,.ap-c thead th+th{width:76px}.ap-c td .ico{width:22px;height:22px;stroke-width:2.6}
+.ap-c small{display:inline-block;margin-left:8px;padding:2px 8px;border:1px solid currentColor;border-radius:4px;font-size:12.5px;white-space:nowrap;color:var(--mute)}
+.ap-pr{display:grid;gap:14px}.ap-o{padding:20px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.ap-o>span{font-weight:700}.ap-o strong{display:block;margin:2px 0 4px;font-family:var(--fd);font-size:32px;line-height:1.1;font-weight:900;letter-spacing:-.03em}.ap-o p{margin:0}.ap-o .ap-cta{margin-top:14px}.ap-o .ap-cta>*{width:100%}
+.ap-o.hot{border-color:#A8F6CC;background:#A8F6CC;color:#000}.ap-o.hot .ap-cta>*{border-color:#000}.ap-o.hot .ap-cta>a{background:#000;color:#fff}.ap-n{margin:0;font-size:14px;color:var(--mute)}
+@media(max-width:900px){.app{padding-top:52px}.ap-top,.ap-plus{grid-template-columns:minmax(0,1fr);gap:30px}.ap-plus{margin-top:44px}}
+@media(max-width:640px){.ap-ph{height:400px;gap:12px;padding:22px 14px 0}.ap-ph figure{padding:5px;border-radius:28px}.ap-ph figure+figure{margin-top:36px}.ap-ph img{border-radius:23px}.ap-c td,.ap-c thead th+th{width:58px}.ap-cta>*{width:100%}.ap-c small{display:block;width:max-content;margin:4px 0 0}}
 /* tablets: two rows, so From and To keep a usable width */
 @media(min-width:761px) and (max-width:1060px){.herov .glass .frow{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"from to" "date go" "more ."}.herov .glass .go{width:100%}}
 @media(min-width:1061px) and (max-width:1500px){.herov .glass .frow{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(280px,1.1fr) auto}.ff input{padding-left:14px!important;padding-right:8px!important}.glass .go{padding-left:20px;padding-right:20px}}
 /* the drawn logo never goes under 96 px wide, so the menu is what tightens on phones */
 body.scrolled .hnav .brand{font-size:26px}
 @media(max-width:480px){.hnav .tr{flex-wrap:nowrap;gap:0}.hnav .navr{padding:10px 6px;font-size:13.5px;white-space:nowrap}.hnav .lang button{min-width:38px;padding-left:6px;padding-right:6px}}
-@media(max-width:374px){.hnav{padding-left:16px;padding-right:16px;gap:6px}.hnav .navr{padding:10px 3px;font-size:12.5px}.hnav .lang button{min-width:34px}}
+@media(max-width:374px){.hnav #navApp{display:none}.hnav{padding-left:16px;padding-right:16px;gap:6px}.hnav .navr{padding:10px 3px;font-size:12.5px}.hnav .lang button{min-width:34px}}
 @media(max-width:339px){.hnav .navr:not(#navR){display:none}}

@@ -113,11 +113,11 @@ Write to [CONTACT EMAIL]. Tell us your phone or browser and what happened.
 
 **Change or cancel an activity.** Contact the site where you booked it, Viator or GetYourGuide.
 
-**Cancel LayGo Plus.** On your iPhone, open Settings, tap your name, then Subscriptions, then LayGo. Deleting the app does not cancel it.
+**Cancel LayGo Plus+.** On your iPhone, open Settings, tap your name, then Subscriptions, then LayGo. Deleting the app does not cancel it.
 
 **Get a refund.** Apple handles payments and refunds: https://reportaproblem.apple.com
 
-**My pass or subscription is missing.** In LayGo, open LayGo Plus and tap Restore. Use the Apple Account you paid with.
+**My pass or subscription is missing.** In LayGo, open LayGo Plus+ and tap Restore. Use the Apple Account you paid with.
 
 **No alerts.** On your iPhone, open Settings, Notifications, LayGo and allow them.
 
@@ -133,11 +133,11 @@ LayGo is published by [LEGAL NAME], [ADDRESS OR P.O. BOX].
 
 **Changer ou annuler une activité.** Contacte le site où tu l’as réservée, Viator ou GetYourGuide.
 
-**Annuler LayGo Plus.** Sur ton iPhone, ouvre Réglages, touche ton nom, puis Abonnements, puis LayGo. Supprimer l’app ne l’annule pas.
+**Annuler LayGo Plus+.** Sur ton iPhone, ouvre Réglages, touche ton nom, puis Abonnements, puis LayGo. Supprimer l’app ne l’annule pas.
 
 **Être remboursé.** Apple gère les paiements et les remboursements : https://reportaproblem.apple.com
 
-**Mon pass ou mon abonnement a disparu.** Dans LayGo, ouvre LayGo Plus et touche Restaurer. Utilise le compte Apple avec lequel tu as payé.
+**Mon pass ou mon abonnement a disparu.** Dans LayGo, ouvre LayGo Plus+ et touche Restaurer. Utilise le compte Apple avec lequel tu as payé.
 
 **Pas d’alertes.** Sur ton iPhone, ouvre Réglages, Notifications, LayGo et autorise-les.
 
