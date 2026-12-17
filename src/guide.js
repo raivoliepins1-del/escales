@@ -14,7 +14,7 @@ const GL = {
     leave: tm => ` Repars du centre à ${tm} au plus tard.`,
     maps: 'Ouvrir dans Maps ↗',
     readyT: 'Ton plan prêt, sans formulaire', readyS: h => `Calé sur tes ${h} en ville, avec les lieux les plus aimés et proches les uns des autres.`, readyL: (h, l) => `Calé sur tes ${h} en ville et sur tes goûts : ${l}.`, custom: 'Personnaliser avec l’IA →', route: 'Itinéraire dans Maps ↗',
-    start: 'Arrivée dans le centre', meals: { breakfast: 'Petit déjeuner en ville', free: 'Temps libre : flâne, fais une pause', night: 'Nuit de repos à ton hôtel', lunch: 'Déjeuner : goûte un plat local dans le coin', dinner: 'Dîner : goûte un plat local dans le coin', coffee: 'Pause café ou snack local' }, end: tm => `Repars vers l’aéroport à ${tm} au plus tard`, walk: m => `🚶 ${m} à pied`, transit: m => `🚇 ${m} en transports`, stay: m => `${m} sur place`, free: m => `⏳ ${m} de marge en plus`, noPlan: 'Pas assez de temps pour un vrai parcours : profite d’un café près de la gare.'
+    start: 'Arrivée dans le centre', meals: { breakfast: 'Petit déjeuner en ville', free: 'Temps libre : flâne, fais une pause', night: 'Nuit de repos à ton hôtel', lunch: 'Déjeuner : goûte un plat local dans le coin', dinner: 'Dîner : goûte un plat local dans le coin', coffee: 'Pause café ou snack local' }, end: tm => `Repars vers l’aéroport à ${tm} au plus tard`, walk: m => `${m} à pied`, transit: m => `${m} en transports`, stay: m => `${m} sur place`, free: m => `${m} de marge en plus`, noPlan: 'Pas assez de temps pour un vrai parcours : profite d’un café près de la gare.'
   },
   en: {
     h: c => `Discover ${c}`, see: 'Top sights', tips: 'Practical tips',
@@ -30,7 +30,7 @@ const GL = {
     leave: tm => ` Leave the centre by ${tm} at the latest.`,
     maps: 'Open in Maps ↗',
     readyT: 'Your ready plan, no form to fill', readyS: h => `Set to your ${h} in town, with the best loved places close to each other.`, readyL: (h, l) => `Set to your ${h} in town and what you like: ${l}.`, custom: 'Personalise with AI →', route: 'Route in Maps ↗',
-    start: 'Arrive in the centre', meals: { breakfast: 'Breakfast in town', free: 'Free time: wander or just sit down', night: 'A night’s rest at your hotel', lunch: 'Lunch: try a local dish nearby', dinner: 'Dinner: try a local dish nearby', coffee: 'Coffee or a local snack' }, end: tm => `Leave for the airport by ${tm} at the latest`, walk: m => `🚶 ${m} walk`, transit: m => `🚇 ${m} by public transport`, stay: m => `${m} there`, free: m => `⏳ ${m} of extra margin`, noPlan: 'Not enough time for a real route: enjoy a coffee near the station.'
+    start: 'Arrive in the centre', meals: { breakfast: 'Breakfast in town', free: 'Free time: wander or just sit down', night: 'A night’s rest at your hotel', lunch: 'Lunch: try a local dish nearby', dinner: 'Dinner: try a local dish nearby', coffee: 'Coffee or a local snack' }, end: tm => `Leave for the airport by ${tm} at the latest`, walk: m => `${m} walk`, transit: m => `${m} by public transport`, stay: m => `${m} there`, free: m => `${m} of extra margin`, noPlan: 'Not enough time for a real route: enjoy a coffee near the station.'
   }
 };
 Object.assign(GL.fr, { must: 'Incontournable', from: p => `dès ${p}`, fc: 'Annulation gratuite', tkL: 'Billets et visites',
@@ -248,14 +248,14 @@ function gPlanRun(d, it, H, pad, hours) {
 function gPlanHtml(d, it, id, H, P, hero, T) {
   const g = GL[lang], tz = H.tz;
   P = P || gPlan(d, it, H); hero = hero || gHeroes(P);
-  if (!P.steps.length) return `<div class="gp"><div class="gp-h"><div><b>✨ ${esc(g.readyT)}</b><span>${esc(g.noPlan)}</span></div>${id != null ? `<div class="gp-a"><button type="button" class="gp-ai" data-gplan="${id}">${esc(g.custom)}</button></div>` : ''}</div></div>`;
+  if (!P.steps.length) return `<div class="gp"><div class="gp-h"><div><b>${esc(g.readyT)}</b><span>${esc(g.noPlan)}</span></div>${id != null ? `<div class="gp-a"><button type="button" class="gp-ai" data-gplan="${id}">${esc(g.custom)}</button></div>` : ''}</div></div>`;
   const ll = p => `${(+p[0]).toFixed(5)},${(+p[1]).toFixed(5)}`;
   const maps = `https://www.google.com/maps/dir/?api=1&origin=${ll(P.C)}&destination=${ll(P.C)}&travelmode=walking&waypoints=${P.pts.map(ll).join('%7C')}`;
   const mv = (m, k) => k <= 1.5 ? g.walk(hm(m)) : g.transit(hm(m));
   const mq = p => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.n)}%20${(+p.lat).toFixed(5)}%2C${(+p.lon).toFixed(5)}`;
   const skip = x => `<button type="button" class="gp-x" data-gskip="${esc(H.c)}" data-n="${esc(x.s.n)}" aria-label="${esc(g.skip)}: ${esc(x.s.n)}" title="${esc(g.skip)}">✕</button>`;
   const img = (x, w) => x.s.img ? `<img src="${esc(gim(x.s.img))}" data-fb="${esc(x.s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin');
-  const fy = x => (k => k ? ` <em class="gp-fy">${LKE[k]} ${esc(L.forYouC)}</em>` : '')(gLikeK(x.s));
+  const fy = x => (k => k ? ` <em class="gp-fy">${esc(L.forYouC)}</em>` : '')(gLikeK(x.s));
   const tk = x => { const p = T && T !== 'err' && T.sights && T.sights[x.s.o || x.s.n]; return p ? `<a class="gp-tk" href="${esc(p.u)}" target="_blank" rel="sponsored noopener"><span class="gp-tkl">${esc(g.tkL)}</span><span class="gp-tkt">${esc(p.t)}</span><span class="gp-tkm">${[tvR(p), p.p != null ? esc(g.from(eur(p.p))) : ''].filter(Boolean).join(' · ')} <i>Viator ↗</i></span></a>` : ''; };
   const row = x => x.type === 'meal' && x.place && fSrc(x.place) ? fMeal(x, tz, H, mv) : x.type === 'meal'
     ? `<li class="gp-s meal k-${x.kind}"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${GMEAL[x.kind]}</span><div><b>${x.place ? `<a href="${esc(mq(x.place))}" target="_blank" rel="noopener noreferrer" title="${esc(x.place.d || '')}">${esc(g.mealAt[x.kind](x.place.n))}</a> ${fPrice(x.place)}` : esc(x.near ? g.mealNear[x.kind](x.near) : g.meals[x.kind])}</b><small>${x.place && x.mv ? esc(mv(x.mv, x.mk)) + ' · ' : ''}${t(tz, x.arrive)}–${t(tz, x.leave)} · ${esc(hm(x.dur))}</small></div></li>`
@@ -264,8 +264,8 @@ function gPlanHtml(d, it, id, H, P, hero, T) {
     : `<li class="gp-s"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${img(x)}</span><div><b>${esc(x.s.n)}${fy(x)}</b><small>${t(tz, x.arrive)}–${t(tz, x.leave)} · ${esc(mv(x.mv, x.k))} · ${esc(g.stay(hm(x.v)))}</small></div>${skip(x)}</li>`;
   const nsk = gSkipL(H.c).length;
   const pace = `<div class="gp-pace" role="group" aria-label="${esc(g.paceA)}">${Object.keys(GPACE).map(k => `<button type="button" data-gpace="${k}" aria-pressed="${(GPACE[wp.pace] ? wp.pace : 'normal') === k}">${esc(L.paces[k])}</button>`).join('')}</div>`;
-  return `<div class="gp"><div class="gp-h"><div><b>✨ ${esc(g.readyT)}</b><span>${esc(liked().length ? g.readyL(nb(hm(it.city)), liked().map(k => L.ints[k]).join(', ')) : g.readyS(nb(hm(it.city))))}</span></div><div class="gp-a"><a class="gp-map" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">${esc(g.route)}</a>${id != null ? `<button type="button" class="gp-ai" data-gplan="${id}">${esc(g.custom)}</button>` : ''}</div></div>
-   <div class="gp-bar">${pace}${(d.eats || []).some(x => x.l) ? fBud() : ''}<span class="gp-tz">🕒 ${esc(PXL().local(cn(H)))}${last && last.O && tzGap(tz, last.O.tz, it.s0) ? ' · ' + esc(tzSay(tzGap(tz, last.O.tz, it.s0), cn(last.O))) : ''}</span>${nsk ? `<button type="button" class="gp-un" data-gunskip="${esc(H.c)}">${esc(g.restore(nsk))}</button>` : ''}${fDay(P) ? `<span class="gp-tz">🍽️ ${esc(fDay(P))}</span>` : ''}</div>
+  return `<div class="gp"><div class="gp-h"><div><b>${esc(g.readyT)}</b><span>${esc(liked().length ? g.readyL(nb(hm(it.city)), liked().map(k => L.ints[k]).join(', ')) : g.readyS(nb(hm(it.city))))}</span></div><div class="gp-a"><a class="gp-map" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">${esc(g.route)}</a>${id != null ? `<button type="button" class="gp-ai" data-gplan="${id}">${esc(g.custom)}</button>` : ''}</div></div>
+   <div class="gp-bar">${pace}${(d.eats || []).some(x => x.l) ? fBud() : ''}<span class="gp-tz">${esc(PXL().local(cn(H)))}${last && last.O && tzGap(tz, last.O.tz, it.s0) ? ' · ' + esc(tzSay(tzGap(tz, last.O.tz, it.s0), cn(last.O))) : ''}</span>${nsk ? `<button type="button" class="gp-un" data-gunskip="${esc(H.c)}">${esc(g.restore(nsk))}</button>` : ''}${fDay(P) ? `<span class="gp-tz">${esc(fDay(P))}</span>` : ''}</div>
    <ol class="gp-l">
     <li class="gp-s edge"><span class="gp-t">${t(tz, it.s0)}</span><span class="gp-im">🏁</span><div><b>${esc(g.start)}</b></div></li>
     ${P.steps.map(row).join('')}

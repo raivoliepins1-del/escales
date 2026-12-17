@@ -52,7 +52,7 @@ function sugRender() {
   gs.forEach(g => {
     if (!g.items.length) return;
     h += `<div class="sgh">${esc(g.h)}</div>`;
-    g.items.forEach(a => { const i = sgItems.length; sgItems.push(a); h += `<div class="sgo" role="option" id="sgo${i}" data-i="${i}" aria-selected="${i === sgIdx}"><span class="sgi">${g.ico || PIN}</span><span class="sgt"><b>${esc(cn(a))}</b><small>${esc(region(a.cc))}${a.car ? ' · ' + esc(PL().sHub) : ''}</small></span><span class="sgc">${a.c}</span></div>`; });
+    g.items.forEach(a => { const i = sgItems.length; sgItems.push(a); h += `<div class="sgo" role="option" id="sgo${i}" data-i="${i}" aria-selected="${i === sgIdx}"><span class="sgi">${g.ico || PIN}</span><span class="sgt"><b>${esc(cn(a))}</b><small>${esc(region(a.cc))}${a.car ? ' · ' + esc(PL().sHub) : ''}</small></span><span class="sgc" style="${cityCss(a.c)}">${a.c}</span></div>`; });
   });
   sg.innerHTML = h || `<div class="sgn">${esc(PL().sNone)}</div>`;
   sgIn.setAttribute('aria-activedescendant', sgIdx >= 0 ? 'sgo' + sgIdx : '');

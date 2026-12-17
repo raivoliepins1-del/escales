@@ -124,7 +124,7 @@ const chRich = s => esc(s).replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>').
 function chCard(id) {
   const X = CH.ids[id]; if (!X) return ''; const x = CX(), it = X.it, S = it.stays || [it], O = S[0].O || X.r.O, ph = S.map(s => PHOTOS[A(s.hub).cityEN]).filter(Boolean);
   const dep = new Intl.DateTimeFormat(LOC(), { timeZone: O.tz, day: 'numeric', month: 'short' }).format(it.legs[0].dep) + ' ' + t(O.tz, it.legs[0].dep);
-  return `<button type="button" class="ch-c" data-cho="${id}"><span class="ch-ph${ph.length > 1 ? ' two' : ''}">${ph.map(p => `<img src="${esc(p.u)}" alt="" decoding="async">`).join('')}</span><span class="ch-ct"><b>${esc(S.map(s => cn(A(s.hub))).join(' + '))}</b><span>${esc(x.town(S.map(s => hm(withMode(s).explore)).join(' + ')))}${S.some(s => s.overnight) ? ` · ${esc(x.night)}` : ''}</span><small>${esc(x.dep(dep))} · ${esc(alNames(it))}</small></span><span class="ch-cp"><b>${eur(it.price)}</b><em>${esc(x.go)}</em></span></button>`;
+  return `<button type="button" class="ch-c" data-cho="${id}" style="${cityCss(S[0].hub)}"><span class="ch-ph${ph.length > 1 ? ' two' : ''}">${ph.map(p => `<img src="${esc(p.u)}" alt="" decoding="async">`).join('')}</span><span class="ch-ct"><b>${esc(S.map(s => cn(A(s.hub))).join(' + '))}</b><span>${esc(x.town(S.map(s => hm(withMode(s).explore)).join(' + ')))}${S.some(s => s.overnight) ? ` · ${esc(x.night)}` : ''}</span><small>${esc(x.dep(dep))} · ${esc(alNames(it))}</small></span><span class="ch-cp"><b>${eur(it.price)}</b><em>${esc(x.go)}</em></span></button>`;
 }
 function chPlan(id) {
   const it0 = chItem(id), x = CX(); if (!it0) return ''; const H = A(it0.hub), d = GD[gKey(H.c)], it = withMode(it0);

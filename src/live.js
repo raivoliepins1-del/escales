@@ -53,7 +53,7 @@ function openLive(it, fromLink) {
   LIVE = { it, H, delay: 0, clock: inWindow ? null : it.s0 + 100 * 60000, d: null, map: null, mapKey: '', url: lvURL(it) };
   let el = document.getElementById('lgLive');
   if (!el) { el = document.createElement('div'); el.id = 'lgLive'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); el.addEventListener('click', liveClick); el.addEventListener('input', liveInput); }
-  el.hidden = false; document.body.classList.add('liveon');
+  el.style.cssText = cityCss(H.c); el.hidden = false; document.body.classList.add('liveon');
   if (!fromLink) { try { history.pushState({ lg: 'live' }, '', LIVE.url.replace(location.origin, '')); } catch (e) { } }
   liveRender();
   guideLoad(H.c).then(d => { if (LIVE && LIVE.H === H) { LIVE.d = d; liveRender(); } });
@@ -114,7 +114,7 @@ function liveRender() {
       <li class="end"><span class="lt">${tt(s1)}</span><span class="ld"></span><div><b>${esc(X.leaveBy(tt(s1)))}</b><small>${esc(X.at(l2.a, tt(bA)))}</small></div></li></ol>`;
   const apLL = `${(+H.lat).toFixed(5)},${(+H.lon).toFixed(5)}`;
   el.innerHTML = `<div class="lv-in">
-   <div class="lv-top"><button type="button" class="lv-back" data-lv="close">${esc(X.back)}</button><span class="lv-brand">LayGo<b>.</b> <em>${esc(preview ? X.previewAt : X.live)}</em></span><button type="button" class="lv-sh" data-lv="share">${esc(X.share)}</button></div>
+   <div class="lv-top"><button type="button" class="lv-back" data-lv="close">${esc(X.back)}</button><span class="lv-brand">${LOGO} <em>${esc(preview ? X.previewAt : X.live)}</em></span><button type="button" class="lv-sh" data-lv="share">${esc(X.share)}</button></div>
    <div class="lv-head"><span class="lv-city">${esc(cn(H))} · ${esc(dateL)} · ${esc(PXL().local(cn(H)))} (${tzGmt(tz, now)})</span>
     <div class="lv-card ${ph}${urgent ? ' urgent' : ''}"><span class="lv-clock">${tt(now)}</span><h2>${esc(big)}</h2><p>${esc(sub)}</p>${bar}</div></div>
    <div class="lv-acts"><a class="lv-go" href="https://www.google.com/maps/dir/?api=1&destination=${apLL}&travelmode=transit" target="_blank" rel="noopener noreferrer">${esc(X.home)}</a><button type="button" data-lv="ics">${esc(X.ics)}</button></div>
