@@ -1,0 +1,10 @@
+/* Cookie choice: a slim bar, so the search stays in reach. The yes and the no look the same on purpose (CNIL) */
+#cc{position:fixed;left:calc(16px + env(safe-area-inset-left));right:calc(16px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:85;max-width:1208px;max-height:calc(100dvh - 24px);margin:0 auto;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:28px;align-items:center;padding:12px 14px 12px 18px;background:var(--bg);color:var(--ink);border:1px solid var(--ink);border-radius:8px;font-size:14px;line-height:1.4;outline:0}
+#cc b{font-size:16px;font-weight:800;letter-spacing:-.02em;grid-column:1}
+#cc p{margin:2px 0 0;grid-column:1}#cc .cc-own{color:var(--mute);font-size:13px}#cc .cc-own:empty{display:none}
+#cc div{grid-column:2;grid-row:1/span 3;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#cc button{min-height:44px;padding:0 18px;border:1px solid var(--ink);border-radius:8px;background:var(--ink);color:var(--bg);font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.cc-on #chB{visibility:hidden}
+#ccF{border:0;background:none;color:inherit;padding:14px 0;min-height:44px;font-weight:600;font-size:17px;cursor:pointer;display:block}#ccF:hover{text-decoration:underline}
+.gyg-ask{margin:12px 0;font-size:14px}.gyg-ask button{border:1px solid var(--ink);border-radius:8px;background:none;color:inherit;min-height:44px;padding:0 14px;margin-left:8px;font-weight:700;cursor:pointer}
+@media(max-width:760px){#cc{display:block;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:12px 14px 14px;font-size:13.5px}#cc div{margin-top:10px}#cc button{padding:0 8px}}
