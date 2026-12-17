@@ -4,3 +4,6 @@ public/index.html
 __pycache__
 .DS_Store
 public/brand
+public/mentions-legales.html
+public/privacy.html
+public/support.html

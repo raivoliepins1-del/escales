@@ -29,3 +29,11 @@ out = os.path.join(here, '..', 'public', 'index.html')
 os.makedirs(os.path.dirname(out), exist_ok=True)
 open(out, 'w', encoding='utf-8').write(html)
 print('built public/index.html,', len(html), 'chars')
+
+# Mentions légales, privacy and support: the publisher's details stay in laygo/legal.json, outside this public repo
+import subprocess, sys
+pub = os.path.join(here, '..', 'public')
+if os.path.exists(os.path.expanduser('~/Downloads/laygo/legal.json')):
+    subprocess.run([sys.executable, os.path.join(here, '..', 'tools', 'legal_pages.py'), '--out', pub], check=True)
+elif not all(os.path.exists(os.path.join(pub, n + '.html')) for n in ('mentions-legales', 'privacy', 'support')):
+    print('WARNING: legal pages missing. Do not publish this build.')
