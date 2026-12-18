@@ -82,6 +82,20 @@ function tag(u: string): string {
   try { const x = new URL(u); x.searchParams.set("pid", pid); x.searchParams.set("mcid", (Netlify.env.get("VIATOR_MCID") || "42383").trim()); x.searchParams.set("medium", "link"); x.searchParams.delete("client"); return x.href } catch { return u }
 }
 
+/* only what starts in the layover city: Viator's addresses read /tours/<City>/…, and its search also answers with other cities */
+const NEAR: Record<string, string[]> = {
+  HKG: ["hong kong"], DEL: ["delhi"], JFK: ["new york"], IAD: ["washington"], KIX: ["osaka", "sennichimae"],
+  DPS: ["bali", "ubud", "kuta", "seminyak", "denpasar", "sanur", "canggu", "jimbaran", "nusa dua", "uluwatu", "legian"],
+  MRU: ["mauritius", "port louis", "chamarel", "trou deau douce", "grand baie", "flic en flac"], RUN: ["reunion", "saint denis", "saint gilles", "saint pierre"],
+  MLE: ["male", "maldives"], CDG: ["paris"], ORY: ["paris"],
+}
+const cityOf = (u: string) => fold(decodeURIComponent((u.match(/\/tours\/([^/?]+)\//) || [])[1] || "")).replace(/[^a-z]+/g, " ").trim()
+const inCity = (hub: string, city: string) => { const l = NEAR[hub] || [fold(city).replace(/[^a-z]+/g, " ").trim()]; return (x: P) => { const c = cityOf(x.u); return !!c && l.some((w) => (" " + c + " ").includes(" " + w + " ")) } }
+/* a title that says when it happens has to match the hours in town */
+const LATE = /\b(evening|night|nights|nighttime|sunset|dinner|nightlife|by night|after dark|soir|soiree|nuit|nocturne|diner|coucher (de|du) soleil|illuminations?)\b/, EARLY = /\b(sunrise|early morning|breakfast|lever (de|du) soleil|petit dejeuner|matinale?)\b/
+const gapOf = (h: number) => (h >= 16.5 ? 6 : 1.5)   // a stop after 16:30 can be an evening visit
+const inHours = (a: number, b: number) => (x: P) => { const t = fold(x.t + " " + ((x.u.match(/\/tours\/[^/?]+\/([^/?]+)\//) || [])[1] || "").replace(/-/g, " ")), len = (x.d || 60) / 60; return !(LATE.test(t) && b < 17.5 + len) && !(LATE.test(t) && a > 23) && !(EARLY.test(t) && !/sunset/.test(t) && a > 8.5) }
+
 const STOP = new Set(["museum", "museo", "musee", "church", "cathedral", "palace", "castle", "tower", "temple", "garden", "gardens", "park", "square", "market", "bridge", "gallery", "street", "house", "old", "town", "city", "centre", "center", "national", "royal", "imperial", "great", "saint", "st", "the", "and", "der", "die", "das", "des", "del", "della", "von", "und"])
 const toks = (s: string, city: string) => fold(s).split(/[^a-z0-9]+/).filter((w) => w.length >= 5 && !STOP.has(w) && !fold(city).split(/\s+/).includes(w))
 
@@ -92,6 +106,8 @@ export default async (req: Request) => {
   const town = Math.max(0, Math.min(1440, parseInt(u.searchParams.get("town") || "0", 10) || 0))
   const lang = u.searchParams.get("lang") === "fr" ? "fr" : "en", cur = /^[A-Z]{3}$/.test(u.searchParams.get("cur") || "") ? u.searchParams.get("cur")! : "EUR"
   const sights = (u.searchParams.get("s") || "").split("|").map((x) => x.trim()).filter((x) => x && x.length <= 90).slice(0, 2)
+  const num = (v: string | null, d: number) => { const n = parseFloat(v || ""); return n >= 0 && n <= 48 ? n : d }
+  const a0 = num(u.searchParams.get("a"), 9), b0 = num(u.searchParams.get("b"), 21), at0 = (u.searchParams.get("st") || "").split("|").map((v) => num(v, -1))
   const H: any = (DATA as any[]).find((a) => a.c === hub)
   if (!IATA.test(hub) || !H || !DAY.test(date)) return Response.json({ error: "bad_request" }, { status: 400 })
   const day = Date.parse(date + "T12:00:00Z"), now = Date.now()
@@ -117,18 +133,23 @@ export default async (req: Request) => {
   const isLay = (x: P) => /layover|stopover|transit|lay-over|escale/i.test(x.t)
   const isTransfer = (x: P) => /transfer|shuttle|private car|chauffeur/i.test(x.t) && !isLay(x)
   const isFar = (x: P) => /day trip|full.day|multi.day|\b\d+\s*days?\b|from .+ to /i.test(x.t)
+  // "Taj Mahal from Delhi": starts here, but the visit is in another place
+  const away = new RegExp(`\\b(from|depuis|au depart de) (the |new )?${fold(city).replace(/[^a-z ]/g, ".")}\\b`)
+  const isAway = (x: P) => away.test(fold(x.t))
   const isDark = (x: P) => /hitler|nazi|third reich|ghost|crime|murder|horror|haunted|pub crawl/i.test(x.t)
   const good = (x: P) => score(x) + (/highlight|best of|old (city|town)|historic|essential|must.see|skip.the.line|walking tour|city tour/i.test(x.t) ? .6 : 0)
   const seen = new Set<string>(), uniq = (x: P) => { const k = x.u.split("?")[0]; if (seen.has(k)) return false; seen.add(k); return true }
 
-  const layover = got(0).filter((x) => isLay(x) && !isFar(x) && !isDark(x) && (x.d == null || (x.d >= 90 && x.d <= win))).sort((a, b) => score(b) - score(a)).filter(uniq).slice(0, 3)
-  const tours = got(1).filter((x) => !isTransfer(x) && !isFar(x) && !isDark(x) && x.d != null && x.d >= 45 && x.d <= town).sort((a, b) => good(b) - good(a)).filter(uniq).slice(0, 3)
-  const transfer = got(2).filter((x) => isTransfer(x) && /airport/i.test(x.t) && x.p != null && (x.r == null || x.r >= 4)).sort((a, b) => (a.p! - b.p!) || score(b) - score(a))[0] || null
+  const here = inCity(hub, city), fits = inHours(a0, b0)
+  const layover = got(0).filter((x) => here(x) && fits(x) && isLay(x) && !isFar(x) && !isDark(x) && (x.d == null || (x.d >= 90 && x.d <= win))).sort((a, b) => score(b) - score(a)).filter(uniq).slice(0, 3)
+  const tours = got(1).filter((x) => here(x) && !isAway(x) && fits(x) && !isTransfer(x) && !isFar(x) && !isDark(x) && x.d != null && x.d >= 45 && x.d <= town).sort((a, b) => good(b) - good(a)).filter(uniq).slice(0, 3)
+  const transfer = got(2).filter((x) => here(x) && isTransfer(x) && /airport/i.test(x.t) && x.p != null && (x.r == null || x.r >= 4)).sort((a, b) => (a.p! - b.p!) || score(b) - score(a))[0] || null
   const forSight: Record<string, P> = {}
   sights.forEach((s, i) => {
     const want = toks(s, city); if (!want.length) return
     const used = new Set(Object.values(forSight).map((x) => x.u))
-    const m = got(3 + i).filter((x) => !isFar(x) && !isTransfer(x) && !isDark(x) && !used.has(x.u) && want.some((w) => fold(x.t).includes(w))).sort((a, b) => score(b) - score(a))[0]
+    const ok = at0[i] >= 0 ? inHours(at0[i], at0[i] + (gapOf(at0[i]))) : fits
+    const m = got(3 + i).filter((x) => here(x) && ok(x) && !isFar(x) && !isTransfer(x) && !isDark(x) && !used.has(x.u) && want.some((w) => fold(x.t).includes(w))).sort((a, b) => score(b) - score(a))[0]
     if (m) forSight[s] = m
   })
   const out = (x: P | null) => x && { ...x, u: tag(x.u) }

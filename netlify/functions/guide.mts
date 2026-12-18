@@ -18,4 +18,4 @@ export default async (req: Request) => {
   }
 }
 
-export const config: Config = { path: "/api/guide" }
+export const config: Config = { path: "/api/guide", rateLimit: { action: "rate_limit", aggregateBy: ["ip", "domain"], windowSize: 60, windowLimit: 60 } }

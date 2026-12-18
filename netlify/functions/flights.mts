@@ -1,4 +1,5 @@
-import type { Config } from "@netlify/functions"
+import type { Config, Context } from "@netlify/functions"
+import { overDay, tooMany } from "../lib/limit.ts"
 import DATA from "../../src/data.json"
 
 // Real flights for the public site. Kiwi.com's public flight search (the same one Claude uses as a
@@ -112,7 +113,7 @@ const seg = (s: any): Seg => ({
   flightNumber: String((s?.marketing_carrier?.iata_code || "") + (s?.marketing_carrier_flight_number || "")),
 })
 
-export default async (req: Request) => {
+export default async (req: Request, ctx: Context) => {
   const token = Netlify.env.get("DUFFEL_TOKEN") || ""
   const useDuffel = token.length > 0 && !token.startsWith("duffel_test_")
 
@@ -125,6 +126,7 @@ export default async (req: Request) => {
   if (!IATA.test(from) || !IATA.test(to) || from === to || !DAY.test(date)) return Response.json({ error: "bad_request" }, { status: 400 })
   const day = Date.parse(date + "T00:00:00Z"), now = Date.now()
   if (!(day > now - 86400000 && day < now + 355 * 86400000)) return Response.json({ error: "bad_date" }, { status: 400 })
+  if (await overDay("flights", ctx?.ip, 600)) return tooMany()
   const cache = { "Cache-Control": "public, max-age=0, must-revalidate", "Netlify-CDN-Cache-Control": "public, durable, s-maxage=900" }
 
   if (!useDuffel) {

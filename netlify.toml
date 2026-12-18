@@ -12,8 +12,14 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
+[[headers]]
+  for = "/js/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# airline logos and partner photos too: their hosts then never see a visitor's IP address
 [images]
-  remote_images = ["https://commons\\.wikimedia\\.org/.*", "https://upload\\.wikimedia\\.org/.*"]
+  remote_images = ["https://pics\\.avs\\.io/.*", "https://([a-z0-9-]+\\.)*(tripadvisor|viator|tacdn)\\.com/.*", "https://commons\\.wikimedia\\.org/.*", "https://upload\\.wikimedia\\.org/.*"]
 
 # One address for visitors and Google. Only the pages move: the iPhone app still uses /api and /guides on the old address.
 [[redirects]]
