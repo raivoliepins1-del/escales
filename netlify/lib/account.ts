@@ -1,6 +1,7 @@
-// LayGo app accounts, made with Sign in with Apple. Kept per person: the email, the language and the yes or no to news.
+// LayGo app accounts, made with Sign in with Apple or with an email and a code. Kept per person: the email, the language and the yes or no to news.
 // Nothing about searches or trips ever comes here.
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto"
+import { checkCode, cleanEmail, sendCode, type Post } from "./code.ts"
 
 export interface Person { email: string; news: boolean; newsAt: string | null; lang: "fr" | "en"; created: string; key: string }
 export interface Box { get(id: string): Promise<Person | null>; set(id: string, p: Person): Promise<void>; delete(id: string): Promise<void> }
@@ -29,22 +30,38 @@ export async function readToken(token: string, nonce: string, keys: Keys, now = 
   } catch { return null }
 }
 
-/** POST signs in, PATCH changes the yes or no to news, DELETE removes the person. The app proves who it is with the key given at sign-in. */
-export async function handle(req: Request, box: Box, keys: Keys): Promise<Response> {
+/** GET says if sign up by email is ready. POST with an email sends a code, with an email and the code signs in, with an Apple token signs in, PATCH changes the yes or no to news, DELETE removes the person. The app proves who it is with the key given at sign-in. */
+export async function handle(req: Request, box: Box, keys: Keys, post: Post | null = null): Promise<Response> {
+  if (req.method === "GET") return yes({ email: !!post })
   let b: any
   try { const t = await req.text(); if (t.length > 8000) return no(413, "too_big"); b = JSON.parse(t) } catch { return no(400, "bad_request") }
   const lang = b?.lang === "fr" ? "fr" : "en"
+
+  const enter = async (id: string, email: string, old: Person | null) => {
+    const key = randomBytes(32).toString("hex"), at = new Date().toISOString()
+    // Signing in again without ticking the box never cancels an earlier yes; that is done with PATCH.
+    const news = b?.news === true || !!old?.news
+    await box.set(id, { email, news, newsAt: news ? (old?.news ? old.newsAt : at) : old?.newsAt ?? null, lang, created: old?.created || at, key: sha(key) })
+    return yes({ id, key, email, news })
+  }
+
+  if (req.method === "POST" && b?.email !== undefined) {
+    if (!post) return no(503, "no_mail")
+    const email = cleanEmail(b.email)
+    if (!email) return no(400, "bad_email")
+    if (b.code === undefined) { const r = await sendCode(post, email, lang); return r === "sent" ? yes({ sent: true }) : no(429, r) }   // the same answer for new and known emails
+    const r = /^\d{6}$/.test(String(b.code)) ? await checkCode(post, email, String(b.code)) : "wrong"
+    if (r !== "ok") return r === "wrong" ? no(403, "wrong_code") : no(410, "code_expired")
+    const id = sha("email:" + email)
+    return enter(id, email, await box.get(id))
+  }
 
   if (req.method === "POST") {
     const who = await readToken(String(b?.token || ""), String(b?.nonce || ""), keys)
     if (!who) return no(401, "bad_token")
     const id = sha(who.sub), old = await box.get(id), email = who.email || old?.email
     if (!email) return no(422, "no_email")
-    const key = randomBytes(32).toString("hex"), at = new Date().toISOString()
-    // Signing in again without ticking the box never cancels an earlier yes; that is done with PATCH.
-    const news = b?.news === true || !!old?.news
-    await box.set(id, { email, news, newsAt: news ? (old?.news ? old.newsAt : at) : old?.newsAt ?? null, lang, created: old?.created || at, key: sha(key) })
-    return yes({ id, key, email, news })
+    return enter(id, email, old)
   }
 
   const id = String(b?.id || ""), given = String(b?.key || "")
