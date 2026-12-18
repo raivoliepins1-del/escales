@@ -6,13 +6,13 @@ const DRT = {
     pick: 'Choisir', on: 'Choisi ✓', book: 'Réserver ↗', via: (c, h) => `1 arrêt à ${c}, ${h}`, dir: 'vol direct', fast: 'trajet rapide', chosen: h => `Vol direct, ${h}`, chosenF: h => `Trajet rapide, ${h}`,
     pickO: 'Choisir pour l’aller', pickR: 'Choisir pour le retour', leg: 'Choisis chaque trajet, puis réserve au prix le plus bas.',
     load: p => `${p} au total. On cherche le prix en une seule réservation…`, ok: p => `${p} l’aller-retour, en une seule réservation`, less: p => `${p} de moins qu’en deux réservations`, twoT: p => `${p} l’aller-retour, en deux réservations`, why: p => `Pour payer moins cher, ce voyage demande deux réservations : ${p} de moins qu’en une seule.`,
-    go: 'Réserver l’aller-retour ↗', err: 'Kiwi.com ne répond pas : impossible de vérifier la réservation unique.', retry: 'Réessayer', sep: 'Ce sont deux billets séparés : si un vol change ou est annulé, l’autre billet n’est pas couvert.', out: p => `Aller ${p} ↗`, ret: p => `Retour ${p} ↗`,
+    go: 'Réserver l’aller-retour ↗', err: 'Kiwi.com ne répond pas : impossible de vérifier la réservation unique.', retry: 'Réessayer', sep: 'Ce sont deux billets séparés : si un vol change ou est annulé, l’autre billet n’est pas protégé.', out: p => `Aller ${p} ↗`, ret: p => `Retour ${p} ↗`,
     near: 'Le même aller, en une seule réservation, avec ce retour :', opts: 'Autres options', rest: n => `Plus de détails : ${n} ${n > 1 ? 'autres trajets' : 'autre trajet'}`, bag: 'Petit sac seulement', fine: 'Prix fixé par Kiwi.com. LayGo peut toucher une commission.', sLine: (k, ds, o, d, x, p) => `${k} ${ds} · ${o} → ${d} : ${x}, ${p}` },
   en: { sub: 'Pick a direct flight if you don’t want a layover on this leg', noD: 'No direct flight that day: here are the fastest trips', fail: 'The direct flight search did not answer. Search again to see them.',
     pick: 'Choose', on: 'Chosen ✓', book: 'Book ↗', via: (c, h) => `1 stop in ${c}, ${h}`, dir: 'direct flight', fast: 'fast trip', chosen: h => `Direct flight, ${h}`, chosenF: h => `Fast trip, ${h}`,
     pickO: 'Choose for the way out', pickR: 'Choose for the way back', leg: 'Choose each leg, then book at the lowest price.',
     load: p => `${p} in total. Looking for the price as one booking…`, ok: p => `${p} for the round trip, one booking`, less: p => `${p} less than two bookings`, twoT: p => `${p} for the round trip, two bookings`, why: p => `This trip needs two bookings to get the cheaper total: ${p} less than one booking.`,
-    go: 'Book the round trip ↗', err: 'Kiwi.com is not answering, so we could not check the single booking.', retry: 'Try again', sep: 'These are two separate tickets: if one flight changes or is cancelled, the other ticket is not covered.', out: p => `Outbound ${p} ↗`, ret: p => `Return ${p} ↗`,
+    go: 'Book the round trip ↗', err: 'Kiwi.com is not answering, so we could not check the single booking.', retry: 'Try again', sep: 'These are two separate tickets: if one flight changes or is cancelled, the other ticket is not protected.', out: p => `Outbound ${p} ↗`, ret: p => `Return ${p} ↗`,
     near: 'The same outbound as one booking, with this return:', opts: 'Other options', rest: n => `More details: ${n} other ${n > 1 ? 'trips' : 'trip'}`, bag: 'Small bag only', fine: 'Price set by Kiwi.com. LayGo may earn a commission.', sLine: (k, ds, o, d, x, p) => `${k} ${ds} · ${o} → ${d}: ${x}, ${p}` }
 };
 const DR = () => DRT[lang];
@@ -24,14 +24,14 @@ function drList(r) {
 const drSay = x => x.legs.length > 1 ? DR().chosenF(nb(hm(x.dur))) : DR().chosen(nb(hm(x.dur)));
 function drRow(r, x, i) {
   const l = x.legs[0], z = x.legs[x.legs.length - 1], f = x.legs.length > 1, on = r.st.dir === x, X = DR(), when = `${t(r.O.tz, l.dep)} → ${t(r.D.tz, z.arr)}${plus(r.D.tz, z.arr, r.ds)}`, say = `${f ? X.fast : L.uDirect}, ${alNames(x)}, ${eur(x.price)}`;
-  const act = !r.live || r.test ? '' : trips.ret ? `<button type="button" class="dr-b" data-dir="${i}" aria-pressed="${on}" aria-label="${esc(`${X.pick} : ${say}`)}">${esc(on ? X.on : X.pick)}</button>` : x.book ? `<a class="dr-b" href="${esc(tagBook(x.book))}" target="_blank" rel="${bookRel}" aria-label="${esc(`${X.book} ${say}`)}">${esc(X.book)}</a>` : '';
-  return `<div class="urow dr${on ? ' on' : ''}"><span class="alp">${f ? alPair(x) : alLogo(l)}</span><div class="ui"><b>${esc(f ? X.via(cn(A(x.hub)), nb(hm(x.lay))) : L.uDirect)} · ${hm(x.dur)}</b><small>${when} · ${esc(alNames(x))}</small></div><span class="up">${eur(x.price)}</span>${act}</div>`;
+  const act = !r.live || r.test ? '' : trips.ret ? `<button type="button" class="dr-b" data-dir="${i}" aria-pressed="${on}" aria-label="${esc(`${X.pick} : ${say}`)}">${esc(on ? X.on : X.pick)}</button>` : x.book ? `<a class="dr-b" href="${esc(tagBook(x.book))}" target="_blank" rel="${bookRel}" aria-label="${esc(`${X.book} ${say}`)}">${esc(X.book)}<small>${esc(PTT[lang].tag)}</small></a>` : '';
+  return `<div class="urow dr${on ? ' on' : ''}"><span class="alp">${f ? alPair(x) : alLogo(l)}</span><div class="ui"><b>${esc(f ? X.via(cn(A(x.hub)), nb(hm(x.lay))) : L.uDirect)} · ${hm(x.dur)}</b><small>${when} · ${esc(alNames(x))}</small></div><span class="up">${eur(x.price)}${x.real ? `<small>${esc(bagSay(x.bag))}</small>` : ''}</span>${act}</div>`;
 }
 function usualHtml(r, shortRow) {
   const X = DR(), d = drList(r), fast = d.length && d[0].legs.length > 1; if (!d.length && !shortRow && !r.directFailed) return '';
   /* the cheapest one in view, the others one click away */
   const rows = [...d.map((x, i) => drRow(r, x, i)), fast ? '' : shortRow].filter(Boolean), rest = rows.slice(1);
-  return `<section class="usual" aria-label="${esc(L.usualH)}"><div class="uh"><h3>${esc(L.usualH)}</h3><span>${esc(r.directFailed ? X.fail : fast ? X.noD : d.length && trips.ret && r.live ? X.sub : L.usualS)}</span></div><div class="urows">${rows[0] || ''}${rest.length ? `<details class="ux"${r.st.dir && r.st.dir !== d[0] ? ' open' : ''}><summary>${esc(X.rest(rest.length))}</summary><div>${rest.join('')}</div></details>` : ''}</div></section>`;
+  return `<section class="usual" aria-label="${esc(L.usualH)}"><div class="uh"><h3>${esc(L.usualH)}</h3><span>${esc(r.directFailed ? X.fail : fast ? X.noD + ' (Kiwi.com)' : d.length && trips.ret && r.live ? X.sub : L.usualS)}</span></div><div class="urows">${rows[0] || ''}${rest.length ? `<details class="ux"${r.st.dir && r.st.dir !== d[0] ? ' open' : ''}><summary>${esc(X.rest(rest.length))}</summary><div>${rest.join('')}</div></details>` : ''}</div></section>`;
 }
 /* choose or drop a direct flight for the leg on screen */
 function drPick(i) {
@@ -77,19 +77,19 @@ function drDock(p) {
   const sum = p[0].it.price + p[1].it.price, say = a => { $('#dockS').textContent = nb(a.filter(Boolean).join(' · ')); };
   const btn = (b, url, text) => { b.href = tagBook(url); b.rel = bookRel; b.textContent = text; b.hidden = false; };
   const two = () => { btn(go, p[0].it.book, X.out(eur(p[0].it.price))); btn(go2, p[1].it.book, X.ret(eur(p[1].it.price))); }, small = t_ => `<small>${esc(t_)}</small>`;
-  if (mcp || CUR !== 'EUR' || (api && api.provider === 'duffel')) { two(); box.innerHTML = small(X.sep); return; }
+  if (mcp || CUR !== 'EUR' || (api && api.provider === 'duffel')) { two(); box.innerHTML = small(X.sep + ' ' + PTT[lang].tag + '.'); return; }
   const key = pairKey = `from=${trips.out.O.c}&to=${trips.out.D.c}&date=${trips.out.ds}&ret=${trips.ret.ds}&o=${drSpec(p[0])}&r=${drSpec(p[1])}`;
   if (!PAIR[key]) pairLoad(key); const P = PAIR[key];
   if (P.st === 'load') { say([X.load(eur(sum))]); return; }
   const e = P.exact, price = e ? Math.round(e.price) : 0, bg = e && e.baggage;
   if (e && price <= sum) {
-    say([X.ok(eur(price)), price < sum ? X.less(eur(sum - price)) : '', bg && !bg.cabinBag && !bg.checkedBag ? X.bag : '']);
-    btn(go, e.bookingUrl, X.go); box.innerHTML = small(X.fine); return;
+    say([X.ok(eur(price)), price < sum ? X.less(eur(sum - price)) : '', bg ? bagSay(bg) : '']);
+    btn(go, e.bookingUrl, X.go); box.innerHTML = small(X.fine + ' ' + PTT[lang].tag + '.'); return;
   }
   two(); say([X.twoT(eur(sum))]);
   /* another return on the same outbound, only when it does not cost more */
   const near = (P.near || []).filter(v => Math.round(v.price) <= sum).map(v => { const S = v.inbound.segments, a = S[0], b = S[S.length - 1]; return `<a href="${esc(tagBook(v.bookingUrl))}" target="_blank" rel="${bookRel}">${esc(`${String(a.departureTime).slice(11, 16)} ${a.from} → ${String(b.arrivalTime).slice(11, 16)} ${b.to}, ${eur(Math.round(v.price))} ↗`)}</a>`; }).join(' ');
-  box.innerHTML = `${e ? `<p><b>${esc(nb(X.why(eur(price - sum))))}</b></p>` : ''}${P.st === 'err' ? `<p>${esc(X.err)} <button type="button" class="ghost" id="pairAgain">${esc(X.retry)}</button></p>` : ''}${near ? drMore(`<p><span>${esc(X.near)}</span> ${near}</p>`) : ''}${small(X.sep + ' ' + X.fine)}`;
+  box.innerHTML = `${e ? `<p><b>${esc(nb(X.why(eur(price - sum))))}</b>${p.some(q => bagGap(q.it.trip || q.it, { bag: bg })) ? ` ${esc(FRX().noHold1)}.` : ''}</p>` : ''}${P.st === 'err' ? `<p>${esc(X.err)} <button type="button" class="ghost" id="pairAgain">${esc(X.retry)}</button></p>` : ''}${near ? drMore(`<p><span>${esc(X.near)}</span> ${near}</p>`) : ''}${small(X.sep + ' ' + X.fine + ' ' + PTT[lang].tag + '.')}`;
 }
 $('#dockX').addEventListener('click', e => { if (e.target.id === 'pairAgain' && pairKey) { delete PAIR[pairKey]; dock(); } });
 

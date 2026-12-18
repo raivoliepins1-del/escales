@@ -127,20 +127,19 @@ function calClose(back) {
   if (cal.hidden) return; cal.hidden = true; ['#dateB', '#retB'].forEach(b => $(b).setAttribute('aria-expanded', 'false')); if (calBtn && back) calBtn.focus({ preventScroll: true }); calIn = calBtn = null;
   if (calNow() !== calWas) { calWas = calNow(); $('#date').dispatchEvent(new Event('change')); }
 }
-const CPC = {};
-function calPriceMap(ms, n) {
+/* Estimates can be far from the real fare, so the calendar never shows a figure: only €, €€ or €€€, from the
+   cheapest to the dearest days of this route over the year. Both directions count together, so a day has the
+   same mark in the outbound and the return step. */
+const CPC = {}, CPR = {};
+function calOne(a, b, s, op, min) { let best = null; try { Escale.search(a, b, s, op).items.forEach(it => { if (it.explore >= min && (best === null || it.price < best)) best = it.price; }); } catch (e) { } return best; }
+function calLevels(ms, n) {
   const out = {}; if (!calIn) return out;
-  let o = code($('#from').value), d = code($('#to').value); if (!o || !d || o === d) return out;
-  if (calIn.id === 'ret') [o, d] = [d, o];
+  const [o, d] = [code($('#from').value), code($('#to').value)].sort(); if (!o || !d || o === d) return out;
   const t0 = today(), min = $('#min').value * 60, op = opts(), key0 = `${o}|${d}|${op.passport}|${op.serene}|${min}|`;
-  let lo = Infinity;
-  for (let i = 1; i <= n; i++) {
-    const s = `${ms.slice(0, 8)}${String(i).padStart(2, '0')}`; if (s < t0) continue;
-    const k = key0 + s;
-    if (!(k in CPC)) { let best = null; try { const r = Escale.search(o, d, s, op); r.items.forEach(it => { if (it.explore >= min && (best === null || it.price < best)) best = it.price; }); } catch (e) { } CPC[k] = best; }
-    if (CPC[k] !== null) { out[s] = { p: CPC[k] }; lo = Math.min(lo, CPC[k]); }
-  }
-  Object.values(out).forEach(v => { if (v.p <= lo * 1.04) v.lo = true; });
+  const at = s => { const k = key0 + s; if (!(k in CPC)) { const v = [calOne(o, d, s, op, min), calOne(d, o, s, op, min)].filter(x => x !== null); CPC[k] = v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; } return CPC[k]; };
+  if (!CPR[key0]) { const v = []; for (let i = 3; i < 340; i += 17) { const p = at(addD(t0, i)); if (p !== null) v.push(p); } v.sort((x, y) => x - y); CPR[key0] = v.length > 5 ? [v[Math.floor(v.length / 3)], v[Math.floor(v.length * 2 / 3)]] : [0, 0]; }
+  const [a, b] = CPR[key0]; if (!b) return out;
+  for (let i = 1; i <= n; i++) { const s = `${ms.slice(0, 8)}${String(i).padStart(2, '0')}`; if (s < t0) continue; const p = at(s); if (p !== null) out[s] = p <= a ? 1 : p <= b ? 2 : 3; }
   return out;
 }
 function monthGrid(ms) {
@@ -151,11 +150,11 @@ function monthGrid(ms) {
   let h = `<div class="cm"><div class="cmh">${esc(dfmt({ month: 'long', year: 'numeric' }, ms))}</div><div class="cwk">`;
   for (let i = 0; i < 7; i++) h += `<span>${esc(dfmt({ weekday: 'narrow' }, addD('2024-01-01', i)))}</span>`;
   h += '</div><div class="cgrid" role="grid">' + '<span></span>'.repeat(lead);
-  const pr = calPriceMap(ms, n);
+  const pr = calLevels(ms, n);
   for (let i = 1; i <= n; i++) {
     const s = `${y}-${String(m + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`, off = s < min;
     const cls = [s === sel ? 'sel' : '', s === t0 ? 'tod' : '', out && ret && s > out && s < ret ? 'rng' : '', out && ret && s === out ? 'rs' : '', out && ret && s === ret ? 're' : '', out && s === out ? 'isO' : '', ret && s === ret ? 'isR' : ''].filter(Boolean).join(' ');
-    h += `<button type="button" data-d="${s}" class="${cls}" ${off ? 'disabled' : ''} tabindex="${s === calFocus ? 0 : -1}" aria-pressed="${s === sel}" aria-label="${esc(dfmt({ weekday: 'long', day: 'numeric', month: 'long' }, s))}${!off && pr[s] ? ', ' + esc(eur(pr[s].p)) : ''}">${i}${!off && pr[s] ? `<small class="cpr${pr[s].lo ? ' lo' : ''}">${esc(eur(pr[s].p))}</small>` : ''}</button>`;
+    h += `<button type="button" data-d="${s}" class="${cls}" ${off ? 'disabled' : ''} tabindex="${s === calFocus ? 0 : -1}" aria-pressed="${s === sel}" aria-label="${esc(dfmt({ weekday: 'long', day: 'numeric', month: 'long' }, s))}${!off && pr[s] ? ', ' + esc(L.calLv[pr[s] - 1]) : ''}">${i}${!off && pr[s] ? `<small class="cpr" aria-hidden="true">${'€'.repeat(pr[s])}</small>` : ''}</button>`;
   }
   return h + '</div></div>';
 }

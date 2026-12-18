@@ -1,7 +1,7 @@
 /* LayGo extras: ticket check, weather, map, sticky bar. Inserted into app.js scope by build.py */
 const X = {
   fr: {
-    tkOne: 'Un seul billet : correspondance protégée', tkAlly: n => `Compagnies partenaires (${n}) : souvent un seul billet`, tkMix: 'Deux compagnies : vérifie que c’est un seul billet', tkRisk: 'billet à vérifier',
+    tkOne: 'Même compagnie : en général un seul billet', tkAlly: n => `Compagnies partenaires (${n}) : souvent un seul billet`, tkMix: 'Deux compagnies : vérifie que c’est un seul billet', tkRisk: 'billet à vérifier',
     tkOneT: 'Les deux vols sont assurés par la même compagnie, donc un seul billet. Si le premier a du retard, elle doit te replacer sur le suivant.',
     tkAllyT: n => `Ces deux compagnies sont dans la même alliance (${n}). Elles vendent souvent les deux vols sur une seule réservation, mais pas toujours. Vérifie avant de payer.`,
     tkMixT: 'Deux compagnies sans alliance commune. Si ce sont deux billets séparés et que le premier vol a du retard, la deuxième compagnie n’a pas à te replacer. Avant de payer, vérifie sur la page de réservation qu’il s’agit d’une seule réservation ou d’une garantie de correspondance.',
@@ -12,7 +12,7 @@ const X = {
     wxLine: w => `- Météo ${w.typ ? 'habituelle à cette date' : 'prévue'} : ${w.lo} à ${w.hi} °C, ${X.fr.k[w.k]}${w.p != null ? `, risque de pluie ${w.p} %` : ''}. S’il risque de pleuvoir, privilégie les lieux couverts.`
   },
   en: {
-    tkOne: 'Single ticket: protected connection', tkAlly: n => `Partner airlines (${n}): usually one ticket`, tkMix: 'Two airlines: check it is one ticket', tkRisk: 'check the ticket',
+    tkOne: 'Same airline: usually one ticket', tkAlly: n => `Partner airlines (${n}): usually one ticket`, tkMix: 'Two airlines: check it is one ticket', tkRisk: 'check the ticket',
     tkOneT: 'Both flights are run by the same airline, so it is one ticket. If the first one is late, they must rebook you on the next flight.',
     tkAllyT: n => `Both airlines are in the same alliance (${n}). They often sell both flights on one booking, but not always. Check before you pay.`,
     tkMixT: 'Two airlines with no shared alliance. If these are two separate tickets and the first flight is late, the second airline does not have to rebook you. Before you pay, check on the booking page that it is one booking or comes with a connection guarantee.',
@@ -58,16 +58,15 @@ function wxFetch(H, s0, s1) {
   if (WXC[key]) return WXC[key];
   const typ = s1 > Date.now() + 15 * 864e5;
   let a = s0, b = s1, shift = 0, url;
-  const ll = `latitude=${H.lat.toFixed(3)}&longitude=${H.lon.toFixed(3)}&timezone=GMT`;
   if (typ) {
     const d0 = ymd(s0), py = d0.replace(/^\d{4}/, y => String(+y - 1)).replace(/-02-29$/, '-02-28');
     shift = Date.parse(d0 + 'T00:00:00Z') - Date.parse(py + 'T00:00:00Z'); a -= shift; b -= shift;
-    url = `https://archive-api.open-meteo.com/v1/archive?${ll}&start_date=${ymd(a)}&end_date=${ymd(b)}&hourly=temperature_2m,precipitation,weather_code`;
+    url = `/api/weather?hub=${H.c}&from=${ymd(a)}&to=${ymd(b)}&past=1`;
   } else {
-    url = `https://api.open-meteo.com/v1/forecast?${ll}&start_date=${ymd(a)}&end_date=${ymd(b)}&hourly=temperature_2m,precipitation_probability,weather_code`;
+    url = `/api/weather?hub=${H.c}&from=${ymd(a)}&to=${ymd(b)}`;
   }
   const wk = 'laygo_wx:' + url; let hit = null; try { const c = JSON.parse(localStorage.getItem(wk) || 'null'); if (c && Date.now() - c.t < 3 * 36e5) hit = c.j; } catch (e) { }
-  const p = (hit ? Promise.resolve(hit) : fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined }).then(r => r.ok ? r.json() : null).then(j => { if (j) { try { localStorage.setItem(wk, JSON.stringify({ t: Date.now(), j })); } catch (e) { } } return j; })).then(j => {
+  const p = (hit ? Promise.resolve(hit) : fetch(IMG0 + url, { signal: AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined }).then(r => r.ok ? r.json() : null).then(j => { if (j) { try { localStorage.setItem(wk, JSON.stringify({ t: Date.now(), j })); } catch (e) { } } return j; })).then(j => {
     const h = j && j.hourly; if (!h || !Array.isArray(h.time)) return null;
     const rows = h.time.map((tm, i) => ({ ms: Date.parse(tm + ':00Z'), t: h.temperature_2m[i], c: h.weather_code[i], p: (h.precipitation_probability || [])[i], mm: (h.precipitation || [])[i] }))
       .filter(r => r.ms >= a - 18e5 && r.ms <= b + 18e5 && typeof r.t === 'number');

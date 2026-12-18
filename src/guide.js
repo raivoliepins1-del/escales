@@ -5,7 +5,7 @@ const GL = {
     planT: h => `Un plan prêt pour tes ${h} en ville`, planS: 'Le guide IA compose un parcours avec ces lieux, calé sur ton horloge et la météo.', planB: 'Préparer mon plan →',
     km: k => k < 1 ? 'en plein centre' : `à ${String(k).replace('.', ',')} km du centre`, load: 'Chargement du guide…',
     none: 'Le guide de la ville s’affiche sur laygo.fr.', noSights: 'Pas encore de lieux repérés pour cette ville.',
-    en: 'en anglais', cred: 'Textes : Wikivoyage (CC BY-SA). Photos : Wikimedia Commons.', src: 'Guide complet ↗',
+    en: 'en anglais', cred: 'Textes adaptés de Wikivoyage (CC BY-SA 4.0). Photos : Wikimedia Commons.', src: 'Guide complet ↗',
     tip: { air: 'Aéroport → centre', time: 'À ton heure', money: 'Argent', safe: 'Sécurité', net: 'Internet', bag: 'Bagages' },
     airC: h => `Compte environ ${h} en transports jusqu’au centre.`,
     early: (a, b) => `En ville de ${a} à ${b}. Tu arrives tôt : beaucoup de musées ouvrent vers 9 h ou 10 h, commence par une balade, un marché ou un petit déjeuner.`,
@@ -21,7 +21,7 @@ const GL = {
     planT: h => `A ready plan for your ${h} in town`, planS: 'The AI guide builds a route with these places, set to your clock and the weather.', planB: 'Plan my hours →',
     km: k => k < 1 ? 'right in the centre' : `${k} km from the centre`, load: 'Loading the guide…',
     none: 'The city guide shows on laygo.fr.', noSights: 'No places listed for this city yet.',
-    en: 'in English', cred: 'Text: Wikivoyage (CC BY-SA). Photos: Wikimedia Commons.', src: 'Full guide ↗',
+    en: 'in English', cred: 'Text adapted from Wikivoyage (CC BY-SA 4.0). Photos: Wikimedia Commons.', src: 'Full guide ↗',
     tip: { air: 'Airport → centre', time: 'At your time', money: 'Money', safe: 'Safety', net: 'Internet', bag: 'Luggage' },
     airC: h => `Allow about ${h} by public transport to the centre.`,
     early: (a, b) => `In town from ${a} to ${b}. You arrive early: many museums open around 9 or 10, so start with a walk, a market or breakfast.`,
@@ -129,17 +129,20 @@ const gLikeK = s => { const txt = gNm(s) + ' ' + (s.d || ''); return liked().fin
 const gLike = s => { const ks = liked(); if (!ks.length) return 0; const txt = gNm(s) + ' ' + (s.d || ''); return ks.reduce((t, k) => t + (GCAT[k] && GCAT[k].test(txt) ? 1 : 0), 0); };
 /* ---------- partners: Viator (via /api/tours) and GetYourGuide (official widget) ---------- */
 const TV = {}, GYGO = {};
-const tvKey = (it, H, ss) => [H.c, Escale.localDate(H.tz, it.s0), Math.round(it.city), ss.join('|'), lang, CUR].join('#');
-function toursFor(it, H, ss) {
-  const k = tvKey(it, H, ss), v = TV[k];
+const tvH = (H, ms) => { const [h, m] = t(H.tz, ms).split(':').map(Number); return Math.round((h + m / 60) * 10) / 10; };
+const tvKey = (it, H, ss, at) => [it.s0, (at || []).join('|'), H.c, Escale.localDate(H.tz, it.s0), Math.round(it.city), ss.join('|'), lang, CUR].join('#');
+function toursFor(it, H, ss, at) {
+  const k = tvKey(it, H, ss, at), v = TV[k];
   if (v !== undefined) return v instanceof Promise ? null : v;
   if (!/^https?:$/.test(location.protocol)) { TV[k] = 'err'; return 'err'; }
-  const q = new URLSearchParams({ hub: H.c, date: Escale.localDate(H.tz, it.s0), win: String(Math.max(0, Math.round(it.lay - (it.exit || 0) - (it.buf || 0)))), town: String(Math.round(it.city)), s: ss.join('|'), lang, cur: CUR });
+  const q = new URLSearchParams({ hub: H.c, date: Escale.localDate(H.tz, it.s0), win: String(Math.max(0, Math.round(it.lay - (it.exit || 0) - (it.buf || 0)))), town: String(Math.round(it.city)), s: ss.join('|'), st: (at || []).join('|'), a: String(tvH(H, it.s0)), b: String(Math.round((tvH(H, it.s0) + (it.s1 - it.s0) / 36e5) * 10) / 10), lang, cur: CUR });
   TV[k] = fetch('/api/tours?' + q, { signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined }).then(r => r.ok ? r.json() : 'err').catch(() => 'err')
     .then(d => { TV[k] = d && d.provider ? d : 'err'; gRe(); return TV[k]; });
   return null;
 }
-const tvImg = (u, w = 480, h = 320) => !u ? '' : u.includes('{w}') ? u.replace('{w}x{h}', `${w}x${h}`) : u;
+/* partner photos and airline logos go through our own address, so their hosts never see the visitor's IP address */
+const viaUs = u => /^https:\/\/([\w-]+\.)*(tripadvisor\.com|viator\.com|tacdn\.com|avs\.io)\//.test(u) ? `${IMG0}/.netlify/images?url=${encodeURIComponent(u)}&q=75` : '';
+const tvImg = (u, w = 480, h = 320) => !u ? '' : viaUs(u.includes('{w}') ? u.replace('{w}x{h}', `${w}x${h}`) : u);
 const tvR = x => x.r ? `★ ${String(x.r.toFixed(1)).replace('.', lang === 'fr' ? ',' : '.')}${x.n ? ` <i>(${new Intl.NumberFormat(LOC()).format(x.n)})</i>` : ''}` : '';
 const tvD = x => x.d == null ? '' : x.d2 && x.d2 !== x.d ? `${hm(x.d)}–${hm(x.d2)}` : hm(x.d);
 function gTourCard(x) {
@@ -176,6 +179,10 @@ function gygMount(slot, city) {
 /* which stops lead the plan: the most visited sights, never more than two */
 const gHeroes = P => { const S = P.steps.filter(x => x.type === 'sight'); return S.slice().sort((a, b) => ((b.s.v || 0) - (a.s.v || 0)) || (a.i - b.i)).slice(0, S.length >= 4 ? 2 : 1).map(x => x.s.n); };
 /* when a place makes sense: museums and palaces in opening hours, churches and towers by day, streets and parks any time */
+const MUST = /*@booking*/;
+const gMust = (s, c) => (MUST[c] || []).some(r => new RegExp(r, 'i').test(gNm(s)));
+const PXN = { fr: { must: 'Réservation obligatoire, à l’avance', hrs: 'Vérifie les horaires' }, en: { must: 'Booking required, in advance', hrs: 'Check the opening hours' } };
+const gShuts = s => gIndoor(s) || gVisit(s) !== 40;
 const gIndoor = s => gVisit(s) >= 75 || /mausol|memorial hall|mansion|residence|résidence|hôtel particulier|cistern|citerne|aquarium|zoo|library|bibliothèque|catacomb|crypt|gruft/i.test(gNm(s));
 const gHours = s => gIndoor(s) ? [9, 16.75] : /park|parc(?!\p{L})|garden|jardin/iu.test(gNm(s)) ? [7, 19] : gVisit(s) === 40 ? [6.5, 22.5] : [8.5, 21.5];
 const gClosed = s => /closed to (the )?public|not open to (the )?public|headquarters of .{0,30}government|fermée? au public|siège du gouvernement/i.test(s.d || '');
@@ -270,11 +277,12 @@ function gPlanHtml(d, it, id, H, P, hero, T) {
   const img = (x, w) => x.s.img ? `<img src="${esc(gim(x.s.img))}" data-fb="${esc(x.s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin');
   const fy = x => (k => k ? ` <em class="gp-fy">${LKE[k]} ${esc(L.forYouC)}</em>` : '')(gLikeK(x.s));
   const tk = x => { const p = T && T !== 'err' && T.sights && T.sights[x.s.o || x.s.n]; return p ? `<a class="gp-tk" href="${esc(p.u)}" target="_blank" rel="sponsored noopener"><span class="gp-tkl">${esc(g.tkL)}</span><span class="gp-tkt">${esc(p.t)}</span><span class="gp-tkm">${[tvR(p), p.p != null ? esc(g.from(eur(p.p))) : ''].filter(Boolean).join(' · ')} <i>Viator ↗</i></span></a>` : ''; };
+  const nt = x => gMust(x.s, H.c) ? `<em class="gp-nt must">${esc(PXN[lang].must)}</em>` : gShuts(x.s) ? `<em class="gp-nt">${esc(PXN[lang].hrs)}</em>` : '';
   const row = x => x.type === 'meal' && x.place && fSrc(x.place) ? fMeal(x, tz, H, mv) : x.type === 'meal'
     ? `<li class="gp-s meal k-${x.kind}"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${GMEAL[x.kind]}</span><div><b>${x.place ? `<a href="${esc(mq(x.place))}" target="_blank" rel="noopener noreferrer" title="${esc(x.place.d || '')}">${esc(g.mealAt[x.kind](x.place.n))}</a> ${fPrice(x.place)}` : esc(x.near ? g.mealNear[x.kind](x.near) : g.meals[x.kind])}</b><small>${x.place && x.mv ? esc(mv(x.mv, x.mk)) + ' · ' : ''}${t(tz, x.arrive)}–${t(tz, x.leave)} · ${esc(hm(x.dur))}</small></div></li>`
     : hero.includes(x.s.n)
-    ? `<li class="gp-s key"><span class="gp-t">${t(tz, x.arrive)}</span><div class="gp-hc"><span class="gp-hi">${img(x)}<em class="gp-must">★ ${esc(g.must)}</em></span><div class="gp-ht"><b>${esc(x.s.n)}${fy(x)}</b>${x.s.d ? `<p>${esc(gCap(x.s.d))}</p>` : ''}<small>${t(tz, x.arrive)}–${t(tz, x.leave)} · ${esc(mv(x.mv, x.k))} · ${esc(g.stay(hm(x.v)))}</small>${tk(x)}</div></div>${skip(x)}</li>`
-    : `<li class="gp-s"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${img(x)}</span><div><b>${esc(x.s.n)}${fy(x)}</b><small>${t(tz, x.arrive)}–${t(tz, x.leave)} · ${esc(mv(x.mv, x.k))} · ${esc(g.stay(hm(x.v)))}</small></div>${skip(x)}</li>`;
+    ? `<li class="gp-s key"><span class="gp-t">${t(tz, x.arrive)}</span><div class="gp-hc"><span class="gp-hi">${img(x)}<em class="gp-must">★ ${esc(g.must)}</em></span><div class="gp-ht"><b>${esc(x.s.n)}${fy(x)}</b>${x.s.d ? `<p>${esc(gCap(x.s.d))}</p>` : ''}<small>${t(tz, x.arrive)}–${t(tz, x.leave)} · ${esc(mv(x.mv, x.k))} · ${esc(g.stay(hm(x.v)))}</small>${nt(x)}${tk(x)}</div></div>${skip(x)}</li>`
+    : `<li class="gp-s"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${img(x)}</span><div><b>${esc(x.s.n)}${fy(x)}</b><small>${t(tz, x.arrive)}–${t(tz, x.leave)} · ${esc(mv(x.mv, x.k))} · ${esc(g.stay(hm(x.v)))}</small>${nt(x)}</div>${skip(x)}</li>`;
   const nsk = gSkipL(H.c).length;
   const pace = `<div class="gp-pace" role="group" aria-label="${esc(g.paceA)}">${Object.keys(GPACE).map(k => `<button type="button" data-gpace="${k}" aria-pressed="${(GPACE[wp.pace] ? wp.pace : 'normal') === k}">${esc(L.paces[k])}</button>`).join('')}</div>`;
   return `<div class="gp"><div class="gp-h"><div><b>✨ ${esc(g.readyT)}</b><span>${esc(liked().length ? g.readyL(nb(hm(it.city)), liked().map(k => L.ints[k]).join(', ')) : g.readyS(nb(hm(it.city))))}</span></div><div class="gp-a"><a class="gp-map" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">${esc(g.route)}</a>${id != null ? `<button type="button" class="gp-ai" data-gplan="${id}">${esc(g.custom)}</button>` : ''}</div></div>
@@ -314,7 +322,7 @@ function guideHtml(d, it, id, H) {
   const loading = d == null, ok = d && d !== 'err';
   const P = it.city >= 60 && ok && d.sights.length ? gPlan(d, it, H) : null, hero = P ? gHeroes(P) : [];
   const partners = it.city >= 60 && !loading && !!(api && api.tours);
-  const TT = partners ? toursFor(it, H, hero.map(n => { const s = d.sights.find(y => y.n === n); return (s && s.o) || n; })) : 'err'; if (GM) GM.TT = TT;
+  const TT = partners ? toursFor(it, H, hero.map(n => { const s = d.sights.find(y => y.n === n); return (s && s.o) || n; }), hero.map(n => { const x = P && P.steps.find(y => y.type === 'sight' && y.s.n === n); return x ? tvH(H, x.arrive) : ''; })) : 'err'; if (GM) GM.TT = TT;
   const tz_ = partners ? gToursHtml(it, H, TT) : '';
   /* once the AI has written an itinerary, the basic plan steps aside */
   const own = view === 'walk' ? null : aiPlan(it), hide = view === 'walk' && walk && (walk.plan || walk.busy);

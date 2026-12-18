@@ -7,13 +7,13 @@ const CHT = {
     s0: ['Paris → Tokyo, le moins cher', 'Une escale pour bien manger', 'C’est quoi une escale LayGo ?'], s1: ['Laquelle choisir ?', 'La moins chère de jour', 'Avec deux villes ?'], s2: c => [`Que faire ${aV(c)} ?`, 'Fais‑moi un programme tranquille', 'Ça vaut le coup ?'],
     think: 'Je réfléchis…', write: 'Je t’écris…', tools: { search_layovers: i => `Je cherche les vols ${i}…`, two_layovers: () => 'Je regarde les trajets à deux escales…', city_guide: i => `J’ouvre le guide : ${i}…`, make_plan: () => 'Je prépare ton programme…' },
     town: h => `${h} en ville`, dep: d => `départ ${d}`, plan: c => `Ton programme ${aV(c)}`, go: 'Voir l’escale', goP: 'Ouvrir le programme', leave: 'Retour vers l’aéroport', two: 'les deux villes', night: 'nuit sur place',
-    err: 'Je n’ai pas pu répondre. Réessaie dans un instant.', busy: 'Beaucoup de demandes en ce moment. Réessaie dans une minute.', long: 'Cette discussion est devenue longue. Commence‑en une nouvelle pour continuer.', no: 'Je ne peux pas t’aider sur ce sujet. Parlons plutôt de ton escale !', retry: 'Réessayer', you: 'Toi', gone: 'Je relance la recherche pour ce trajet…' },
+    err: 'Je n’ai pas pu répondre. Réessaie dans un instant.', day: 'Tu as atteint la limite de messages pour aujourd’hui. Reviens demain !', busy: 'Beaucoup de demandes en ce moment. Réessaie dans une minute.', long: 'Cette discussion est devenue longue. Commence‑en une nouvelle pour continuer.', no: 'Je ne peux pas t’aider sur ce sujet. Parlons plutôt de ton escale !', retry: 'Réessayer', you: 'Toi', gone: 'Je relance la recherche pour ce trajet…' },
   en: { open: 'Need help?', openA: 'Open the LayGo assistant', title: 'LayGo assistant', sub: 'AI · real flights', close: 'Close the assistant', fresh: 'New chat', ph: 'Where are you going, and when?', send: 'Send', stop: 'Stop',
     hi: 'Hi! Tell me where you’re going and when. I’ll find the best layovers and plan your visit.', hi2: 'I’m an AI and can make mistakes, so check anything important.',
     s0: ['Paris → Tokyo, the cheapest', 'A layover with great food', 'What is a LayGo layover?'], s1: ['Which one should I pick?', 'The cheapest in daytime', 'What about two cities?'], s2: c => [`What can I do in ${c}?`, 'Make me a relaxed plan', 'Is it worth it?'],
     think: 'Thinking…', write: 'Writing…', tools: { search_layovers: i => `Searching flights ${i}…`, two_layovers: () => 'Looking at trips with two layovers…', city_guide: i => `Opening the guide: ${i}…`, make_plan: () => 'Building your plan…' },
     town: h => `${h} in town`, dep: d => `leaves ${d}`, plan: c => `Your plan in ${c}`, go: 'See this layover', goP: 'Open the plan', leave: 'Head back to the airport', two: 'both cities', night: 'night in the city',
-    err: 'I couldn’t answer. Please try again in a moment.', busy: 'Lots of questions right now. Please try again in a minute.', long: 'This chat has become long. Start a new one to continue.', no: 'I can’t help with that one. Let’s talk about your layover instead!', retry: 'Try again', you: 'You', gone: 'Searching this trip again…' }
+    err: 'I couldn’t answer. Please try again in a moment.', day: 'You have reached today’s message limit. Come back tomorrow!', busy: 'Lots of questions right now. Please try again in a minute.', long: 'This chat has become long. Start a new one to continue.', no: 'I can’t help with that one. Let’s talk about your layover instead!', retry: 'Try again', you: 'You', gone: 'Searching this trip again…' }
 };
 const CX = () => CHT[lang];
 const CH = { msgs: [], log: [], on: false, busy: false, ctl: null, ids: {}, n: 0, key: new Map(), fails: 0 };
@@ -184,7 +184,7 @@ async function chGo(id, plan) {
 /* one request: streams the text into the log and returns the full turn */
 async function chTurn(m, sig) {
   const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: CH.msgs }), signal: sig });
-  if (!res.ok || !res.body) throw { k: res.status === 429 ? 'busy' : res.status === 413 ? 'long' : 'err' };
+  if (!res.ok || !res.body) throw { k: res.status === 429 ? ((await res.json().catch(() => null)) || {}).error === 'daily_limit' ? 'day' : 'busy' : res.status === 413 ? 'long' : 'err' };
   const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '', end = null;
   for (;;) {
     const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i;

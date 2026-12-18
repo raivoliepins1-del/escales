@@ -166,14 +166,14 @@ const Escale = (() => {
       if (!(l2.dep > l1.arr) || !isFinite(l1.dep) || !isFinite(l2.arr)) continue;
       const x = evalPair(O, h, D, l1, l2, Math.round(+it.price || 0), opt);
       x.book = typeof it.bookingUrl === 'string' && it.bookingUrl.startsWith('https://') ? it.bookingUrl : null;
-      x.real = true; items.push(x);
+      x.real = true; x.bag = it.baggage || null; items.push(x);
     }
     const direct = [];
     for (const it of dirs || []) {
       const ob = it && it.outbound; if (!ob || !Array.isArray(ob.segments) || ob.segments.length !== 1) continue;
       const s = ob.segments[0]; if (!same(get(s.from), O, s.fromCity) || !same(get(s.to), D, s.toCity)) continue;
       const l = leg(s, apOf(s.from, O), apOf(s.to, D)); if (!isFinite(l.dep)) continue;
-      direct.push({ legs: [l], dur: l.dur, price: Math.round(+it.price || 0), real: true, book: typeof it.bookingUrl === 'string' && it.bookingUrl.startsWith('https://') ? it.bookingUrl : null });
+      direct.push({ legs: [l], dur: l.dur, price: Math.round(+it.price || 0), real: true, bag: it.baggage || null, book: typeof it.bookingUrl === 'string' && it.bookingUrl.startsWith('https://') ? it.bookingUrl : null });
     }
     /* no direct flight that day: the fastest one stop trips, kept apart because they are not layovers to visit */
     const quick = [], qs = new Set();
@@ -181,7 +181,7 @@ const Escale = (() => {
       const S = it && it.outbound && it.outbound.segments; if (!Array.isArray(S) || S.length !== 2 || S[0].to !== S[1].from) continue;
       const h = get(S[0].to), [a, b] = S; if (!h || !h.tz || !same(get(a.from), O, a.fromCity) || !same(get(b.to), D, b.toCity)) continue;
       const legs = [leg(a, apOf(a.from, O), h), leg(b, h, apOf(b.to, D))], k = legs.map(l => l.fn + l.dep).join(); if (qs.has(k) || !(legs[1].dep > legs[0].arr)) continue; qs.add(k);
-      quick.push({ legs, hub: h.c, lay: (legs[1].dep - legs[0].arr) / 60000, dur: (legs[1].arr - legs[0].dep) / 60000, price: Math.round(+it.price || 0), real: true, book: typeof it.bookingUrl === 'string' && it.bookingUrl.startsWith('https://') ? it.bookingUrl : null });
+      quick.push({ legs, hub: h.c, lay: (legs[1].dep - legs[0].arr) / 60000, dur: (legs[1].arr - legs[0].dep) / 60000, price: Math.round(+it.price || 0), real: true, bag: it.baggage || null, book: typeof it.bookingUrl === 'string' && it.bookingUrl.startsWith('https://') ? it.bookingUrl : null });
     }
     const r = finish(O, D, items, direct, null, false);
     r.quick = quick.sort((a, b) => a.dur - b.dur);
@@ -210,7 +210,7 @@ const Escale = (() => {
       /* the search id lists one code per ticket: more than one means separate bookings, so more time is kept at the airport */
       const sep = new Set(String(it.id || '').split('|').map(p => p.replace(/_\d+$/, ''))).size > 1, op = sep ? { ...opt, serene: true } : opt;
       const book = typeof it.bookingUrl === 'string' && it.bookingUrl.startsWith('https://') ? it.bookingUrl : null;
-      const bg = it.baggage, tp = { legs, price, book, sep, small: !!bg && !bg.cabinBag && !bg.checkedBag, dur: (legs[2].arr - legs[0].dep) / 60000 };
+      const bg = it.baggage, tp = { legs, price, book, sep, bag: bg || null, small: !!bg && !bg.cabinBag && !bg.checkedBag, dur: (legs[2].arr - legs[0].dep) / 60000 };
       tp.stays = [evalPair(O1, h1, h2, legs[0], legs[1], price, op), evalPair(h1, h2, D1, legs[1], legs[2], price, op)];
       tp.stays.forEach((x, i) => Object.assign(x, { trip: tp, si: i, O: i ? h1 : O1, D: i ? D1 : h2, dur: tp.dur, book, real: true }));
       tp.town = tp.stays[0].explore + tp.stays[1].explore;

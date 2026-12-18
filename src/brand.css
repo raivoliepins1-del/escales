@@ -119,9 +119,9 @@ html[lang=en] .camp figure em{font-size:12.6cqw}.camp figure:last-child em{top:5
 /* the drawn logo never goes under 96 px wide, so the menu is what tightens on phones */
 body.scrolled .hnav .brand{font-size:26px}
 @media(max-width:480px){.hnav .tr{flex-wrap:nowrap;gap:0}.hnav .navr{padding:10px 6px;font-size:13.5px;white-space:nowrap}.hnav .lang button{min-width:38px;padding-left:6px;padding-right:6px}}
-@media(max-width:860px){.hnav #navGl{display:none}}
-@media(max-width:374px){.hnav #navApp{display:none}.hnav{padding-left:16px;padding-right:16px;gap:6px}.hnav .navr{padding:10px 3px;font-size:12.5px}.hnav .lang button{min-width:34px}}
-@media(max-width:339px){.hnav .navr:not(#navR){display:none}}
+/* on a phone the four links get their own row, so none of them has to be hidden */
+@media(max-width:640px){.hnav{flex-wrap:wrap;row-gap:2px}.hnav .tr{display:contents}.hnav .brand{margin-right:auto}.hnav .lang{order:1}.hnav .navr{order:2;flex:1 1 auto;text-align:center;padding:10px 4px}.hnav::after{content:"";order:1;flex-basis:100%;height:0}}
+@media(max-width:374px){.hnav{padding-left:16px;padding-right:16px}.hnav .navr{font-size:12.5px;padding:10px 2px}}
 /* direct flights to choose, and the round trip booked in one go */
 .usual .urow.dr{grid-template-columns:auto minmax(0,1fr) auto auto}.usual .urow.dr.on{outline:2px solid var(--ink);outline-offset:-2px}
 .dr-b{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:14px;text-decoration:none;cursor:pointer;white-space:nowrap}.dr-b[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -134,3 +134,14 @@ body.scrolled .hnav .brand{font-size:26px}
 body:has(.dock.on):not(.mopen) #chB{bottom:calc(var(--dockh,84px) + 12px + env(safe-area-inset-bottom))}
 body.mopen.mopen:has(.dock.on) #chB{bottom:calc(118px + env(safe-area-inset-bottom))}
 @media(max-width:640px){body.mopen.mopen:has(.dock.on) #chB{bottom:calc(150px + env(safe-area-inset-bottom))}}
+
+/* what a fare includes, fair price comparison, sorting (src/fair.js) */
+.rw-b{display:block;margin-top:6px;font-size:13px}.rw-p .rw-nb{display:block;margin-top:3px;white-space:normal}.rw-p .rw-nb.gap{color:var(--ink);font-weight:600}.usual .up small{display:block;margin-top:3px;font-family:var(--fb,inherit);font-size:12.5px;font-weight:500;letter-spacing:0;line-height:1.35;white-space:normal}
+.srt{margin-top:20px;width:max-content;max-width:100%}.srt button{min-height:44px;padding:0 18px}.rank.rank{border:0;background:none;padding:0;margin:14px 0 4px;max-width:720px;font-size:15px}.rank summary{cursor:pointer;font-weight:600;padding:10px 0;text-decoration:underline;text-underline-offset:3px;list-style-position:outside;width:max-content;max-width:100%}.rank ul{margin:6px 0 10px;padding-left:20px;display:grid;gap:8px;color:var(--mute);line-height:1.5}.rank b{color:var(--ink)}
+.dr-b small{display:block;font-size:11px;font-weight:500;line-height:1.2;opacity:.75}a.dr-b{flex-direction:column;gap:1px}.ck-b{font-style:normal;font-weight:600}.pbag{font-weight:600}
+.gp-nt{display:block;width:max-content;max-width:100%;margin-top:6px;font-style:normal;font-size:13px;color:var(--mute)}.gp-nt.must{font-weight:700;color:var(--ink);padding:3px 9px;border-radius:6px;background:var(--panel);border:1px solid var(--line)}
+.cgrid button .cpr{font-weight:500;letter-spacing:0;opacity:.75}
+@media(max-width:640px){.rw:not(.rw2) .rw-p .rw-nb{flex-basis:100%}.usual .urow.dr .up small{font-size:11.5px}}
+@media(max-width:640px){body .herov .hcenter.hcenter{padding-top:44px}.usual .urow.dr.dr{grid-template-columns:minmax(0,1fr) auto}.usual .urow.dr .ui{grid-column:1/-1}.usual .urow.dr .up.up{grid-row:auto;grid-column:1;text-align:left}.usual .urow.dr .up small{font-size:12.5px}
+.gp-tkt{flex-basis:100%}}
+@media(max-width:640px){.fd-alt button{flex-wrap:wrap;gap:2px 8px;padding:8px 12px 8px 8px;width:100%}.fd-alt b{flex:1 1 0}.fd-alt small{flex-basis:100%}.gp-tk .gp-tkm{white-space:normal}}

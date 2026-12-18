@@ -117,12 +117,12 @@ const HV = {
     gate: h => `Escale classique · ${h} à la porte`, cnt: (h, c) => `${h} à ${c}`, less: m => `${m} de moins`, more: 'une ville en plus',
     chip: { coffee: ['☕', 'Café'], food: ['🍜', 'Spécialités'], art: ['🎨', 'Musée'], arch: ['🏛️', 'Vieille ville'], nature: ['🌳', 'Parc'], shop: ['🛍️', 'Marché'], views: ['🌆', 'Point de vue'], quirky: ['🎭', 'Insolite'] },
     gateD: 'Vol direct · rien à voir en route', more2: 'pour une ville en plus',
-    caps: (c, t, H, M, v) => [[`Le trajet habituel · ${M(v.wo)}`, v.gate ? `${H(v.gate)} bloqué à la porte. Tu ne vois rien.` : 'Un vol direct : tu ne vois rien en route.'], [`LayGo trouve ${c}`, t], [`${H(v.town)} à ${c}, planifiées pour toi`, 'Une balade prête, calée sur ton vol et sur tes goûts.'], v.save > 0 ? [`${M(v.save)} de moins, une ville en plus`, 'Même arrivée. LayGo a planifié tout le voyage.'] : [`Seulement ${M(-v.save)} de plus`, `Pour ${H(v.town)} à ${c}, avec ta balade prête.`]] },
+    caps: (c, t, H, M, v) => [[`Le trajet habituel · ${M(v.wo)}`, v.gate ? `${H(v.gate)} bloqué à la porte. Tu ne vois rien.` : 'Un vol direct : tu ne vois rien en route.'], [`LayGo trouve ${c}`, t], [`${H(v.town)} à ${c}, planifiées pour toi`, 'Une balade prête, calée sur ton vol et sur tes goûts.'], v.save > 0 ? [`${M(v.save)} de moins, une ville en plus`, v.gap ? 'Même arrivée, mais sans valise en soute.' : 'Même arrivée. LayGo a planifié tout le voyage.'] : [`Seulement ${M(-v.save)} de plus`, `Pour ${H(v.town)} à ${c}, avec ta balade prête.`]] },
   en: { i1: 'Choose where you’re flying', i2: 'and find what you can explore in between.', i2h: 'Here’s what you can explore in between.', same: '✓ Same arrival', scan: n => [n ? `LayGo compares ${n} cities on your way` : 'LayGo checks every city on the way', 'Long layovers in real cities, compared on time, price and daylight.'],
     gate: h => `Classic layover · ${h} at the gate`, cnt: (h, c) => `${h} in ${c}`, less: m => `${m} less`, more: 'one more city',
     chip: { coffee: ['☕', 'Coffee'], food: ['🍜', 'Local food'], art: ['🎨', 'Museum'], arch: ['🏛️', 'Old town'], nature: ['🌳', 'Park'], shop: ['🛍️', 'Market'], views: ['🌆', 'Viewpoint'], quirky: ['🎭', 'Hidden gem'] },
     gateD: 'Direct flight · nothing to see on the way', more2: 'for one more city',
-    caps: (c, t, H, M, v) => [[`The usual way · ${M(v.wo)}`, v.gate ? `${H(v.gate)} stuck at the gate. You see nothing.` : 'A direct flight: you see nothing on the way.'], [`LayGo finds ${c}`, t], [`${H(v.town)} in ${c}, planned for you`, 'A ready walk, timed to your flight and to what you like.'], v.save > 0 ? [`${M(v.save)} less, one more city`, 'Same arrival. LayGo planned the whole trip.'] : [`Only ${M(-v.save)} more`, `For ${H(v.town)} in ${c}, with your walk ready.`]] }
+    caps: (c, t, H, M, v) => [[`The usual way · ${M(v.wo)}`, v.gate ? `${H(v.gate)} stuck at the gate. You see nothing.` : 'A direct flight: you see nothing on the way.'], [`LayGo finds ${c}`, t], [`${H(v.town)} in ${c}, planned for you`, 'A ready walk, timed to your flight and to what you like.'], v.save > 0 ? [`${M(v.save)} less, one more city`, v.gap ? 'Same arrival, but no checked bag.' : 'Same arrival. LayGo planned the whole trip.'] : [`Only ${M(-v.save)} more`, `For ${H(v.town)} in ${c}, with your walk ready.`]] }
 };
 (() => {
   const box = $('#hmap'), svg = box && box.querySelector('svg.hv'); if (!svg) return;
@@ -149,7 +149,7 @@ const HV = {
   const nameOf = h => lang === 'en' ? h.cityEN : (h.city || h.cityEN);
   function dress() {
     const s = HV[lang], code = HERO ? HERO.code : HUBS[hi % HUBS.length]; H = Escale.get(code);
-    V = HERO ? { wo: HERO.wo, wi: HERO.wi, town: HERO.town, gate: HERO.gate, save: HERO.wo - HERO.wi } : { wo: 780, wi: 640, town: 480, gate: 160, save: 140 };
+    V = HERO ? { wo: HERO.wo, wi: HERO.wi, town: HERO.town, gate: HERO.gate, save: HERO.wo - HERO.wi, gap: HERO.gap } : { wo: 780, wi: 640, town: 480, gate: 160, save: 140 };
     TM = HERO && HERO.times ? HERO.times : TIMES;
     const city = lang === 'en' ? H.cityEN : (H.city || H.cityEN), ph = PHOTOS[H.cityEN];
     E.img.setAttribute('href', bigOf(ph)); { const m = document.getElementById('hmap'); if (m) m.style.cssText = cityCss(H.c); }
@@ -239,7 +239,8 @@ const HV = {
     /* beat 3: planned for you */
     const showCnt = e >= T.cnt[0];
     op(E.cnt, showCnt ? cl((e - T.cnt[0]) / 300) : 0);
-    if (showCnt) { const t = E.cnt.querySelector('text'), r = E.cnt.querySelector('rect'), m = Math.round(V.town * ease(fr('cnt', e)) / 5) * 5; const txt = s.cnt(stH(m), lang === 'en' ? H.cityEN : (H.city || H.cityEN)); if (t.textContent !== txt) { t.textContent = txt; let w = 0; try { w = t.getComputedTextLength(); } catch (x) { } w = (w || txt.length * 13) + 44; r.setAttribute('width', w.toFixed(0)); r.setAttribute('x', (-w / 2).toFixed(0)); } }
+    if (showCnt) { const t = E.cnt.querySelector('text'), r = E.cnt.querySelector('rect'), m = Math.round(V.town / 5) * 5;   /* the real value from the start: a running count showed nonsense such as 5 min in Amsterdam */
+      const txt = s.cnt(stH(m), lang === 'en' ? H.cityEN : (H.city || H.cityEN)); if (t.textContent !== txt) { t.textContent = txt; let w = 0; try { w = t.getComputedTextLength(); } catch (x) { } w = (w || txt.length * 13) + 44; r.setAttribute('width', w.toFixed(0)); r.setAttribute('x', (-w / 2).toFixed(0)); } }
     ['c0', 'c1', 'c2', 'c3'].forEach((k, i) => { const g = E[k], f = cl((e - CHIP[i]) / 380), sc = f ? back(f) : 0; g.setAttribute('transform', `translate(${g.dataset.x} ${g.dataset.y}) scale(${Math.max(0, sc).toFixed(3)})`); op(g, f ? 1 : 0); });
     /* beat 4: cheaper, one more city */
     const fin = ease(fr('fin', e));

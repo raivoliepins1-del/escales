@@ -4,6 +4,10 @@ here = os.path.dirname(os.path.abspath(__file__))
 read = lambda n: open(os.path.join(here, n), encoding='utf-8').read()
 engine = read('engine.js').replace("if (typeof module !== 'undefined') module.exports = Escale;", "")
 import json
+# every city count on the site comes from the data: 91 airports with a guide, in 90 cities (Paris has two), and the maps in public/maps
+_A = json.loads(read('data.json')); _M = {f[:3] for f in os.listdir(os.path.join(here, '..', 'public', 'maps')) if f.endswith('.bin')}
+city1 = lambda a: a['cityEN'].replace(' Orly', '')
+N_CITY, N_MAP = len({city1(a) for a in _A}), len({city1(a) for a in _A if a['c'] in _M})
 PATHS = json.loads(read('logo.json'))
 LOGO = '<svg class="logo" viewBox="55 47 247.2 65" role="img" aria-label="LayGo"><path d="' + ''.join(PATHS) + '"/></svg>'
 BRAND = read('brand.js').replace('/*@citycolors*/', read('citycolors.json').strip()).replace('/*@logo*/', json.dumps(LOGO).replace('</', '<\\/'))
@@ -22,9 +26,16 @@ FONT = (''.join(f'<link rel="preload" href="/brand/anthem-{n}.woff2" as="font" t
         + '<style>' + ''.join(f'@font-face{{font-family:"NV Anthem Grotesk";src:url(/brand/anthem-{n}.woff2) format("woff2");font-weight:{w};font-display:swap;ascent-override:92%;descent-override:18%;line-gap-override:0%}}' for n, w in W.items()) + '</style>'
         if all(os.path.exists(os.path.join(dest, f'anthem-{n}.woff2')) for n in W) else
         '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@100..900&display=swap" rel="stylesheet">')
-html = (read('head.html').replace('<!--@consent-->', read('consent.js')).replace('<!--@font-->', FONT) + read('body.html').replace('<!--@logo-->', LOGO) + '<style>\n' + read('brand.css') + read('space.css') + read('consent.css') + '</style>'
-        + '\n<script>\nconst DATA = ' + read('data.json') + ';\nconst PHOTOS = ' + read('photos.json') + ';\n' + engine + '\n</script>\n<script>\n'
-        + read('app.js').replace('/*@brand*/', BRAND).replace('/*@pick*/', read('pick.js')).replace('/*@extras*/', read('extras.js').replace('/*@cen*/', read('centres.json').strip())).replace('/*@routemap*/', read('routemap.js') + read('two.js') + read('direct.js').replace('/*@partners*/', read('partners.json').strip()) + read('bar.js')).replace('/*@story*/', read('story.js')).replace('/*@guide*/', read('guide.js') + read('food.js') + read('info.js')).replace('/*@live*/', read('live.js')).replace('/*@face*/', read('face.js')).replace('/*@sights*/', read('sights.js')).replace('/*@chat*/', read('chat.js')).replace('/*@how*/', read('how.js')) + '</script>\n</body>\n</html>\n')
+html = (read('head.html').replace('<!--@consent-->', read('consent.js')).replace('<!--@font-->', FONT) + read('body.html').replace('<!--@logo-->', LOGO) + '<style>\n' + read('brand.css') + read('space.css') + read('consent.css') + '</style>' + '\n</body>\n</html>\n')
+# The scripts are files of their own, named after their content: a browser keeps them for a year, and a change gives a new name.
+JS_DATA = ('const DATA = ' + read('data.json') + ';\nconst PHOTOS = ' + read('photos.json') + ';\n' + engine + '\n')
+JS_APP = (read('app.js').replace('/*@fair*/', read('fair.js')).replace('/*@brand*/', BRAND).replace('/*@pick*/', read('pick.js')).replace('/*@extras*/', read('extras.js').replace('/*@cen*/', read('centres.json').strip())).replace('/*@routemap*/', read('routemap.js') + read('two.js') + read('direct.js').replace('/*@partners*/', read('partners.json').strip()) + read('bar.js')).replace('/*@story*/', read('story.js')).replace('/*@guide*/', read('guide.js').replace('/*@booking*/', json.dumps(json.loads(read('booking.json'))['must'], ensure_ascii=False)) + read('food.js') + read('info.js')).replace('/*@live*/', read('live.js')).replace('/*@face*/', read('face.js')).replace('/*@sights*/', read('sights.js')).replace('/*@chat*/', read('chat.js')).replace('/*@how*/', read('how.js')) + '\n')
+import hashlib
+js = os.path.join(here, '..', 'public', 'js'); shutil.rmtree(js, ignore_errors=True); os.makedirs(js)
+def jsfile(name, text):
+    f = f'{name}.{hashlib.sha256(text.encode()).hexdigest()[:10]}.js'; open(os.path.join(js, f), 'w', encoding='utf-8').write(text); return f'<script defer src="/js/{f}"></script>'
+SCRIPTS = jsfile('data', JS_DATA) + jsfile('app', JS_APP.replace('{NMAP}', str(N_MAP)))
+html = html.replace('<!--@scripts-->', SCRIPTS)
 out = os.path.join(here, '..', 'public', 'index.html')
 os.makedirs(os.path.dirname(out), exist_ok=True)
 
@@ -34,9 +45,10 @@ from html import escape
 SITE = 'https://laygo.fr'
 SEO = {
     'fr': ('/', 'LayGo : vols avec longue escale pour visiter une ville en plus',
-           'LayGo compare les vols avec une longue escale, calcule ton vrai temps en ville et prépare ta visite. 90 villes, prix en direct, souvent moins cher que le direct.'),
+           'LayGo compare les vols avec une longue escale, calcule ton vrai temps en ville et prépare ta visite. %d villes, prix en direct, souvent moins cher que le direct.'),
     'en': ('/en', 'LayGo: layover planner for flights with a long stopover',
-           'LayGo is a layover planner. It finds flights with a long layover, works out your real time in the city and plans your visit. 90 cities, live prices.')}
+           'LayGo is a layover planner. It finds flights with a long layover, works out your real time in the city and plans your visit. %d cities, live prices.')}
+SEO = {l: (p, t, d % N_CITY) for l, (p, t, d) in SEO.items()}
 def meta(l):
     path, title, desc = SEO[l]; e = lambda s: escape(s, quote=True)
     ld = {'@context': 'https://schema.org', '@graph': [
@@ -61,7 +73,7 @@ def page(l):
     # every text marked data-t is written into the page, so it can be read without running any script
     t = re.sub(r'(<\w+[^>]*\sdata-t="(\w+)"[^>]*>)([^<]*)(?=</)', lambda m: m[1] + (escape(TXT[l][m[2]], quote=False) if m[2] in TXT[l] else m[3]), html)
     if l == 'en': t = t.replace('href="/escales/"', 'href="/layovers/"').replace('href="/partenaires"', 'href="/partners"')
-    return t.replace('<!--@meta-->', meta(l)).replace('<!--@lang-->', l)
+    return t.replace('{NMAP}', str(N_MAP)).replace('<!--@meta-->', meta(l)).replace('<!--@lang-->', l)
 pubdir = os.path.dirname(out)
 for l, n in (('fr', 'index.html'), ('en', 'en.html')): open(os.path.join(pubdir, n), 'w', encoding='utf-8').write(page(l))
 open(os.path.join(pubdir, 'robots.txt'), 'w').write(f'User-agent: *\nDisallow: /api/\n\nSitemap: {SITE}/sitemap.xml\n')
@@ -73,7 +85,7 @@ def locs(p, mod=''):
     alt = ''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{SITE}{p[l]}"/>' for h, l in (('fr', 'fr'), ('en', 'en'), ('x-default', 'en')))
     return ''.join(f'<url><loc>{SITE}{p[l]}</loc>{mod}{alt}</url>\n' for l in ('fr', 'en'))
 open(os.path.join(pubdir, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
-    + locs({'fr': '/', 'en': '/en'}) + ''.join(locs(p, f'<lastmod>{blog.DATE}</lastmod>') for p in GUIDES) + '</urlset>\n')
+    + locs({'fr': '/', 'en': '/en'}) + ''.join(locs(p, f'<lastmod>{blog.DATE}</lastmod>') for p in GUIDES) + f'<url><loc>{SITE}/conditions</loc></url>\n' + '</urlset>\n')
 print('built index.html and en.html,', len(html), 'chars,', len(GUIDES) * 2, 'guide pages, robots.txt and sitemap.xml')
 
 # Mentions légales, privacy and support: the publisher's details stay in laygo/legal.json, outside this public repo
@@ -81,5 +93,5 @@ import subprocess, sys
 pub = os.path.join(here, '..', 'public')
 if os.path.exists(os.path.expanduser('~/Downloads/laygo/legal.json')):
     subprocess.run([sys.executable, os.path.join(here, '..', 'tools', 'legal_pages.py'), '--out', pub], check=True)
-elif not all(os.path.exists(os.path.join(pub, n + '.html')) for n in ('mentions-legales', 'privacy', 'support')):
+elif not all(os.path.exists(os.path.join(pub, n + '.html')) for n in ('mentions-legales', 'conditions', 'privacy', 'support')):
     print('WARNING: legal pages missing. Do not publish this build.')
