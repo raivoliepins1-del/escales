@@ -77,7 +77,7 @@ const CHX = {
     const H = A(String(i.city || '').toUpperCase()); if (!H) chFail('Unknown city code. Use a code from the city list.');
     const d = await guideLoad(H.c); if (!d || d === 'err') chFail(`No guide is available for ${H.cityEN} right now.`);
     const cut = (s, n) => String(s || '').slice(0, n), C = GCC[H.cc];
-    return { city: H.cityEN, sights: d.sights.slice(0, 12).map(s => ({ name: s.n, about: cut(s.d, 180), km_from_centre: s.km })), eat: (d.eats || []).filter(s => !s.l || s.l <= Math.max(2, fWant())).sort((a, b) => Math.abs((a.l || 2) - fWant()) - Math.abs((b.l || 2) - fWant())).slice(0, 10).map(s => ({ name: s.n, about: cut(s.d, 140), ...(s.e ? { euros_per_person: s.e.join(' to ') } : {}) })),
+    return { city: H.cityEN, local_dishes: (d.dishes || []).map(x => `${x.n}: ${x.d}`), sights: d.sights.slice(0, 12).map(s => ({ name: s.n, about: cut(s.d, 180), km_from_centre: s.km })), eat: (d.eats || []).filter(s => !s.l || s.l <= Math.max(2, fWant())).sort((a, b) => (a.loc === 0) - (b.loc === 0) || Math.abs((a.l || 2) - fWant()) - Math.abs((b.l || 2) - fWant()) || (b.loc === 2) - (a.loc === 2)).slice(0, 10).map(s => ({ name: s.n, about: cut(s.d, 140), ...(s.dish ? { dish: s.dish } : {}), ...(s.loc === 2 ? { local_classic: true } : s.loc === 0 ? { not_local_cooking: true } : {}), ...(s.e ? { euros_per_person: s.e.join(' to ') } : {}) })),
       tips: Object.fromEntries(Object.entries(d.tips || {}).map(([k, v]) => [k, cut(gFresh(v), 350)]).filter(x => x[1])), ...(C ? { pay_in: C.en, emergency: C.sos.join(' / ') } : {}), source: 'Wikivoyage' };
   },
   async make_plan(i) {

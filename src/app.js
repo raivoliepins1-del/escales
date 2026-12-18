@@ -737,7 +737,7 @@ Context:
 Rules:
 - Only real, well known places, easy to reach from where the airport transport arrives. Invent nothing. Take usual opening days and hours for that day and season into account.
 - The total of durations and moves must not exceed ${c.avail} minutes. Finish near where transport to the airport leaves.
-- Include at least one stop to eat or drink something typical. The budget covers the whole day: match the places to eat, the sights and the way to get around to it. Prefer local places over tourist ones at every budget.
+- Include at least one stop to eat or drink something typical. The budget covers the whole day: match the places to eat, the sights and the way to get around to it. At every budget, eat what the city is known for, where people who live there eat: markets, street food, canteens, family restaurants, regional cooking. No international chains, no hotel restaurants, no foreign cuisine unless it is part of the city's own food culture. Name the dish to order in "conseil".
 - When the visit covers lunch time (12:00 to 14:00) or dinner time (18:30 to 20:30), plan one proper sit down meal then, not only a snack.
 - Leave real time to eat: at least 60 minutes for a lunch or a dinner, 75 to 90 at a relaxed pace, about 30 for a coffee or a snack.
 - For a stop where they eat or drink, "repas" is true and "prix" is [low, high], the price per person in euros. Otherwise "repas" is false and "prix" is the entry price: [0,0] only when you are sure that going in is free, and null when you are not sure. Big museums and palaces are almost never free.
@@ -758,7 +758,7 @@ Contexte :
 Règles :
 - Uniquement des lieux réels et connus, faciles d’accès depuis l’arrivée des transports de l’aéroport. N’invente rien. Tiens compte des jours et horaires d’ouverture habituels pour ce jour et cette saison.
 - La somme des durées et des trajets ne dépasse pas ${c.avail} minutes. Termine près du point de départ des transports vers l’aéroport.
-- Inclus au moins une étape pour manger ou boire quelque chose de typique. Le budget vaut pour toute la journée : les repas, les visites et les déplacements doivent le respecter. Préfère les adresses locales aux adresses à touristes, quel que soit le budget.
+- Inclus au moins une étape pour manger ou boire quelque chose de typique. Le budget vaut pour toute la journée : les repas, les visites et les déplacements doivent le respecter. Quel que soit le budget, fais goûter la cuisine de la ville, là où mangent ses habitants : marchés, cuisine de rue, cantines, restaurants de famille, plats régionaux. Pas de chaîne internationale, pas de restaurant d’hôtel, pas de cuisine étrangère sauf si elle fait partie de la culture de la ville. Donne le plat à commander dans "conseil".
 - Si la visite couvre l’heure du déjeuner (12 h à 14 h) ou du dîner (18 h 30 à 20 h 30), prévois à ce moment un vrai repas assis, pas seulement un en‑cas.
 - Laisse un vrai temps pour manger : au moins 60 minutes pour un déjeuner ou un dîner, 75 à 90 si le rythme est tranquille, environ 30 pour un café ou un en‑cas.
 - Pour une étape où l’on mange ou boit, "repas" vaut true et "prix" donne [bas, haut], le prix par personne en euros. Sinon "repas" vaut false et "prix" donne le prix d’entrée : [0,0] seulement si tu es sûr que l’entrée est gratuite, et null si tu n’es pas sûr. Les grands musées et les palais ne sont presque jamais gratuits.

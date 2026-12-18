@@ -39,3 +39,4 @@ for (const h of Object.keys(T)) {
   }
 }
 console.log(n, 'cities written of', hubs.length, '| places', tot, '| without picture', nopic, '| few places:', few.join(' '))
+// The food is then made local first with: python3 tools/food/apply.py

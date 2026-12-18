@@ -1,0 +1,92 @@
+# HUB | dish | what it is (en) | what it is (fr) ; two dishes per city
+ADD|Doro wat|spicy chicken stew on injera|ragoût de poulet épicé sur injera|Kitfo|warm minced beef with spiced butter|bœuf haché tiède au beurre épicé
+AKL|Green-lipped mussels|big New Zealand mussels|grosses moules de Nouvelle‑Zélande|Pavlova|meringue, cream and fruit|meringue, crème et fruits
+AMM|Mansaf|lamb in yoghurt sauce on rice|agneau au yaourt sur du riz|Knafeh|hot cheese pastry in syrup|pâtisserie chaude au fromage et au sirop
+AMS|Hollandse nieuwe|young raw herring with onion|jeune hareng cru aux oignons|Bitterballen|crisp beef ragout balls|boulettes croustillantes au ragoût de bœuf
+ARN|Köttbullar|meatballs with lingonberries|boulettes de viande aux airelles|Kanelbulle|cinnamon bun|brioche roulée à la cannelle
+ATH|Souvlaki|grilled meat skewers in pita|brochettes grillées dans une pita|Moussaka|baked aubergine and minced meat|gratin d’aubergines et de viande hachée
+ATL|Fried chicken|Southern style, with sides|poulet frit du Sud, avec ses accompagnements|Peach cobbler|warm peach dessert|dessert chaud aux pêches
+AUH|Machboos|spiced rice with meat or fish|riz épicé à la viande ou au poisson|Luqaimat|small doughnuts with date syrup|petits beignets au sirop de dattes
+BCN|Pa amb tomàquet|bread rubbed with tomato|pain frotté à la tomate|Fideuà|seafood cooked with short noodles|vermicelles aux fruits de mer
+BER|Currywurst|sausage in curry ketchup|saucisse au ketchup et au curry|Döner kebab|the Berlin sandwich version|la version berlinoise, en sandwich
+BKK|Pad kra pao|stir-fried meat with holy basil|viande sautée au basilic sacré|Boat noodles|small bowls of rich noodle soup|petits bols de soupe de nouilles corsée
+BOD|Canelé|small rum and vanilla cake|petit gâteau au rhum et à la vanille|Entrecôte à la bordelaise|steak in red wine sauce|entrecôte sauce au vin rouge
+BOG|Ajiaco|chicken, potato and corn soup|soupe au poulet, pommes de terre et maïs|Tamal|corn dough steamed in a leaf|pâte de maïs cuite dans une feuille
+BOS|Clam chowder|creamy clam soup|soupe crémeuse aux palourdes|Lobster roll|lobster in a soft bun|homard dans un petit pain
+BRU|Carbonnade flamande|beef stewed in beer|bœuf mijoté à la bière|Moules-frites|mussels and fries|moules et frites
+BUD|Gulyás|paprika beef soup|soupe de bœuf au paprika|Lángos|fried flatbread with cheese|galette frite au fromage
+CAI|Koshari|rice, pasta, lentils and tomato|riz, pâtes, lentilles et tomate|Ful medames|slow cooked fava beans|fèves mijotées
+CAN|Dim sum|small steamed dishes with tea|petites bouchées vapeur avec du thé|Cantonese roast goose|crisp roast goose|oie rôtie croustillante
+CDG|Soupe à l’oignon|onion soup with melted cheese|soupe à l’oignon gratinée|Steak-frites|steak and fries|steak et frites
+CMN|Pastilla|sweet and savoury filled pastry|feuilleté sucré‑salé|Couscous|steamed semolina, often on Fridays|semoule vapeur, surtout le vendredi
+CPH|Smørrebrød|open rye bread sandwich|tartine garnie sur pain de seigle|Rød pølse|red sausage from a stand|saucisse rouge d’un kiosque
+CPT|Bobotie|spiced mince baked with egg|viande hachée épicée, gratinée à l’œuf|Gatsby|huge filled sandwich with chips|énorme sandwich garni de frites
+CUN|Cochinita pibil|slow cooked pork with achiote|porc confit à l’achiote|Panuchos|tortillas filled with beans|tortillas fourrées aux haricots
+DEL|Butter chicken|chicken in tomato and butter sauce|poulet sauce tomate et beurre|Chole bhature|chickpea curry with fried bread|curry de pois chiches et pain frit
+DOH|Machboos|spiced rice with meat or fish|riz épicé à la viande ou au poisson|Karak|strong spiced milk tea|thé au lait fort et épicé
+DPS|Babi guling|spit roast pork with spices|cochon de lait rôti aux épices|Sate lilit|minced fish satay on lemongrass|satay de poisson haché sur citronnelle
+DUB|Coddle|sausage, bacon and potato stew|ragoût de saucisses, bacon et pommes de terre|Boxty|potato pancake|galette de pommes de terre
+DXB|Machboos|spiced rice with meat or fish|riz épicé à la viande ou au poisson|Luqaimat|small doughnuts with date syrup|petits beignets au sirop de dattes
+EDI|Haggis, neeps and tatties|haggis with swede and potato|panse de brebis, rutabaga et pommes de terre|Cullen skink|smoked haddock soup|soupe au haddock fumé
+EZE|Asado|meat grilled over embers|viandes grillées à la braise|Empanadas|filled baked pastries|chaussons farcis
+FCO|Cacio e pepe|pasta with pecorino and pepper|pâtes au pecorino et au poivre|Supplì|fried rice ball with mozzarella|boulette de riz frite à la mozzarella
+FRA|Grüne Soße|seven herb sauce with eggs|sauce aux sept herbes et aux œufs|Handkäs mit Musik|marinated cheese with onions|fromage mariné aux oignons
+GIG|Feijoada|black bean and pork stew|ragoût de haricots noirs et de porc|Biscoito Globo|crisp beach snack|biscuit léger de la plage
+GRU|Bauru|roast beef and melted cheese sandwich|sandwich au rosbif et fromage fondu|Pastel de feira|fried market pastry|chausson frit du marché
+GVA|Filets de perche|lake perch fillets|filets de perche du lac|Longeole|local fennel sausage|saucisse locale au fenouil
+HAM|Fischbrötchen|fish in a bread roll|petit pain au poisson|Labskaus|sailors' corned beef and potato mash|plat de marins au bœuf et pommes de terre
+HEL|Lohikeitto|creamy salmon soup|soupe crémeuse au saumon|Karjalanpiirakka|rye pastry with rice|petite tarte de seigle au riz
+HKG|Wonton noodles|shrimp wontons in broth|raviolis aux crevettes en bouillon|Roast goose|crisp Cantonese roast goose|oie rôtie à la cantonaise
+HND|Monjayaki|runny savoury pancake, a Tokyo speciality|galette fondante salée, spécialité de Tokyo|Edomae sushi|Tokyo style hand-pressed sushi|sushis pressés à la main, style Tokyo
+IAD|Half-smoke|smoked sausage with chilli|saucisse fumée au chili|Injera platter|Ethiopian stews on flatbread, a big DC tradition|ragoûts éthiopiens sur galette, une tradition ici
+ICN|Samgyetang|ginseng chicken soup|soupe de poulet au ginseng|Bindaetteok|mung bean pancake|galette de haricots mungo
+IST|İskender kebap|döner with tomato, butter and yoghurt|döner, tomate, beurre et yaourt|Balık ekmek|grilled fish sandwich|sandwich au poisson grillé
+JFK|Pastrami on rye|hot pastrami sandwich|sandwich chaud au pastrami|New York slice|large thin pizza slice|grande part de pizza fine
+JNB|Pap and wors|maize porridge with grilled sausage|bouillie de maïs et saucisse grillée|Kota|filled quarter loaf from Soweto|quart de pain garni de Soweto
+KEF|Kjötsúpa|lamb and vegetable soup|soupe d’agneau aux légumes|Plokkfiskur|fish and potato mash|poisson émietté aux pommes de terre
+KIX|Takoyaki|octopus balls|boulettes au poulpe|Okonomiyaki|thick savoury cabbage pancake|épaisse galette salée au chou
+KUL|Nasi lemak|coconut rice with sambal|riz coco et sambal|Hokkien mee|dark soy fried noodles|nouilles sautées à la sauce soja noire
+LAX|French dip|beef sandwich dipped in its juice|sandwich au bœuf trempé dans son jus|Street tacos|small tacos from a truck|petits tacos d’un camion
+LHR|Fish and chips|fried fish and chips|poisson frit et frites|Pie and mash|meat pie with mashed potato|tourte à la viande et purée
+LIM|Ceviche|raw fish cured in lime|poisson cru mariné au citron vert|Anticuchos|grilled beef heart skewers|brochettes de cœur de bœuf
+LIS|Bacalhau à Brás|salt cod, egg and thin potatoes|morue, œufs et pommes paille|Pastel de nata|warm custard tart|tartelette tiède au flan
+LYS|Quenelle de brochet|pike dumpling in creamy sauce|quenelle de brochet en sauce|Tarte aux pralines|pink praline tart|tarte aux pralines roses
+MAD|Cocido madrileño|chickpea and meat stew|pot‑au‑feu aux pois chiches|Bocadillo de calamares|fried squid sandwich|sandwich aux calamars frits
+MAN|Manchester tart|custard, jam and coconut tart|tarte à la crème, confiture et coco|Rag pudding|minced meat in suet pastry|viande hachée en pâte vapeur
+MEL|Dim sim|large steamed or fried dumpling|gros ravioli vapeur ou frit|Flat white|the local espresso with milk|l’espresso au lait d’ici
+MEX|Tacos al pastor|spit roast pork with pineapple|porc à la broche et ananas|Mole poblano|rich chilli and cocoa sauce|sauce riche aux piments et cacao
+MIA|Cubano|pressed ham, pork and cheese sandwich|sandwich chaud jambon, porc et fromage|Key lime pie|tart lime cream pie|tarte crémeuse au citron vert
+MLE|Mas huni|tuna, coconut and onion breakfast|thon, coco et oignon au petit déjeuner|Garudhiya|clear tuna broth|bouillon clair de thon
+MRS|Bouillabaisse|fish stew served in two parts|soupe de poissons servie en deux temps|Panisse|fried chickpea slices|tranches frites de pois chiches
+MRU|Dholl puri|flatbread with split peas and curry|galette aux pois cassés et au curry|Mine frite|fried noodles, Mauritian style|nouilles sautées à la mauricienne
+MUC|Weißwurst|white veal sausage, before noon|saucisse blanche de veau, avant midi|Schweinshaxe|roast pork knuckle|jarret de porc rôti
+MXP|Risotto alla milanese|saffron risotto|risotto au safran|Cotoletta alla milanese|breaded veal chop|côte de veau panée
+NBO|Nyama choma|grilled meat to share|viande grillée à partager|Ugali na sukuma wiki|maize porridge with greens|pâte de maïs et légumes verts
+NCE|Socca|chickpea pancake|galette de pois chiches|Pan bagnat|salade niçoise in a bun|salade niçoise dans un pain rond
+NTE|Galette de sarrasin|buckwheat pancake|galette de blé noir|Gâteau nantais|rum and almond cake|gâteau au rhum et aux amandes
+OPO|Francesinha|meat sandwich in beer sauce|sandwich à la viande, sauce à la bière|Tripas à moda do Porto|tripe with white beans|tripes aux haricots blancs
+ORD|Deep dish pizza|thick pizza baked in a pan|pizza épaisse cuite au moule|Italian beef|thin beef sandwich with its juice|sandwich de bœuf fin dans son jus
+ORY|Soupe à l’oignon|onion soup with melted cheese|soupe à l’oignon gratinée|Steak-frites|steak and fries|steak et frites
+OSL|Fårikål|lamb and cabbage stew|ragoût d’agneau au chou|Raspeball|potato dumplings with salted meat|boulettes de pommes de terre et viande salée
+PEK|Peking duck|crisp duck in thin pancakes|canard croustillant dans de fines crêpes|Zhajiangmian|noodles with soybean meat sauce|nouilles à la sauce de soja et viande
+PRG|Svíčková|beef in creamy root vegetable sauce|bœuf en sauce crémeuse aux légumes|Vepřo knedlo zelo|roast pork, dumplings, cabbage|porc rôti, quenelles de pain et chou
+PTY|Sancocho|chicken and yam soup|soupe de poulet et d’igname|Ceviche de corvina|sea bass cured in lime|corvina marinée au citron vert
+PVG|Xiaolongbao|soup dumplings|raviolis vapeur au bouillon|Shengjianbao|pan-fried pork buns|brioches au porc poêlées
+RAK|Tangia|lamb slow cooked in an urn|agneau confit dans une jarre|Mechoui|whole roast lamb|agneau rôti entier
+RIX|Grey peas with bacon|the Latvian national dish|pois gris au lard, le plat national|Rupjmaizes kārtojums|rye bread and cream dessert|dessert au pain de seigle et à la crème
+RUN|Rougail saucisse|sausages in tomato and chilli sauce|saucisses à la tomate et au piment|Cari poulet|chicken in turmeric and tomato|poulet au curcuma et à la tomate
+SCL|Pastel de choclo|beef pie with a corn crust|gratin de bœuf et purée de maïs|Completo|hot dog with avocado and tomato|hot‑dog à l’avocat et à la tomate
+SEA|Cedar plank salmon|Pacific salmon grilled on wood|saumon du Pacifique grillé sur planche|Seattle clam chowder|creamy clam soup|soupe crémeuse aux palourdes
+SFO|Cioppino|fish stew with tomato|ragoût de poissons à la tomate|Mission burrito|large burrito wrapped in foil|grand burrito roulé dans l’alu
+SGN|Cơm tấm|broken rice with grilled pork|riz brisé et porc grillé|Hủ tiếu|pork and seafood noodle soup|soupe de nouilles porc et fruits de mer
+SIN|Hainanese chicken rice|poached chicken with rice|poulet poché et son riz|Laksa|coconut curry noodle soup|soupe de nouilles au curry coco
+SYD|Sydney rock oysters|small local oysters|petites huîtres locales|Meat pie|hand-held beef pie|petite tourte au bœuf
+TAS|Plov|rice with lamb and carrots|riz à l’agneau et aux carottes|Samsa|meat pastry from a clay oven|feuilleté à la viande cuit au four d’argile
+TLS|Cassoulet|beans, sausage and duck|haricots, saucisse et canard|Saucisse de Toulouse|coarse pork sausage|saucisse de porc
+TPE|Beef noodle soup|braised beef in spiced broth|bœuf braisé en bouillon épicé|Lu rou fan|braised pork on rice|porc braisé sur du riz
+VIE|Tafelspitz|boiled beef with horseradish|bœuf bouilli au raifort|Wiener Schnitzel|breaded veal|escalope de veau panée
+WAW|Żurek|sour rye soup with sausage|soupe aigre de seigle à la saucisse|Pierogi|filled dumplings|raviolis farcis
+YUL|Poutine|fries, cheese curds and gravy|frites, fromage en grains et sauce|Smoked meat|spiced brisket on rye|poitrine de bœuf épicée sur pain de seigle
+YVR|Spot prawns|sweet local prawns, in spring|crevettes locales sucrées, au printemps|Nanaimo bar|chocolate and custard bar|barre au chocolat et à la crème
+YYZ|Peameal bacon sandwich|thick cured pork in a bun|porc salé épais dans un petit pain|Butter tart|small gooey tart|petite tarte fondante au beurre
+ZRH|Zürcher Geschnetzeltes|sliced veal in cream, with rösti|émincé de veau à la crème, avec rösti|Luxemburgerli|tiny light macarons|petits macarons légers

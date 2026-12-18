@@ -40,14 +40,17 @@ export default async (req: Request) => {
     return Response.json({ error: "bad_request" }, { status: 400 })
 
   // real places from the city guide (Wikivoyage), so the walk favours sights that exist and are worth it
-  let guide = "", eats = ""
+  let guide = "", eats = "", dishes = ""
   const safe = (s: any) => String(s || "").replace(/[^\p{L}\p{N} '’().,&-]/gu, "").slice(0, 60)
   try {
     let r = await fetch(new URL(`/guides/${hub.c}.${lang}.json`, req.url), { signal: AbortSignal.timeout(4000) })
     if (!r.ok) r = await fetch(new URL(`/api/guide?hub=${hub.c}&lang=${lang}`, req.url), { signal: AbortSignal.timeout(6000) })
     if (r.ok) { const g = await r.json(); guide = (g?.sights || []).slice(0, 10).map((s: any) => safe(s.n)).filter(Boolean).join(", ")
       const want = ({ low: 1, mid: 2, high: 3 } as any)[b?.budget] || 1
-      eats = (g?.eats || []).filter((x: any) => x.l && x.e && (want === 1 ? x.l === 1 : x.l === want || x.l === want - 1) && x.t !== "bar").slice(0, 14).map((x: any) => `${safe(x.n)} (${Math.round(+x.e[0])} to ${Math.round(+x.e[1])} euros, ${(+x.lat).toFixed(4)} ${(+x.lon).toFixed(4)})`).join("; ") }
+      eats = (g?.eats || []).filter((x: any) => x.l && x.e && (want === 1 ? x.l === 1 : x.l === want || x.l === want - 1) && x.t !== "bar")
+        // local cooking first; the rest only when there are few local places
+        .sort((a: any, b: any) => (b.loc ?? 1) - (a.loc ?? 1)).filter((x: any, i: number) => x.loc !== 0 || i < 5).slice(0, 14).map((x: any) => `${safe(x.n)} (${x.loc === 2 ? (lang === "en" ? "local classic, " : "classique d’ici, ") : ""}${x.dish ? safe(x.dish) + ", " : ""}${Math.round(+x.e[0])} to ${Math.round(+x.e[1])} euros, ${(+x.lat).toFixed(4)} ${(+x.lon).toFixed(4)})`).join("; ")
+      dishes = (g?.dishes || []).slice(0, 3).map((x: any) => `${safe(x.n)} (${safe(x.d)})`).join(", ") }
   } catch { }
   const date = new Intl.DateTimeFormat(T.locale, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(b.day + "T12:00:00Z"))
   const prompt = promptFor({
@@ -65,6 +68,7 @@ export default async (req: Request) => {
     wx: wxLine(b?.wx, lang),
     guide,
     eats,
+    dishes,
   }, lang)
 
   const anthropic = new Anthropic()
