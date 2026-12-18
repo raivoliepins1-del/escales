@@ -24,7 +24,7 @@ FONT = (''.join(f'<link rel="preload" href="/brand/anthem-{n}.woff2" as="font" t
         '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@100..900&display=swap" rel="stylesheet">')
 html = (read('head.html').replace('<!--@consent-->', read('consent.js')).replace('<!--@font-->', FONT) + read('body.html').replace('<!--@logo-->', LOGO) + '<style>\n' + read('brand.css') + read('consent.css') + '</style>'
         + '\n<script>\nconst DATA = ' + read('data.json') + ';\nconst PHOTOS = ' + read('photos.json') + ';\n' + engine + '\n</script>\n<script>\n'
-        + read('app.js').replace('/*@brand*/', BRAND).replace('/*@pick*/', read('pick.js')).replace('/*@extras*/', read('extras.js').replace('/*@cen*/', read('centres.json').strip())).replace('/*@routemap*/', read('routemap.js') + read('two.js') + read('bar.js')).replace('/*@story*/', read('story.js')).replace('/*@guide*/', read('guide.js') + read('food.js') + read('info.js')).replace('/*@live*/', read('live.js')).replace('/*@face*/', read('face.js')).replace('/*@sights*/', read('sights.js')).replace('/*@chat*/', read('chat.js')).replace('/*@how*/', read('how.js')) + '</script>\n</body>\n</html>\n')
+        + read('app.js').replace('/*@brand*/', BRAND).replace('/*@pick*/', read('pick.js')).replace('/*@extras*/', read('extras.js').replace('/*@cen*/', read('centres.json').strip())).replace('/*@routemap*/', read('routemap.js') + read('two.js') + read('direct.js').replace('/*@partners*/', read('partners.json').strip()) + read('bar.js')).replace('/*@story*/', read('story.js')).replace('/*@guide*/', read('guide.js') + read('food.js') + read('info.js')).replace('/*@live*/', read('live.js')).replace('/*@face*/', read('face.js')).replace('/*@sights*/', read('sights.js')).replace('/*@chat*/', read('chat.js')).replace('/*@how*/', read('how.js')) + '</script>\n</body>\n</html>\n')
 out = os.path.join(here, '..', 'public', 'index.html')
 os.makedirs(os.path.dirname(out), exist_ok=True)
 
@@ -60,7 +60,7 @@ for l in TXT:   # texts added further down with Object.assign(T.fr, {…
 def page(l):
     # every text marked data-t is written into the page, so it can be read without running any script
     t = re.sub(r'(<\w+[^>]*\sdata-t="(\w+)"[^>]*>)([^<]*)(?=</)', lambda m: m[1] + (escape(TXT[l][m[2]], quote=False) if m[2] in TXT[l] else m[3]), html)
-    if l == 'en': t = t.replace('href="/escales/"', 'href="/layovers/"')
+    if l == 'en': t = t.replace('href="/escales/"', 'href="/layovers/"').replace('href="/partenaires"', 'href="/partners"')
     return t.replace('<!--@meta-->', meta(l)).replace('<!--@lang-->', l)
 pubdir = os.path.dirname(out)
 for l, n in (('fr', 'index.html'), ('en', 'en.html')): open(os.path.join(pubdir, n), 'w', encoding='utf-8').write(page(l))

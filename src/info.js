@@ -16,7 +16,7 @@ function infoTips(d, H, it) {
   if (C) T_.push(['money', s1.money[C.pay](C[lang]), long('money')], ['safe', s1.safe(C.sos), long('safe')]);
   T_.push(['net', s1.net[H.cc === 'CN' ? 'cn' : GEU.includes(H.cc) ? 'eu' : 'x'], long('net')], ['bag', it ? (ticket(it).k === 'mix' ? L.ckBagMix : L.ckBagOne) : IFT[lang].bagS, long('bag')]);
   const other = ok && d.tipsLang && d.tipsLang !== lang ? ` <em class="gd-lang">${esc(g.en)}</em>` : '';
-  return `<div class="if-g">${T_.map(([k, s, m]) => `<section class="if-c"><span class="gd-ti">${gIco(k)}</span><h3>${esc(g.tip[k])}</h3><p class="if-s">${esc(s)}</p>${m ? `<p class="if-l">${esc(m)}${k === 'time' ? '' : other}</p>` : ''}</section>`).join('')}</div>`;
+  return `<div class="if-g">${T_.map(([k, s, m]) => `<section class="if-c"><span class="gd-ti">${gIco(k)}</span><h3>${esc(g.tip[k])}</h3><p class="if-s">${esc(s)}</p>${m ? `<p class="if-l">${esc(m)}${k === 'time' ? '' : other}</p>` : ''}${k === 'net' && !GEU.includes(H.cc) ? `<p class="if-l">${ptLink('esim')}</p>` : k === 'bag' ? `<p class="if-l">${ptLink('bags')}</p>` : ''}</section>`).join('')}</div>`;
 }
 function infoRender() {
   const box = $('#infoBox'), f = IFT[lang]; if (!box || !isInfo()) return;

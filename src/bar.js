@@ -69,19 +69,23 @@ function twFull(it) {
 /* ---------- opening and closing ---------- */
 (() => {
   let tm = 0, ptr = 'mouse';
+  /* a short pause before the bar opens, so the whole trip can be read first; shorter between two parts of an open bar, none with reduced motion */
+  const pause = open => calm() ? 0 : open ? 260 : 480;
   const set = (tr, s) => { if (!tr) return; hideTip(); tr.classList.toggle('tgo', !!s); for (const c of tr.children) c.classList.toggle('on', c === s); if (!s) tr.querySelectorAll('.tb-go.one').forEach(g => { g.classList.remove('one'); g.querySelectorAll('.sel').forEach(y => y.classList.remove('sel')); }); };
   const segOf = e => { const s = e.target.closest && e.target.closest('.track.xb>div'); return s || null; };
   document.addEventListener('pointerdown', e => { ptr = e.pointerType || 'mouse'; }, true);
   document.addEventListener('pointerover', e => {
     if (e.pointerType === 'touch') return; const s = segOf(e), open = document.querySelector('.track.xb.tgo');
     clearTimeout(tm);
-    if (s) { if (!s.classList.contains('on')) tm = setTimeout(() => { if (open && open !== s.parentNode) set(open, null); set(s.parentNode, s); }, 90); }
+    if (s) { if (!s.classList.contains('on')) tm = setTimeout(() => { if (open && open !== s.parentNode) set(open, null); set(s.parentNode, s); }, pause(open === s.parentNode)); }
     else if (open && !(open.contains(document.activeElement) && document.activeElement.matches(':focus-visible'))) tm = setTimeout(() => set(open, null), 160);
   });
   document.addEventListener('click', e => {
-    const s = segOf(e); if (!s) { if (ptr === 'touch') set(document.querySelector('.track.xb.tgo'), null); return; }
-    if (e.target.closest('button')) return; const tr = s.parentNode, shut = ptr === 'touch' && s.classList.contains('on'); set(tr, shut ? null : s);
-    if (ptr === 'touch' && !shut) setTimeout(() => { if (tr.classList.contains('tgo')) tr.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' }); }, 480);
+    const s = segOf(e); if (ptr === 'touch') clearTimeout(tm); if (!s) { if (ptr === 'touch') set(document.querySelector('.track.xb.tgo'), null); return; }
+    if (e.target.closest('button')) return; const tr = s.parentNode, shut = s.classList.contains('on');
+    if (ptr !== 'touch') { if (!shut) { clearTimeout(tm); tm = setTimeout(() => set(tr, s), pause(tr.classList.contains('tgo'))); } return; }
+    if (shut) { set(tr, null); return; }
+    tm = setTimeout(() => { set(tr, s); setTimeout(() => { if (tr.classList.contains('tgo')) tr.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' }); }, calm() ? 0 : 720); }, pause(tr.classList.contains('tgo')));
   });
   document.addEventListener('focusin', e => { const s = segOf(e); if (s && e.target === s && s.matches(':focus-visible')) set(s.parentNode, s); });
   document.addEventListener('focusout', e => { const s = segOf(e); if (s && s.matches('.on') && !(e.relatedTarget && s.parentNode.contains(e.relatedTarget)) && !s.parentNode.matches(':hover') && ptr !== 'touch') set(s.parentNode, null); });

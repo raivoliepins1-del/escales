@@ -44,3 +44,4 @@ button{font:inherit}
 @media(min-width:600px) and (max-width:900px){.sights{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.know{grid-template-columns:minmax(0,1fr)}.end{padding:28px 22px}.cta{width:100%}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.lead{font-size:18px}.idx{padding-top:36px}.bar nav a{padding:11px 9px;font-size:14px}.logo{height:25px}}
 @media(max-width:520px){.bar nav .gl{display:none}}
+.pt{margin:14px 0 0}.pt a{font-weight:600}.pt small{color:var(--mute)}.pts{margin-top:36px}.pts h2{font-size:24px;margin-bottom:10px}.pts section{display:flex;flex-direction:column;align-items:flex-start}.pts section p{flex:1;margin-bottom:18px!important}

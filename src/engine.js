@@ -175,7 +175,16 @@ const Escale = (() => {
       const l = leg(s, apOf(s.from, O), apOf(s.to, D)); if (!isFinite(l.dep)) continue;
       direct.push({ legs: [l], dur: l.dur, price: Math.round(+it.price || 0), real: true, book: typeof it.bookingUrl === 'string' && it.bookingUrl.startsWith('https://') ? it.bookingUrl : null });
     }
+    /* no direct flight that day: the fastest one stop trips, kept apart because they are not layovers to visit */
+    const quick = [], qs = new Set();
+    for (const it of opt.quick || []) {
+      const S = it && it.outbound && it.outbound.segments; if (!Array.isArray(S) || S.length !== 2 || S[0].to !== S[1].from) continue;
+      const h = get(S[0].to), [a, b] = S; if (!h || !h.tz || !same(get(a.from), O, a.fromCity) || !same(get(b.to), D, b.toCity)) continue;
+      const legs = [leg(a, apOf(a.from, O), h), leg(b, h, apOf(b.to, D))], k = legs.map(l => l.fn + l.dep).join(); if (qs.has(k) || !(legs[1].dep > legs[0].arr)) continue; qs.add(k);
+      quick.push({ legs, hub: h.c, lay: (legs[1].dep - legs[0].arr) / 60000, dur: (legs[1].arr - legs[0].dep) / 60000, price: Math.round(+it.price || 0), real: true, book: typeof it.bookingUrl === 'string' && it.bookingUrl.startsWith('https://') ? it.bookingUrl : null });
+    }
     const r = finish(O, D, items, direct, null, false);
+    r.quick = quick.sort((a, b) => a.dur - b.dur);
     r.live = true; r.skipped = [...skipped];
     return r;
   }

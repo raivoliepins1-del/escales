@@ -25,7 +25,7 @@ MENTIONS = f"""# Mentions légales
 
 **Hébergeur.** Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, États-Unis. Site : https://www.netlify.com. E-mail : support@netlify.com.
 
-**Ce que fait LayGo.** LayGo compare des vols avec une longue escale et prépare ta visite. LayGo ne vend pas de billets d’avion : tu réserves chez nos partenaires (Kiwi.com, Viator, GetYourGuide), à leurs conditions. Nous pouvons toucher une commission si tu réserves par nos liens, et ton prix reste le même.
+**Ce que fait LayGo.** LayGo compare des vols avec une longue escale et prépare ta visite. LayGo ne vend pas de billets d’avion : tu réserves chez nos partenaires (Kiwi.com, Viator, GetYourGuide et les services de la page https://laygo.fr/partenaires ), à leurs conditions. Nous pouvons toucher une commission si tu réserves par nos liens, et ton prix reste le même.
 
 **Prix, horaires et règles d’entrée.** Ils sont donnés à titre indicatif et peuvent changer. Vérifie toujours le prix final chez le partenaire, et les règles de visa auprès des autorités du pays.
 {chr(10) + '**Médiateur de la consommation.** ' + D['mediator'] + chr(10) if D.get('mediator') else ''}
@@ -43,7 +43,7 @@ NOTICE = f"""# Legal notice
 
 **Host.** Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, USA. Website: https://www.netlify.com. Email: support@netlify.com.
 
-**What LayGo does.** LayGo compares flights with a long layover and plans your visit. LayGo does not sell flight tickets: you book with our partners (Kiwi.com, Viator, GetYourGuide), on their terms. We may earn a commission if you book through our links, and your price stays the same.
+**What LayGo does.** LayGo compares flights with a long layover and plans your visit. LayGo does not sell flight tickets: you book with our partners (Kiwi.com, Viator, GetYourGuide and the services on https://laygo.fr/partners ), on their terms. We may earn a commission if you book through our links, and your price stays the same.
 
 **Prices, times and entry rules.** They are indicative and can change. Always check the final price with the partner, and visa rules with the country’s authorities.
 {chr(10) + '**Consumer mediator.** ' + D['mediator'] + chr(10) if D.get('mediator') else ''}

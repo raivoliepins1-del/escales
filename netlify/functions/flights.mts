@@ -58,6 +58,47 @@ function ownNames(trips: any[], ...ends: any[]): any[] {
   return trips
 }
 
+// ---------- one booking for a chosen outbound and a chosen return ----------
+// Kiwi.com sells both legs through one link, but a return search shows only about 15 combinations. So the chosen pair is
+// pinned (layover airports, local hours of each flight) and then recognised by its flight numbers and departure times.
+// o and r: flights joined by commas, each NUMBER.FROM.TO.DEPARTURE.ARRIVAL with local times, like TW402.CDG.ICN.202703101930.202703111605
+type Leg = { fn: string; from: string; to: string; dep: string; arr: string }[]
+function leg(v: string): Leg | null {
+  const l = v.split(",").map((x) => /^([A-Z0-9]{2,8})\.([A-Z]{3})\.([A-Z]{3})\.(\d{12})\.(\d{12})$/.exec(x))
+  if (!l.length || l.length > 3 || l.some((m) => !m)) return null
+  return l.map((m) => ({ fn: m![1], from: m![2], to: m![3], dep: m![4], arr: m![5] }))
+}
+const digits = (t: any) => String(t || "").replace(/\D/g, "").slice(0, 12)
+const sameLeg = (b: any, l: Leg) => Array.isArray(b?.segments) && b.segments.length === l.length && l.every((f, i) => String(b.segments[i].flightNumber || "").replace(/\s/g, "").toUpperCase() === f.fn && digits(b.segments[i].departureTime) === f.dep)
+// "Something went wrong" means Kiwi.com is busy, not that the pair is not sold: wait a little longer each time, then give up with an error
+async function kiwiPatient(args: Record<string, unknown>, id: number, until: number): Promise<any[]> {
+  for (let i = 0; ; i++) {
+    try { return await kiwiOnce(args, id + i) } catch (e: any) {
+      const wait = 900 * (i + 1)
+      if (i >= 4 || Date.now() + wait > until) throw e
+      await new Promise((r) => setTimeout(r, wait))
+    }
+  }
+}
+async function pair(base: Record<string, unknown>, ret: string, o: Leg, r: Leg): Promise<{ exact: any; near: any[] }> {
+  const until = Date.now() + 20000, hour = (t: string) => +t.slice(8, 10), next = (t: string) => Math.min(23, hour(t) + 1)
+  const hubs = [...new Set([...o, ...r].filter((f) => f !== o[o.length - 1] && f !== r[r.length - 1]).map((f) => f.to))]
+  const stops = Math.max(o.length, r.length) - 1
+  const q: Record<string, unknown> = {
+    ...base, returnDate: ret, sort: "price", max_sector_stopovers: stops, allow_diff_airport_connection: false, allow_self_transfer: stops > 1, ...(hubs.length ? { stopover_airports: hubs.join(",") } : {}),
+    dtime_from: hour(o[0].dep), dtime_to: next(o[0].dep), atime_from: hour(o[o.length - 1].arr), atime_to: next(o[o.length - 1].arr),
+  }
+  const back = { ret_dtime_from: hour(r[0].dep), ret_dtime_to: next(r[0].dep), ret_atime_from: hour(r[r.length - 1].arr), ret_atime_to: next(r[r.length - 1].arr) }
+  const cheap = (l: any[]) => l.sort((a, b) => a.price - b.price)
+  const exact = cheap((await kiwiPatient({ ...q, ...back }, 1, until)).filter((t) => sameLeg(t?.outbound, o) && sameLeg(t?.inbound, r)))[0] || null
+  if (exact) return { exact, near: [] }
+  // not sold together: the same outbound with other returns of the same kind
+  const seen = new Set<string>(), via = (l: any) => l.segments.slice(0, -1).map((s: any) => s.to).join()
+  const near = cheap((await kiwiPatient(q, 11, until).catch(() => [])).filter((t) => sameLeg(t?.outbound, o) && t?.inbound?.segments?.length === r.length && via(t.inbound) === r.slice(0, -1).map((f) => f.to).join()))
+    .filter((t) => { const k = t.inbound.segments.map((s: any) => s.flightNumber + s.departureTime).join(); return !seen.has(k) && !!seen.add(k) }).slice(0, 3)
+  return { exact: null, near }
+}
+
 type Seg = { from: string; to: string; fromCity: string; toCity: string; departureTime: string; arrivalTime: string; carrierName: string; flightNumber: string }
 
 const seg = (s: any): Seg => ({
@@ -91,6 +132,18 @@ export default async (req: Request) => {
     if (!O || !D) return Response.json({ error: "bad_request" }, { status: 400 })
     const [d, m, y] = [date.slice(8, 10), date.slice(5, 7), date.slice(0, 4)]
     const base = { flyFrom: kiwiName(O), flyTo: kiwiName(D), departureDate: `${d}/${m}/${y}`, adults: 1, currency: "EUR", locale: "en" }
+    const oq = u.searchParams.get("o"), rq = u.searchParams.get("r")
+    if (oq || rq) {
+      const ret = u.searchParams.get("ret") || "", o = leg(oq || ""), r = leg(rq || "")
+      if (!DAY.test(ret) || ret < date || !o || !r) return Response.json({ error: "bad_request" }, { status: 400 })
+      try {
+        const p = await pair(base, ret.split("-").reverse().join("/"), o, r)
+        return Response.json({ ...p, currency: "EUR", provider: "kiwi", at: now }, { headers: p.exact ? cache : { ...cache, "Netlify-CDN-Cache-Control": "public, s-maxage=60" } })
+      } catch (e: any) {
+        console.log("kiwi pair failed", from, to, date, ret, e?.message)
+        return Response.json({ error: "upstream", message: "Kiwi.com search failed" }, { status: e?.name === "TimeoutError" ? 504 : 502 })
+      }
+    }
     // ?stops=2: trips with two layovers, asked for separately so the first results stay quick.
     // One search only returns 15 trips, mostly with one stop, so the day is split in three to see more of them.
     if (u.searchParams.get("stops") === "2") {
@@ -111,13 +164,16 @@ export default async (req: Request) => {
     const conn = { ...base, max_sector_stopovers: 1, allow_self_transfer: false, allow_diff_airport_connection: false, stopover_from: min, stopover_to: 24 }
     try {
       // ?via=IST: one search returns about 15 trips, so a chosen layover city gets a search of its own
+      let directFailed = false
       const [a, b, c, v] = await Promise.all([
         kiwi({ ...conn, sort: "price" }, 1),
         kiwi({ ...conn, sort: "quality" }, 2),
-        kiwi({ ...base, max_sector_stopovers: 0, sort: "price" }, 3).catch(() => []),
+        kiwi({ ...base, max_sector_stopovers: 0, sort: "price" }, 3).catch(() => { directFailed = true; return [] }),
         via ? kiwi({ ...conn, stopover_airports: via, sort: "price" }, 4).then((l) => l.filter((t) => t?.outbound?.segments?.length === 2)).catch(() => []) : [],
       ])
-      return Response.json({ conn: ownNames([...a, ...b, ...v], O, D), direct: ownNames(c, O, D), currency: "EUR", provider: "kiwi", mode: "live", at: now }, { headers: cache })
+      // no direct flight that day: the fastest trips with one stop, for who would rather not have a layover on this leg
+      const fast = c.length || directFailed ? [] : await kiwi({ ...base, max_sector_stopovers: 1, allow_self_transfer: false, allow_diff_airport_connection: false, sort: "duration" }, 5).then((l) => l.slice(0, 6)).catch(() => [])
+      return Response.json({ conn: ownNames([...a, ...b, ...v], O, D), direct: ownNames(c, O, D), fast: ownNames(fast, O, D), directFailed, currency: "EUR", provider: "kiwi", mode: "live", at: now }, { headers: directFailed ? { ...cache, "Netlify-CDN-Cache-Control": "public, s-maxage=60" } : cache })
     } catch (e: any) {
       console.log("kiwi failed", from, to, date, e?.message)
       return Response.json({ error: "upstream", message: "Kiwi.com search failed" }, { status: e?.name === "TimeoutError" ? 504 : 502 })

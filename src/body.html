@@ -305,7 +305,7 @@ main{padding:30px 0 60px}
 @media(max-width:640px){.dock{padding:10px 0}.dock strong{font-size:15px}.dock .btns button{min-height:40px;padding:0 12px}.dock #copy{display:none}}
 </style>
 
-<div class="dock" id="dock" role="status"><div class="wrap"><div><strong id="dockT"></strong><div id="dockS" style="font-size:14px;opacity:.85"></div></div><div class="btns"><button class="ghost" id="nextT" hidden></button><button class="ghost" id="copy" data-t="copy">Copier le résumé</button><button id="walkBtn" data-t="walkBtn">Préparer mon parcours en ville →</button></div></div></div>
+<div class="dock" id="dock" role="status"><div class="wrap"><div><strong id="dockT"></strong><div id="dockS" style="font-size:14px;opacity:.85"></div></div><div class="btns"><button class="ghost" id="nextT" hidden></button><button class="ghost" id="copy" data-t="copy">Copier le résumé</button><button class="ghost" id="walkBtn" data-t="walkBtn">Préparer mon parcours en ville →</button><a id="bookTrip" target="_blank" hidden></a></div><div id="dockX"></div></div></div>
 
 
 <style>
@@ -422,7 +422,7 @@ details pre{white-space:pre-wrap;font-size:13px;line-height:1.5;margin:10px 0 0;
   </div>
   </details>
   <details><summary data-t="seePrompt">Voir le prompt du guide IA</summary><pre id="tpl"></pre><button class="cp" id="cpT" type="button" data-t="copyPrompt">Copier le prompt</button></details>
-  <nav class="legal" id="legal"><a href="/escales/" data-gl data-t="navGl">Guides d’escale</a><a href="#bon-a-savoir" id="ftInfo" data-good data-t="goodT">Bon à savoir</a><a href="/mentions-legales#fr" data-t="lgM">Mentions légales</a><a href="/privacy#fr" data-t="lgP">Confidentialité</a><a href="/support#fr" data-t="lgS">Aide</a></nav>
+  <nav class="legal" id="legal"><a href="/escales/" data-gl data-t="navGl">Guides d’escale</a><a href="/partenaires" data-pt data-t="ptT">Bien préparer ton escale</a><a href="#bon-a-savoir" id="ftInfo" data-good data-t="goodT">Bon à savoir</a><a href="/mentions-legales#fr" data-t="lgM">Mentions légales</a><a href="/privacy#fr" data-t="lgP">Confidentialité</a><a href="/support#fr" data-t="lgS">Aide</a></nav>
  </div>
 </footer>
 <style>
@@ -1494,7 +1494,7 @@ main#res{padding-top:56px;padding-bottom:120px}
 .tw-t button{display:flex;align-items:center;gap:14px;min-width:0;padding:10px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.tw-t button[aria-pressed=true]{border-color:transparent;box-shadow:0 0 0 2px var(--ink)}
 .tw-t img{flex:none;width:64px;height:52px;border-radius:8px;object-fit:cover}.tw-t span{min-width:0}.tw-t b{display:block;font-size:17px;letter-spacing:-.02em}.tw-t small{display:block;margin-top:2px;font-size:13.5px;color:var(--mute)}
 /* the city part opens on hover: a few photos of what there is to do */
-.mpanel .track{transition:height .5s var(--ez)}.mpanel .track>div{transition:min-width .5s var(--ez),flex-grow .5s var(--ez),filter .3s}
+.mpanel .track{--calm:cubic-bezier(.25,.7,.3,1);transition:height .7s var(--calm)}.mpanel .track>div{transition:min-width .7s var(--calm),flex-grow .7s var(--calm),filter .3s}
 .mpanel .track .s-c{position:relative}.mpanel .track .s-c.has{cursor:pointer;outline-offset:-4px}
 .tb-go{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:16px 18px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;background:rgba(8,10,16,.5);text-align:left;white-space:normal}
 .tb-gh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.tb-gh b{font-size:17px;letter-spacing:-.02em}.tb-gh small{font-size:13px;font-weight:600;white-space:nowrap;opacity:.9}
@@ -1503,7 +1503,7 @@ main#res{padding-top:56px;padding-bottom:120px}
 .tb-gc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.tb-gc::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 25%,rgba(0,0,0,.82))}
 .tb-gc b{font-size:14px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.tb-gc small{font-size:12px;font-weight:600;opacity:.85;margin-top:3px}
 .mpanel .track.tgo{height:250px}.mpanel .track.tgo>div{flex-grow:0!important;min-width:40px}.mpanel .track.tgo>.on{flex-grow:100!important;filter:none}
-.mpanel .track.tgo>.on>:is(.tb-i,.tb-t,.alw,.tb-n){opacity:0}.mpanel .track.tgo>.on>:is(.tb-go,.tb-p){opacity:1;visibility:visible;transition-delay:.2s}.mpanel .track.tgo>.on .tb-gc{transform:none}
+.mpanel .track.tgo>.on>:is(.tb-i,.tb-t,.alw,.tb-n){opacity:0}.mpanel .track.tgo>.on>:is(.tb-go,.tb-p){opacity:1;visibility:visible;transition-duration:.45s;transition-delay:.35s}.mpanel .track.tgo>.on .tb-gc{transform:none}
 .mpanel .track.xb>div{position:relative;cursor:pointer}.mpanel .track.xb>div:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
 .mpanel .track.tgo>div:not(.on)>.tb-t{display:none!important}.mpanel .track.tgo>.s-f:not(.on)>.tb-i{display:block}
 .tb-p{position:absolute;inset:0;display:flex;flex-direction:column;gap:14px;padding:18px 20px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;background:#11141c;color:#fff;text-align:left;white-space:normal;background-size:cover;background-position:center;overflow:hidden}

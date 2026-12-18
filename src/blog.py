@@ -233,7 +233,7 @@ def shell(l, title, desc, paths, img, alt, kind, data, body, style, kit):
 <main id="main">
 {body}
 </main>
-<footer><div class="wrap"><nav class="legal"><a href="{HOME[l]}">LayGo</a><a href="{BASE[l]}">{x['idx']}</a><a href="{HOME[l]}#{'bon-a-savoir' if l == 'fr' else 'good-to-know'}">{x['good']}</a><a href="/mentions-legales#{l}">{x['lg']}</a><a href="/privacy#{l}">{x['pv']}</a><a href="/support#{l}">{x['sp']}</a></nav></div></footer>
+<footer><div class="wrap"><nav class="legal"><a href="{HOME[l]}">LayGo</a><a href="{BASE[l]}">{x['idx']}</a><a href="{PPATH[l]}">{PX[l]['nav']}</a><a href="{HOME[l]}#{'bon-a-savoir' if l == 'fr' else 'good-to-know'}">{x['good']}</a><a href="/mentions-legales#{l}">{x['lg']}</a><a href="/privacy#{l}">{x['pv']}</a><a href="/support#{l}">{x['sp']}</a></nav></div></footer>
 </body>
 </html>
 '''
@@ -283,8 +283,8 @@ def city(H, l, d, kit):
         L = sorted([q for q in places(d) if q['l'] == lv], key=lambda q: (q.get('t', 'meal') != 'meal', q.get('km', 9)))[:4]
         if L: food += f'<section><h3><i>{"€" * lv}</i> {x["lv"][lv]}</h3><ul>' + ''.join(f'<li><b>{e(q["n"])}</b><span>{span(*q["e"], l)} {x["pp"]}{" · " + x["spec"] + (NB if l == "fr" else "") + ": " + e(q["dish"]) if q.get("dish") else ""}</span>{f"<p>{e(clean(q.get(chr(100))))}</p>" if clean(q.get("d")) else ""}</li>' for q in L) + '</ul></section>'
     P = PAY[H['cc']]; stop = H['stop'] if l == 'fr' else H['stopEN']
-    cards = [(x['visa'], x['visaT'](H), ''), (x['bag'], x['bagT'], tip('bag')), (x['money'], x['pay'][P['pay']].format(P[l]), tip('money')), (x['sos'], x['sosT'](P['sos']), tip('safe')),
-             (x['net'], x['netT']['cn' if H['cc'] == 'CN' else 'eu' if H['cc'] in EU_NET else 'x'], tip('net'))] + ([(x['stop'], stop + '.', '')] if stop else [])
+    cards = [(x['visa'], x['visaT'](H), ''), (x['bag'], x['bagT'], tip('bag') + pt('bags', l)), (x['money'], x['pay'][P['pay']].format(P[l]), tip('money')), (x['sos'], x['sosT'](P['sos']), tip('safe')),
+             (x['net'], x['netT']['cn' if H['cc'] == 'CN' else 'eu' if H['cc'] in EU_NET else 'x'], tip('net') + ('' if H['cc'] in EU_NET else pt('esim', l)))] + ([(x['stop'], stop + '.', '')] if stop else [])
     know = ''.join(f'<section><h3>{h}</h3><p>{e(a)}</p>{b}</section>' for h, a, b in cards)
     F = faq(H, l, d); fq = ''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in F)
     near = sorted((o for o in AP if o['c'] != H['c'] and o['reg'] == H['reg']), key=lambda o: km((H['lat'], H['lon']), (o['lat'], o['lon'])))[:6]
@@ -296,9 +296,9 @@ def city(H, l, d, kit):
     body = f'''<div class="wrap top"><nav class="cr" aria-label="{x['idx']}"><a href="{HOME[l]}">LayGo</a> / <a href="{BASE[l]}">{x['idx']}</a> / <span>{e(n)}</span></nav>
 <div class="hero"><div><h1>{e(title)}</h1><p class="lead">{e(lead)}</p>{cta}<p class="note">{x['upd']}</p></div><figure><img src="{img}" alt="{e(n)}" width="1000" height="1000" fetchpriority="high"><figcaption>{x['cover'](p)}</figcaption></figure></div></div>
 <section class="wrap two"><div><h2>{x['worth']}</h2><p>{e(yes)}</p><p class="more">{e(x['calc'](H))}</p></div><table><thead><tr><th scope="col">{x['lay']}</th><th scope="col">{x['free']}</th></tr></thead><tbody>{rows}</tbody></table></section>
-<section class="wrap two"><div><h2>{e(x['ride'](H))}</h2>{tip('air')}<p class="note">{x['rn']}</p></div><table><thead><tr>{''.join(f'<th scope="col">{q}</th>' for q in x['rh'])}</tr></thead><tbody>{rt}</tbody></table></section>
+<section class="wrap two"><div><h2>{e(x['ride'](H))}</h2>{tip('air')}<p class="note">{x['rn']}</p>{pt('ride', l)}</div><table><thead><tr>{''.join(f'<th scope="col">{q}</th>' for q in x['rh'])}</tr></thead><tbody>{rt}</tbody></table></section>
 <section class="wrap"><h2>{x['iti']}</h2><p class="sub">{x['itp']}</p><div class="g3">{days}</div></section>
-<section class="wrap"><h2>{e(x['see'](H))}</h2><div class="sights">{sights}</div></section>
+<section class="wrap"><h2>{e(x['see'](H))}</h2><div class="sights">{sights}</div>{pt('sights', l)}</section>
 {eat}
 <section class="wrap"><h2>{x['know']}</h2><div class="know">{know}</div></section>
 <section class="wrap faq"><h2>{x['faq']}</h2>{fq}</section>
@@ -320,11 +320,47 @@ def index(l, kit):
                 'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(items), 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': name(H, l), 'url': SITE + url(H, l)} for i, H in enumerate(items)]}}, ORG, crumbs(l)])
     return shell(l, x['it'], x['id'], BASE, '/brand/og.jpg', 'LayGo', 'website', data, body, '', kit)
 
+# ---------- partner links and their page: /partenaires (French), /partners (English) ----------
+PT = json.loads(read('partners.json'))
+PPATH = {'fr': '/partenaires', 'en': '/partners'}
+PX = {
+ 'fr': {'nav': 'Bien préparer ton escale', 'title': 'Bien préparer ton escale : bagages, eSIM, transfert, visites', 'tag': 'lien partenaire',
+  'desc': 'Consigne à bagages, eSIM, transfert depuis l’aéroport, billets pour les visites et aide en cas de vol retardé : cinq services utiles pour une longue escale.',
+  'h': ('Bien préparer', 'ton escale'), 'lead': 'Cinq services qui peuvent t’aider avant, pendant et après ton escale.',
+  'disc': 'Les liens de cette page sont des liens partenaires : LayGo peut toucher une commission si tu réserves.',
+  'how': 'Ces liens passent par Travelpayouts, qui compte les clics. Tu achètes chez le partenaire, à ses conditions : vérifie le prix et que le service existe dans ta ville avant de payer.',
+  'c': [('bags', 'Déposer ton bagage', 'Radical Storage propose des consignes à bagages en ville. Pratique si tu as un bagage cabine et plusieurs heures de visite.', 'Voir Radical Storage'),
+        ('esim', 'Avoir internet à l’arrivée', 'Yesim vend des eSIM de voyage, à installer avant de partir. Vérifie que ton téléphone accepte l’eSIM. Avec un forfait européen, tu n’en as en général pas besoin dans l’UE.', 'Voir Yesim'),
+        ('ride', 'Rejoindre la ville en voiture', 'Kiwitaxi permet de réserver à l’avance un transfert depuis l’aéroport. Compare avec le train ou le bus, souvent moins chers.', 'Voir Kiwitaxi'),
+        ('sights', 'Réserver tes visites', 'Tiqets vend des billets de musées et de monuments, dont certains coupe-file. Choisis un créneau qui te laisse le temps de revenir.', 'Voir Tiqets'),
+        ('claim', 'Vol retardé, annulé ou manqué', 'AirHelp est un service de réclamation : il demande une indemnisation à la compagnie pour toi. Regarde ses frais avant de commencer. Tu peux aussi réclamer toi-même, gratuitement, auprès de la compagnie.', 'Voir AirHelp')],
+  'bags': 'Trouve une consigne à bagages', 'esim': 'Voir les eSIM de voyage', 'ride': 'Réserver un transfert à l’avance', 'sights': 'Voir les billets pour les visites'},
+ 'en': {'nav': 'Layover essentials', 'title': 'Layover essentials: luggage storage, eSIM, transfers, tickets', 'tag': 'partner link',
+  'desc': 'Luggage storage, eSIM data, airport transfers, sight tickets and help with a delayed flight: five useful services for a long layover.',
+  'h': ('Layover', 'essentials'), 'lead': 'Five services that can help before, during and after your layover.',
+  'disc': 'The links on this page are partner links: LayGo may earn a commission if you book.',
+  'how': 'These links go through Travelpayouts, which counts the clicks. You buy from the partner, on its terms: check the price, and that the service exists in your city, before you pay.',
+  'c': [('bags', 'Drop your bag', 'Radical Storage offers luggage storage in cities. Handy if you have a cabin bag and several hours to explore.', 'See Radical Storage'),
+        ('esim', 'Get data on arrival', 'Yesim sells travel eSIMs that you set up before you fly. Check that your phone takes an eSIM. With an EU phone plan, you usually don’t need one inside the EU.', 'See Yesim'),
+        ('ride', 'Ride into town', 'Kiwitaxi lets you book an airport transfer ahead. Compare it with the train or bus, which often cost less.', 'See Kiwitaxi'),
+        ('sights', 'Book your visits', 'Tiqets sells tickets for museums and sights, some of them skip the line. Pick a slot that leaves you time to get back.', 'See Tiqets'),
+        ('claim', 'Flight delayed, cancelled or missed', 'AirHelp is a claim service: it asks the airline for compensation for you. Check its fees before you start. You can also claim from the airline yourself, for free.', 'See AirHelp')],
+  'bags': 'Find luggage storage', 'esim': 'See travel eSIMs', 'ride': 'Book a transfer ahead', 'sights': 'See tickets for the sights'}}
+def pt(k, l): return f'<p class="pt"><a href="{PT[k]}" target="_blank" rel="sponsored noopener">{PX[l][k]} ↗</a> <small>({PX[l]["tag"]})</small></p>'
+def partners(l, kit):
+    x = PX[l]
+    cards = ''.join(f'<section><h2>{t}</h2><p>{p}</p><a class="cta" href="{PT[k]}" target="_blank" rel="sponsored noopener">{b} ↗</a></section>' for k, t, p, b in x['c'])
+    body = f'''<div class="wrap top idx"><h1><span>{x['h'][0]}</span> <em>{x['h'][1]}</em></h1><p class="lead">{x['lead']}</p><p><b>{x['disc']}</b></p></div>
+<div class="wrap know pts">{cards}</div>
+<div class="wrap"><p class="note">{x['how']}</p></div>'''
+    data = ld([{'@type': 'WebPage', 'name': x['title'], 'description': x['desc'], 'url': SITE + PPATH[l], 'inLanguage': l, 'publisher': {'@id': SITE + '/#org'}}, ORG])
+    return shell(l, x['title'], x['desc'], PPATH, '/brand/og.jpg', 'LayGo', 'website', data, body, '', kit)
+
 def build(logo, font):
     css = read('blog.css') + read('consent.css')
     kit = {'logo': logo, 'font': font, 'consent': read('consent.js'), 'v': hashlib.sha1(css.encode()).hexdigest()[:8]}
     open(os.path.join(PUB, 'blog.css'), 'w', encoding='utf-8').write(css)
-    pages = []
+    for l in PPATH: open(os.path.join(PUB, PPATH[l][1:] + '.html'), 'w', encoding='utf-8').write(partners(l, kit))
     for l in BASE:
         assert len({url(H, l) for H in AP}) == len(AP), 'two cities share one address'
         out = os.path.join(PUB, BASE[l].strip('/')); os.makedirs(out, exist_ok=True)
@@ -335,4 +371,4 @@ def build(logo, font):
             d = json.load(open(os.path.join(PUB, 'guides', f'{H["c"]}.{l}.json'), encoding='utf-8'))
             open(os.path.join(out, slug(name(H, l)) + '.html'), 'w', encoding='utf-8').write(city(H, l, d, kit))
     # for the sitemap: each page with its other language
-    return [dict(BASE)] + [{l: url(H, l) for l in BASE} for H in AP]
+    return [dict(PPATH), dict(BASE)] + [{l: url(H, l) for l in BASE} for H in AP]
