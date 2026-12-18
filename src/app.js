@@ -207,14 +207,17 @@ let L = T[lang];
 const LOC = () => lang === 'en' ? 'en-GB' : 'fr-FR';
 const cn = a => lang === 'en' ? a.cityEN : a.city;
 /* cities with several airports: the main one stands for all of them, as in the iPhone app; each can also be picked alone */
-const APN = { CDG: 'Paris Charles de Gaulle' };
+const APN = { CDG: 'Paris Charles de Gaulle', HND: 'Tokyo Haneda', JFK: 'New York JFK' };
 const apMain = a => Escale.list().filter(b => b.cc === a.cc && (a.cityEN === b.cityEN || a.cityEN.startsWith(b.cityEN + ' '))).sort((x, y) => x.cityEN.length - y.cityEN.length)[0] || a;
 const apSame = a => { const m = apMain(a); return Escale.list().filter(b => b.cc === a.cc && apMain(b) === m); };
-const apAll = a => apMain(a) === a && apSame(a).length > 1;
+/* other airports of a city that the flight search covers too (it searches by city name) but that have no page of their own here */
+const APX = { HND: ['NRT'], JFK: ['EWR', 'LGA'], LHR: ['LGW', 'LTN', 'SEN'], MXP: ['LIN', 'BGY'], IST: ['SAW'], ICN: ['GMP'], PVG: ['SHA'], PEK: ['PKX'], YYZ: ['YTZ'], EZE: ['AEP'], GRU: ['VCP'], DXB: ['SHJ'] };
+const apMany = a => apSame(a).length > 1 || !!APX[a.c];
+const apAll = a => apMain(a) === a && apMany(a);
 const apSign = c => { const a = A(c); return a ? `${apAll(a) && APN[c] || cn(a)} (${c})` : c; };
 const label = (a, only) => apAll(a) && !only ? `${cn(a)}, ${L.allAp}` : apSign(a.c);
 /* the one airport a field asks for, or null for the whole city */
-const apOnly = v => { const c = code(v), a = c && A(c); return a && apSame(a).length > 1 && (!apAll(a) || v.includes(`(${c})`)) ? c : null; };
+const apOnly = v => { const c = code(v), a = c && A(c); return a && apMany(a) && (!apAll(a) || v.includes(`(${c})`)) ? c : null; };
 const relabel = v => { const c = code(v); return c ? label(A(c), apOnly(v)) : v; };
 /* keeps the flights of the chosen airports, before any sums are made */
 const apKeep = (l, [f, d]) => !f && !d ? l : (l || []).filter(x => { const s = x && x.outbound && x.outbound.segments; return s && s.length && (!f || s[0].from === f) && (!d || s[s.length - 1].to === d); });

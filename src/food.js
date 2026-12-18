@@ -28,11 +28,17 @@ const fFor = (x, kind) => { const k = x.t || 'meal'; return kind === 'coffee' ? 
 /* the place for a meal: close to where you are, at your price level. low never goes above €€ */
 const fCost = (z, want) => { const l = z.x.l || 2, d = l - want, r = fRate(z.x); return z.k + (d === 0 ? 0 : d > 0 ? d * 1.1 + (want === 1 && l === 3 ? 9 : 0) : -d * .5) - r; };
 const fRate = x => (gEatGood.test((x.d || '') + ' ' + (x.dish || '')) ? .45 : 0) + (x.img ? .3 : 0) + ((x.d || '').length > 60 ? .15 : 0) - (gEatBad.test((x.n || '') + ' ' + (x.d || '')) ? .8 : 0);
+/* in a cheap city "over 35 €" is only fine dining, so there the budget follows local prices: what a normal cheap meal costs, then about 2 and 5 times that.
+   0 = not a cheap city, the fixed price levels do the job */
+const fMid = x => (x.e[0] + x.e[1]) / 2;
+const fBase = d => { const p = (d.eats || []).filter(x => x.l === 1 && x.e && (x.t || 'meal') === 'meal').map(fMid).sort((a, b) => a - b), m = p.length < 3 ? 0 : p[p.length >> 1]; return m < 9 ? m : 0; };
+const fLocal = (z, want, base) => { const g = Math.log2(fMid(z.x) / (base * [0, .8, 2.2, 5][want])); return z.k * .8 + (want === 1 ? Math.max(0, g) : Math.abs(g)) * 3 - fRate(z.x); };
 function fPick(d, kind, pos, taken, hub) {
   const want = fWant(), pin = ((wp.eat || {})[hub] || {})[kind], km_ = x => Escale.km({ lat: pos[0], lon: pos[1] }, { lat: x.lat, lon: x.lon });
   const all = (d.eats || []).filter(x => fOpen(x) && fFor(x, kind) && !taken.includes(x)).map(x => ({ x, k: km_(x) })), by = w => (a, b) => fCost(a, w) - fCost(b, w);
   const near = all.filter(z => z.k <= 1.3), far = all.filter(z => z.k <= 2.2), ok = l => want !== 1 || (l.x.l || 2) < 3;
-  const top = all.find(z => z.x.n === pin && z.k <= 5) || near.filter(ok).filter(z => (z.x.l || 2) === want).sort(by(want))[0] || near.filter(ok).sort(by(want))[0] || far.filter(ok).sort(by(want))[0] || null;
+  const base = kind === 'lunch' || kind === 'dinner' ? fBase(d) : 0, loc = base ? all.filter(z => z.k <= 3.5 && z.x.e).sort((a, b) => fLocal(a, want, base) - fLocal(b, want, base))[0] : null;
+  const top = all.find(z => z.x.n === pin && z.k <= 5) || loc || near.filter(ok).filter(z => (z.x.l || 2) === want).sort(by(want))[0] || near.filter(ok).sort(by(want))[0] || far.filter(ok).sort(by(want))[0] || null;
   if (!top) return null;
   /* one place for each price level, to compare */
   const alts = [1, 2, 3].map(l => (top.x.l || 2) === l ? top : all.filter(z => z.k <= 2.5 && (z.x.l || 2) === l).sort(by(l))[0]).filter(Boolean);
