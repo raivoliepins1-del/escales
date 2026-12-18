@@ -119,5 +119,6 @@ html[lang=en] .camp figure em{font-size:12.6cqw}.camp figure:last-child em{top:5
 /* the drawn logo never goes under 96 px wide, so the menu is what tightens on phones */
 body.scrolled .hnav .brand{font-size:26px}
 @media(max-width:480px){.hnav .tr{flex-wrap:nowrap;gap:0}.hnav .navr{padding:10px 6px;font-size:13.5px;white-space:nowrap}.hnav .lang button{min-width:38px;padding-left:6px;padding-right:6px}}
+@media(max-width:860px){.hnav #navGl{display:none}}
 @media(max-width:374px){.hnav #navApp{display:none}.hnav{padding-left:16px;padding-right:16px;gap:6px}.hnav .navr{padding:10px 3px;font-size:12.5px}.hnav .lang button{min-width:34px}}
 @media(max-width:339px){.hnav .navr:not(#navR){display:none}}

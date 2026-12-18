@@ -1,5 +1,5 @@
 """Builds public/index.html from the pieces in src/. Run: python3 src/build.py"""
-import os
+import os, sys
 here = os.path.dirname(os.path.abspath(__file__))
 read = lambda n: open(os.path.join(here, n), encoding='utf-8').read()
 engine = read('engine.js').replace("if (typeof module !== 'undefined') module.exports = Escale;", "")
@@ -60,14 +60,21 @@ for l in TXT:   # texts added further down with Object.assign(T.fr, {…
 def page(l):
     # every text marked data-t is written into the page, so it can be read without running any script
     t = re.sub(r'(<\w+[^>]*\sdata-t="(\w+)"[^>]*>)([^<]*)(?=</)', lambda m: m[1] + (escape(TXT[l][m[2]], quote=False) if m[2] in TXT[l] else m[3]), html)
+    if l == 'en': t = t.replace('href="/escales/"', 'href="/layovers/"')
     return t.replace('<!--@meta-->', meta(l)).replace('<!--@lang-->', l)
 pubdir = os.path.dirname(out)
 for l, n in (('fr', 'index.html'), ('en', 'en.html')): open(os.path.join(pubdir, n), 'w', encoding='utf-8').write(page(l))
 open(os.path.join(pubdir, 'robots.txt'), 'w').write(f'User-agent: *\nDisallow: /api/\n\nSitemap: {SITE}/sitemap.xml\n')
-ALT = ''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{SITE}{p}"/>' for h, p in (('fr', '/'), ('en', '/en'), ('x-default', '/en')))
+# the city guides: /escales/ and /layovers/, src/blog.py
+sys.path.insert(0, here); sys.dont_write_bytecode = True
+import blog
+GUIDES = blog.build(LOGO, FONT)
+def locs(p, mod=''):
+    alt = ''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{SITE}{p[l]}"/>' for h, l in (('fr', 'fr'), ('en', 'en'), ('x-default', 'en')))
+    return ''.join(f'<url><loc>{SITE}{p[l]}</loc>{mod}{alt}</url>\n' for l in ('fr', 'en'))
 open(os.path.join(pubdir, 'sitemap.xml'), 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">'
-    + ''.join(f'<url><loc>{SITE}{p}</loc>{ALT}</url>' for p in ('/', '/en')) + '</urlset>\n')
-print('built index.html and en.html,', len(html), 'chars, robots.txt and sitemap.xml')
+    + locs({'fr': '/', 'en': '/en'}) + ''.join(locs(p, f'<lastmod>{blog.DATE}</lastmod>') for p in GUIDES) + '</urlset>\n')
+print('built index.html and en.html,', len(html), 'chars,', len(GUIDES) * 2, 'guide pages, robots.txt and sitemap.xml')
 
 # Mentions légales, privacy and support: the publisher's details stay in laygo/legal.json, outside this public repo
 import subprocess, sys

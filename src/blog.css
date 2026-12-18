@@ -1,0 +1,46 @@
+/* City guide pages (/escales/, /layovers/), made by src/blog.py. Same brand as the planner, book v4 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0a0a);--ink:light-dark(#000,#fafafa);--mute:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#dedede,#2b2b2b);--panel:light-dark(#f5f5f5,#171717);--city:light-dark(#000,#fafafa);--cityT:light-dark(#fff,#000)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "NV Anthem Grotesk",Onest,system-ui,sans-serif;overflow-x:clip;overflow-wrap:break-word}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.skip{position:absolute;left:12px;top:-70px;background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;z-index:90;font-weight:700}.skip:focus{top:12px}
+.bar{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px}
+.brand{display:block;padding:10px 0}.logo{display:block;height:27px;width:auto;fill:currentColor}
+.bar nav{display:flex;align-items:center;gap:4px}.bar nav a{padding:11px 13px;font-size:15px;font-weight:600;text-decoration:none;border-radius:8px;white-space:nowrap}.bar nav a:hover{background:var(--panel)}
+.bar nav .go,.cta{background:var(--ink)!important;color:var(--bg);font-weight:700}
+h1,h2,h3{margin:0;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(34px,4.7vw,64px);font-weight:900;letter-spacing:-.035em}
+h2{font-size:clamp(27px,3.1vw,42px);font-weight:900;letter-spacing:-.03em;margin-bottom:18px}
+h3{font-size:20px;font-weight:700;letter-spacing:-.015em}
+p{margin:0 0 14px;max-width:68ch;text-wrap:pretty}
+main>section.wrap{padding-top:80px}
+.lead{font-size:20px;line-height:1.45}.more,.sub{color:var(--mute)}.sub{margin-bottom:24px}.note{font-size:14px;color:var(--mute);margin:16px 0 0}
+.top{padding-top:24px}.cr{font-size:14px;color:var(--mute);margin-bottom:26px}.cr a{display:inline-block;padding:6px 0}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:center}.hero .lead{margin:24px 0 28px}
+figure{margin:0}.hero img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--panel)}figcaption{margin-top:8px;font-size:13px;color:var(--mute)}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:12px 26px;border-radius:8px;text-decoration:none;text-align:center;line-height:1.25}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
+table{width:100%;border-collapse:collapse}th,td{padding:14px 10px 14px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:baseline}thead th{font-size:14px;color:var(--mute);font-weight:600}tbody th{font-weight:700}td{color:var(--mute)}.ok td,.two:nth-of-type(2) td{color:var(--ink);font-weight:600}
+th small{display:block;font-weight:400;font-size:14px;color:var(--mute)}td small{font-weight:400;color:var(--mute)}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:start}
+.day{border:1px solid var(--line);border-radius:12px;overflow:hidden}.day h3{padding:16px 20px;background:var(--city);color:var(--cityT)}
+.day ol{list-style:none;margin:0;padding:6px 20px}.day li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.day li:last-child{border:0}
+time{font-variant-numeric:tabular-nums;color:var(--mute);font-size:15px;padding-top:1px}.day b{display:block;line-height:1.35}.day small,.sights small{font-size:14px;color:var(--mute)}
+.sights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px 24px}.sights figure{position:relative;margin-bottom:12px}.sights img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:8px;background:var(--panel)}
+.sights figure a{position:absolute;right:8px;bottom:8px;padding:5px 9px;border-radius:5px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;text-decoration:none}.sights p{margin:8px 0 0;font-size:16px}
+.eat h3 i{font-style:normal;display:inline-block;margin-right:6px;padding:2px 9px;border-radius:5px;background:var(--city);color:var(--cityT)}.eat ul{list-style:none;margin:10px 0 0;padding:0}.eat li{padding:14px 0;border-bottom:1px solid var(--line)}.eat li b,.eat li span{display:block}.eat li span{font-size:14.5px;color:var(--mute)}.eat li p{margin:4px 0 0;font-size:15.5px}
+.know{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.know section{padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.know h3{margin-bottom:10px}.know p:last-child{margin:0}
+.faq details{border-bottom:1px solid var(--line)}.faq summary{padding:18px 0;font-size:19px;font-weight:700;cursor:pointer}.faq p{padding-bottom:8px}
+.end{padding:48px;border-radius:12px;background:var(--city);color:var(--cityT)}.end p{margin-bottom:24px}.end .cta{background:var(--cityT)!important;color:var(--city)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:24px 16px;margin-bottom:24px}.card{text-decoration:none}.card img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:8px;margin-bottom:10px;background:var(--panel)}.card span{font-size:14px;color:var(--mute)}.card:hover h3{text-decoration:underline}
+.idx{padding-top:64px}.idx h1 span{font-weight:300;display:block}.idx h1 em{font-weight:800;display:block}.idx .lead{margin-top:24px}
+footer{margin-top:88px;background:var(--panel);padding:32px 0 44px}.legal{display:flex;flex-wrap:wrap;gap:4px 24px;font-size:15px}.legal a{padding:10px 0}
+button{font:inherit}
+@media(max-width:900px){.hero,.two{grid-template-columns:minmax(0,1fr);gap:28px}.g3,.sights{grid-template-columns:minmax(0,1fr)}main>section.wrap{padding-top:60px}}
+@media(min-width:600px) and (max-width:900px){.sights{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.know{grid-template-columns:minmax(0,1fr)}.end{padding:28px 22px}.cta{width:100%}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.lead{font-size:18px}.idx{padding-top:36px}.bar nav a{padding:11px 9px;font-size:14px}.logo{height:25px}}
+@media(max-width:520px){.bar nav .gl{display:none}}
