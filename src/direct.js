@@ -1,18 +1,18 @@
 /* ---------- a direct flight on one leg, and one booking for the whole return trip ----------
    Each leg is chosen on its own: a layover city (st.sel) or a direct flight (st.dir). Once both are chosen, the server asks
-   Kiwi.com for that exact pair, so the trip is paid in one go. Inserted into app.js scope by build.py */
+   Kiwi.com for that exact pair as one booking, and the page offers whichever costs less: that booking or the two flights apart. Inserted into app.js scope by build.py */
 const DRT = {
   fr: { sub: 'Choisis un vol direct si tu ne veux pas d’escale sur ce trajet', noD: 'Pas de vol direct ce jour‑là : voici les trajets les plus rapides', fail: 'La recherche des vols directs n’a pas répondu. Relance la recherche pour les voir.',
     pick: 'Choisir', on: 'Choisi ✓', book: 'Réserver ↗', via: (c, h) => `1 arrêt à ${c}, ${h}`, dir: 'vol direct', fast: 'trajet rapide', chosen: h => `Vol direct, ${h}`, chosenF: h => `Trajet rapide, ${h}`,
-    pickO: 'Choisir pour l’aller', pickR: 'Choisir pour le retour', leg: 'Choisis chaque trajet, puis réserve l’aller-retour en une fois.',
-    load: p => `${p} au total. On cherche le prix en une seule réservation…`, ok: p => `${p} l’aller-retour, en une seule réservation`, less: p => `${p} de moins qu’en deux réservations`, more: p => `${p} de plus qu’en deux réservations`,
-    go: 'Réserver l’aller-retour ↗', none: 'Kiwi.com ne vend pas ces deux vols en une seule réservation.', err: 'Kiwi.com ne répond pas : impossible de vérifier la réservation unique.', retry: 'Réessayer', two: 'En deux réservations :', out: p => `Aller ${p} ↗`, ret: p => `Retour ${p} ↗`,
+    pickO: 'Choisir pour l’aller', pickR: 'Choisir pour le retour', leg: 'Choisis chaque trajet, puis réserve au prix le plus bas.',
+    load: p => `${p} au total. On cherche le prix en une seule réservation…`, ok: p => `${p} l’aller-retour, en une seule réservation`, less: p => `${p} de moins qu’en deux réservations`, twoT: p => `${p} l’aller-retour, en deux réservations`, saves: p => `${p} de moins qu’en une seule`,
+    go: 'Réserver l’aller-retour ↗', err: 'Kiwi.com ne répond pas : impossible de vérifier la réservation unique.', retry: 'Réessayer', sep: 'Ce sont deux billets séparés : si un vol change ou est annulé, l’autre billet n’est pas couvert.', out: p => `Aller ${p} ↗`, ret: p => `Retour ${p} ↗`,
     near: 'Le même aller, en une seule réservation, avec ce retour :', opts: 'Autres options', bag: 'Petit sac seulement', fine: 'Prix fixé par Kiwi.com. LayGo peut toucher une commission.', sLine: (k, ds, o, d, x, p) => `${k} ${ds} · ${o} → ${d} : ${x}, ${p}` },
   en: { sub: 'Pick a direct flight if you don’t want a layover on this leg', noD: 'No direct flight that day: here are the fastest trips', fail: 'The direct flight search did not answer. Search again to see them.',
     pick: 'Choose', on: 'Chosen ✓', book: 'Book ↗', via: (c, h) => `1 stop in ${c}, ${h}`, dir: 'direct flight', fast: 'fast trip', chosen: h => `Direct flight, ${h}`, chosenF: h => `Fast trip, ${h}`,
-    pickO: 'Choose for the way out', pickR: 'Choose for the way back', leg: 'Choose each leg, then book the round trip in one go.',
-    load: p => `${p} in total. Looking for the price as one booking…`, ok: p => `${p} for the round trip, one booking`, less: p => `${p} less than two bookings`, more: p => `${p} more than two bookings`,
-    go: 'Book the round trip ↗', none: 'Kiwi.com does not sell these two flights as one booking.', err: 'Kiwi.com is not answering, so we could not check the single booking.', retry: 'Try again', two: 'As two bookings:', out: p => `Outbound ${p} ↗`, ret: p => `Return ${p} ↗`,
+    pickO: 'Choose for the way out', pickR: 'Choose for the way back', leg: 'Choose each leg, then book at the lowest price.',
+    load: p => `${p} in total. Looking for the price as one booking…`, ok: p => `${p} for the round trip, one booking`, less: p => `${p} less than two bookings`, twoT: p => `${p} for the round trip, two bookings`, saves: p => `${p} less than one booking`,
+    go: 'Book the round trip ↗', err: 'Kiwi.com is not answering, so we could not check the single booking.', retry: 'Try again', sep: 'These are two separate tickets: if one flight changes or is cancelled, the other ticket is not covered.', out: p => `Outbound ${p} ↗`, ret: p => `Return ${p} ↗`,
     near: 'The same outbound as one booking, with this return:', opts: 'Other options', bag: 'Small bag only', fine: 'Price set by Kiwi.com. LayGo may earn a commission.', sLine: (k, ds, o, d, x, p) => `${k} ${ds} · ${o} → ${d}: ${x}, ${p}` }
 };
 const DR = () => DRT[lang];
@@ -67,23 +67,27 @@ async function pairLoad(key) {
 const drMore = h => `<details class="dk"${matchMedia('(max-width:640px)').matches ? '' : ' open'}><summary>${esc(DR().opts)}</summary>${h}</details>`;
 /* the help bubble sits above the bar, whatever its height */
 new ResizeObserver(() => document.body.style.setProperty('--dockh', $('#dock').offsetHeight + 'px')).observe($('#dock'));
-/* fills the booking part of the bar at the bottom; p = the two choices */
+/* fills the booking part of the bar at the bottom; p = the two choices.
+   The cheapest way to pay is always the button: one booking when it costs the same or less, else one button per flight */
 function drDock(p) {
-  const go = $('#bookTrip'), box = $('#dockX'), X = DR(); go.hidden = true; box.innerHTML = ''; pairKey = '';
+  const go = $('#bookTrip'), go2 = $('#bookTrip2'), box = $('#dockX'), X = DR(); go.hidden = go2.hidden = true; box.innerHTML = ''; pairKey = '';
   if (!trips.ret || p.length < 2 || !p.every(q => q.x.live && !q.x.test && q.it.book)) return;
-  const sum = p[0].it.price + p[1].it.price, links = `<span>${esc(X.two)}</span> ${p.map((q, i) => `<a href="${esc(tagBook(q.it.book))}" target="_blank" rel="${bookRel}">${esc(i ? X.ret(eur(q.it.price)) : X.out(eur(q.it.price)))}</a>`).join(' ')}`;
-  if (mcp || CUR !== 'EUR' || (api && api.provider === 'duffel')) { box.innerHTML = `<p>${links}</p>`; return; }
+  const sum = p[0].it.price + p[1].it.price, say = a => { $('#dockS').textContent = nb(a.filter(Boolean).join(' · ')); };
+  const btn = (b, url, text) => { b.href = tagBook(url); b.rel = bookRel; b.textContent = text; b.hidden = false; };
+  const two = () => { btn(go, p[0].it.book, X.out(eur(p[0].it.price))); btn(go2, p[1].it.book, X.ret(eur(p[1].it.price))); }, small = t_ => `<small>${esc(t_)}</small>`;
+  if (mcp || CUR !== 'EUR' || (api && api.provider === 'duffel')) { two(); box.innerHTML = small(X.sep); return; }
   const key = pairKey = `from=${trips.out.O.c}&to=${trips.out.D.c}&date=${trips.out.ds}&ret=${trips.ret.ds}&o=${drSpec(p[0])}&r=${drSpec(p[1])}`;
   if (!PAIR[key]) pairLoad(key); const P = PAIR[key];
-  if (P.st === 'load') { $('#dockS').textContent = nb(X.load(eur(sum))); return; }
-  if (P.st === 'ok') {
-    const e = P.exact, price = Math.round(e.price), d = price - sum, bg = e.baggage;
-    $('#dockS').textContent = nb([X.ok(eur(price)), d ? (d < 0 ? X.less(eur(-d)) : X.more(eur(d))) : '', bg && !bg.cabinBag && !bg.checkedBag ? X.bag : ''].filter(Boolean).join(' · '));
-    go.href = tagBook(e.bookingUrl); go.rel = bookRel; go.textContent = X.go; go.hidden = false; box.innerHTML = (d > 0 ? drMore(`<p>${links}</p>`) : '') + `<small>${esc(X.fine)}</small>`; return;
+  if (P.st === 'load') { say([X.load(eur(sum))]); return; }
+  const e = P.exact, price = e ? Math.round(e.price) : 0, bg = e && e.baggage;
+  if (e && price <= sum) {
+    say([X.ok(eur(price)), price < sum ? X.less(eur(sum - price)) : '', bg && !bg.cabinBag && !bg.checkedBag ? X.bag : '']);
+    btn(go, e.bookingUrl, X.go); box.innerHTML = small(X.fine); return;
   }
-  $('#dockS').textContent = nb(`${eur(sum)} ${L.dRT}`);
-  const near = (P.near || []).map(v => { const S = v.inbound.segments, a = S[0], b = S[S.length - 1]; return `<a href="${esc(tagBook(v.bookingUrl))}" target="_blank" rel="${bookRel}">${esc(`${String(a.departureTime).slice(11, 16)} ${a.from} → ${String(b.arrivalTime).slice(11, 16)} ${b.to}, ${eur(Math.round(v.price))} ↗`)}</a>`; }).join(' ');
-  box.innerHTML = `<p>${esc(P.st === 'err' ? X.err : X.none)}${P.st === 'err' ? ` <button type="button" class="ghost" id="pairAgain">${esc(X.retry)}</button>` : ''}</p>${drMore(`${near ? `<p><span>${esc(X.near)}</span> ${near}</p>` : ''}<p>${links}</p>`)}<small>${esc(X.fine)}</small>`;
+  two(); say([X.twoT(eur(sum)), e ? X.saves(eur(price - sum)) : '']);
+  /* another return on the same outbound, only when it does not cost more */
+  const near = (P.near || []).filter(v => Math.round(v.price) <= sum).map(v => { const S = v.inbound.segments, a = S[0], b = S[S.length - 1]; return `<a href="${esc(tagBook(v.bookingUrl))}" target="_blank" rel="${bookRel}">${esc(`${String(a.departureTime).slice(11, 16)} ${a.from} → ${String(b.arrivalTime).slice(11, 16)} ${b.to}, ${eur(Math.round(v.price))} ↗`)}</a>`; }).join(' ');
+  box.innerHTML = `${P.st === 'err' ? `<p>${esc(X.err)} <button type="button" class="ghost" id="pairAgain">${esc(X.retry)}</button></p>` : ''}${near ? drMore(`<p><span>${esc(X.near)}</span> ${near}</p>`) : ''}${small(X.sep + ' ' + X.fine)}`;
 }
 $('#dockX').addEventListener('click', e => { if (e.target.id === 'pairAgain' && pairKey) { delete PAIR[pairKey]; dock(); } });
 
