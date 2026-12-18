@@ -80,7 +80,7 @@ function liveRender() {
   const arr = l1.arr + dl, s0 = it.s0 + dl, s1 = it.s1, bA = s1 + it.tr * 60000, dep = l2.dep;
   const now = LIVE.clock != null ? LIVE.clock : Date.now(), tt = ms => t(tz, ms), cd = ms => hm(Math.max(0, Math.round(ms / 60000)));
   const P = livePlan(LIVE.delay), P0 = LIVE.delay ? livePlan(0) : null, gone = P && P0 ? P0.steps.filter(s => s.type === 'sight' && !P.steps.some(q => q.type === 'sight' && q.s.n === s.s.n)).map(s => s.s.n) : [];
-  const g = GL[lang], mvT = (m, k) => k <= 1.5 ? g.walk(hm(m)) : g.transit(hm(m));
+  const g = GL[lang], mvT = gGo;
   const short = P && P.short;
   /* where are we in the day */
   let ph, big, sub, cur = -1, urgent = false;

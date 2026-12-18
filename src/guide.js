@@ -1,7 +1,7 @@
 /* LayGo city guide: top sights and practical tips (Wikivoyage, via /api/guide). Inserted into app.js scope by build.py */
 const GL = {
   fr: {
-    h: c => `Découvrir ${c}`, see: 'À voir', tips: 'Infos pratiques',
+    h: c => `Découvrir ${c}`, see: 'À voir',
     planT: h => `Un plan prêt pour tes ${h} en ville`, planS: 'Le guide IA compose un parcours avec ces lieux, calé sur ton horloge et la météo.', planB: 'Préparer mon plan →',
     km: k => k < 1 ? 'en plein centre' : `à ${String(k).replace('.', ',')} km du centre`, load: 'Chargement du guide…',
     none: 'Le guide de la ville s’affiche sur laygo.fr.', noSights: 'Pas encore de lieux repérés pour cette ville.',
@@ -14,10 +14,10 @@ const GL = {
     leave: tm => ` Repars du centre à ${tm} au plus tard.`,
     maps: 'Ouvrir dans Maps ↗',
     readyT: 'Ton plan prêt, sans formulaire', readyS: h => `Calé sur tes ${h} en ville, avec les lieux les plus aimés et proches les uns des autres.`, readyL: (h, l) => `Calé sur tes ${h} en ville et sur tes goûts : ${l}.`, custom: 'Personnaliser avec l’IA →', route: 'Itinéraire dans Maps ↗',
-    start: 'Arrivée dans le centre', meals: { breakfast: 'Petit déjeuner en ville', free: 'Temps libre : flâne, fais une pause', night: 'Nuit de repos à ton hôtel', lunch: 'Déjeuner : goûte un plat local dans le coin', dinner: 'Dîner : goûte un plat local dans le coin', coffee: 'Pause café ou snack local' }, end: tm => `Repars vers l’aéroport à ${tm} au plus tard`, walk: m => `🚶 ${m} à pied`, transit: m => `🚇 ${m} en transports`, stay: m => `${m} sur place`, free: m => `⏳ ${m} de marge en plus`, noPlan: 'Pas assez de temps pour un vrai parcours : profite d’un café près de la gare.'
+    start: 'Arrivée dans le centre', meals: { breakfast: 'Petit déjeuner en ville', free: 'Temps libre : flâne, fais une pause', night: 'Nuit de repos à ton hôtel', lunch: 'Déjeuner : goûte un plat local dans le coin', dinner: 'Dîner : goûte un plat local dans le coin', coffee: 'Pause café ou snack local' }, end: tm => `Repars vers l’aéroport à ${tm} au plus tard`, walk: m => `🚶 ${m} à pied`, transit: m => `🚇 ${m} en transports`, taxi: m => `🚕 ${m} en taxi`, stay: m => `${m} sur place`, free: m => `⏳ ${m} de marge en plus`, noPlan: 'Pas assez de temps pour un vrai parcours : profite d’un café près de la gare.'
   },
   en: {
-    h: c => `Discover ${c}`, see: 'Top sights', tips: 'Practical tips',
+    h: c => `Discover ${c}`, see: 'Top sights',
     planT: h => `A ready plan for your ${h} in town`, planS: 'The AI guide builds a route with these places, set to your clock and the weather.', planB: 'Plan my hours →',
     km: k => k < 1 ? 'right in the centre' : `${k} km from the centre`, load: 'Loading the guide…',
     none: 'The city guide shows on laygo.fr.', noSights: 'No places listed for this city yet.',
@@ -30,7 +30,7 @@ const GL = {
     leave: tm => ` Leave the centre by ${tm} at the latest.`,
     maps: 'Open in Maps ↗',
     readyT: 'Your ready plan, no form to fill', readyS: h => `Set to your ${h} in town, with the best loved places close to each other.`, readyL: (h, l) => `Set to your ${h} in town and what you like: ${l}.`, custom: 'Personalise with AI →', route: 'Route in Maps ↗',
-    start: 'Arrive in the centre', meals: { breakfast: 'Breakfast in town', free: 'Free time: wander or just sit down', night: 'A night’s rest at your hotel', lunch: 'Lunch: try a local dish nearby', dinner: 'Dinner: try a local dish nearby', coffee: 'Coffee or a local snack' }, end: tm => `Leave for the airport by ${tm} at the latest`, walk: m => `🚶 ${m} walk`, transit: m => `🚇 ${m} by public transport`, stay: m => `${m} there`, free: m => `⏳ ${m} of extra margin`, noPlan: 'Not enough time for a real route: enjoy a coffee near the station.'
+    start: 'Arrive in the centre', meals: { breakfast: 'Breakfast in town', free: 'Free time: wander or just sit down', night: 'A night’s rest at your hotel', lunch: 'Lunch: try a local dish nearby', dinner: 'Dinner: try a local dish nearby', coffee: 'Coffee or a local snack' }, end: tm => `Leave for the airport by ${tm} at the latest`, walk: m => `🚶 ${m} walk`, transit: m => `🚇 ${m} by public transport`, taxi: m => `🚕 ${m} by taxi`, stay: m => `${m} there`, free: m => `⏳ ${m} of extra margin`, noPlan: 'Not enough time for a real route: enjoy a coffee near the station.'
   }
 };
 Object.assign(GL.fr, { must: 'Incontournable', from: p => `dès ${p}`, fc: 'Annulation gratuite', tkL: 'Billets et visites',
@@ -105,7 +105,13 @@ const gKind = s => (gNm(s).toLowerCase().match(/tower|museum|church|cathedral|te
 /* lunch should taste of the city: favour traditional places, skip chains and generic food */
 const gEatGood = /tradition|typical|typique|local|classic|classique|famous|célèbre|institution|authentic|authentique|historic|histori|since 1|depuis 1|old.?town|home.?cook|grandmother|specialit|spécialit|schnitzel|tapas|trattoria|osteria|taverna|brasserie|bistro|beisl|izakaya|ramen|dim sum|street food|market|meyhane|lokanta|kebab|pho|dumpling/i;
 const gEatBad = /generic|chain|fast.?food|franchise|international|hotel restaurant|food court|michelin|gourmet|fine dining/i;
-const gMove = k => k <= 1.5 ? Math.max(5, Math.round(k / 4.5 * 60)) : Math.round(10 + k * 3.2);
+/* the budget counts for the whole day, as in the iPhone app: how far you walk, taxis between stops, and which sights come first */
+const gWalk = () => ({ low: 2.2, high: 1.2 })[wp.budget] || 1.5, gTaxi = k => wp.budget === 'high' && k > gWalk();
+const gMove = k => k <= gWalk() ? Math.max(5, Math.round(k / 4.5 * 60)) : gTaxi(k) ? Math.round(6 + k * 2.6) : Math.round(10 + k * 3.2);
+const gGo = (m, k) => GL[lang][k <= gWalk() ? 'walk' : gTaxi(k) ? 'taxi' : 'transit'](hm(m));
+/* sights that usually sell tickets: the guides give no prices, so this goes by the kind of place */
+const gTicket = s => gVisit(s) >= 75 || /tower|tour(?!\p{L})|torre|observ|deck|zoo|aquarium|cable car|téléphérique|opera|opéra/iu.test(gNm(s));
+const gPurse = s => gTicket(s) ? ({ low: -5, high: 2 })[wp.budget] || 0 : 0;
 /* sight photos go through Netlify's image cache, so Wikimedia sees one request per photo, not one per visitor */
 const gim = u => u && /^https:\/\/(commons|upload)\.wikimedia\.org\//.test(u) ? `${IMG0}/.netlify/images?url=${encodeURIComponent(u)}&w=480&q=72` : u;
 const gErr = (i, f) => i.addEventListener('error', () => { if (i.dataset.fbd === '1' && !i._fb2) { i._fb2 = 1; return; } f(); });
@@ -230,7 +236,7 @@ function gPlanRun(d, it, H, pad, hours) {
       else if (gIndoor(s) && (lh(arrive) >= 22 || lh(arrive) < 7)) return;
       const leave = arrive + v * M;
       if (leave + back * M > end) return;
-      const sc = (PN.includes(s.n) ? 40 : 0) + (S.length - i) - mv / 8 + gLike(s) * 4 - (gKind(s) && kinds[gKind(s)] ? 6 * kinds[gKind(s)] : 0); if (sc > bs) { bs = sc; best = { s, k, mv, v, v0, arrive, leave, i }; }
+      const sc = (PN.includes(s.n) ? 40 : 0) + (S.length - i) - mv / 8 + gLike(s) * 4 + gPurse(s) - (gKind(s) && kinds[gKind(s)] ? 6 * kinds[gKind(s)] : 0); if (sc > bs) { bs = sc; best = { s, k, mv, v, v0, arrive, leave, i }; }
     });
     if (best) {
       used.add(best.i); out.push({ type: 'sight', ...best }); tm = best.leave; pos = [best.s.lat, best.s.lon]; nS++; run++; dayS++;
@@ -258,7 +264,7 @@ function gPlanHtml(d, it, id, H, P, hero, T) {
   if (!P.steps.length) return `<div class="gp"><div class="gp-h"><div><b>✨ ${esc(g.readyT)}</b><span>${esc(g.noPlan)}</span></div>${id != null ? `<div class="gp-a"><button type="button" class="gp-ai" data-gplan="${id}">${esc(g.custom)}</button></div>` : ''}</div></div>`;
   const ll = p => `${(+p[0]).toFixed(5)},${(+p[1]).toFixed(5)}`;
   const maps = `https://www.google.com/maps/dir/?api=1&origin=${ll(P.C)}&destination=${ll(P.C)}&travelmode=walking&waypoints=${P.pts.map(ll).join('%7C')}`;
-  const mv = (m, k) => k <= 1.5 ? g.walk(hm(m)) : g.transit(hm(m));
+  const mv = gGo;
   const mq = p => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.n)}%20${(+p.lat).toFixed(5)}%2C${(+p.lon).toFixed(5)}`;
   const skip = x => `<button type="button" class="gp-x" data-gskip="${esc(H.c)}" data-n="${esc(x.s.n)}" aria-label="${esc(g.skip)}: ${esc(x.s.n)}" title="${esc(g.skip)}">✕</button>`;
   const img = (x, w) => x.s.img ? `<img src="${esc(gim(x.s.img))}" data-fb="${esc(x.s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin');
@@ -272,7 +278,8 @@ function gPlanHtml(d, it, id, H, P, hero, T) {
   const nsk = gSkipL(H.c).length;
   const pace = `<div class="gp-pace" role="group" aria-label="${esc(g.paceA)}">${Object.keys(GPACE).map(k => `<button type="button" data-gpace="${k}" aria-pressed="${(GPACE[wp.pace] ? wp.pace : 'normal') === k}">${esc(L.paces[k])}</button>`).join('')}</div>`;
   return `<div class="gp"><div class="gp-h"><div><b>✨ ${esc(g.readyT)}</b><span>${esc(liked().length ? g.readyL(nb(hm(it.city)), liked().map(k => L.ints[k]).join(', ')) : g.readyS(nb(hm(it.city))))}</span></div><div class="gp-a"><a class="gp-map" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">${esc(g.route)}</a>${id != null ? `<button type="button" class="gp-ai" data-gplan="${id}">${esc(g.custom)}</button>` : ''}</div></div>
-   <div class="gp-bar">${pace}${(d.eats || []).some(x => x.l) ? fBud() : ''}<span class="gp-tz">🕒 ${esc(PXL().local(cn(H)))}${last && last.O && tzGap(tz, last.O.tz, it.s0) ? ' · ' + esc(tzSay(tzGap(tz, last.O.tz, it.s0), cn(last.O))) : ''}</span>${nsk ? `<button type="button" class="gp-un" data-gunskip="${esc(H.c)}">${esc(g.restore(nsk))}</button>` : ''}${fDay(P) ? `<span class="gp-tz">🍽️ ${esc(fDay(P))}</span>` : ''}</div>
+   <div class="gp-bar">${pace}${fBud()}<span class="gp-tz">🕒 ${esc(PXL().local(cn(H)))}${last && last.O && tzGap(tz, last.O.tz, it.s0) ? ' · ' + esc(tzSay(tzGap(tz, last.O.tz, it.s0), cn(last.O))) : ''}</span>${nsk ? `<button type="button" class="gp-un" data-gunskip="${esc(H.c)}">${esc(g.restore(nsk))}</button>` : ''}</div>
+   <p class="gp-bn">${esc(FDL().note3[wp.budget] || FDL().note3.low)}${(c => c ? ` <b>${esc(c)}</b>` : '')(fDay(P, it))}</p>
    <ol class="gp-l">
     <li class="gp-s edge"><span class="gp-t">${t(tz, it.s0)}</span><span class="gp-im">🏁</span><div><b>${esc(g.start)}</b></div></li>
     ${P.steps.map(row).join('')}
@@ -303,7 +310,7 @@ function gStrip(d) {
   el.querySelectorAll('img').forEach(i => gErr(i, () => i.parentNode && i.parentNode.remove()));
 }
 function guideHtml(d, it, id, H) {
-  const g = GL[lang], tz = H.tz, a = t(tz, it.s0), b = t(tz, it.s1), h0 = +a.slice(0, 2), h1 = +b.slice(0, 2);
+  const g = GL[lang];
   const loading = d == null, ok = d && d !== 'err';
   const P = it.city >= 60 && ok && d.sights.length ? gPlan(d, it, H) : null, hero = P ? gHeroes(P) : [];
   const partners = it.city >= 60 && !loading && !!(api && api.tours);
@@ -317,21 +324,12 @@ function guideHtml(d, it, id, H) {
   if (loading) sights = `<div class="gd-row" aria-busy="true" aria-label="${esc(g.load)}">${'<div class="gd-c gd-sk"><div class="gd-im"></div><div class="gd-tx"><b></b><small></small></div></div>'.repeat(3)}</div>`;
   else if (ok && d.sights.length) sights = `<div class="gd-row">${d.sights.map((s, i) => `<button type="button" class="gd-c" data-gsee="${i}"><span class="gd-im">${s.img ? `<img src="${esc(gim(s.img))}" data-fb="${esc(s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin')}</span><span class="gd-tx"><b>${esc(s.n)}</b>${s.km != null ? `<small>${esc(g.km(s.km))}</small>` : ''}</span></button>`).join('')}</div>`;
   else if (ok) sights = `<p class="gd-note">${esc(g.noSights)}</p>`;
-  /* each card: one sentence; the longer guide text opens on click when there is one */
-  const s1 = g.s1, C = GCC[H.cc], mo = tmOpts(it), mv = mo && mo.list.find(x => x.k === (it.mode || tmKey(it))), part = h0 < 9 ? 'early' : (h0 >= 18 || h1 >= 21) ? 'late' : 'day';
-  const long = k => { const v = ok && d.tips[k] && gFresh(d.tips[k]); return v && v.length > 20 ? v : ''; };
-  const T = [['air', gCap(s1.air(nb(tmBy(it)), mv && mv.p ? eur(mv.p) : '')), long('air')], ['time', s1.time[part](b), g[part](a, b) + g.leave(b)]];
-  if (C) T.push(['money', s1.money[C.pay](C[lang]), long('money')], ['safe', s1.safe(C.sos), long('safe')]);
-  T.push(['net', s1.net[H.cc === 'CN' ? 'cn' : GEU.includes(H.cc) ? 'eu' : 'x'], long('net')], ['bag', ticket(it).k === 'mix' ? L.ckBagMix : L.ckBagOne, long('bag')]);
-  GTIP = T.map(x => [x[0], x[2], x[1]]);
-  const tlang = ok && d.tipsLang && d.tipsLang !== lang;
-  const tips = `<div class="gd-tips">${T.map(([k, s, m], i) => { const c = `<span class="gd-ti">${gIco(k)}</span><span class="gd-tb"><b>${esc(g.tip[k])}</b><span class="gd-s">${esc(s)}</span>${m ? `<small>${esc(PXL().more)}${tlang && i !== 1 ? ` · ${esc(g.en)}` : ''}</small>` : ''}</span>`; return m ? `<button type="button" class="gd-t" data-gtip="${i}">${c}</button>` : `<div class="gd-t">${c}</div>`; }).join('')}</div>`;
   return `<div class="gd-h"><h3>${esc(g.h(cn(H)))}</h3>${ok ? `<a href="${esc(d.src.url)}" target="_blank" rel="noopener noreferrer">${esc(g.src)}</a>` : ''}</div>
    ${plan}
    ${loading || (ok && d.sights.length) || ok ? `<h4>${esc(g.see)}${other}</h4>${sights}` : ''}
    ${ok ? foodHtml(d) : ''}
    ${tz_}
-   <h4>${esc(g.tips)}</h4>${tips}
+   ${infoCard(H)}
    ${ok ? `<p class="gd-cred">${esc(g.cred)}</p>` : d === 'err' ? `<p class="gd-cred">${esc(g.none)}</p>` : ''}`;
 }
 function guideMount(ph, it, id) {

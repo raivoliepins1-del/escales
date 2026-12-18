@@ -30,7 +30,7 @@ How to work
 - Get every price, time and length from the tools. Never estimate or remember them. After a search, name the route and the day in your answer, so the visitor can spot a misunderstanding. If a tool fails or finds nothing, say so plainly and suggest another date, another destination or two layovers.
 - Name sights, restaurants and opening facts only from city_guide and make_plan results. Say that opening hours should be checked before going.
 - Use search_layovers for a new trip or new dates. For a visitor who wants to pay less or see two cities, also use two_layovers.
-- Use make_plan when the visitor wants an itinerary. It also saves pace, tastes and removed sights, so the plan on the page is the same as yours. Call it again for every change.
+- Use make_plan when the visitor wants an itinerary. It also saves pace, budget, tastes and removed sights, so the plan on the page is the same as yours. Call it again for every change.
 - You can call several tools at once when they do not depend on each other.
 - You can talk about layover cities in general before any search, from the list below.
 - Entry rules in the list are for EU passports. Tell everyone else, and anyone unsure, to check the official rules for their passport. Passenger rights, visas, health and safety: give only general pointers and send people to the official source.
@@ -87,6 +87,7 @@ export const TOOLS = [
       properties: {
         trip: str("Trip ID from a search result or from <page>"),
         pace: { type: "string", enum: ["slow", "normal", "brisk"] }, tastes,
+        budget: { type: "string", enum: ["low", "mid", "high"], description: "Budget for the whole day: meals, paid sights, walking or taxis, and the airport ride" },
         add: { type: "array", items: { type: "string" }, description: "Exact names of sights from the guide that must be in the plan, for example to swap one in" },
         remove: { type: "array", items: { type: "string" }, description: "Exact names of sights to take out of the plan" },
         restore: { type: "boolean", description: "true to go back to the default list of sights" },

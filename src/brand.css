@@ -57,6 +57,12 @@ button,.go,.navr,.more,.acts a{font-family:var(--fd)}.go,.prefs .gen,.mpanel .ac
 .r-ph{display:block;width:100%;height:auto;aspect-ratio:21/9;object-fit:cover;border-radius:12px;margin:22px 0 34px;background:var(--panel)}
 .camp{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr);gap:40px;align-items:center;padding-top:72px;padding-bottom:72px}
 body.p-rights .camp{display:none}
+.gp-bn{margin:12px 0 0;font-size:14px;line-height:1.5;color:var(--mute);max-width:74ch}.gp-bn b{color:var(--ink);font-weight:600}.prefs .row .gp-bn{flex-basis:100%;margin:2px 0 0}
+.gd-good{display:flex;align-items:center;gap:16px;margin:40px 0 0;padding:20px 22px;border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none}.gd-good:hover{border-color:var(--ink)}.gd-good .gd-tb{display:flex;flex-direction:column;gap:4px;flex:1}.gd-good b{font-size:17px}.gd-good .gd-s{font-size:14.5px;color:var(--mute)}.gd-good i{font-style:normal;font-size:20px}.gd-good .gd-ti,.if-c .gd-ti{flex:none;width:42px;height:42px}
+.if-sel{display:flex;flex-direction:column;gap:6px;max-width:340px;margin:28px 0}.if-sel span{font-size:14px;font-weight:600;color:var(--mute)}.if-sel select{height:52px;width:100%}
+.if-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.if-c{border:1px solid var(--line);border-radius:12px;padding:24px;background:var(--panel)}.if-c h3{margin:14px 0 8px;font-size:15px;font-weight:600;color:var(--mute)}.if-s{margin:0;font-size:19px;line-height:1.35;text-wrap:pretty}.if-l{margin:12px 0 0;font-size:15px;line-height:1.55;color:var(--mute)}
+@media(max-width:760px){.if-g{grid-template-columns:minmax(0,1fr)}.if-c{padding:20px}}
+.apnote{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:10px 0 0;font-size:15px}.apnote button{font:inherit;font-weight:700;text-decoration:underline;background:none;border:0;padding:10px 0;color:inherit;cursor:pointer}
 .camp h2{margin:0 0 26px;font-size:clamp(38px,5vw,72px);line-height:1;letter-spacing:-.035em;font-weight:300}.camp h2>*{display:block}.camp h2 b{font-weight:900}.camp h2 em{font-weight:800;font-style:italic}
 .camp .go{display:inline-flex;align-items:center;justify-content:center;width:auto;min-height:56px;padding:0 26px}
 #how .howmore{margin-bottom:26px}

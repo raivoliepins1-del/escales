@@ -2,12 +2,14 @@
    In the guide each place has l (1 under 15 €, 2 from 15 to 35 €, 3 above), e (what one person pays), t (meal, cafe, snack, bar),
    img (a photo of the place) or dimg + dish (a photo of the food it serves). */
 const FD = {
-  fr: { h: 'Où manger', p: 'Choisis ton budget par repas. Le plan au‑dessus suit ton choix.', lv: ['', p => `jusqu’à ≈ ${p}`, (a, b) => `≈ ${a} à ${b}`, p => `≈ ${p} et plus`], aria: 'Budget par repas', per: 'par personne', about: (a, b) => a === b ? `≈ ${a}` : `≈ ${a} à ${b}`, dish: n => `Photo d’exemple : ${n}`, spec: 'À goûter',
+  fr: { h: 'Où manger', p: 'Ces adresses suivent ton budget de la journée. Change‑le et tout le plan s’adapte.', lv: ['', p => `jusqu’à ≈ ${p}`, (a, b) => `≈ ${a} à ${b}`, p => `≈ ${p} et plus`], aria: 'Budget de la journée', per: 'par personne', about: (a, b) => a === b ? `≈ ${a}` : `≈ ${a} à ${b}`, dish: n => `Photo d’exemple : ${n}`, spec: 'À goûter',
     k: { breakfast: 'Petit déjeuner', lunch: 'Déjeuner', dinner: 'Dîner', coffee: 'Pause' }, t: { meal: 'Restaurant', cafe: 'Café', snack: 'Sur le pouce', bar: 'Bar' }, other: 'Autres budgets à côté', none: 'Aucune adresse de ce niveau de prix dans le guide. Essaie un autre budget.', hours: 'Horaires', addr: 'Adresse', site: 'Site du restaurant ↗', maps: 'Ouvrir dans Maps ↗', more: n => `Voir ${n} autres adresses`,
-    day: (a, b) => `Repas du plan : ≈ ${a} à ${b} par personne`, how: 'Comment LayGo choisit : des adresses du guide Wikivoyage, proches de ton parcours, les moins chères d’abord.', note: 'Prix par personne pour un repas normal sans alcool, estimés par LayGo à partir du guide. Vérifie les prix et les horaires avant d’y aller.', km: k => k < .15 ? 'en plein centre' : `à ${k < 1 ? Math.round(k * 10) * 100 + ' m' : String(k).replace('.', ',') + ' km'} du centre`, mine: 'Ton itinéraire personnalisé', mineS: 'Il remplace le plan de base.', back: 'Revenir au plan de base', open: 'Modifier mon itinéraire →', free: 'Gratuit', entry: p => `Entrée ${p}` },
-  en: { h: 'Where to eat', p: 'Pick your budget per meal. The plan above follows your choice.', lv: ['', p => `up to ≈ ${p}`, (a, b) => `≈ ${a} to ${b}`, p => `≈ ${p} and up`], aria: 'Budget per meal', per: 'per person', about: (a, b) => a === b ? `≈ ${a}` : `≈ ${a} to ${b}`, dish: n => `Example photo: ${n}`, spec: 'Worth trying',
+    day: (a, b) => `Environ ${a} à ${b} pour les repas et les trajets aéroport. Entrées non comprises.`, dayM: (a, b) => `Environ ${a} à ${b} pour les repas. Trajets et entrées non compris.`, dayR: a => `Environ ${a} pour les trajets aéroport. Entrées et repas non compris.`,
+    note3: { low: 'Repas pas chers, plus de marche, moins de visites payantes, et le trajet le moins cher depuis l’aéroport.', mid: 'Repas à prix moyen, visites gratuites et payantes, et transports en commun.', high: 'Meilleurs restaurants, grands musées et monuments, taxis entre les étapes, et le trajet le plus rapide depuis l’aéroport.' }, how: 'Comment LayGo choisit : des adresses du guide Wikivoyage, proches de ton parcours, les moins chères d’abord.', note: 'Prix par personne pour un repas normal sans alcool, estimés par LayGo à partir du guide. Vérifie les prix et les horaires avant d’y aller.', km: k => k < .15 ? 'en plein centre' : `à ${k < 1 ? Math.round(k * 10) * 100 + ' m' : String(k).replace('.', ',') + ' km'} du centre`, mine: 'Ton itinéraire personnalisé', mineS: 'Il remplace le plan de base.', back: 'Revenir au plan de base', open: 'Modifier mon itinéraire →', free: 'Gratuit', entry: p => `Entrée ${p}` },
+  en: { h: 'Where to eat', p: 'These places follow your budget for the day. Change it and the whole plan adapts.', lv: ['', p => `up to ≈ ${p}`, (a, b) => `≈ ${a} to ${b}`, p => `≈ ${p} and up`], aria: 'Budget for the day', per: 'per person', about: (a, b) => a === b ? `≈ ${a}` : `≈ ${a} to ${b}`, dish: n => `Example photo: ${n}`, spec: 'Worth trying',
     k: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', coffee: 'Break' }, t: { meal: 'Restaurant', cafe: 'Café', snack: 'Quick bite', bar: 'Bar' }, other: 'Other budgets nearby', none: 'The guide has no place at this price level. Try another budget.', hours: 'Opening hours', addr: 'Address', site: 'Restaurant website ↗', maps: 'Open in Maps ↗', more: n => `See ${n} more places`,
-    day: (a, b) => `Meals in this plan: ≈ ${a} to ${b} per person`, how: 'How LayGo chooses: places from the Wikivoyage guide, close to your route, cheapest first.', note: 'Prices per person for a normal meal without alcohol, estimated by LayGo from the guide. Check prices and opening hours before you go.', km: k => k < .15 ? 'right in the centre' : `${k < 1 ? Math.round(k * 10) * 100 + ' m' : k + ' km'} from the centre`, mine: 'Your personal itinerary', mineS: 'It replaces the basic plan.', back: 'Back to the basic plan', open: 'Edit my itinerary →', free: 'Free', entry: p => `Entry ${p}` }
+    day: (a, b) => `About ${a} to ${b} for meals and airport rides. Tickets not counted.`, dayM: (a, b) => `About ${a} to ${b} for meals. Rides and tickets not counted.`, dayR: a => `About ${a} for the airport rides. Tickets and food not counted.`,
+    note3: { low: 'Cheap meals, more walking, fewer paid sights, and the cheapest good ride from the airport.', mid: 'Mid-range meals, a mix of free and paid sights, and public transport.', high: 'Nicer restaurants, big museums and sights, taxis between stops, and the fastest ride from the airport.' }, how: 'How LayGo chooses: places from the Wikivoyage guide, close to your route, cheapest first.', note: 'Prices per person for a normal meal without alcohol, estimated by LayGo from the guide. Check prices and opening hours before you go.', km: k => k < .15 ? 'right in the centre' : `${k < 1 ? Math.round(k * 10) * 100 + ' m' : k + ' km'} from the centre`, mine: 'Your personal itinerary', mineS: 'It replaces the basic plan.', back: 'Back to the basic plan', open: 'Edit my itinerary →', free: 'Free', entry: p => `Entry ${p}` }
 };
 /* these prices are always in euros, whatever the flight currency */
 const eu = n => new Intl.NumberFormat(LOC(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
@@ -36,13 +38,17 @@ function fPick(d, kind, pos, taken, hub) {
   const alts = [1, 2, 3].map(l => (top.x.l || 2) === l ? top : all.filter(z => z.k <= 2.5 && (z.x.l || 2) === l).sort(by(l))[0]).filter(Boolean);
   return { ...top, alts: alts.map(z => z.x) };
 }
-const fBud = cls => `<div class="gp-pace gp-bud ${cls || ''}" role="group" aria-label="${esc(FDL().aria)}">${Object.keys(FLV).map(k => `<button type="button" data-gbud="${k}" aria-pressed="${fWant() === FLV[k]}"><b>${FSY[FLV[k]]}</b> ${esc(fLvT(FLV[k]))}</button>`).join('')}</div>`;
+const fBud = cls => `<div class="gp-pace gp-bud ${cls || ''}" role="group" aria-label="${esc(FDL().aria)}">${Object.keys(FLV).map(k => `<button type="button" data-gbud="${k}" aria-pressed="${fWant() === FLV[k]}"><b>${FSY[FLV[k]]}</b>${cls ? ` ${esc(fLvT(FLV[k]))}` : ''}</button>`).join('')}</div>`;
 /* a meal in the plan */
 function fMeal(x, tz, H, mv) {
   const f = FDL(), g = GL[lang], p = x.place, alts = (x.alts || []).filter(a => a !== p);
   return `<li class="gp-s key fdm k-${x.kind}"><span class="gp-t">${t(tz, x.arrive)}</span><div class="gp-hc"><button type="button" class="gp-hi" data-gfood="${esc(p.n)}" aria-label="${esc(p.n)}">${fPic(p)}</button><div class="gp-ht"><span class="fd-k">${GMEAL[x.kind]} ${esc(f.k[x.kind])}</span><b><button type="button" class="fd-n" data-gfood="${esc(p.n)}">${esc(p.n)}</button></b>${fPrice(p)}${p.d ? `<p>${esc(gCap(p.d))}</p>` : ''}<small>${t(tz, x.arrive)}–${t(tz, x.leave)} · ${x.mv ? esc(mv(x.mv, x.mk)) + ' · ' : ''}${esc(g.stay(hm(x.dur)))}</small>${alts.length ? `<span class="fd-alt"><span>${esc(f.other)}</span>${alts.map(a => `<button type="button" data-geat="${esc(x.kind)}" data-n="${esc(a.n)}">${fSy(a.l || 2)}<b>${esc(a.n)}</b>${a.e ? `<small>${esc(fEur(a))}</small>` : ''}</button>`).join('')}</span>` : ''}</div></div></li>`;
 }
-const fDay = P => { const m = P.steps.filter(x => x.type === 'meal' && x.place && x.place.e); return m.length ? FDL().day(eu(m.reduce((n, x) => n + x.place.e[0], 0)), eu(m.reduce((n, x) => n + x.place.e[1], 0))) : ''; };
+/* what the day costs: the meals in the plan and the airport ride, there and back */
+const fDay = (P, it) => {
+  const m = P.steps.filter(x => x.type === 'meal' && x.place && x.place.e), o = tmOpts(it), k = it.mode || tmKey(it), v = o && o.list.find(x => x.k === k), r = v ? v.p * 2 : 0, sum = i => eu(r + m.reduce((n, x) => n + x.place.e[i], 0));
+  return m.length ? FDL()[r ? 'day' : 'dayM'](sum(0), sum(1)) : r ? FDL().dayR(eu(r)) : '';
+};
 /* all the places, one price level at a time */
 let FALL = false;
 function foodHtml(d) {
@@ -60,10 +66,13 @@ document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-gbud],[data-gfood],[data-geat],[data-gmore]'); if (!b) return;
   if (b.dataset.gfood) { popFood(b.dataset.gfood); return; }
   if ('gmore' in b.dataset) { FALL = true; gRe(); return; }
-  const inSec = !!b.closest('#foodSec'), p = document.querySelector('.mpanel'), y0 = b.getBoundingClientRect().top;
+  const inSec = !!b.closest('#foodSec'), y0 = b.getBoundingClientRect().top;
   if (b.dataset.gbud) { wp.budget = b.dataset.gbud; wp.eat = {}; FALL = false; }
   else { const h = A(GM.it.hub).c; wp.eat = wp.eat || {}; wp.eat[h] = { ...(wp.eat[h] || {}), [b.dataset.geat]: b.dataset.n }; }
-  saveW(); gRe();
+  saveW();
+  /* another budget can mean another airport ride, and so other times in town */
+  if (b.dataset.gbud && view === 'walk') renderWalk(); else if (b.dataset.gbud && DETC && document.querySelector('.mpanel') && tmKey(DETC.it) !== DETC.it.mode) detRe(); else gRe();
+  const p = document.querySelector('.mpanel');
   /* the plan above may have changed height: keep the buttons where they were */
   const n = b.dataset.gbud ? document.querySelector(`${inSec ? '#foodSec' : '.gp-bar'} [data-gbud="${b.dataset.gbud}"]`) : null; if (n) { (p || window).scrollBy({ top: n.getBoundingClientRect().top - y0, behavior: 'instant' }); n.focus({ preventScroll: true }); }
 });

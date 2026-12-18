@@ -54,7 +54,7 @@ const CHX = {
     if (!chDay(i.date)) chFail(`The date must be between ${today()} and a year from now.`);
     if (i.return_date && (!chDay(i.return_date) || i.return_date < i.date)) chFail('The return date must be after the departure date.');
     if (document.querySelector('.modal')) closeDetNow();
-    if (isRights()) { location.hash = lang; route(); }
+    if (isSub()) { location.hash = lang; route(); }
     view = 'list'; $('#from').value = label(A(o)); $('#to').value = label(A(d)); $('#date').value = i.date; $('#ret').value = i.return_date || ''; $('#via').value = A(v) ? v : '';
     $('#min').value = Math.min(10, Math.max(3, +i.min_hours || 3)); syncMin(); try { syncDates(); } catch (e) { }
     night = false; document.querySelectorAll('#nightSeg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.night === '0')); cur = 'out';
@@ -83,16 +83,16 @@ const CHX = {
   async make_plan(i) {
     const it0 = chItem(i.trip); if (!it0) chFail('Unknown trip ID. Use an ID from a search result.');
     const H = A(it0.hub), d = await guideLoad(H.c); if (!d || d === 'err' || !d.sights.length) chFail(`No plan can be made for ${H.cityEN} right now, because its guide is not available.`);
-    if (GPACE[i.pace]) wp.pace = i.pace; chTaste(i.tastes); wp.skip = wp.skip || {};
+    if (GPACE[i.pace]) wp.pace = i.pace; if (FLV[i.budget] && i.budget !== wp.budget) { wp.budget = i.budget; wp.eat = {}; } chTaste(i.tastes); wp.skip = wp.skip || {};
     wp.pin = wp.pin || {};
     if (i.restore) { delete wp.skip[H.c]; delete wp.pin[H.c]; }
     const N = v => norm(v), hits = l => Array.isArray(l) ? d.sights.map(s => s.n).filter(n => l.some(v => N(v) === N(n))) : [], add = hits(i.add), off = hits(i.remove), miss = (Array.isArray(i.add) ? i.add : []).filter(v => !add.some(n => N(n) === N(v)));
     wp.skip[H.c] = [...new Set([...(wp.skip[H.c] || []), ...off])].filter(n => !add.includes(n)); if (!wp.skip[H.c].length) delete wp.skip[H.c];
     wp.pin[H.c] = [...new Set([...(wp.pin[H.c] || []), ...add])].filter(n => !off.includes(n)); if (!wp.pin[H.c].length) delete wp.pin[H.c];
-    saveW(); gRe();
+    saveW(); if (DETC && document.querySelector('.mpanel') && tmKey(DETC.it) !== DETC.it.mode) detRe(); else gRe();
     const it = withMode(it0), P = gPlan(d, it, H), tm = ms => t(H.tz, ms);
     if (!P.steps.length) chFail('There is too little time in the city for a plan.');
-    return { trip: i.trip, city: H.cityEN, date: Escale.localDate(H.tz, it.s0), pace: wp.pace, tastes: liked(), start_in_centre: tm(it.s0), leave_centre_by: tm(it.s1), next_flight: tm(it.legs[1].dep),
+    return { trip: i.trip, city: H.cityEN, date: Escale.localDate(H.tz, it.s0), pace: wp.pace, budget: wp.budget, tastes: liked(), start_in_centre: tm(it.s0), leave_centre_by: tm(it.s1), next_flight: tm(it.legs[1].dep),
       stops: P.steps.map(x => x.type === 'meal' ? { at: tm(x.arrive), until: tm(x.leave), what: x.kind, ...(x.place ? { place: x.place.n } : {}) } : { at: tm(x.arrive), until: tm(x.leave), sight: x.s.n, about: String(x.s.d || '').slice(0, 120) }),
       other_sights: d.sights.filter(s => !P.steps.some(x => x.s === s)).slice(0, 8).map(s => s.n), ...(miss.length ? { not_in_the_guide: miss } : {}), ...(gPinL(H.c).some(n => !P.steps.some(x => x.type === 'sight' && x.s.n === n)) ? { did_not_fit: gPinL(H.c).filter(n => !P.steps.some(x => x.type === 'sight' && x.s.n === n)) } : {}), note: 'This plan is now the one shown on the page.' };
   }
@@ -100,7 +100,7 @@ const CHX = {
 
 /* what the visitor sees right now, sent with each message */
 function chPage() {
-  const p = { today: today(), weekday: new Date().toLocaleDateString('en-GB', { weekday: 'long' }), site_language: lang, tastes: liked(), pace: wp.pace, passport: $('#pass').value === 'other' ? 'not EU' : 'EU' };
+  const p = { today: today(), weekday: new Date().toLocaleDateString('en-GB', { weekday: 'long' }), site_language: lang, tastes: liked(), pace: wp.pace, budget: wp.budget, passport: $('#pass').value === 'other' ? 'not EU' : 'EU' };
   if (trips.out && !busy) { const r = trips.out; p.search_on_page = { from: r.O.c, to: r.D.c, date: r.ds, ...(trips.ret ? { return: trips.ret.ds } : {}), min_hours: +$('#min').value, ...(r.live ? {} : { demo: 'example data, not real prices: search again to get real ones' }) };
     const it = state && state.det != null ? last.items[state.det] : null;
     if (it) p.open_layover = it.trip ? { id: chId(it.trip, last, cur), price: it.price, separate_tickets: !!it.trip.sep, cities: it.trip.stays.map(chStay) } : chTrip(it, last, cur);

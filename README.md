@@ -18,6 +18,8 @@ Live site: https://laygo-app.netlify.app
 | `src/app.js` | The whole interface: search, results, cards, walk, FR / EN texts (dictionary `T` at the top) |
 | `src/engine.js` | Layover maths: time zones, daylight, time in town, scoring, simulated schedules, real itinerary import |
 | `src/body.html` | Page markup and CSS |
+| `src/info.js` | The "Good to know" page, `#bon-a-savoir/LIS` and `#good-to-know/LIS`: money, emergency numbers, safety, internet. The plan only links to it |
+| `src/guide.js` + `src/food.js` | The ready plan. The day budget (€, €€, €€€) shapes meals, sights, walking or taxi, and the airport ride, as in the iPhone app |
 | `src/head.html` | `<head>` and base styles |
 | `src/data.json` | 91 airports: city names FR / EN, hubs, transfer times, entry rules (made by `tools/build_data.py`) |
 | `src/build.py` | Glues everything into `public/index.html` |

@@ -33,8 +33,8 @@ async function twFetch(r) {
 async function twLoad(r) {
   if (!r || !r.live || r.test) return; const T = r.two = { st: 'load', on: false, r: null }; twPaint(r);
   try {
-    const list = await twFetch(r), x = Escale.fromReal2(r.O.c, r.D.c, list, r.direct, opts());
-    Object.assign(x, { ds: r.ds, pass: r.pass, strip: [], at: r.at, cur: r.cur, one: r, st: { sort: 'best', hub: null, sel: null, shown: 8, open: null, det: null } });
+    const list = await twFetch(r), x = Escale.fromReal2(r.O.c, r.D.c, apKeep(list, r.only || []), r.direct, opts());
+    Object.assign(x, { ds: r.ds, only: r.only, pass: r.pass, strip: [], at: r.at, cur: r.cur, one: r, st: { sort: 'best', hub: null, sel: null, shown: 8, open: null, det: null } });
     T.r = x; T.st = x.trips.length ? 'ok' : 'none';
   } catch (e) { T.st = 'err'; }
   twPaint(r);

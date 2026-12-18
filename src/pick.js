@@ -4,6 +4,8 @@ const P = {
   en: { sRecent: 'Recent searches', sPop: 'Big departure cities', sIdeas: 'Destination ideas', sMatch: 'Airports', sNone: 'No airport found. Try a city or a code (e.g. NRT).', sHub: 'layover city', calPrev: 'Previous month', calNext: 'Next month', noRet: 'One way', addRet: 'Add', calAria: 'Choose your dates', today: 'Today', s1: '1. Pick your outbound day', s2: '2. Pick your return day, if you want one', oneW: 'One way, no return', ok: 'Done', edit: 'Change the outbound', nights: n => `${n} night${n > 1 ? 's' : ''} at destination` }
 };
 const PL = () => P[lang];
+/* the rows of the list: a city with several airports first as a whole, then each airport alone */
+const apRows = l => l.flatMap(a => apAll(a) ? [a, ...apSame(a).map(b => ({ ...b, only: true }))] : apSame(a).length > 1 ? [{ ...a, only: true }] : [a]).filter((a, i, all) => all.findIndex(b => b.c === a.c && !b.only === !a.only) === i);
 const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 let RN = null, RNl = '';
 const region = cc => { try { if (!RN || RNl !== lang) { RN = new Intl.DisplayNames([LOC()], { type: 'region' }); RNl = lang; } return RN.of(cc); } catch (e) { return cc; } };
@@ -36,9 +38,9 @@ function sugData(inp) {
   const q = norm(inp.value.replace(/\s*\([A-Z]{3}\)\s*$/, '')), other = code((inp.id === 'from' ? $('#to') : $('#from')).value);
   const all = Escale.list().filter(a => a.c !== other);
   const exact = code(inp.value);
-  if (q && !(exact && inp.value === label(A(exact)))) {
+  if (q && !(exact && inp.value === relabel(inp.value))) {
     const hits = all.map(a => [a, score(a, q)]).filter(x => x[1] >= 0).sort((x, y) => y[1] - x[1]).slice(0, 7).map(x => x[0]);
-    return [{ h: PL().sMatch, items: hits }];
+    return [{ h: PL().sMatch, items: apRows(hits).slice(0, 8) }];
   }
   const groups = [], seen = new Set([other]);
   const rec = (S.recent || []).map(p => A(inp.id === 'from' ? p[0] : p[1])).filter(a => a && !seen.has(a.c) && (seen.add(a.c), 1)).slice(0, 3);
@@ -52,7 +54,7 @@ function sugRender() {
   gs.forEach(g => {
     if (!g.items.length) return;
     h += `<div class="sgh">${esc(g.h)}</div>`;
-    g.items.forEach(a => { const i = sgItems.length; sgItems.push(a); h += `<div class="sgo" role="option" id="sgo${i}" data-i="${i}" aria-selected="${i === sgIdx}"><span class="sgi">${g.ico || PIN}</span><span class="sgt"><b>${esc(cn(a))}</b><small>${esc(region(a.cc))}${a.car ? ' · ' + esc(PL().sHub) : ''}</small></span><span class="sgc" style="${cityCss(a.c)}">${a.c}</span></div>`; });
+    g.items.forEach(a => { const i = sgItems.length; sgItems.push(a); h += `<div class="sgo" role="option" id="sgo${i}" data-i="${i}" aria-selected="${i === sgIdx}"><span class="sgi">${g.ico || PIN}</span><span class="sgt"><b>${esc(a.only ? apSign(a.c).replace(/ \(.*$/, '') : cn(a))}</b><small>${esc(region(a.cc))}${apAll(a) ? ', ' + esc(L.allAp) : ''}${a.car ? ' · ' + esc(PL().sHub) : ''}</small></span><span class="sgc" style="${cityCss(a.c)}">${apAll(a) ? apSame(a).map(b => b.c).join(' ') : a.c}</span></div>`; });
   });
   sg.innerHTML = h || `<div class="sgn">${esc(PL().sNone)}</div>`;
   sgIn.setAttribute('aria-activedescendant', sgIdx >= 0 ? 'sgo' + sgIdx : '');
@@ -62,7 +64,7 @@ function sugOpen(inp) { calClose(); sgIn = inp; sgIdx = -1; sg._up = null; sugRe
 function sugClose() { if (sg.hidden) return; sg.hidden = true; if (sgIn) { sgIn.setAttribute('aria-expanded', 'false'); sgIn.removeAttribute('aria-activedescendant'); } sgIn = null; }
 function sugPick(i) {
   const a = sgItems[i], inp = sgIn; if (!a || !inp) return;
-  inp.value = label(a); sugClose();
+  inp.value = label(A(a.c), a.only); sugClose();
   if (inp.id === 'from') { $('#to').focus(); } else { heroSync($('#toW')); const b = $('#dateB'); if (b) b.focus(); }
 }
 ['#from', '#to'].forEach(s => {
@@ -75,10 +77,10 @@ function sugPick(i) {
     if (e.key === 'ArrowDown') { sgIdx = Math.min(sgItems.length - 1, sgIdx + 1); sugRender(); e.preventDefault(); }
     else if (e.key === 'ArrowUp') { sgIdx = Math.max(0, sgIdx - 1); sugRender(); e.preventDefault(); }
     else if (e.key === 'Enter' && sgIdx >= 0) { sugPick(sgIdx); e.preventDefault(); }
-    else if (e.key === 'Tab' && sgIdx >= 0 && inp.value.trim()) { const a = sgItems[sgIdx]; if (a) inp.value = label(a); sugClose(); }
+    else if (e.key === 'Tab' && sgIdx >= 0 && inp.value.trim()) { const a = sgItems[sgIdx]; if (a) inp.value = label(A(a.c), a.only); sugClose(); }
     else if (e.key === 'Escape') { sugClose(); }
   });
-  inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) { if (sgIn === inp) sugClose(); const c = code(inp.value); if (c) inp.value = label(A(c)); } }, 120));
+  inp.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== inp) { if (sgIn === inp) sugClose(); inp.value = relabel(inp.value); } }, 120));
 });
 sg.addEventListener('mousedown', e => e.preventDefault());
 sg.addEventListener('click', e => { const o = e.target.closest('.sgo'); if (o) sugPick(+o.dataset.i); });

@@ -12,13 +12,13 @@ const LABELS: Record<string, any> = {
   fr: {
     ints: { must: "Incontournables", food: "Food", art: "Art et musées", arch: "Architecture", shop: "Shopping", nature: "Nature", quirky: "Insolite", views: "Vues" },
     paces: { slow: "Tranquille", normal: "Normal", brisk: "Sportif" },
-    buds: { low: "petit, moins de 15 € par personne et par repas", mid: "moyen, de 15 à 35 € par personne et par repas", high: "large, plus de 35 € par personne et par repas possible" },
+    buds: { low: "petit : repas à moins de 15 € par personne, plus de marche, visites gratuites ou peu chères", mid: "moyen : repas de 15 à 35 € par personne, visites gratuites et payantes, transports en commun", high: "large : bons restaurants à plus de 35 € par personne, grands musées et monuments, taxis entre les étapes" },
     and: ", ", none: "aucune", locale: "fr-FR",
   },
   en: {
     ints: { must: "Must sees", food: "Food", art: "Art and museums", arch: "Architecture", shop: "Shopping", nature: "Nature", quirky: "Offbeat", views: "Views" },
     paces: { slow: "Relaxed", normal: "Normal", brisk: "Brisk" },
-    buds: { low: "low, under €15 per person and meal", mid: "medium, €15 to €35 per person and meal", high: "high, over €35 per person and meal is fine" },
+    buds: { low: "low: meals under €15 per person, more walking, free or cheap sights", mid: "medium: meals of €15 to €35 per person, a mix of free and paid sights, public transport", high: "high: nicer restaurants over €35 per person, big museums and sights, taxis between stops" },
     and: ", ", none: "none", locale: "en-GB",
   },
 }

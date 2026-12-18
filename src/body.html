@@ -361,6 +361,13 @@ details pre{white-space:pre-wrap;font-size:13px;line-height:1.5;margin:10px 0 0;
 @media(max-width:800px){.how{grid-template-columns:minmax(0,1fr)}}
 </style>
 
+<section class="wrap rights info" id="infoPage" aria-labelledby="infoT">
+ <a class="backr" id="backI" href="#fr">← Retour</a>
+ <h2 id="infoT" data-t="goodT">Bon à savoir</h2>
+ <p class="lead" data-t="goodLead">Argent, numéros d’urgence, sécurité et internet, ville par ville.</p>
+ <div id="infoBox"></div>
+</section>
+
 <section class="wrap rights" id="rightsPage" aria-labelledby="rightsT">
  <a class="backr" id="backR" href="#fr" data-t="backRights">← Retour à la recherche</a>
  <img class="r-ph" src="/brand/route.webp" alt="" width="1200" height="514" decoding="async">
@@ -415,7 +422,7 @@ details pre{white-space:pre-wrap;font-size:13px;line-height:1.5;margin:10px 0 0;
   </div>
   </details>
   <details><summary data-t="seePrompt">Voir le prompt du guide IA</summary><pre id="tpl"></pre><button class="cp" id="cpT" type="button" data-t="copyPrompt">Copier le prompt</button></details>
-  <nav class="legal" id="legal"><a href="/mentions-legales#fr" data-t="lgM">Mentions légales</a><a href="/privacy#fr" data-t="lgP">Confidentialité</a><a href="/support#fr" data-t="lgS">Aide</a></nav>
+  <nav class="legal" id="legal"><a href="#bon-a-savoir" id="ftInfo" data-good data-t="goodT">Bon à savoir</a><a href="/mentions-legales#fr" data-t="lgM">Mentions légales</a><a href="/privacy#fr" data-t="lgP">Confidentialité</a><a href="/support#fr" data-t="lgS">Aide</a></nav>
  </div>
 </footer>
 <style>
@@ -470,7 +477,9 @@ main#res{padding-top:56px}
 .navr{color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;padding:10px 14px;border-radius:8px}
 .navr:hover{background:var(--panel)}
 .backr{display:inline-block;color:var(--ink);text-decoration:none;font-weight:600;border:1px solid var(--line);border-radius:8px;padding:10px 16px;margin-bottom:28px}
-body:not(.p-rights) #rightsPage{display:none}
+body:not(.p-rights) #rightsPage,body.p-info #rightsPage,body:not(.p-info) #infoPage{display:none}
+/* the open city stays where it is behind the Good to know page, so going back finds the same place */
+body.p-info .modal{visibility:hidden}body.p-info.mopen{overflow:auto}
 body.p-rights .hero,body.p-rights .pitch,body.p-rights form,body.p-rights .chips,body.p-rights main#res,body.p-rights footer,body.p-rights .dock{display:none!important}
 body.p-rights .band{padding-bottom:28px}
 body.p-rights .rights{padding-top:56px;padding-bottom:80px}
@@ -555,7 +564,7 @@ body.searched .vals{display:none}@media(max-width:760px){body.searched .hmap{dis
 @media(max-width:760px){.hmap{position:relative;inset:auto;z-index:0;-webkit-mask-image:none;mask-image:none;margin:-10px 0 64px}.h-svg{position:static;display:block;width:100%;height:auto;aspect-ratio:1600/900}.h-svg .s-lab{font-size:50px;stroke-width:12px}.h-svg .s-sm{font-size:30px}.vals li{font-size:13.5px;padding:8px 12px}.hcenter{padding-bottom:20px}}
 @keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,6px)}}
 #res:empty{display:none}
-body.p-rights .herov{min-height:0}body.p-rights .hcenter,body.p-rights .down,body.p-rights .hbg{display:none}
+body.p-rights .herov,body.searched.p-rights .herov{min-height:0!important;transition:none}body.p-rights .hcenter,body.p-rights .down,body.p-rights .hbg{display:none}
 @media(max-width:760px){.frow{grid-template-columns:minmax(0,1fr);grid-template-areas:"from" "to" "date" "go" "more";gap:10px}#fromW .swap{display:grid;right:14px;bottom:-23px}.glass .frow input{height:56px;font-size:17px}.glass .go{width:100%}.frow2{grid-template-columns:minmax(0,1fr)}.hnav .navr .nl{display:none}.hnav .navr .ns{display:inline}.navr{font-size:13.5px;padding:9px 8px}.lang button{min-width:40px}.hnav .tr{gap:2px}.herov .hero{font-size:clamp(36px,10vw,52px)}.stage .journey{display:none}.hcenter{padding-top:10px}}
 /* results as circles */
 .rtop{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0 8px}
@@ -1165,7 +1174,7 @@ body.liveon{overflow:hidden}
 .djump{display:flex;gap:4px;padding:3px;border-radius:8px;background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.06));border:1px solid var(--line)}
 .djump button{font:inherit;font-size:13.5px;font-weight:600;border:0;background:none;color:var(--ink);border-radius:8px;padding:7px 14px;cursor:pointer}
 .djump button:hover{background:var(--panel)}
-.mpanel .card,#guidePh .gd-h,#guidePh .gd-row,#guidePh .gd-tips{scroll-margin-top:16px}
+.mpanel .card,#guidePh .gd-h,#guidePh .gd-row,#guidePh .gd-good{scroll-margin-top:16px}
 @media(max-width:560px){.djump{gap:0}.djump button{padding:6px 9px;font-size:12.5px}}
 
 @media(max-width:560px){.dhead .x.bk{font-size:0;width:42px;min-width:42px;padding:0;justify-content:center}.dhead .x.bk::before{content:'←';font-size:18px}.djump button{white-space:nowrap}}
@@ -1354,7 +1363,7 @@ main#res{padding-top:56px;padding-bottom:120px}
 .dhead{position:sticky;top:0;z-index:12;margin:0 -36px 14px;padding:14px 22px;gap:14px;background:light-dark(rgba(255,255,255,.95),rgba(18,18,18,.95));-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border-bottom:1px solid var(--line)}
 .dh-t{display:flex;align-items:baseline;gap:10px;min-width:0;margin-right:auto}
 .dh-t b{font-size:20px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dh-t span{font-size:14px;color:var(--mute);white-space:nowrap}
-.mpanel .card,#tmSec,#guidePh .gd-h,#guidePh .gd-row,#guidePh .gd-tips,#foodSec{scroll-margin-top:84px}
+.mpanel .card,#tmSec,#guidePh .gd-h,#guidePh .gd-row,#guidePh .gd-good,#foodSec{scroll-margin-top:84px}
 .phd{aspect-ratio:16/8.2;border-radius:12px;margin:0 0 36px}
 .phd-i.sw{animation:phIn .85s var(--ez) both}@keyframes phIn{from{opacity:0;transform:scale(1.07)}}
 .phd figcaption{left:30px;right:30px;bottom:112px}.phd figcaption b{font-size:clamp(26px,4vw,46px)}
@@ -1427,7 +1436,7 @@ main#res{padding-top:56px;padding-bottom:120px}
 }
 @media(max-width:640px){
  .mpanel{padding:0 18px 22px;max-height:94svh}.dhead{margin:0 -18px 12px;padding:12px 16px 10px;flex-wrap:wrap;gap:10px}.dh-t{flex:1}.dh-t b{font-size:19px}.djump{order:5;width:100%;justify-content:space-between}.djump button{flex:1;padding:7px 4px;font-size:13px}
- .mpanel .card,#tmSec,#guidePh .gd-h,#guidePh .gd-row,#guidePh .gd-tips,#foodSec{scroll-margin-top:130px}
+ .mpanel .card,#tmSec,#guidePh .gd-h,#guidePh .gd-row,#guidePh .gd-good,#foodSec{scroll-margin-top:130px}
  .phd{aspect-ratio:4/4.4;border-radius:12px;margin-bottom:26px}.phd figcaption{left:20px;right:20px;bottom:100px}.phs{left:16px;right:0;top:auto;bottom:18px}.phs-i{width:56px;height:56px;border-radius:8px}.phs-i[aria-pressed=true]{width:78px}.phs-i:nth-child(n+5){display:block}
  .c1{grid-template-columns:minmax(0,1fr)}.price{text-align:start}.tzs,.tms,.gd,.mpanel>.ck{margin-top:60px}
  .tzs ul,.tmr{grid-template-columns:minmax(0,1fr)}.tzs li{padding:18px}.tzc{width:62px;height:62px}.qk{gap:10px}.qk-t,.qk .wx{padding:16px}

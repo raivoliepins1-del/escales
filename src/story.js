@@ -141,7 +141,7 @@ const HV = {
   const fr = (k, e) => cl((e - T[k][0]) / (T[k][1] - T[k][0]));
   let HUBS = ['AMS', 'IST', 'HEL', 'LIS', 'ZRH', 'CPH'];
   let hi = 0, H = null, step = -1, lastE = 0;
-  const cityOf = v => String(v || '').replace(/\s*\([^)]*\)\s*$/, '').trim();
+  const cityOf = v => String(v || '').replace(/\s*\([^)]*\)\s*$|,.*$/, '').trim();
   const chipW = (g, txt, anchor) => { const t = g.querySelector('text'), r = g.querySelector('rect'); t.textContent = txt; let w = 0; try { w = t.getComputedTextLength(); } catch (e) { } if (!w) w = txt.length * 13; w += 40; r.setAttribute('width', w.toFixed(0)); r.setAttribute('x', anchor === 'end' ? (-w).toFixed(0) : 0); t.setAttribute('x', (anchor === 'end' ? -w / 2 : w / 2).toFixed(0)); };
   let V = { wo: 780, wi: 640, town: 480, gate: 160, save: 140 }, TM = TIMES, LOT = [], lotI = -1;
   /* the square crop of a city photo, sharp enough for the close-up */

@@ -150,7 +150,10 @@ function tmOpts(it) {
   const base = T.train ? 'train' : T.bus ? 'bus' : 'taxi';
   return { base, list: ['train', 'bus', 'taxi'].map(k => ({ k, on: !!T[k], n: T[k] ? T[k].n : '', p: T[k] ? T[k].p : null, m: T[k] ? (k === base ? r.tr : T[k].m || r.tr) : null })) };
 }
-const tmKey = it => { const o = tmOpts(it); if (!o) return null; const k = (wp.tm || {})[rawIt(it).hub]; return o.list.some(x => x.k === k && x.on) ? k : o.base; };
+/* the ride that fits the budget: € the cheapest one unless it takes much longer, €€€ the fastest one. A ride you picked yourself stays */
+const tmBest = (o, tr) => { const on = o.list.filter(x => x.on), least = (l, k) => l.reduce((a, b) => b[k] < a[k] ? b : a);
+  return wp.budget === 'high' ? least(on, 'm').k : wp.budget === 'low' ? least(on.filter(x => x.m <= tr + 10), 'p').k : o.base; };
+const tmKey = it => { const o = tmOpts(it); if (!o) return null; const r = rawIt(it), k = (wp.tm || {})[r.hub]; return o.list.some(x => x.k === k && x.on) ? k : tmBest(o, r.tr); };
 const tmBy = it => { const k = it.mode || tmKey(it), h = hm(it.tr); return k ? `${h} ${PXL().by[k]}` : lang === 'en' ? `${h} by public transport` : `${h} en transports`; };
 /* the same layover, timed for the chosen ride */
 function withMode(it) {
@@ -221,7 +224,6 @@ function popCalc(it) {
   const C = L.calc, H = A(it.hub);
   pop(PXL().calc, `<div class="calc"><div><span>${C[0]}</span><b>${hm(it.lay)}</b></div><div><span>${C[1]}</span><span>− ${hm(it.exit)}</span></div><div><span>${C[2]}</span><span>− ${hm(it.tr * 2)}</span></div><div><span>${C[3]}</span><span>− ${hm(it.buf)}</span></div><div class="tot"><span>${C[4]}</span><span>${hm(it.city)}</span></div>${it.explore < it.city ? `<div><span>${C[5]}</span><b>${hm(it.explore)}</b></div>` : ''}</div><p class="pop-p">${esc(nb(L.calcNote(cn(H), hm(it.tr))))}</p>`);
 }
-let GTIP = [];
 /* ---------- the photo header: a thumbnail swaps the big picture, nothing scrolls ---------- */
 const gimL = u => u && /^https:\/\/(commons|upload)\.wikimedia\.org\//.test(u) ? `${IMG0}/.netlify/images?url=${encodeURIComponent(u.replace(/width=\d+/, 'width=1280'))}&w=1280&q=78` : u;
 function phSwap(i) {
@@ -236,16 +238,19 @@ function phSwap(i) {
   put(); im.onload = show_; im.onerror = () => { if (im.dataset.fb && im.src !== im.dataset.fb) { const fb = im.dataset.fb; im.dataset.fb = ''; im.src = fb; } }; im.src = src;
 }
 document.addEventListener('click', e => {
-  const q = e.target.closest && e.target.closest('[data-pop],[data-tm],[data-gtip],[data-gsee]'); if (!q) return;
+  const q = e.target.closest && e.target.closest('[data-pop],[data-tm],[data-gsee]'); if (!q) return;
   if (q.dataset.pop && DETC) { const { it, alts } = DETC; ({ fl: () => popFlights(it, alts), ca: () => popCalc(it) })[q.dataset.pop](); return; }
-  if (q.dataset.gtip) { const x = GTIP[+q.dataset.gtip]; if (x) pop(GL[lang].tip[x[0]], `<span class="pop-i">${gIco(x[0])}</span><p class="pop-p"><b>${esc(x[2])}</b></p><p class="pop-p">${esc(x[1])}</p>`); return; }
   if (q.dataset.gsee) { const d = GM && GD[gKey(A(GM.it.hub).c)], s = d && d.sights && d.sights[+q.dataset.gsee]; if (s) pop(s.n, `${s.img ? `<img class="pop-im" src="${esc(gimL(s.img))}" data-fb="${esc(gim(s.img))}" alt="" referrerpolicy="no-referrer">` : ''}${s.km != null ? `<p class="pop-k">${esc(GL[lang].km(s.km))}</p>` : ''}${s.d ? `<p class="pop-p">${esc(gCap(s.d))}</p>` : ''}${s.lat != null ? `<a class="pop-a" href="https://www.google.com/maps/search/?api=1&amp;query=${(+s.lat).toFixed(5)},${(+s.lon).toFixed(5)}" target="_blank" rel="noopener noreferrer">${esc(GL[lang].maps)}</a>` : ''}`, 'pic'); return; }
   if (q.dataset.tm && state && state.det != null) {
-    const it = last.items[state.det]; wp.tm = wp.tm || {}; wp.tm[it.hub] = q.dataset.tm; saveW();
-    const p = document.querySelector('.mpanel'), y = p ? p.scrollTop : 0, on = document.querySelector('.mpanel .phd'), shown = on && on.dataset.on; render();
-    const n = document.querySelector('.mpanel'); if (n) { n.style.scrollBehavior = 'auto'; n.scrollTop = y; n.classList.add('tmsw'); const b = n.querySelector(`[data-tm="${q.dataset.tm}"]`); if (b) b.focus({ preventScroll: true }); if (shown > -1) phSwap(+shown); }
+    const it = last.items[state.det]; wp.tm = wp.tm || {}; wp.tm[it.hub] = q.dataset.tm; saveW(); detRe(`[data-tm="${q.dataset.tm}"]`);
   }
 });
+/* draws the open city again after a new ride or budget, without moving the page */
+function detRe(sel) {
+  const p = document.querySelector('.mpanel'), y = p ? p.scrollTop : 0, on = document.querySelector('.mpanel .phd'), shown = on && on.dataset.on; render();
+  const n = document.querySelector('.mpanel'); if (!n) return; n.style.scrollBehavior = 'auto'; n.scrollTop = y; n.classList.add('tmsw');
+  const b = sel && n.querySelector(sel); if (b) b.focus({ preventScroll: true }); if (shown > -1) phSwap(+shown);
+}
 
 /* ---------- popup ---------- */
 let mEnter = false, mFrom = null;
@@ -265,4 +270,4 @@ function closeDetNow() {
   if (calm()) { done(); return; }
   m.classList.add('leave'); setTimeout(done, 200);
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && state && state.det != null && view === 'list' && document.querySelector('.modal')) { const c = document.querySelector('.cal:not([hidden]),.sug:not([hidden]),dialog[open],#lgLive:not([hidden])'); if (!c) closeDet(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !isInfo() && state && state.det != null && view === 'list' && document.querySelector('.modal')) { const c = document.querySelector('.cal:not([hidden]),.sug:not([hidden]),dialog[open],#lgLive:not([hidden])'); if (!c) closeDet(); } });
