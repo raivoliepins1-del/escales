@@ -136,7 +136,7 @@ X = {
   'dh': lambda n, t: f'Escale de {n} h : {t} en ville', 'm': {'lunch': 'Déjeuner', 'dinner': 'Dîner', 'coffee': 'Pause', 'free': 'Temps libre'}, 'mx': {'lunch': 'Déjeuner dans le quartier', 'dinner': 'Dîner dans le quartier', 'free': 'Temps libre pour flâner'},
   'go': lambda k, m: f'{m} min à pied' if k <= 1.5 else f'{m} min en transports', 'stay': lambda t: f'{t} sur place', 'in': 'Arrivée dans le centre', 'outt': 'Retour vers l’aéroport',
   'see': lambda H: f"Que voir {at(town(H, 'fr'))} pendant une escale", 'dist': lambda k: 'en plein centre' if k < 1 else f"à {str(k).replace('.', ',')} km du centre", 'ph': 'Photo',
-  'eat': lambda H: f"Où manger {at(town(H, 'fr'))} selon ton budget", 'lv': ['', 'Petit budget, environ 15 € ou moins', 'Budget moyen, environ 15 à 35 €', 'Se faire plaisir, environ 35 € et plus'], 'pp': 'par personne', 'spec': 'À goûter', 'try': 'Les plats d’ici', 'en': 'Prix pour un repas normal sans alcool, estimés par LayGo. Vérifie les prix et les horaires avant d’y aller.',
+  'eat': lambda H: f"Où manger {at(town(H, 'fr'))} selon ton budget", 'lv': ['', 'Petit budget, environ 15 € ou moins', 'Budget moyen, environ 15 à 35 €', 'Se faire plaisir, environ 35 € et plus'], 'pp': 'par personne', 'spec': 'À goûter', 'mo': lambda n: f'Plus de détails : {n} ' + ('autres adresses' if n > 1 else 'autre adresse'), 'try': 'Les plats d’ici', 'en': 'Prix pour un repas normal sans alcool, estimés par LayGo. Vérifie les prix et les horaires avant d’y aller.',
   'know': 'Bon à savoir avant de sortir', 'visa': 'Visa et formalités', 'bag': 'Bagages', 'money': 'Argent', 'sos': 'Urgences et sécurité', 'net': 'Internet', 'stop': 'Offre de la compagnie',
   'visaT': lambda H: f"Avec un passeport de l’UE : {low1(H['entT'])}. Avec un autre passeport, les règles peuvent changer. Vérifie toujours sur le site officiel du pays avant de réserver.",
   'bagT': 'Demande à l’enregistrement si ta valise va jusqu’à ta destination finale. Avec deux billets séparés, récupère ton bagage et réenregistre-le, ou laisse-le à la consigne.',
@@ -158,7 +158,7 @@ X = {
   'dh': lambda n, t: f'{n} hour layover: {t} in town', 'm': {'lunch': 'Lunch', 'dinner': 'Dinner', 'coffee': 'Break', 'free': 'Free time'}, 'mx': {'lunch': 'Lunch in the area', 'dinner': 'Dinner in the area', 'free': 'Free time to wander'},
   'go': lambda k, m: f'{m} min walk' if k <= 1.5 else f'{m} min by public transport', 'stay': lambda t: f'{t} there', 'in': 'Arrive in the centre', 'outt': 'Head back to the airport',
   'see': lambda H: f"What to see in {town(H, 'en')} on a layover", 'dist': lambda k: 'right in the centre' if k < 1 else f'{k} km from the centre', 'ph': 'Photo',
-  'eat': lambda H: f"Where to eat in {town(H, 'en')} on your budget", 'lv': ['', 'Low budget, about €15 or less', 'Mid budget, about €15 to €35', 'Treat yourself, about €35 and up'], 'pp': 'per person', 'spec': 'Worth trying', 'try': 'Local dishes', 'en': 'Prices for a normal meal without alcohol, estimated by LayGo. Check prices and opening hours before you go.',
+  'eat': lambda H: f"Where to eat in {town(H, 'en')} on your budget", 'lv': ['', 'Low budget, about €15 or less', 'Mid budget, about €15 to €35', 'Treat yourself, about €35 and up'], 'pp': 'per person', 'spec': 'Worth trying', 'mo': lambda n: f'More details: {n} more ' + ('places' if n > 1 else 'place'), 'try': 'Local dishes', 'en': 'Prices for a normal meal without alcohol, estimated by LayGo. Check prices and opening hours before you go.',
   'know': 'Good to know before you leave the airport', 'visa': 'Visa and entry rules', 'bag': 'Luggage', 'money': 'Money', 'sos': 'Emergencies and safety', 'net': 'Internet', 'stop': 'Airline offer',
   'visaT': lambda H: f"With an EU passport: {low1(H['entTEN'])}. With another passport, the rules can differ. Always check the country’s official website before you book.",
   'bagT': 'Ask at check-in if your suitcase goes all the way to your final destination. With two separate tickets, collect your bag and check it in again, or leave it at left luggage.',
@@ -277,11 +277,13 @@ def city(H, l, d, kit):
             li += f'<li class="{q["k"]}"><time>{clock(q["a"], l)}</time><div><b>{b}</b><small>{sm}</small></div></li>'
         li += f'<li><time>{clock(end, l)}</time><div><b>{x["outt"]}</b></div></li>'
         days += f'<section class="day"><h3>{e(x["dh"](h, hm(mins, l)))}</h3><ol>{li}</ol></section>'
-    sights = ''.join(f'<article>{pic(q, l)}<h3>{e(q["n"])}</h3><small>{x["dist"](q["km"]) if q.get("km") is not None else ""}</small>{f"<p>{e(clean(q.get(chr(100))))}</p>" if clean(q.get("d")) else ""}</article>' for q in d['sights'] if q.get('kind') != 'do' and not SHUT.search(q.get('d', '')))
+    S = [f'<article>{pic(q, l)}<h3>{e(q["n"])}</h3><small>{x["dist"](q["km"]) if q.get("km") is not None else ""}</small>{f"<p>{e(clean(q.get(chr(100))))}</p>" if clean(q.get("d")) else ""}</article>' for q in d['sights'] if q.get('kind') != 'do' and not SHUT.search(q.get('d', ''))]
+    fold = lambda n, html: f'<details class="mo"><summary>{x["mo"](n)}</summary>{html}</details>'
+    sights = f'<div class="sights">{"".join(S[:6])}</div>' + (fold(len(S) - 6, f'<div class="sights">{"".join(S[6:])}</div>') if len(S) > 6 else '')
     food = ''
     for lv in (1, 2, 3):
         L = sorted([q for q in places(d) if q['l'] == lv], key=lambda q: (q.get('loc') == 0, q.get('loc') != 2, q.get('t', 'meal') != 'meal', q.get('km', 9)))[:4]; L = [q for i, q in enumerate(L) if q.get('loc') != 0 or i < 2]
-        if L: food += f'<section><h3><i>{"€" * lv}</i> {x["lv"][lv]}</h3><ul>' + ''.join(f'<li><b>{e(q["n"])}</b><span>{span(*q["e"], l)} {x["pp"]}{" · " + x["spec"] + (NB if l == "fr" else "") + ": " + e(q["dish"]) if q.get("dish") else ""}</span>{f"<p>{e(clean(q.get(chr(100))))}</p>" if clean(q.get("d")) else ""}</li>' for q in L) + '</ul></section>'
+        if L: food += f'<section><h3><i>{"€" * lv}</i> {x["lv"][lv]}</h3>'; li = [f'<li><b>{e(q["n"])}</b><span>{span(*q["e"], l)} {x["pp"]}{" · " + x["spec"] + (NB if l == "fr" else "") + ": " + e(q["dish"]) if q.get("dish") else ""}</span>{f"<p>{e(clean(q.get(chr(100))))}</p>" if clean(q.get("d")) else ""}</li>' for q in L]; food += f'<ul>{"".join(li[:2])}</ul>' + (fold(len(li) - 2, f'<ul>{"".join(li[2:])}</ul>') if len(li) > 2 else '') + '</section>'
     P = PAY[H['cc']]; stop = H['stop'] if l == 'fr' else H['stopEN']
     cards = [(x['visa'], x['visaT'](H), ''), (x['bag'], x['bagT'], tip('bag') + pt('bags', l)), (x['money'], x['pay'][P['pay']].format(P[l]), tip('money')), (x['sos'], x['sosT'](P['sos']), tip('safe')),
              (x['net'], x['netT']['cn' if H['cc'] == 'CN' else 'eu' if H['cc'] in EU_NET else 'x'], tip('net') + ('' if H['cc'] in EU_NET else pt('esim', l)))] + ([(x['stop'], stop + '.', '')] if stop else [])
@@ -299,7 +301,7 @@ def city(H, l, d, kit):
 <section class="wrap two"><div><h2>{x['worth']}</h2><p>{e(yes)}</p><p class="more">{e(x['calc'](H))}</p></div><table><thead><tr><th scope="col">{x['lay']}</th><th scope="col">{x['free']}</th></tr></thead><tbody>{rows}</tbody></table></section>
 <section class="wrap two"><div><h2>{e(x['ride'](H))}</h2>{tip('air')}<p class="note">{x['rn']}</p>{pt('ride', l)}</div><table><thead><tr>{''.join(f'<th scope="col">{q}</th>' for q in x['rh'])}</tr></thead><tbody>{rt}</tbody></table></section>
 <section class="wrap"><h2>{x['iti']}</h2><p class="sub">{x['itp']}</p><div class="g3">{days}</div></section>
-<section class="wrap"><h2>{e(x['see'](H))}</h2><div class="sights">{sights}</div>{pt('sights', l)}</section>
+<section class="wrap"><h2>{e(x['see'](H))}</h2>{sights}{pt('sights', l)}</section>
 {eat}
 <section class="wrap"><h2>{x['know']}</h2><div class="know">{know}</div></section>
 <section class="wrap faq"><h2>{x['faq']}</h2>{fq}</section>

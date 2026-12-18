@@ -7,13 +7,13 @@ const DRT = {
     pickO: 'Choisir pour l’aller', pickR: 'Choisir pour le retour', leg: 'Choisis chaque trajet, puis réserve au prix le plus bas.',
     load: p => `${p} au total. On cherche le prix en une seule réservation…`, ok: p => `${p} l’aller-retour, en une seule réservation`, less: p => `${p} de moins qu’en deux réservations`, twoT: p => `${p} l’aller-retour, en deux réservations`, saves: p => `${p} de moins qu’en une seule`,
     go: 'Réserver l’aller-retour ↗', err: 'Kiwi.com ne répond pas : impossible de vérifier la réservation unique.', retry: 'Réessayer', sep: 'Ce sont deux billets séparés : si un vol change ou est annulé, l’autre billet n’est pas couvert.', out: p => `Aller ${p} ↗`, ret: p => `Retour ${p} ↗`,
-    near: 'Le même aller, en une seule réservation, avec ce retour :', opts: 'Autres options', bag: 'Petit sac seulement', fine: 'Prix fixé par Kiwi.com. LayGo peut toucher une commission.', sLine: (k, ds, o, d, x, p) => `${k} ${ds} · ${o} → ${d} : ${x}, ${p}` },
+    near: 'Le même aller, en une seule réservation, avec ce retour :', opts: 'Autres options', rest: n => `Plus de détails : ${n} ${n > 1 ? 'autres trajets' : 'autre trajet'}`, bag: 'Petit sac seulement', fine: 'Prix fixé par Kiwi.com. LayGo peut toucher une commission.', sLine: (k, ds, o, d, x, p) => `${k} ${ds} · ${o} → ${d} : ${x}, ${p}` },
   en: { sub: 'Pick a direct flight if you don’t want a layover on this leg', noD: 'No direct flight that day: here are the fastest trips', fail: 'The direct flight search did not answer. Search again to see them.',
     pick: 'Choose', on: 'Chosen ✓', book: 'Book ↗', via: (c, h) => `1 stop in ${c}, ${h}`, dir: 'direct flight', fast: 'fast trip', chosen: h => `Direct flight, ${h}`, chosenF: h => `Fast trip, ${h}`,
     pickO: 'Choose for the way out', pickR: 'Choose for the way back', leg: 'Choose each leg, then book at the lowest price.',
     load: p => `${p} in total. Looking for the price as one booking…`, ok: p => `${p} for the round trip, one booking`, less: p => `${p} less than two bookings`, twoT: p => `${p} for the round trip, two bookings`, saves: p => `${p} less than one booking`,
     go: 'Book the round trip ↗', err: 'Kiwi.com is not answering, so we could not check the single booking.', retry: 'Try again', sep: 'These are two separate tickets: if one flight changes or is cancelled, the other ticket is not covered.', out: p => `Outbound ${p} ↗`, ret: p => `Return ${p} ↗`,
-    near: 'The same outbound as one booking, with this return:', opts: 'Other options', bag: 'Small bag only', fine: 'Price set by Kiwi.com. LayGo may earn a commission.', sLine: (k, ds, o, d, x, p) => `${k} ${ds} · ${o} → ${d}: ${x}, ${p}` }
+    near: 'The same outbound as one booking, with this return:', opts: 'Other options', rest: n => `More details: ${n} other ${n > 1 ? 'trips' : 'trip'}`, bag: 'Small bag only', fine: 'Price set by Kiwi.com. LayGo may earn a commission.', sLine: (k, ds, o, d, x, p) => `${k} ${ds} · ${o} → ${d}: ${x}, ${p}` }
 };
 const DR = () => DRT[lang];
 /* up to three direct flights, each once at its lowest price; the fastest one stop trips when there is none */
@@ -29,7 +29,9 @@ function drRow(r, x, i) {
 }
 function usualHtml(r, shortRow) {
   const X = DR(), d = drList(r), fast = d.length && d[0].legs.length > 1; if (!d.length && !shortRow && !r.directFailed) return '';
-  return `<section class="usual" aria-label="${esc(L.usualH)}"><div class="uh"><h3>${esc(L.usualH)}</h3><span>${esc(r.directFailed ? X.fail : fast ? X.noD : d.length && trips.ret && r.live ? X.sub : L.usualS)}</span></div><div class="urows">${d.map((x, i) => drRow(r, x, i)).join('')}${fast ? '' : shortRow}</div></section>`;
+  /* the cheapest one in view, the others one click away */
+  const rows = [...d.map((x, i) => drRow(r, x, i)), fast ? '' : shortRow].filter(Boolean), rest = rows.slice(1);
+  return `<section class="usual" aria-label="${esc(L.usualH)}"><div class="uh"><h3>${esc(L.usualH)}</h3><span>${esc(r.directFailed ? X.fail : fast ? X.noD : d.length && trips.ret && r.live ? X.sub : L.usualS)}</span></div><div class="urows">${rows[0] || ''}${rest.length ? `<details class="ux"${r.st.dir && r.st.dir !== d[0] ? ' open' : ''}><summary>${esc(X.rest(rest.length))}</summary><div>${rest.join('')}</div></details>` : ''}</div></section>`;
 }
 /* choose or drop a direct flight for the leg on screen */
 function drPick(i) {

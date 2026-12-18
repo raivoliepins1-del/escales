@@ -1,0 +1,37 @@
+/* ===== Breathing space (18 Dec 2026), last layer of the planner: only room, rhythm and fewer loud colours, no feature ===== */
+:root{--sec:clamp(84px,10vw,144px);--blk:clamp(56px,7vw,96px)}
+.hiw .lead,.head p,.card .why,.gp-bn,.fd-s,.fd-note,.tm-f,.sech p,.ap-t p,.lgh span{max-width:65ch}
+/* home */
+.hiw{padding-top:var(--sec);padding-bottom:0}.hiw .lead{margin:18px 0 32px;line-height:1.6}
+.steps{gap:28px;margin-top:20px}#how .steps li{border:0;padding:0;gap:12px}.steps li>:not(.st-ph){margin-left:0;margin-right:0}.steps .st-ph{margin-bottom:14px}.steps span{font-size:16px;line-height:1.6}.steps li::after{top:14px;right:16px}
+.story{margin-top:var(--blk)!important}.sty-head{margin-bottom:28px}
+.app{padding-top:var(--sec)!important}.ap-top{gap:72px}.ap-t li{padding:18px 0}.app .lead{margin-bottom:28px;line-height:1.6}.ap-t ul{margin-bottom:34px}
+.ap-plus{gap:72px;margin-top:var(--sec)}.ap-c h3{margin-bottom:24px}.ap-c th,.ap-c td{padding:19px 0}.ap-pr{gap:24px}.ap-o{padding:30px}.ap-o strong{margin:10px 0}.ap-n{line-height:1.6}
+.camp{padding-top:var(--sec);padding-bottom:var(--sec);gap:64px}.camp-p{gap:24px}
+footer{padding:72px 0 80px}footer details{margin-top:16px}footer .legal{margin-top:32px;row-gap:8px}
+/* results */
+#res{padding-top:88px}.head p{margin-top:20px;line-height:1.6}.twph .tw{margin-top:36px}.livenote{margin-top:12px!important}
+.usual{margin-top:56px;padding:28px 30px;gap:20px 36px}.urows{gap:14px}.usual .urow{padding:16px 20px;gap:18px}
+.usual .urows>.urow:first-child{grid-column:1/-1}
+.usual .ux{grid-column:1/-1;margin:0;padding:0;border:0;border-radius:0;background:none}.ux>summary{padding:8px 2px;font-size:14px;font-weight:600;color:var(--mute)}.ux>div{display:grid;gap:14px;margin-top:10px}
+.lgh{margin-top:var(--blk)}.likes{margin-top:28px;gap:14px}.likes .lkc{gap:10px}.rows{margin-top:44px!important;gap:28px!important}.rw-in{padding:32px}.pcred{margin-top:20px!important}.xtra{margin-top:var(--blk)!important;padding:22px 24px!important}
+/* one city: one block at a time. The city colour now marks the time in town, the other badges go quiet */
+.phd{margin-bottom:52px}.card .why{margin-top:18px;line-height:1.6}.card .pill{background:none;padding:0 0 0 6px;color:var(--mute)}
+.mpanel .ot{margin-top:60px}.ot-h{margin-bottom:22px}.ot-r{gap:18px}.ot-b{padding:20px 22px;row-gap:12px}
+.mpanel .tl{margin-top:68px}.mpanel .ticks{margin-top:20px}.mpanel .qk{margin-top:60px;gap:22px}.qk-t,.qk .wx{padding:26px!important}
+.mpanel .tms{margin-top:var(--blk)}.sech{margin-bottom:32px}.sech p{margin-top:14px;line-height:1.6}.mpanel .ride{margin-top:24px}.tm-f{margin-top:22px!important;line-height:1.6}.tm-f+.tm-f{margin-top:12px!important}
+.mpanel .gd{margin-top:var(--blk)!important}.gd-h{margin-bottom:32px}
+.gp{padding:40px}.gp-bar{margin-top:30px;gap:16px 22px}.gp-bn{margin-top:22px;line-height:1.65}.gp-l{margin-top:36px}.gp-s,.gp-s.key{padding-top:18px;padding-bottom:18px}.gp-s.meal:not(.key),.gp-s.edge{padding:16px 0}
+.gp-hc{padding:16px;gap:24px;box-shadow:none}.gp-ht{padding-top:6px}.gp-ht p{margin-top:10px;line-height:1.6}.gp-ht small{margin-top:14px}
+.gp-must,.phd figcaption small,.rd-g em:not(.dn):not(.up){background:light-dark(rgba(255,255,255,.92),rgba(20,20,20,.82));color:var(--ink)}
+.gd>h4{margin:var(--blk) 0 28px}.gd-row{gap:24px}.gd-tx{padding:20px 20px 24px;gap:8px}
+.mpanel .fd{margin-top:var(--blk)}.mpanel .fd h4{margin:0;font-family:var(--fd);font-size:26px;line-height:1.2;font-weight:900;letter-spacing:-.03em;text-transform:none;color:var(--ink)}.fd-s{margin-top:14px;line-height:1.6}.fd-ds{margin:28px 0 30px}.fd-ds ul{margin-top:10px;gap:10px 36px}
+.fd-g{gap:28px;margin-top:32px}.fd-tx{padding:22px 22px 26px}.fd-tx>b{margin-top:4px}.fd-tx .fp{margin-top:12px}.fd-d{margin-top:14px;line-height:1.6}.fd-m{margin-top:32px}.fd-note{margin-top:28px;line-height:1.65}
+.mpanel .tz{margin-top:var(--blk)}.tz-row{gap:24px}.gd-good{margin-top:64px;padding:26px 28px}.gd-cred{margin-top:18px}.mpanel .ck{margin:64px 0 72px;padding:44px}.ck h4{margin-bottom:30px}.ck ul{gap:26px 40px}.ck li span.pt{width:auto;height:auto;margin:0;background:none;border-radius:0;display:block;font-size:inherit;line-height:1.5;text-align:left}
+.info .lead,.rights .lead{line-height:1.6}
+@media(max-width:900px){.steps{gap:36px 24px}.ap-top,.ap-plus{gap:44px}}
+@media(max-width:640px){
+ #how .steps{grid-template-columns:minmax(0,1fr);gap:32px}#how .steps li{display:grid;grid-template-columns:116px minmax(0,1fr);gap:4px 18px;align-content:center;padding:0}#how .steps .st-ph{grid-row:1/4;aspect-ratio:1;margin:0;height:116px}#how .steps li::after{display:none}#how .steps li .ico{align-self:end}#how .steps li b{font-size:17px}#how .steps li span{font-size:15px;line-height:1.5}
+ #res{padding-top:60px}.usual{padding:22px 18px}.usual .urow{padding:14px;gap:10px}.rw-in{padding:22px 20px}.xtra{padding:16px 18px!important}
+ .phd{margin-bottom:36px}.mpanel .ot,.mpanel .tl,.mpanel .qk{margin-top:48px}.qk-t,.qk .wx{padding:20px!important}.gp{padding:24px 18px}.gp-hc{padding:12px;gap:14px}.gp-ht{padding:4px 4px 6px}
+ .fd-g{gap:20px}.fd-tx{padding:18px 18px 20px}.mpanel .ck{margin:52px 0 60px;padding:28px 22px}.ap-o{padding:24px 18px}footer{padding:52px 0 60px}}
