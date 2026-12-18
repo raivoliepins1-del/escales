@@ -333,9 +333,9 @@ async function kiwiRetry(input) {
   }
 }
 async function apiTrip(o, d, ds, only) {
-  const q = qmin();
+  const q = qmin(), via = $('#via').value;
   let res, j = null;
-  try { res = await fetch(`/api/flights?from=${o}&to=${d}&date=${ds}&min=${q}`); } catch (e) { throw { code: 'server_unavailable', retryable: true }; }
+  try { res = await fetch(`/api/flights?from=${o}&to=${d}&date=${ds}&min=${q}${via ? '&via=' + via : ''}`); } catch (e) { throw { code: 'server_unavailable', retryable: true }; }
   try { j = await res.json(); } catch (e) { j = null; }
   if (res.status === 429) throw { code: 'rate_limited' };
   if (res.status === 503 && j && j.error === 'not_configured') throw { code: 'not_configured' };

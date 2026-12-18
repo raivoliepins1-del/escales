@@ -80,6 +80,7 @@ export default async (req: Request) => {
   const to = (u.searchParams.get("to") || "").toUpperCase()
   const date = u.searchParams.get("date") || ""
   const min = Math.min(12, Math.max(2, parseInt(u.searchParams.get("min") || "5", 10) || 5))
+  const viaQ = (u.searchParams.get("via") || "").toUpperCase(), via = (DATA as any[]).some((a) => a.c === viaQ) && viaQ !== from && viaQ !== to ? viaQ : ""
   if (!IATA.test(from) || !IATA.test(to) || from === to || !DAY.test(date)) return Response.json({ error: "bad_request" }, { status: 400 })
   const day = Date.parse(date + "T00:00:00Z"), now = Date.now()
   if (!(day > now - 86400000 && day < now + 355 * 86400000)) return Response.json({ error: "bad_date" }, { status: 400 })
@@ -109,12 +110,14 @@ export default async (req: Request) => {
     }
     const conn = { ...base, max_sector_stopovers: 1, allow_self_transfer: false, allow_diff_airport_connection: false, stopover_from: min, stopover_to: 24 }
     try {
-      const [a, b, c] = await Promise.all([
+      // ?via=IST: one search returns about 15 trips, so a chosen layover city gets a search of its own
+      const [a, b, c, v] = await Promise.all([
         kiwi({ ...conn, sort: "price" }, 1),
         kiwi({ ...conn, sort: "quality" }, 2),
         kiwi({ ...base, max_sector_stopovers: 0, sort: "price" }, 3).catch(() => []),
+        via ? kiwi({ ...conn, stopover_airports: via, sort: "price" }, 4).then((l) => l.filter((t) => t?.outbound?.segments?.length === 2)).catch(() => []) : [],
       ])
-      return Response.json({ conn: ownNames([...a, ...b], O, D), direct: ownNames(c, O, D), currency: "EUR", provider: "kiwi", mode: "live", at: now }, { headers: cache })
+      return Response.json({ conn: ownNames([...a, ...b, ...v], O, D), direct: ownNames(c, O, D), currency: "EUR", provider: "kiwi", mode: "live", at: now }, { headers: cache })
     } catch (e: any) {
       console.log("kiwi failed", from, to, date, e?.message)
       return Response.json({ error: "upstream", message: "Kiwi.com search failed" }, { status: e?.name === "TimeoutError" ? 504 : 502 })
