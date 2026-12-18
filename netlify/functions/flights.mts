@@ -44,6 +44,20 @@ async function kiwiOnce(args: Record<string, unknown>, id: number): Promise<any[
   return Array.isArray(p?.itineraries) ? p.itineraries : []
 }
 
+// Names Kiwi.com reads as another place: "Washington" is the US state there (it answered with Seattle), "Santiago"
+// is an island of Cape Verde (Praia), and "Panama City" finds nothing. The airport code is safe for one airport cities.
+const KIWI_NAME: Record<string, string> = { IAD: "Washington, D.C.", SCL: "SCL", PTY: "PTY" }
+const kiwiName = (a: any): string => KIWI_NAME[a.c] || a.cityEN
+// The page and the iPhone app recognise a city's other airports (DCA, BWI) by the city name, so give them back ours.
+function ownNames(trips: any[], ...ends: any[]): any[] {
+  const own = new Map(ends.filter((a) => KIWI_NAME[a.c]).map((a) => [KIWI_NAME[a.c], a.cityEN]))
+  if (own.size) for (const t of trips) for (const s of t?.outbound?.segments || []) {
+    s.fromCity = own.get(s.fromCity) || s.fromCity
+    s.toCity = own.get(s.toCity) || s.toCity
+  }
+  return trips
+}
+
 type Seg = { from: string; to: string; fromCity: string; toCity: string; departureTime: string; arrivalTime: string; carrierName: string; flightNumber: string }
 
 const seg = (s: any): Seg => ({
@@ -75,7 +89,7 @@ export default async (req: Request) => {
     const O = (DATA as any[]).find((a) => a.c === from), D = (DATA as any[]).find((a) => a.c === to)
     if (!O || !D) return Response.json({ error: "bad_request" }, { status: 400 })
     const [d, m, y] = [date.slice(8, 10), date.slice(5, 7), date.slice(0, 4)]
-    const base = { flyFrom: O.cityEN, flyTo: D.cityEN, departureDate: `${d}/${m}/${y}`, adults: 1, currency: "EUR", locale: "en" }
+    const base = { flyFrom: kiwiName(O), flyTo: kiwiName(D), departureDate: `${d}/${m}/${y}`, adults: 1, currency: "EUR", locale: "en" }
     // ?stops=2: trips with two layovers, asked for separately so the first results stay quick.
     // One search only returns 15 trips, mostly with one stop, so the day is split in three to see more of them.
     if (u.searchParams.get("stops") === "2") {
@@ -91,7 +105,7 @@ export default async (req: Request) => {
       const seen = new Set<string>()
       const trips = good.flatMap((r) => r.value).filter((t) => t?.outbound?.segments?.length === 3 && !seen.has(t.id) && seen.add(t.id))
       // when part of the search failed, keep the answer only for a minute so the next visitor gets the full one
-      return Response.json({ conn: trips, currency: "EUR", provider: "kiwi", mode: "live", at: now }, { headers: good.length === all.length ? cache : { ...cache, "Netlify-CDN-Cache-Control": "public, s-maxage=60" } })
+      return Response.json({ conn: ownNames(trips, O, D), currency: "EUR", provider: "kiwi", mode: "live", at: now }, { headers: good.length === all.length ? cache : { ...cache, "Netlify-CDN-Cache-Control": "public, s-maxage=60" } })
     }
     const conn = { ...base, max_sector_stopovers: 1, allow_self_transfer: false, allow_diff_airport_connection: false, stopover_from: min, stopover_to: 24 }
     try {
@@ -100,7 +114,7 @@ export default async (req: Request) => {
         kiwi({ ...conn, sort: "quality" }, 2),
         kiwi({ ...base, max_sector_stopovers: 0, sort: "price" }, 3).catch(() => []),
       ])
-      return Response.json({ conn: [...a, ...b], direct: c, currency: "EUR", provider: "kiwi", mode: "live", at: now }, { headers: cache })
+      return Response.json({ conn: ownNames([...a, ...b], O, D), direct: ownNames(c, O, D), currency: "EUR", provider: "kiwi", mode: "live", at: now }, { headers: cache })
     } catch (e: any) {
       console.log("kiwi failed", from, to, date, e?.message)
       return Response.json({ error: "upstream", message: "Kiwi.com search failed" }, { status: e?.name === "TimeoutError" ? 504 : 502 })

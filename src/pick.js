@@ -35,7 +35,7 @@ function score(a, q) {
   if (k.startsWith(q)) return 40 + a.sz; if (f.includes(q) || e.includes(q)) return 30 + a.sz; return -1;
 }
 function sugData(inp) {
-  const q = norm(inp.value.replace(/\s*\([A-Z]{3}\)\s*$/, '')), other = code((inp.id === 'from' ? $('#to') : $('#from')).value);
+  const q = norm(noDC(inp.value).replace(/\s*\([A-Z]{3}\)\s*$/, '')), other = code((inp.id === 'from' ? $('#to') : $('#from')).value);
   const all = Escale.list().filter(a => a.c !== other);
   const exact = code(inp.value);
   if (q && !(exact && inp.value === relabel(inp.value))) {

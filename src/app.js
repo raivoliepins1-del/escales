@@ -207,11 +207,13 @@ let L = T[lang];
 const LOC = () => lang === 'en' ? 'en-GB' : 'fr-FR';
 const cn = a => lang === 'en' ? a.cityEN : a.city;
 /* cities with several airports: the main one stands for all of them, as in the iPhone app; each can also be picked alone */
-const APN = { CDG: 'Paris Charles de Gaulle', HND: 'Tokyo Haneda', JFK: 'New York JFK' };
+const APN = { CDG: 'Paris Charles de Gaulle', HND: 'Tokyo Haneda', JFK: 'New York JFK', IAD: 'Washington Dulles' };
+/* "Washington DC", "Washington, D.C.": the same city as "Washington" */
+const noDC = v => String(v || '').replace(/^(\s*washington)(?:[\s,]+d\.?\s*c?\.?(?=\s*(,|\(|$))|\s*,\s*$)/i, '$1');
 const apMain = a => Escale.list().filter(b => b.cc === a.cc && (a.cityEN === b.cityEN || a.cityEN.startsWith(b.cityEN + ' '))).sort((x, y) => x.cityEN.length - y.cityEN.length)[0] || a;
 const apSame = a => { const m = apMain(a); return Escale.list().filter(b => b.cc === a.cc && apMain(b) === m); };
 /* other airports of a city that the flight search covers too (it searches by city name) but that have no page of their own here */
-const APX = { HND: ['NRT'], JFK: ['EWR', 'LGA'], LHR: ['LGW', 'LTN', 'SEN'], MXP: ['LIN', 'BGY'], IST: ['SAW'], ICN: ['GMP'], PVG: ['SHA'], PEK: ['PKX'], YYZ: ['YTZ'], EZE: ['AEP'], GRU: ['VCP'], DXB: ['SHJ'] };
+const APX = { HND: ['NRT'], JFK: ['EWR', 'LGA'], LHR: ['LGW', 'LTN', 'SEN'], MXP: ['LIN', 'BGY'], IST: ['SAW'], ICN: ['GMP'], PVG: ['SHA'], PEK: ['PKX'], YYZ: ['YTZ'], EZE: ['AEP'], GRU: ['VCP'], DXB: ['SHJ'], IAD: ['DCA', 'BWI'] };
 const apMany = a => apSame(a).length > 1 || !!APX[a.c];
 const apAll = a => apMain(a) === a && apMany(a);
 const apSign = c => { const a = A(c); return a ? `${apAll(a) && APN[c] || cn(a)} (${c})` : c; };
@@ -246,7 +248,7 @@ const entryText = (it, H, pass) => pass === 'other' ? L.checkPass : (lang === 'e
 const stopText = (it, H) => it.stopK === 'ist20' ? L.ist20 : it.stopK === 'ist6' ? L.ist6 : it.stopK === 'hub' ? (lang === 'en' ? H.stopEN : H.stop) : null;
 
 function code(v) {
-  v = (v || '').trim().replace(/,\s*(tous les aéroports|all airports)$/i, ''); const m = v.match(/\(([A-Z]{3})\)/); if (m && A(m[1])) return m[1];
+  v = noDC(v).trim().replace(/,\s*(tous les aéroports|all airports)$/i, ''); const m = v.match(/\(([A-Z]{3})\)/); if (m && A(m[1])) return m[1];
   const u = v.toUpperCase(); if (A(u)) return u;
   const N = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), n = N(v), all = Escale.list();
   if (!n) return null;
