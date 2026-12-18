@@ -1,5 +1,5 @@
 import type { Config, Context } from "@netlify/functions"
-import { overDay, tooMany } from "../lib/limit.ts"
+import { over, stop } from "../lib/limit.ts"
 import Anthropic from "@anthropic-ai/sdk"
 import DATA from "../../src/data.json"
 import { promptFor, wxLine } from "../lib/prompt.ts"
@@ -28,6 +28,8 @@ export default async (req: Request, ctx: Context) => {
   if (!(Netlify.env.get("ANTHROPIC_API_KEY") || Netlify.env.get("ANTHROPIC_BASE_URL")))
     return Response.json({ error: "not_configured" }, { status: 503 })
 
+  const no = await over("walk", ctx?.ip, 40, 5, true)
+  if (no) return stop(no)
   let b: any
   try { b = await req.json() } catch { return Response.json({ error: "bad_request" }, { status: 400 }) }
   const lang = b?.lang === "en" ? "en" : "fr"
@@ -72,7 +74,6 @@ export default async (req: Request, ctx: Context) => {
     dishes,
   }, lang)
 
-  if (await overDay("walk", ctx?.ip, 40)) return tooMany()
   const anthropic = new Anthropic()
   const ask = (extra: Record<string, unknown>) => anthropic.messages.create({
     model: Netlify.env.get("WALK_MODEL") || "claude-sonnet-5-5",

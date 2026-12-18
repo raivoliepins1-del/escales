@@ -145,3 +145,5 @@ body.mopen.mopen:has(.dock.on) #chB{bottom:calc(118px + env(safe-area-inset-bott
 @media(max-width:640px){body .herov .hcenter.hcenter{padding-top:44px}.usual .urow.dr.dr{grid-template-columns:minmax(0,1fr) auto}.usual .urow.dr .ui{grid-column:1/-1}.usual .urow.dr .up.up{grid-row:auto;grid-column:1;text-align:left}.usual .urow.dr .up small{font-size:12.5px}
 .gp-tkt{flex-basis:100%}}
 @media(max-width:640px){.fd-alt button{flex-wrap:wrap;gap:2px 8px;padding:8px 12px 8px 8px;width:100%}.fd-alt b{flex:1 1 0}.fd-alt small{flex-basis:100%}.gp-tk .gp-tkm{white-space:normal}}
+/* long entry rules wrap inside their own column */
+.ck li span.pt{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.ck li.warn>span.pt,.ck li.ok>span.pt{background:none;color:inherit;font-weight:inherit}.ck li span.pt{display:block;text-align:left}.ck li .pt em.ck-b{display:block;margin:4px 0 0;padding:0;text-align:left}

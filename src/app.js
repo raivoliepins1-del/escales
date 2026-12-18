@@ -580,8 +580,8 @@ function ckHtml(it) {
   const r = last, H = A(it.hub), tz = H.tz, l2 = it.legs[1], ap = it.trip || !it.real ? [] : apWarn(it, r.O, r.D), ent = it.ent === 'ok' && r.pass !== 'other', stp = stopText(it, H);
   return `<div class="ck"><h4>${esc(L.ckH)}</h4><ul>
     ${ap.map(x => `<li class="warn"><span aria-hidden="true">!</span>${esc(x)}</li>`).join('')}
-    <li class="${ent ? 'ok' : 'warn'}"><span aria-hidden="true">${ent ? '✓' : '!'}</span><span class="pt">${esc(entryText(it, H, r.pass))} ${iataLink()}</span></li>
-    <li class="warn"><span aria-hidden="true">!</span>${esc(it.trip && it.trip.sep ? TW().bag : ticket(it).k === 'mix' ? L.ckBagMix : H.cc === 'US' ? L.ckBagUS : L.ckBagOne)}${it.real ? ` <em class="ck-b">${esc(bagSay(it.bag || (it.trip && it.trip.bag)))}</em>` : ''}</li>
+    <li class="${ent ? 'ok' : 'warn'}"><span aria-hidden="true">${ent ? '✓' : '!'}</span><span class="pt">${esc(entryText(it, H, r.pass).replace(/\.?$/, '.'))} ${iataLink()}</span></li>
+    <li class="warn"><span aria-hidden="true">!</span><span class="pt">${esc(it.trip && it.trip.sep ? TW().bag : ticket(it).k === 'mix' ? L.ckBagMix : H.cc === 'US' ? L.ckBagUS : L.ckBagOne)}${it.real ? ` <em class="ck-b">${esc(bagSay(it.bag || (it.trip && it.trip.bag)))}</em>` : ''}</span></li>
     ${it.city ? `<li><span aria-hidden="true">→</span>${esc(L.ckTr(tmBy(it), cn(H)))}</li><li class="key"><span aria-hidden="true">⏱</span><b>${esc(L.ckBack(t(tz, it.s1), t(tz, it.s1 + it.tr * 60000), l2.a, t(tz, l2.dep)))}</b></li>` : ''}
     ${it.city ? `<li><span aria-hidden="true">→</span><span class="pt">${ptLink('bags')}</span></li>` : ''}
     ${it.overnight ? `<li class="warn"><span aria-hidden="true">!</span>${esc(L.ckHotel)}</li>` : ''}

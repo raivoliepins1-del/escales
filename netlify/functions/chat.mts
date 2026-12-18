@@ -1,5 +1,5 @@
 import type { Config, Context } from "@netlify/functions"
-import { overDay, tooMany } from "../lib/limit.ts"
+import { over, stop } from "../lib/limit.ts"
 import Anthropic from "@anthropic-ai/sdk"
 import { SYSTEM, TOOLS } from "../lib/chat.ts"
 
@@ -33,7 +33,7 @@ export default async (req: Request, ctx: Context) => {
     return Response.json({ error: "not_configured" }, { status: 503 })
   const bad = (error = "bad_request", status = 400) => Response.json({ error }, { status })
 
-  if (await overDay("chat", ctx?.ip, 200)) return tooMany()
+  const no = await over("chat", ctx?.ip, 200, 20, true); if (no) return stop(no)
   const raw = await req.text()
   if (raw.length > MAX_CHARS) return bad("too_long", 413)
   let b: any
