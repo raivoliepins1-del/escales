@@ -225,13 +225,13 @@ def faq(H, l, d):
         Q = [(f'Combien de temps d’escale faut-il pour visiter {tw if tw != "Le Caire" else "Le Caire"} ?', f'Au moins {a} h entre l’atterrissage et le vol suivant, pour un vol international : cela laisse environ {hm(a * 60 - ov, l)} en ville. Avec {c} h, tu as {hm(c * 60 - ov, l)} sur place.'),
              (f'Comment aller de l’aéroport au centre {of(tw)} ?', f'Le moins cher : {X[l]["k"][ch[0]].lower()}{f" ({ch[1]})" if ch[1] else ""}, environ {eur(ch[3], l)} et {hm(ch[2], l)}. ' + (f'Le plus rapide : {X[l]["k"][fa[0]].lower()}{f" ({fa[1]})" if fa[1] else ""}, environ {hm(fa[2], l)} et {eur(fa[3], l)}.' if fa != ch else 'C’est aussi le plus rapide.')),
              (f'Faut-il un visa pour sortir de l’aéroport {at(n)} ?', X[l]['visaT'](H)),
-             (f'Que voir {at(tw)} en quelques heures ?', f'Commence par {", ".join(s[:-1])} et {s[-1]}. Ce sont les premiers lieux de notre guide, avec un itinéraire pour {a}, {b} ou {c} h d’escale.')]
+             (f'Que voir {at(tw)} en quelques heures ?', f'Commence par {", ".join(s[:-1])} et {s[-1]}. Ce sont les premiers lieux de notre guide{"" if H["c"] in NODAYS else f", avec un itinéraire pour {a}, {b} ou {c} h d’escale"}.')]
         if len(low) == 3: Q.append((f'Où manger pas cher {at(tw)} ?', f'{low[0]["n"]}, {low[1]["n"]} ou {low[2]["n"]}, pour {span(min(x["e"][0] for x in low), max(x["e"][1] for x in low), l)} environ par personne.'))
     else:
         Q = [(f'How long a layover do you need to visit {tw}?', f'At least {a} hours between landing and your next flight, for an international connection: that leaves about {hm(a * 60 - ov, l)} in town. With {c} hours, you get {hm(c * 60 - ov, l)}.'),
              (f'How do you get from the airport to the centre of {tw}?', f'Cheapest: {X[l]["k"][ch[0]].lower()}{f" ({ch[1]})" if ch[1] else ""}, about {eur(ch[3], l)} and {hm(ch[2], l)}. ' + (f'Fastest: {X[l]["k"][fa[0]].lower()}{f" ({fa[1]})" if fa[1] else ""}, about {hm(fa[2], l)} and {eur(fa[3], l)}.' if fa != ch else 'It is also the fastest.')),
              (f'Do you need a visa to leave the airport in {tw}?', X[l]['visaT'](H)),
-             (f'What can you see in {tw} in a few hours?', f'Start with {", ".join(s[:-1])} and {s[-1]}. They come first in our guide, with an itinerary for a {a}, {b} or {c} hour layover.')]
+             (f'What can you see in {tw} in a few hours?', f'Start with {", ".join(s[:-1])} and {s[-1]}. They come first in our guide{"" if H["c"] in NODAYS else f", with an itinerary for a {a}, {b} or {c} hour layover"}.')]
         if len(low) == 3: Q.append((f'Where can you eat cheaply in {tw}?', f'{low[0]["n"]}, {low[1]["n"]} or {low[2]["n"]}, for about {span(min(x["e"][0] for x in low), max(x["e"][1] for x in low), l)} per person.'))
     return Q
 
@@ -283,6 +283,7 @@ def pic(s, l):
     f = s.get('file'); link = f'<a href="https://commons.wikimedia.org/wiki/File:{e(quote(f.replace(" ", "_")))}" rel="noopener nofollow">{X[l]["ph"]}</a>' if f else ''
     return f'<figure><img src="{e(src)}" alt="{e(s["n"])}" width="480" height="320" loading="lazy" decoding="async">{link}</figure>'
 
+NODAYS = {'ADD'}   # no example days here: they walk around town until the evening, and our advice is to go by car and in daylight
 def city(H, l, d, kit):
     for q in d['sights']: q['must'] = must(q, H['c'])
     x = X[l]; s = sizes(H); ov = over(H); n = name(H, l); tw = town(H, l); p = PHOTOS[H['cityEN']]
@@ -290,11 +291,11 @@ def city(H, l, d, kit):
     title = x['title'](H, s); R = rides(H, l); modes = [mode(H, q[0], l) for q in R]; modes = (', '.join(modes[:-1]) + (' ou ' if l == 'fr' else ' or ') if len(modes) > 1 else '') + modes[-1]; ch = min(R, key=lambda r: r[3]); col = COL.get(H['c'], ['#000000', '#FFFFFF'])
     t0 = hm(s[0] * 60 - ov, l); cta = f'<a class="cta" href="{HOME[l]}?via={H["c"]}">{e(x["cta"](H))}</a>'
     if l == 'fr':
-        desc = f'Escale {at(n)} : sortir dès {s[0]} h, {hm(H["tr"], l)} jusqu’au centre, dès {eur(ch[3], l)}. {"Visa de transit, consigne bagages, " + OFFER[H["c"]][0] if H["c"] in OFFER else "Visa de transit, consigne bagages, restaurants"} et 3 itinéraires.'
+        desc = f'Escale {at(n)} : sortir dès {s[0]} h, {hm(H["tr"], l)} jusqu’au centre, dès {eur(ch[3], l)}. {"Visa de transit, consigne bagages, " + OFFER[H["c"]][0] if H["c"] in OFFER else "Visa de transit, consigne bagages, restaurants"} et {"conseils de sécurité" if H["c"] in NODAYS else "3 itinéraires"}.'
         lead = f'Avec {s[0]} h d’escale {at(n)}, tu gardes environ {t0} en ville. Voici comment les utiliser : le trajet, les visites, les repas et les formalités.'
         yes = f'Il faut au moins {s[0]} h d’escale. Tu as alors environ {t0} dans le centre, retour et marge compris. En dessous, le trajet et les contrôles prennent presque tout ton temps.'
     else:
-        desc = f'{n} layover: leave the airport from {s[0]} hours, {hm(H["tr"], l)} to the centre, from {eur(ch[3], l)}. {"Transit visa, luggage storage, " + OFFER[H["c"]][1] if H["c"] in OFFER else "Transit visa, luggage storage, food"} and 3 itineraries.'
+        desc = f'{n} layover: leave the airport from {s[0]} hours, {hm(H["tr"], l)} to the centre, from {eur(ch[3], l)}. {"Transit visa, luggage storage, " + OFFER[H["c"]][1] if H["c"] in OFFER else "Transit visa, luggage storage, food"} and {"safety advice" if H["c"] in NODAYS else "3 itineraries"}.'
         lead = f'With a {s[0]} hour layover in {tw}, you keep about {t0} in town. Here is how to use it: the ride, the sights, the food and the entry rules.'
         yes = f'You need a layover of at least {s[0]} hours. You then have about {t0} in the centre, with the way back and the margin already counted. Below that, the ride and the checks take up most of your time.'
     unit = f'{NB}h' if l == 'fr' else ' hours'
@@ -305,7 +306,7 @@ def city(H, l, d, kit):
     rt = ''.join(f'<tr><th scope="row">{e(x["k"][k])}{f"<small>{e(nn)}</small>" if nn else ""}</th><td>{hm(m, l)}</td><td>{eur(pr, l)} <small>{x["per"][k]}</small></td></tr>' for k, nn, m, pr in R)
     tip = lambda k: (lambda t: f'<p class="more">{e(t)}</p>' if t else '')(clean((d.get('tips') or {}).get(k), True))
     days = ''
-    for h in s:
+    for h in () if H['c'] in NODAYS else s:
         mins = h * 60 - ov; steps, end = day(H, d, mins); li = f'<li><time>{clock(START, l)}</time><div><b>{x["in"]}</b></div></li>'
         for q in steps:
             g = q['x']
@@ -357,7 +358,7 @@ def city(H, l, d, kit):
 {take}<section class="wrap two"><div><h2>{e(x['worth'](H))}</h2><p>{e(yes)}</p><p class="more">{e(x['calc'](H))}</p><p class="more">{x['durA']} {', '.join(f'<a href="{TP[h][l]}">{h} h</a>' for h in (6, 10, 12, 24))}</p></div><table><thead><tr><th scope="col">{x['lay']}</th><th scope="col">{x['free']}</th></tr></thead><tbody>{rows}</tbody></table></section>
 <section class="wrap two"><div><h2>{e(x['ride'](H, modes))}</h2>{tip('air')}<p class="note">{x['rn']}</p>{pt('ride', l)}</div><table><thead><tr>{''.join(f'<th scope="col">{q}</th>' for q in x['rh'])}</tr></thead><tbody>{rt}</tbody></table></section>
 {f'<section class="wrap txt after">{paras(O["ride"])}</section>' if O.get('ride') else ''}
-<section class="wrap"><h2>{x['iti']}</h2><p class="sub">{x['itp']}</p><div class="g3">{days}</div></section>
+{f'<section class="wrap"><h2>{x["iti"]}</h2><p class="sub">{x["itp"]}</p><div class="g3">{days}</div></section>' if days else ''}
 {offer}
 {visa}
 {extra}<section class="wrap"><h2>{e(x['see'](H))}</h2>{sights}{pt('sights', l)}</section>
