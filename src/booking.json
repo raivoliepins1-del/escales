@@ -1,5 +1,5 @@
 {
- "_": "Sights you cannot enter without booking a timed slot (or registering) beforehand, as checked on 18 December 2026. Patterns are tested on the sight name, per airport code. Used by blog.py and guide.js.",
+ "_": "Sights you cannot enter without booking a timed slot (or registering) beforehand, as checked on 18 and 19 December 2026. Patterns are tested on the sight name, per airport code. Used by blog.py and guide.js.",
  "must": {
   "AMS": [
    "anne frank",
@@ -48,6 +48,9 @@
   ],
   "DUB": [
    "kilmainham"
+  ],
+  "MEX": [
+   "palacio nacional|palais national"
   ]
  }
 }
