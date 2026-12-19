@@ -25,6 +25,7 @@ Live site: https://laygo-app.netlify.app
 | `src/build.py` | Glues everything into `public/index.html` |
 | `src/blog.py` + `src/blog.css` | The city guide pages for search engines, `/escales/` and `/layovers/`: one page per city and language, made on every build from the planner's own data. `/?via=IST` opens the planner with that layover |
 | `netlify/functions/flights.mts` | `/api/flights`: real flights (Kiwi.com, or Duffel with a live token) |
+| `netlify/functions/go.mts` | `/api/go?k=…`: a click on a Kiwi.com booking button, sent through Travelpayouts to the same booking page. Needs no key |
 | `netlify/functions/walk.mts` | `/api/walk`: AI walk through Netlify's AI Gateway (no API key needed) |
 | `netlify/functions/health.mts` | `/api/health`: tells the page which live features are on |
 | `netlify/functions/flights.mts` with `&stops=2` + `src/two.js` | Trips with two layovers: searched after the first results, with their own list and a button per city in the layover window |

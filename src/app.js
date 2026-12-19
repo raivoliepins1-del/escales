@@ -236,10 +236,9 @@ const FT = {};
 const t = (tz, ms) => { const k = lang + tz; return (FT[k] || (FT[k] = new Intl.DateTimeFormat(LOC(), { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }))).format(new Date(ms)); };
 const plus = (tz, ms, ds) => { const d = Escale.localDate(tz, ms); const n = Math.round((Date.parse(d) - Date.parse(ds)) / 86400000); return n > 0 ? `<sup>+${n}</sup>` : ''; };
 let CUR = 'EUR'; const NF = {};
-/* Partner link: paste the link template from the Travelpayouts (or other partner) dashboard here, with {url} where the Kiwi.com link goes.
-   Left empty, booking links go to Kiwi.com untagged and LayGo earns nothing. */
-const BOOK_WRAP = '';
-const tagBook = u => (BOOK_WRAP && u ? BOOK_WRAP.replace('{url}', encodeURIComponent(u)) : u);
+/* Partner link: Kiwi.com booking links (kiwi.com/u/...) open through our /api/go, which sends the click through Travelpayouts
+   to the same booking page. Plain links: nothing is stored on this site, so they do not depend on the cookie choice. */
+const tagBook = u => { const m = /^https:\/\/(?:www\.)?kiwi\.com\/u\/([\w-]{4,40})\/?$/.exec(u || ''); return m ? `${mcp ? 'https://laygo.fr' : ''}/api/go?k=${m[1]}` : u; };
 const bookRel = 'sponsored noopener';
 const eur = n => { const k = lang + CUR; let f = NF[k]; if (!f) { try { f = new Intl.NumberFormat(LOC(), { style: 'currency', currency: CUR, minimumFractionDigits: 0, maximumFractionDigits: 0 }); } catch (e) { f = new Intl.NumberFormat(LOC(), { maximumFractionDigits: 0 }); } NF[k] = f; } return f.format(n); };
 const syncCur = () => { CUR = (trips && trips.out && trips.out.cur) || 'EUR'; };
