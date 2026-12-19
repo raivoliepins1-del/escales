@@ -77,8 +77,9 @@ details.fold,details.ap-d{margin:0;padding:0;border:0;border-radius:0;background
 .ap-o.hot .ap-cta>*{border-color:currentColor;color:var(--ink)}
 
 /* the help face steps aside while a list, the calendar or a city is open, so it never sits on a button */
-body:has(.sug:not([hidden])) #chB,body:has(.cal:not([hidden])) #chB{visibility:hidden}
-@media(max-width:640px){body.mopen #chB{width:46px;height:46px;min-height:46px}body.mopen #chB svg.f-btn{width:32px;height:27px}}
+body:has(.sug:not([hidden])) #chB,body:has(.cal:not([hidden])) #chB,body.mopen:not(.p-info) #chB{visibility:hidden;pointer-events:none}
+/* phones: the end of the page can scroll clear of it */
+@media(max-width:640px){footer{padding-bottom:calc(134px + env(safe-area-inset-bottom))}}
 
 /* an open city on a phone: the price and its partner tag share one line, the sections are plain words, so the plan gets the room */
 @media(max-width:640px){
@@ -93,3 +94,10 @@ body:has(.sug:not([hidden])) #chB,body:has(.cal:not([hidden])) #chB{visibility:h
 .ap-n a{color:inherit;text-underline-offset:3px}
 /* phones: the suggested routes stay clear of the help button */
 @media(max-width:640px){.herov #chips{padding-right:72px;box-sizing:border-box;gap:6px 14px}}
+
+/* the soft colours behind the first screen hang from the window, not from the height of the content, so late content never moves them */
+.hbg .b1{top:8svh}.hbg .b2{top:34svh}.hbg .b3{top:calc(100svh - 280px);bottom:auto}
+@media(max-width:640px){.herov #chips{min-height:38px}}
+/* the beta of the iPhone app */
+.ap-cta.ap-beta{margin-top:12px}.ap-cta.ap-beta>a{background:none;color:var(--ink)}
+@media(hover:hover){.ap-cta.ap-beta>a:hover{background:var(--ink);color:var(--bg)}}

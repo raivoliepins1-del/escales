@@ -286,7 +286,7 @@ const HV = {
   if (pb) pb.addEventListener('click', () => { pkEnd(false); paused = !paused; if (paused) { pausedAt = lastE; stop(); } else if (vis) { t0 = performance.now() - pausedAt - loopN * END; raf = requestAnimationFrame(loop); } pLab(); });
   box._pLab = pLab;
   const phone = () => innerWidth <= 760;
-  const home = box.parentNode, next = box.nextSibling;
+  const home = $('.herov'), next = $('#down');   /* its place on wide screens; on phones body.html has already moved it */
   const vb = () => {
     camera(lastE);
     const pitch = $('.herov .pitch');

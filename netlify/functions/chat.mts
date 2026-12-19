@@ -53,10 +53,11 @@ export default async (req: Request, ctx: Context) => {
   const tail: any[] = messages[messages.length - 1].content as any[]
   tail[tail.length - 1] = { ...tail[tail.length - 1], cache_control: { type: "ephemeral" } }
 
-  const anthropic = new Anthropic({ maxRetries: 1 })
+  const anthropic = new Anthropic({ maxRetries: 1, timeout: 20000 }) // one more try on a 5xx, an overload or no answer within 20 s
   const enc = new TextEncoder()
   const body = new ReadableStream({
     async start(ctl) {
+      let said = false
       const send = (o: unknown) => { try { ctl.enqueue(enc.encode(`data: ${JSON.stringify(o)}\n\n`)) } catch { } }
       const turn = async (extra: Record<string, unknown>) => {
         const s = anthropic.messages.stream({
@@ -67,15 +68,20 @@ export default async (req: Request, ctx: Context) => {
           messages,
           ...extra,
         } as any)
-        s.on("text", (t: string) => send({ t }))
+        s.on("text", (t: string) => { said = true; send({ t }) })
         return s.finalMessage()
       }
       try {
         let m: Anthropic.Message
+        // the SDK does not retry a stream that breaks after it has started (an overload, a cut line): do it once, as long as no word was sent
+        const steady = async (extra: Record<string, unknown>) => {
+          try { return await turn(extra) }
+          catch (e: any) { if (said || e?.status || e instanceof Anthropic.APIConnectionTimeoutError) throw e; console.log("chat retry", String(e?.message || "").slice(0, 200)); return turn(extra) }
+        }
         // Sonnet 5.5 thinks before it answers by default; "between_tools" turns that off so a chat reply starts quickly.
         // Other models (CHAT_MODEL) refuse that setting, so they get a low effort instead.
-        try { m = await turn({ thinking: { type: "between_tools" }, output_config: { effort: "medium" } }) }
-        catch (e: any) { if (e instanceof Anthropic.BadRequestError) m = await turn({ output_config: { effort: "low" } }); else throw e }
+        try { m = await steady({ thinking: { type: "between_tools" }, output_config: { effort: "medium" } }) }
+        catch (e: any) { if (e instanceof Anthropic.BadRequestError) m = await steady({ output_config: { effort: "low" } }); else throw e }
         const u = m.usage
         console.log("chat", messages.length, m.stop_reason, u.input_tokens, u.cache_read_input_tokens, u.output_tokens)
         send({ done: true, stop: m.stop_reason, content: m.content })

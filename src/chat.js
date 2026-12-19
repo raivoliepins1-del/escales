@@ -100,7 +100,7 @@ const CHX = {
 
 /* what the visitor sees right now, sent with each message */
 function chPage() {
-  const p = { today: today(), weekday: new Date().toLocaleDateString('en-GB', { weekday: 'long' }), site_language: lang, tastes: liked(), pace: wp.pace, budget: wp.budget, passport: $('#pass').value === 'other' ? 'not EU' : 'EU' };
+  const p = { today: today(), weekday: new Date().toLocaleDateString('en-GB', { weekday: 'long' }), site_language: lang, tastes: liked(), pace: wp.pace, budget: wp.budget, passport: $('#pass').value === 'other' ? 'not EU' : S.passSet ? 'EU' : 'unknown' };
   if (trips.out && !busy) { const r = trips.out; p.search_on_page = { from: r.O.c, to: r.D.c, date: r.ds, ...(trips.ret ? { return: trips.ret.ds } : {}), min_hours: +$('#min').value, ...(r.live ? {} : { demo: 'example data, not real prices: search again to get real ones' }) };
     const it = state && state.det != null ? last.items[state.det] : null;
     if (it) p.open_layover = it.trip ? { id: chId(it.trip, last, cur), price: it.price, separate_tickets: !!it.trip.sep, cities: it.trip.stays.map(chStay) } : chTrip(it, last, cur);
@@ -190,16 +190,16 @@ async function chTurn(m, sig) {
   for (;;) {
     const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i;
     while ((i = buf.indexOf('\n\n')) >= 0) { const l = buf.slice(0, i).replace(/^data: /, ''); buf = buf.slice(i + 2); let o; try { o = JSON.parse(l); } catch (e) { continue; }
-      if (o.t) { m.txt += o.t; m.st = ''; fcMood('talk'); chSoon(); } else if (o.error) throw { k: o.error === 'rate_limited' ? 'busy' : 'err' }; else if (o.done) end = o; }
+      if (o.t) { m.txt += o.t; m.st = ''; fcMood('talk'); chSoon(); } else if (o.error) throw { k: o.error === 'rate_limited' ? 'busy' : 'err', again: o.error === 'model_error' }; else if (o.done) end = o; }
   }
-  if (!end) throw { k: 'err' }; return end;
+  if (!end) throw { k: 'err', again: true }; return end;
 }
 async function chRun() {
   const x = CX(), m = { txt: '', live: true, st: '' }, ctl = CH.ctl = new AbortController(), keep = CH.msgs.length; CH.busy = true; CH.log.push(m); CH.pin = true; fcMood('think'); chDraw();
   try {
     for (let n = 0; ; n++) {
       if (n > 7) throw { k: 'err' };
-      const r = await chTurn(m, ctl.signal);
+      const go = () => chTurn(m, ctl.signal), r = await go().catch(e => { if (!e || !e.again || m.txt || ctl.signal.aborted) throw e; return go(); }); /* it broke before the first word: one silent second try */
       if (r.stop === 'refusal') throw { k: 'no' };
       if (!r.content.length) throw { k: 'err' };
       CH.msgs.push({ role: 'assistant', content: r.content });

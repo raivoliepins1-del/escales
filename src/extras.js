@@ -114,8 +114,8 @@ function leaflet() {
   if (window.L && window.L.map) return Promise.resolve(window.L);
   if (LFP) return LFP;
   LFP = new Promise((ok, no) => {
-    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'; document.head.appendChild(css);
-    const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = '/js/vendor/leaflet/leaflet.min.css?v=1.9.4'; document.head.prepend(css); /* first, so the page's own styles win */
+    const s = document.createElement('script'); s.src = '/js/vendor/leaflet/leaflet.min.js?v=1.9.4';
     s.onload = () => window.L && window.L.map ? ok(window.L) : no(); s.onerror = () => { LFP = null; no(); };
     document.head.appendChild(s); setTimeout(() => no(), 12000);
   });

@@ -30,9 +30,23 @@ html = (read('head.html').replace('<!--@consent-->', read('consent.js')).replace
 # The scripts are files of their own, named after their content: a browser keeps them for a year, and a change gives a new name.
 JS_DATA = ('const DATA = ' + read('data.json') + ';\nconst PHOTOS = ' + read('photos.json') + ';\n' + engine + '\n')
 JS_APP = (read('app.js').replace('/*@fair*/', read('fair.js')).replace('/*@brand*/', BRAND).replace('/*@pick*/', read('pick.js')).replace('/*@extras*/', read('extras.js').replace('/*@cen*/', read('centres.json').strip())).replace('/*@routemap*/', read('routemap.js') + read('two.js') + read('direct.js').replace('/*@partners*/', read('partners.json').strip()) + read('bar.js')).replace('/*@story*/', read('story.js')).replace('/*@guide*/', read('guide.js').replace('/*@booking*/', json.dumps(json.loads(read('booking.json'))['must'], ensure_ascii=False)) + read('food.js') + read('info.js')).replace('/*@live*/', read('live.js')).replace('/*@face*/', read('face.js')).replace('/*@sights*/', read('sights.js')).replace('/*@chat*/', read('chat.js')).replace('/*@how*/', read('how.js')) + '\n')
+# Every style goes to the head, in the order it was written: a slow phone then never shows a half styled page that rearranges itself.
+import re
+_css = re.findall(r'<style>(.*?)</style>', html, re.S); _n = len(_css)
+html = re.sub(r'<style>.*?</style>\n?', '', html, flags=re.S).replace('</head>', '<style>' + '\n'.join(_css) + '</style>\n</head>', 1)
+assert _n > 8 and html.count('<style>') == 1 and html.index('<style>') < html.index('<body>'), 'styles not gathered in the head'
 import hashlib
 js = os.path.join(here, '..', 'public', 'js'); shutil.rmtree(js, ignore_errors=True); os.makedirs(js)
+shutil.copytree(os.path.join(here, 'vendor'), os.path.join(js, 'vendor'))   # Leaflet 1.9.4, served from our own address; a new version needs a new ?v= in extras.js
+import subprocess
+_root = os.path.join(here, '..'); _es = os.path.join(_root, 'node_modules', '.bin', 'esbuild')
+_es = [_es] if os.path.exists(_es) else ['npx', '--yes', 'esbuild@' + json.load(open(os.path.join(_root, 'package.json')))['devDependencies']['esbuild']]
+def minify(text):   # no bundling: the two files share their top level names, which esbuild keeps
+    r = subprocess.run(_es + ['--minify', '--charset=utf8', '--loader=js'], input=text, capture_output=True, text=True, encoding='utf-8')
+    if r.returncode or not r.stdout.strip(): sys.exit('esbuild could not minify the scripts:\n' + r.stderr[-3000:])
+    return r.stdout
 def jsfile(name, text):
+    text = minify(text)
     f = f'{name}.{hashlib.sha256(text.encode()).hexdigest()[:10]}.js'; open(os.path.join(js, f), 'w', encoding='utf-8').write(text); return f'<script defer src="/js/{f}"></script>'
 SCRIPTS = jsfile('data', JS_DATA) + jsfile('app', JS_APP.replace('{NMAP}', str(N_MAP)))
 html = html.replace('<!--@scripts-->', SCRIPTS)
@@ -85,9 +99,13 @@ assert all(a['cc'] == 'ID' or 'IDR' not in a['entT'] + a['entTEN'] for a in _j.l
 # guide texts once lost their numbers and dates on import ("à la fin du ,"): stop the build if a text has such a hole
 import re as _re, glob as _g
 _HOLE = _re.compile(r"\b(du|de|le|la|les|au|aux|par|un|une|et|environ|with|of|the|about|partir de) [,.)]|\bde de\b|\(\s*\)|\(\s|,\s*,|\w\.\.$|&mdash;|(the|le) guide gives no|dans le guide\.|No details|Aucun détail|^\W*$")
+# a ranking or a fact "as of mid-2018" goes stale: stop the build, so the text gets rewritten
+_DATED = _re.compile(r"\bas of\b[^.]{0,20}\b(19|20)\d\d\b|\bmi-(19|20)\d\d\b|\ben date d[eu]\b[^.]{0,20}\b(19|20)\d\d\b", _re.I)
 for _f in sorted(_g.glob(os.path.join(pubdir, 'guides', '*.json'))):
     _d = _j.load(open(_f, encoding='utf-8'))
-    for _x in _d['sights'] + _d['eats']: assert not (_x.get('d') and _HOLE.search(_x['d'])), f"hole in {os.path.basename(_f)}, {_x['n']}: {_x['d'][:120]}"
+    for _x in _d['sights'] + _d['eats']: 
+        assert not (_x.get('d') and _HOLE.search(_x['d'])), f"hole in {os.path.basename(_f)}, {_x['n']}: {_x['d'][:120]}"
+        assert not (_x.get('d') and _DATED.search(_x['d'])), f"dated claim in {os.path.basename(_f)}, {_x['n']}: {_x['d'][:160]}"
 # the city guides: /escales/ and /layovers/, src/blog.py
 GUIDES = blog.build(LOGO, FONT)
 def locs(p, mod=''):
