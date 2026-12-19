@@ -79,6 +79,9 @@ def page(l):
 pubdir = os.path.dirname(out)
 for l, n in (('fr', 'index.html'), ('en', 'en.html')): open(os.path.join(pubdir, n), 'w', encoding='utf-8').write(page(l))
 open(os.path.join(pubdir, 'robots.txt'), 'w').write(f'User-agent: *\nDisallow: /api/\n\nSitemap: {SITE}/sitemap.xml\n')
+# one wrong copy once gave 24 cities the visa rule of Indonesia: stop the build if a price in IDR shows up elsewhere
+import json as _j
+assert all(a['cc'] == 'ID' or 'IDR' not in a['entT'] + a['entTEN'] for a in _j.load(open(os.path.join(here, 'data.json'), encoding='utf-8'))), 'wrong entry rule in data.json'
 # the city guides: /escales/ and /layovers/, src/blog.py
 GUIDES = blog.build(LOGO, FONT)
 def locs(p, mod=''):
