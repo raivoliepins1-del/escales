@@ -20,6 +20,8 @@ const bagGap = (x, ref) => !!(x && ref && ref.bag && ref.bag.checkedBag && x.bag
 /* what goes next to a price difference: the extra travel time, and the missing bag */
 const fairSay = (x, ref) => [ref && ref.dur && x.dur - ref.dur > 15 ? FRX().time(nb(hm(x.dur - ref.dur))) : '', bagGap(x, ref) ? FRX().noHold(ref.k) : ''].filter(Boolean);
 const fairHtml = (x, ref) => fairSay(x, ref).map((s, i, l) => `<small class="rw-nb${i === l.length - 1 && bagGap(x, ref) ? ' gap' : ''}">${esc(s)}</small>`).join('');
+/* order in one tap; tastes and how the ranking works open on demand */
+const refHtml = () => `<div class="rf">${sortHtml()}${fold('rf', 'rff', `${esc(L.fRef)}${liked().length ? `<em>${esc(liked().map(k => L.ints[k]).join(', '))}</em>` : ''}`, `<div class="rff-b"><div class="lkph"></div>${rankHtml()}</div>`)}</div>`;
 const cheapest = l => l && l.length ? l.slice().sort((a, b) => a.price - b.price)[0] : null;
 
 /* "best layover": the criteria written in FRT.rank, nothing else */

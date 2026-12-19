@@ -208,10 +208,10 @@ function timesHtml(it, alts) {
   if (it.trip) return twTimes(it);
   const r = last, x = PXL(), cur_ = rawIt(it); if (alts.length < 2) return '';
   const all = [...alts].sort((a, b) => a.legs[0].dep - b.legs[0].dep || a.legs[1].arr - b.legs[1].arr), low = Math.min(...all.map(y => y.price));
-  return `<section class="ot"><div class="ot-h"><h4>${esc(x.timesH(cn(A(it.hub))))}</h4><span>${esc(x.timesN(all.length))}</span></div><div class="ot-r">${all.map(y => {
+  return `<section class="ot">${fold('ot', 'ot-f', `<h4>${esc(x.timesH(cn(A(it.hub))))}</h4><span>${esc(x.timesN(all.length))}</span>`, `<div class="ot-r">${all.map(y => {
     const w = withMode(y), [a, b] = y.legs, on = y === cur_;
     return `<button type="button" class="ot-b" ${on ? 'aria-pressed="true"' : `aria-pressed="false" data-det="${r.items.indexOf(y)}"`}><b>${t(r.O.tz, a.dep)} → ${t(r.D.tz, b.arr)}${plus(r.D.tz, b.arr, r.ds)}</b><span>${hm(w.explore)} ${esc(L.cTown)}</span><span class="ot-p${y.price === low && all.some(z => z.price > low) ? ' low' : ''}">${eur(y.price)}</span><small>${esc(y.hub)} ${t(A(y.hub).tz, a.arr)} → ${t(A(y.hub).tz, b.dep)}<br>${esc(alNames(y))}</small></button>`;
-  }).join('')}</div></section>`;
+  }).join('')}</div>`)}</section>`;
 }
 let DETC = null;
 function popFlights(it, alts) {

@@ -78,8 +78,7 @@ function renderTwo(base) {
   $('#res').innerHTML = `${tripTabs()}<div class="head${anim ? ' anim' : ''}"><button class="shr" data-share>${esc(L.share)}</button><h2>${esc(x.h(list.length, cn(D)))}</h2><p>${esc(nb(x.p(hm($('#min').value * 60))) + ' ' + FRX().sub[sort0()])}</p><p class="tw-d">${dmin !== null ? `✈ <b>${esc(x.dirP(eur(dmin)))}</b>` : esc(x.noD)}</p></div>
    <div class="twph">${twSwitch(base)}</div>
    ${shown.some(t => t.sep) ? `<p class="tw-n"><i aria-hidden="true">!</i><span>${esc(x.note)}</span></p>` : ''}
-   <div class="lkph"></div>
-   ${list.length ? sortHtml() + rankHtml() : ''}
+   ${list.length ? refHtml() : ''}
    ${list.length ? `<div class="rows${anim ? ' anim' : ''}">${shown.map(row).join('')}</div>${credits(shown.flatMap(t => t.stays))}` : `<div class="empty none">${esc(via ? x.via(cn(A(via))) : x.noFit(hm($('#min').value * 60)))}</div>`}
    ${list.length > state.shown ? `<button class="more" data-more>${esc(x.more(list.length - state.shown))}</button>` : ''}
    ${det ? detHtml(det, []) : ''}`;
@@ -96,7 +95,7 @@ function twTabs(it) {
 function twTimes(it) {
   const r = last, x = TW(), k = twKey(it.trip), all = r.trips.filter(t => twKey(t) === k && (t === it.trip || twFit(r).includes(t))).sort((a, b) => a.legs[0].dep - b.legs[0].dep || a.legs[2].arr - b.legs[2].arr); if (all.length < 2) return '';
   const low = Math.min(...all.map(y => y.price));
-  return `<section class="ot"><div class="ot-h"><h4>${esc(x.times)}</h4><span>${esc(PXL().timesN(all.length))}</span></div><div class="ot-r">${all.map(y => { const on = y === it.trip; return `<button type="button" class="ot-b" ${on ? 'aria-pressed="true"' : `aria-pressed="false" data-det="${r.items.indexOf(y.stays[it.si])}"`}><b>${tAt(r.O, y.legs[0].dep, r.ds)} → ${tAt(r.D, y.legs[2].arr, r.ds)}</b><span>${y.stays.map(s => `${s.hub} ${hm(withMode(s).explore)}`).join(' · ')}</span><span class="ot-p${y.price === low && all.some(z => z.price > low) ? ' low' : ''}">${eur(y.price)}</span><small>${esc([...new Set(y.legs.map(l => l.car).filter(Boolean))].join(' + '))}</small></button>`; }).join('')}</div></section>`;
+  return `<section class="ot">${fold('ot', 'ot-f', `<h4>${esc(x.times)}</h4><span>${esc(PXL().timesN(all.length))}</span>`, `<div class="ot-r">${all.map(y => { const on = y === it.trip; return `<button type="button" class="ot-b" ${on ? 'aria-pressed="true"' : `aria-pressed="false" data-det="${r.items.indexOf(y.stays[it.si])}"`}><b>${tAt(r.O, y.legs[0].dep, r.ds)} → ${tAt(r.D, y.legs[2].arr, r.ds)}</b><span>${y.stays.map(s => `${s.hub} ${hm(withMode(s).explore)}`).join(' · ')}</span><span class="ot-p${y.price === low && all.some(z => z.price > low) ? ' low' : ''}">${eur(y.price)}</span><small>${esc([...new Set(y.legs.map(l => l.car).filter(Boolean))].join(' + '))}</small></button>`; }).join('')}</div>`)}</section>`;
 }
 /* another city of the same trip: the window stays open and moves to that city */
 function twGo(v) {

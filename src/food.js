@@ -51,7 +51,7 @@ const fBud = cls => `<div class="gp-pace gp-bud ${cls || ''}" role="group" aria-
 /* a meal in the plan */
 function fMeal(x, tz, H, mv) {
   const f = FDL(), g = GL[lang], p = x.place, alts = (x.alts || []).filter(a => a !== p);
-  return `<li class="gp-s key fdm k-${x.kind}"><span class="gp-t">${t(tz, x.arrive)}</span><div class="gp-hc"><button type="button" class="gp-hi" data-gfood="${esc(p.n)}" aria-label="${esc(p.n)}">${fPic(p)}</button><div class="gp-ht"><span class="fd-k">${GMEAL[x.kind]} ${esc(f.k[x.kind])}</span><b><button type="button" class="fd-n" data-gfood="${esc(p.n)}">${esc(p.n)}</button></b>${fPrice(p)}${p.d ? `<p>${esc(gCap(p.d))}</p>` : ''}<small>${t(tz, x.arrive)}–${t(tz, x.leave)} · ${x.mv ? esc(mv(x.mv, x.mk)) + ' · ' : ''}${esc(g.stay(hm(x.dur)))}</small>${alts.length ? `<span class="fd-alt"><span>${esc(f.other)}</span>${alts.map(a => `<button type="button" data-geat="${esc(x.kind)}" data-n="${esc(a.n)}">${fSy(a.l || 2)}<b>${esc(a.n)}</b>${a.e ? `<small>${esc(fEur(a))}</small>` : ''}</button>`).join('')}</span>` : ''}</div></div></li>`;
+  return `<li class="gp-s key fdm k-${x.kind}"><span class="gp-t">${t(tz, x.arrive)}</span><div class="gp-hc"><button type="button" class="gp-hi" data-gfood="${esc(p.n)}" aria-label="${esc(p.n)}">${fPic(p)}</button><div class="gp-ht"><span class="fd-k">${GMEAL[x.kind]} ${esc(f.k[x.kind])}</span><b><button type="button" class="fd-n" data-gfood="${esc(p.n)}">${esc(p.n)}</button></b>${fPrice(p)}${p.d ? `<p>${esc(gCap(p.d))}</p>` : ''}<small>${t(tz, x.arrive)}–${t(tz, x.leave)} · ${x.mv ? esc(mv(x.mv, x.mk)) + ' · ' : ''}${esc(g.stay(hm(x.dur)))}</small>${alts.length ? fold('alt-' + x.kind, 'fd-altf', esc(f.other), `<span class="fd-alt">${alts.map(a => `<button type="button" data-geat="${esc(x.kind)}" data-n="${esc(a.n)}">${fSy(a.l || 2)}<b>${esc(a.n)}</b>${a.e ? `<small>${esc(fEur(a))}</small>` : ''}</button>`).join('')}</span>`) : ''}</div></div></li>`;
 }
 /* what the day costs: the meals in the plan and the airport ride, there and back */
 const fDay = (P, it) => {
@@ -64,9 +64,9 @@ function foodHtml(d) {
   const f = FDL(), all = (d.eats || []).filter(x => fOpen(x) && x.l), taste = (d.dishes || []).length ? `<div class="fd-ds"><span class="fd-k">${esc(f.try)}</span><ul>${d.dishes.map(x => `<li><b>${esc(x.n)}</b> ${esc(x.d)}</li>`).join('')}</ul></div>` : '';
   if (all.length < 3) return taste ? `<section class="fd" id="foodSec"><h4>${esc(f.h)}</h4>${taste}</section>` : '';
   const want = fWant(), L_ = all.filter(x => x.l === want).sort((a, b) => ((b.t || 'meal') === 'meal') - ((a.t || 'meal') === 'meal') || (a.km - fRate(a)) - (b.km - fRate(b))).map((x, i, A_) => ({ x, r: A_.findIndex(y => fSrc(y) === fSrc(x)) === i ? 0 : 1 })).sort((a, b) => (a.x.loc === 0) - (b.x.loc === 0) || a.r - b.r).map(z => z.x), n = FALL ? L_.length : 3;
-  return `<section class="fd" id="foodSec"><h4>${esc(f.h)}</h4><p class="fd-s">${esc(f.p)}</p>${taste}${fBud('big')}
+  return `<section class="fd" id="foodSec">${fold('food', 'fd-f', `<h4>${esc(f.h)}</h4><span>${esc(f.p)}</span>`, `${taste}${fBud('big')}
    ${L_.length ? `<div class="fd-g">${L_.slice(0, n).map(x => `<button type="button" class="fd-c" data-gfood="${esc(x.n)}"><span class="fd-im">${fPic(x)}</span><span class="fd-tx"><span class="fd-k">${esc(x.loc === 2 ? f.loc : f.t[x.t || 'meal'])} · ${esc(f.km(x.km))}</span><b>${esc(x.n)}</b>${fPrice(x)}${x.d ? `<span class="fd-d">${esc(gCap(x.d))}</span>` : ''}</span></button>`).join('')}</div>${L_.length > n ? `<button type="button" class="more fd-m" data-gmore>${esc(f.more(L_.length - n))}</button>` : ''}` : `<p class="gd-note">${esc(f.none)}</p>`}
-   <p class="fd-note">${esc(f.how)} ${esc(f.note)}</p></section>`;
+   <p class="fd-note">${esc(f.how)} ${esc(f.note)}</p>`)}</section>`;
 }
 function popFood(n) {
   const d = GM && GD[gKey(A(GM.it.hub).c)], x = d && (d.eats || []).find(y => y.n === n), f = FDL(); if (!x) return; const u = fSrc(x), L2 = gimL(u);

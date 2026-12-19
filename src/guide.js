@@ -277,7 +277,7 @@ function gPlanHtml(d, it, id, H, P, hero, T) {
   const img = (x, w) => x.s.img ? `<img src="${esc(gim(x.s.img))}" data-fb="${esc(x.s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin');
   const fy = x => (k => k ? ` <em class="gp-fy">${LKE[k]} ${esc(L.forYouC)}</em>` : '')(gLikeK(x.s));
   const tk = x => { const p = T && T !== 'err' && T.sights && T.sights[x.s.o || x.s.n]; return p ? `<a class="gp-tk" href="${esc(p.u)}" target="_blank" rel="sponsored noopener"><span class="gp-tkl">${esc(g.tkL)}</span><span class="gp-tkt">${esc(p.t)}</span><span class="gp-tkm">${[tvR(p), p.p != null ? esc(g.from(eur(p.p))) : ''].filter(Boolean).join(' · ')} <i>Viator ↗</i></span></a>` : ''; };
-  const nt = x => gMust(x.s, H.c) ? `<em class="gp-nt must">${esc(PXN[lang].must)}</em>` : gShuts(x.s) ? `<em class="gp-nt">${esc(PXN[lang].hrs)}</em>` : '';
+  const nt = x => gMust(x.s, H.c) ? `<em class="gp-nt must">${esc(PXN[lang].must)}</em>` : '';
   const row = x => x.type === 'meal' && x.place && fSrc(x.place) ? fMeal(x, tz, H, mv) : x.type === 'meal'
     ? `<li class="gp-s meal k-${x.kind}"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${GMEAL[x.kind]}</span><div><b>${x.place ? `<a href="${esc(mq(x.place))}" target="_blank" rel="noopener noreferrer" title="${esc(x.place.d || '')}">${esc(g.mealAt[x.kind](x.place.n))}</a> ${fPrice(x.place)}` : esc(x.near ? g.mealNear[x.kind](x.near) : g.meals[x.kind])}</b><small>${x.place && x.mv ? esc(mv(x.mv, x.mk)) + ' · ' : ''}${t(tz, x.arrive)}–${t(tz, x.leave)} · ${esc(hm(x.dur))}</small></div></li>`
     : hero.includes(x.s.n)
@@ -285,14 +285,15 @@ function gPlanHtml(d, it, id, H, P, hero, T) {
     : `<li class="gp-s"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${img(x)}</span><div><b>${esc(x.s.n)}${fy(x)}</b><small>${t(tz, x.arrive)}–${t(tz, x.leave)} · ${esc(mv(x.mv, x.k))} · ${esc(g.stay(hm(x.v)))}</small>${nt(x)}</div>${skip(x)}</li>`;
   const nsk = gSkipL(H.c).length;
   const pace = `<div class="gp-pace" role="group" aria-label="${esc(g.paceA)}">${Object.keys(GPACE).map(k => `<button type="button" data-gpace="${k}" aria-pressed="${(GPACE[wp.pace] ? wp.pace : 'normal') === k}">${esc(L.paces[k])}</button>`).join('')}</div>`;
-  return `<div class="gp"><div class="gp-h"><div><b>✨ ${esc(g.readyT)}</b><span>${esc(liked().length ? g.readyL(nb(hm(it.city)), liked().map(k => L.ints[k]).join(', ')) : g.readyS(nb(hm(it.city))))}</span></div><div class="gp-a"><a class="gp-map" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">${esc(g.route)}</a>${id != null ? `<button type="button" class="gp-ai" data-gplan="${id}">${esc(g.custom)}</button>` : ''}</div></div>
-   <div class="gp-bar">${pace}${fBud()}<span class="gp-tz">🕒 ${esc(PXL().local(cn(H)))}${last && last.O && tzGap(tz, last.O.tz, it.s0) ? ' · ' + esc(tzSay(tzGap(tz, last.O.tz, it.s0), cn(last.O))) : ''}</span>${nsk ? `<button type="button" class="gp-un" data-gunskip="${esc(H.c)}">${esc(g.restore(nsk))}</button>` : ''}</div>
-   <p class="gp-bn">${esc(FDL().note3[wp.budget] || FDL().note3.low)}${(c => c ? ` <b>${esc(c)}</b>` : '')(fDay(P, it))}</p>
+  return `<div class="gp"><div class="gp-h"><div><b>${esc(g.readyT)}</b><span>${esc(liked().length ? g.readyL(nb(hm(it.city)), liked().map(k => L.ints[k]).join(', ')) : g.readyS(nb(hm(it.city))))}</span></div><div class="gp-a"><a class="gp-map" href="${esc(maps)}" target="_blank" rel="noopener noreferrer">${esc(g.route)}</a>${id != null ? `<button type="button" class="gp-ai" data-gplan="${id}">${esc(g.custom)}</button>` : ''}</div></div>
+   ${(c => c ? `<p class="gp-bn"><b>${esc(c)}</b></p>` : '')(fDay(P, it))}
+   ${fold('adj', 'gp-adj', esc(L.fAdj), `<div class="gp-bar">${pace}${fBud()}<span class="gp-tz">🕒 ${esc(PXL().local(cn(H)))}${last && last.O && tzGap(tz, last.O.tz, it.s0) ? ' · ' + esc(tzSay(tzGap(tz, last.O.tz, it.s0), cn(last.O))) : ''}</span>${nsk ? `<button type="button" class="gp-un" data-gunskip="${esc(H.c)}">${esc(g.restore(nsk))}</button>` : ''}</div>
+   <p class="gp-bn">${esc(FDL().note3[wp.budget] || FDL().note3.low)}</p>`)}
    <ol class="gp-l">
     <li class="gp-s edge"><span class="gp-t">${t(tz, it.s0)}</span><span class="gp-im">🏁</span><div><b>${esc(g.start)}</b></div></li>
     ${P.steps.map(row).join('')}
     <li class="gp-s edge"><span class="gp-t">${t(tz, it.s1)}</span><span class="gp-im">✈️</span><div><b>${esc(g.end(t(tz, it.s1)))}</b><small>${esc(tmBy(it))}</small></div></li>
-   </ol></div>`;
+   </ol>${P.steps.some(x => x.type === 'sight' && !gMust(x.s, H.c) && gShuts(x.s)) ? `<p class="gp-hrs">${esc(L.fHrs)}</p>` : ''}</div>`;
 }
 /* the city part of the time bar: it grows under the pointer (or a tap) and shows what there is to do */
 function tbFill(d) {
