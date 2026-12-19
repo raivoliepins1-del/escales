@@ -84,7 +84,7 @@ import json as _j
 assert all(a['cc'] == 'ID' or 'IDR' not in a['entT'] + a['entTEN'] for a in _j.load(open(os.path.join(here, 'data.json'), encoding='utf-8'))), 'wrong entry rule in data.json'
 # guide texts once lost their numbers and dates on import ("à la fin du ,"): stop the build if a text has such a hole
 import re as _re, glob as _g
-_HOLE = _re.compile(r"\b(du|de|le|la|et|environ|with|of|the|about|partir de) [,.)]|\bde de\b|\(\s*\)|\(\s|,\s*,|\w\.\.$|&mdash;|(the|le) guide gives no|dans le guide\.|No details|Aucun détail|^\W*$")
+_HOLE = _re.compile(r"\b(du|de|le|la|les|au|aux|par|un|une|et|environ|with|of|the|about|partir de) [,.)]|\bde de\b|\(\s*\)|\(\s|,\s*,|\w\.\.$|&mdash;|(the|le) guide gives no|dans le guide\.|No details|Aucun détail|^\W*$")
 for _f in sorted(_g.glob(os.path.join(pubdir, 'guides', '*.json'))):
     _d = _j.load(open(_f, encoding='utf-8'))
     for _x in _d['sights'] + _d['eats']: assert not (_x.get('d') and _HOLE.search(_x['d'])), f"hole in {os.path.basename(_f)}, {_x['n']}: {_x['d'][:120]}"
