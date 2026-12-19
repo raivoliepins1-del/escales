@@ -1011,8 +1011,9 @@ footer .hwd .how{margin-top:6px}
 @media(max-width:760px){#story .sty-sc{padding:4px 14px 16px;font-size:15px}#story .sc-row{grid-template-columns:minmax(0,1fr) 64px 84px;gap:8px}#story .sc-row em{font-size:15.5px}
 #how .steps{grid-template-columns:1fr 1fr;gap:10px}#how .steps li{padding:16px 14px;min-height:0}#how .steps li span{font-size:13.5px}#how .steps li b{font-size:15px}}
 .hcap .hcx{display:contents}
-.hv-pause{flex:none;align-self:center;width:28px;height:28px;margin-left:4px;padding:0;border-radius:50%;border:1px solid var(--line);background:light-dark(rgba(255,255,255,.7),rgba(20,20,20,.6));color:var(--ink);display:grid;place-items:center;cursor:pointer;pointer-events:auto;opacity:.55;transition:opacity .2s}
+.hv-pause{position:relative;flex:none;align-self:center;width:28px;height:28px;margin-left:4px;padding:0;border-radius:50%;border:1px solid var(--line);background:light-dark(rgba(255,255,255,.7),rgba(20,20,20,.6));color:var(--ink);display:grid;place-items:center;cursor:pointer;pointer-events:auto;opacity:.55;transition:opacity .2s}
 .hv-pause:hover,.hv-pause:focus-visible{opacity:1}
+.hv-pause::after{content:'';position:absolute;inset:-9px}
 .hv-pause svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .hv-pause .pl{display:none;fill:currentColor;stroke-width:1.5}.hv-pause.on .pl{display:block}.hv-pause.on .pz{display:none}
 .hcap .hex{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:8px;padding:1px 7px;margin-right:8px;vertical-align:1px}
