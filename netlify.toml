@@ -65,12 +65,23 @@
   force = true
 [[redirects]]
   from = "https://laygo-app.netlify.app/stopover-gratuit"
-  to = "https://laygo.fr/stopover-gratuit"
+  to = "https://laygo.fr/escales/programmes-stopover-gratuits"
   status = 301
   force = true
 [[redirects]]
   from = "https://laygo-app.netlify.app/free-stopover"
-  to = "https://laygo.fr/free-stopover"
+  to = "https://laygo.fr/layovers/free-stopover-programmes"
+  status = 301
+  force = true
+# the first address of the stopover page
+[[redirects]]
+  from = "/stopover-gratuit"
+  to = "/escales/programmes-stopover-gratuits"
+  status = 301
+  force = true
+[[redirects]]
+  from = "/free-stopover"
+  to = "/layovers/free-stopover-programmes"
   status = 301
   force = true
 [[redirects]]

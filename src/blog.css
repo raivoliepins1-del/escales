@@ -64,3 +64,4 @@ p{max-width:65ch;line-height:1.65}main>section.wrap{padding-top:clamp(84px,10vw,
 /* topic pages: wide tables scroll inside their own box on a phone */
 .tw{overflow-x:auto}.tw td,.tw th{padding-right:20px}@media(max-width:640px){.tw{font-size:15px}.tw td,.tw th{padding-right:12px}.tw thead th{font-size:13px}.tw.wide table{min-width:680px}}.tw a{font-weight:700}.txt details{margin-top:14px}
 main>section.wrap.after{padding-top:36px}.take p{font-size:19px}
+.txt.full>*{max-width:none}.tw.wide td,.tw.wide th{font-size:15px;line-height:1.45;padding-top:14px;padding-bottom:14px}.tw.wide small{font-weight:400}.tw.wide td:last-child>a{white-space:nowrap}@media(max-width:640px){.tw.wide table{min-width:820px}}
