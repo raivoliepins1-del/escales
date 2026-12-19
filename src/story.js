@@ -146,18 +146,20 @@ const HV = {
   let V = { wo: 780, wi: 640, town: 480, gate: 160, save: 140 }, TM = TIMES, LOT = [], lotI = -1;
   /* the square crop of a city photo, sharp enough for the close-up */
   const bigOf = ph => ph ? ph.u.replace(/\/500px-/, '/1000px-') : '';
+  /* phones: the circle is small, so the 500 px photo is enough, and six cities are plenty for the quick shuffle */
+  const small = innerWidth <= 760, circ = ph => small ? (ph ? ph.u : '') : bigOf(ph);
   const nameOf = h => lang === 'en' ? h.cityEN : (h.city || h.cityEN);
   function dress() {
     const s = HV[lang], code = HERO ? HERO.code : HUBS[hi % HUBS.length]; H = Escale.get(code);
     V = HERO ? { wo: HERO.wo, wi: HERO.wi, town: HERO.town, gate: HERO.gate, save: HERO.wo - HERO.wi, gap: HERO.gap } : { wo: 780, wi: 640, town: 480, gate: 160, save: 140 };
     TM = HERO && HERO.times ? HERO.times : TIMES;
     const city = lang === 'en' ? H.cityEN : (H.city || H.cityEN), ph = PHOTOS[H.cityEN];
-    E.img.setAttribute('href', bigOf(ph)); { const m = document.getElementById('hmap'); if (m) m.style.cssText = cityCss(H.c); }
+    E.img.setAttribute('href', circ(ph)); { const m = document.getElementById('hmap'); if (m) m.style.cssText = cityCss(H.c); }
     E.city.textContent = city;
     /* the lottery: the other cities on this person's route, or a mix of hubs before a search */
     let alts = (HERO && HERO.alts ? HERO.alts : []).filter(c => c !== code);
     if (alts.length < 5) { const pool = POOL.filter(c => c !== code && !alts.includes(c)); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; } alts = alts.concat(pool); }
-    LOT = alts.slice(0, DUR.length).map(c => Escale.get(c)).filter(h => h && PHOTOS[h.cityEN]).map(h => ({ name: nameOf(h), u: PHOTOS[h.cityEN].u }));
+    LOT = alts.slice(0, small ? 6 : DUR.length).map(c => Escale.get(c)).filter(h => h && PHOTOS[h.cityEN]).map(h => ({ name: nameOf(h), u: PHOTOS[h.cityEN].u }));
     LOT.forEach(x => { const im = new Image(); im.src = x.u; }); lotI = -1;
     const fromN = cityOf($('#from') && $('#from').value), toN = cityOf($('#to') && $('#to').value);
     E.i1.textContent = fromN && toN ? `${fromN} → ${toN}` : s.i1;
@@ -229,7 +231,7 @@ const HV = {
     [E.clip, E.ringbg, E.ring].forEach(c => c.setAttribute('r', Math.max(0, R).toFixed(1)));
     op(E.city, cl((e - T.win[0] - 350) / 250) * (1 - cl((e - T.fin[0]) / 300)));
     let li = -1; if (e >= LOT0 && e < LAND && LOT.length) { let acc = LOT0; for (let i = 0; i < DUR.length; i++) { acc += DUR[i]; if (e < acc) { li = i % LOT.length; break; } } }
-    if (li !== lotI) { lotI = li; const x = li >= 0 ? LOT[li] : null; E.img.setAttribute('href', x ? x.u : bigOf(PHOTOS[H.cityEN])); E.city.textContent = x ? x.name : nameOf(H); }
+    if (li !== lotI) { lotI = li; const x = li >= 0 ? LOT[li] : null; E.img.setAttribute('href', x ? x.u : circ(PHOTOS[H.cityEN])); E.city.textContent = x ? x.name : nameOf(H); }
     const spin = e >= LOT0 && e < LAND ? 1 - (e - LOT0) / (LAND - LOT0) : 0;
     E.blur.setAttribute('stdDeviation', `0 ${(spin * 7).toFixed(2)}`);
     E.img.setAttribute('y', (60 - (li >= 0 ? 18 * spin * (1 - cl(((e - LOT0) % 120) / 120)) : 0)).toFixed(1));
