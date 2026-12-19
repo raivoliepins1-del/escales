@@ -129,9 +129,19 @@ def day(H, d, mins):
     return out, end
 
 # ---------- texts ----------
+# people search with the airport code: the main one, and the second one where long flights use it too
+YEAR = 2027
+TWO = {'HND': 'NRT', 'JFK': 'EWR', 'LHR': 'LGW', 'MXP': 'LIN', 'IST': 'SAW', 'PVG': 'SHA', 'PEK': 'PKX', 'ICN': 'GMP'}
+def codes(H): return H['c'] + (', ' + TWO[H['c']] if H['c'] in TWO else '')
+# the twelve cities linked from the home page
+POP = ['IST', 'DOH', 'DXB', 'KEF', 'LIS', 'SIN', 'AUH', 'AMS', 'LHR', 'FRA', 'HEL', 'HND']
+def popular(l):
+    by = {H['c']: H for H in AP}
+    return ''.join(f'<li><a href="{url(by[c], l)}" data-pop="{c}" data-fr="{url(by[c], "fr")}" data-en="{url(by[c], "en")}">{e(name(by[c], l))}</a></li>' for c in POP)
 X = {
  'fr': {'home': 'Accueil', 'idx': 'Guides d’escale', 'plan': 'Trouver un vol', 'other': 'English', 'skip': 'Aller au contenu', 'good': 'Bon à savoir', 'lg': 'Mentions légales', 'tc': 'Conditions d’utilisation', 'pv': 'Confidentialité', 'sp': 'Aide',
-  'title': lambda H, s: f"Escale {at(name(H, 'fr'))} : que faire en {s[0]}, {s[1]} ou {s[2]} h ?",
+  'title': lambda H, s: f"Escale {at(name(H, 'fr'))} ({codes(H)}) : que faire en {s[0]} à 24 h ? Guide {YEAR}",
+  'h1': lambda H, s: f"Escale {at(name(H, 'fr'))} : que faire en {s[0]} à 24 h ?",
   'worth': 'Faut-il sortir de l’aéroport ?', 'lay': 'Ton escale', 'free': 'Ton temps en ville', 'low': 'trop court, reste à l’aéroport', 'mid': lambda t: f'{t}, juste pour une courte balade',
   'calc': lambda H: f"Notre calcul : {hm(H['ex'], 'fr')} pour sortir de l’avion et passer la frontière, {hm(H['tr'], 'fr')} de trajet à l’aller et autant au retour, et {hm(BUF, 'fr')} de marge avant le vol suivant. Compte 30 min de plus si tu continues vers les États-Unis." + (' Entre deux vols de l’espace Schengen, il faut moins de temps, car il n’y a pas de contrôle aux frontières.' if H['sch'] else ''),
   'ride': lambda H: f"De l’aéroport au centre {of(town(H, 'fr'))}", 'k': {'train': 'Train ou métro', 'bus': 'Bus', 'taxi': 'Taxi'}, 'rh': ('Trajet', 'Durée', 'Prix de l’aller'), 'rn': 'Durées et prix arrondis, estimés par LayGo. La durée du premier trajet compte un peu de marche et d’attente : le train ou le bus seul peut être plus court. Vérifie avant de partir.', 'per': {'train': 'par personne', 'bus': 'par personne', 'taxi': 'par voiture'},
@@ -153,7 +163,8 @@ X = {
   'it': 'Guides d’escale : que faire dans {NCITY} villes entre deux vols', 'ih': ('Une escale,', 'une ville en plus.'), 'ip': 'Choisis ta ville. Chaque guide te dit si ça vaut le coup de sortir de l’aéroport, combien de temps il faut, comment rejoindre le centre, quoi voir et où manger.', 'from': lambda n: f'dès {n} h d’escale',
   'id': 'Escale longue ? {NCITY} villes à visiter entre deux vols : temps nécessaire, trajet depuis l’aéroport, itinéraires, restaurants par budget, visa et bagages.'},
  'en': {'home': 'Home', 'idx': 'Layover guides', 'plan': 'Find a flight', 'other': 'Français', 'skip': 'Skip to content', 'good': 'Good to know', 'lg': 'Legal notice', 'tc': 'Terms of use', 'pv': 'Privacy', 'sp': 'Help',
-  'title': lambda H, s: f"{name(H, 'en')} layover: what to do in {s[0]}, {s[1]} or {s[2]} hours",
+  'title': lambda H, s: f"{name(H, 'en')} layover ({codes(H)}): what to do in {s[0]} to 24 hours ({YEAR})",
+  'h1': lambda H, s: f"{name(H, 'en')} layover: what to do in {s[0]} to 24 hours",
   'worth': 'Is it worth leaving the airport?', 'lay': 'Your layover', 'free': 'Your time in town', 'low': 'too short, stay at the airport', 'mid': lambda t: f'{t}, only enough for a short walk',
   'calc': lambda H: f"How we count: {hm(H['ex'], 'en')} to leave the plane and clear the border, {hm(H['tr'], 'en')} to the centre and the same back, and a {hm(BUF, 'en')} margin before the next flight. Add 30 min if you fly on to the United States." + (' Between two flights inside the Schengen area you need less time, as there is no border check.' if H['sch'] else ''),
   'ride': lambda H: f"From the airport to the centre of {town(H, 'en')}", 'k': {'train': 'Train or metro', 'bus': 'Bus', 'taxi': 'Taxi'}, 'rh': ('Ride', 'Time', 'One-way price'), 'rn': 'Rounded times and prices, estimated by LayGo. The first time includes some walking and waiting: the train or bus ride alone can be shorter. Check before you go.', 'per': {'train': 'per person', 'bus': 'per person', 'taxi': 'per car'},
@@ -219,7 +230,7 @@ def shell(l, title, desc, paths, img, alt, kind, data, body, style, kit):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script>{kit['consent']}</script>
-<title>{e(title)} | LayGo</title>
+<title>{e(title)}{'' if len(title) > 50 else ' | LayGo'}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}{paths[l]}">
 <link rel="alternate" hreflang="fr" href="{SITE}{paths['fr']}"><link rel="alternate" hreflang="en" href="{SITE}{paths['en']}"><link rel="alternate" hreflang="x-default" href="{SITE}{paths['en']}">
@@ -304,7 +315,7 @@ def city(H, l, d, kit):
     taste = f'<p class="sub">{x["try"]}{NB if l == "fr" else ""}: ' + '; '.join(f'<b>{e(q["n"])}</b>, {e(q["d"])}' for q in d['dishes']) + '.</p>' if d.get('dishes') else ''
     eat = f'<section class="wrap eat"><h2>{e(x["eat"](H))}</h2>{taste}<div class="g3">{food}</div><p class="note">{x["en"]}</p></section>' if food else ''
     body = f'''<div class="wrap top"><nav class="cr" aria-label="{x['idx']}"><a href="{HOME[l]}">LayGo</a> / <a href="{BASE[l]}">{x['idx']}</a> / <span>{e(n)}</span></nav>
-<div class="hero"><div><h1>{e(title)}</h1><p class="lead">{e(lead)}</p>{cta}<p class="note">{x['upd']}</p></div><figure><img src="{img}" alt="{e(n)}" width="1000" height="1000" fetchpriority="high"><figcaption>{x['cover'](p)}</figcaption></figure></div></div>
+<div class="hero"><div><h1>{e(x['h1'](H, s))}</h1><p class="lead">{e(lead)}</p>{cta}<p class="note">{x['upd']}</p></div><figure><img src="{img}" alt="{e(n)}" width="1000" height="1000" fetchpriority="high"><figcaption>{x['cover'](p)}</figcaption></figure></div></div>
 <section class="wrap two"><div><h2>{x['worth']}</h2><p>{e(yes)}</p><p class="more">{e(x['calc'](H))}</p></div><table><thead><tr><th scope="col">{x['lay']}</th><th scope="col">{x['free']}</th></tr></thead><tbody>{rows}</tbody></table></section>
 <section class="wrap two"><div><h2>{e(x['ride'](H))}</h2>{tip('air')}<p class="note">{x['rn']}</p>{pt('ride', l)}</div><table><thead><tr>{''.join(f'<th scope="col">{q}</th>' for q in x['rh'])}</tr></thead><tbody>{rt}</tbody></table></section>
 <section class="wrap"><h2>{x['iti']}</h2><p class="sub">{x['itp']}</p><div class="g3">{days}</div></section>

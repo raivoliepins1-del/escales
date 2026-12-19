@@ -69,17 +69,17 @@ def words(block):
 TXT = {'fr': words(src[src.index('const T = {'):cut]), 'en': words(src[cut:src.index('\n};', cut)])}
 for l in TXT:   # texts added further down with Object.assign(T.fr, {…
     for part in src.split(f'Object.assign(T.{l}, {{')[1:]: TXT[l] = {**words(part[:part.index('\n}')]), **TXT[l]}
+sys.path.insert(0, here); sys.dont_write_bytecode = True
+import blog
 def page(l):
     # every text marked data-t is written into the page, so it can be read without running any script
     t = re.sub(r'(<\w+[^>]*\sdata-t="(\w+)"[^>]*>)([^<]*)(?=</)', lambda m: m[1] + (escape(TXT[l][m[2]], quote=False) if m[2] in TXT[l] else m[3]), html)
     if l == 'en': t = t.replace('href="/escales/"', 'href="/layovers/"').replace('href="/partenaires"', 'href="/partners"')
-    return t.replace('{NMAP}', str(N_MAP)).replace('<!--@meta-->', meta(l)).replace('<!--@lang-->', l)
+    return t.replace('{NMAP}', str(N_MAP)).replace('<!--@meta-->', meta(l)).replace('<!--@lang-->', l).replace('<!--@popular-->', blog.popular(l))
 pubdir = os.path.dirname(out)
 for l, n in (('fr', 'index.html'), ('en', 'en.html')): open(os.path.join(pubdir, n), 'w', encoding='utf-8').write(page(l))
 open(os.path.join(pubdir, 'robots.txt'), 'w').write(f'User-agent: *\nDisallow: /api/\n\nSitemap: {SITE}/sitemap.xml\n')
 # the city guides: /escales/ and /layovers/, src/blog.py
-sys.path.insert(0, here); sys.dont_write_bytecode = True
-import blog
 GUIDES = blog.build(LOGO, FONT)
 def locs(p, mod=''):
     alt = ''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{SITE}{p[l]}"/>' for h, l in (('fr', 'fr'), ('en', 'en'), ('x-default', 'en')))
