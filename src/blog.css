@@ -63,3 +63,4 @@ p{max-width:65ch;line-height:1.65}main>section.wrap{padding-top:clamp(84px,10vw,
 .txt>p a{font-weight:600}.hero .note time{color:inherit;font-size:inherit;padding:0}
 /* topic pages: wide tables scroll inside their own box on a phone */
 .tw{overflow-x:auto}.tw td,.tw th{padding-right:20px}@media(max-width:640px){.tw{font-size:15px}.tw td,.tw th{padding-right:12px}.tw thead th{font-size:13px}.tw.wide table{min-width:680px}}.tw a{font-weight:700}.txt details{margin-top:14px}
+main>section.wrap.after{padding-top:36px}.take p{font-size:19px}
