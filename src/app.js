@@ -90,7 +90,7 @@ const T = {
   srcAria: 'Source des vols', srcDemo: 'Démo', srcLive: 'Vols réels', demoLive: p => `Vols réels · ${p}`,
   loading: (o, d, p) => `Recherche des vols réels ${o} → ${d} sur ${p}…`, loadingRT: 'Aller et retour en cours…',
   liveNote: (tm, p) => `Prix et horaires réels ${p}, relevés à ${tm}. Les prix peuvent changer jusqu’à la réservation.`, skipNote: l => ` Aussi trouvé via ${l}, des villes que LayGo ne couvre pas encore.`,
-  book: 'Réserver sur Kiwi.com ↗', bbFrom: (p, c, h) => `${p} · ${h} à ${c}`, bbFine: 'Prix fixé par Kiwi.com. LayGo peut toucher une commission, sans frais pour toi.', bbGuard: 'Si ce sont deux billets séparés, ta correspondance n’est pas protégée : vérifie sur la page de réservation.', bbEst: 'Prix indicatif : le prix final s’affiche sur Kiwi.com.', bookAria: 'Réserver ce vol sur Kiwi.com (nouvel onglet)',
+  book: 'Réserver sur Kiwi.com ↗', bbFrom: (p, c, h) => `${p} · ${h} à ${c}`, bbFine: 'Prix de Kiwi.com, commission possible pour LayGo', bbGuard: 'Si ce sont deux billets séparés, ta correspondance n’est pas protégée : vérifie sur la page de réservation.', bbEst: 'Prix indicatif : le prix final s’affiche sur Kiwi.com.', bookAria: 'Réserver ce vol sur Kiwi.com (nouvel onglet)',
   eNotConn: 'Kiwi.com n’est pas connecté à ton compte. Ajoute-le dans claude.ai, Réglages → Connecteurs, puis réessaie.', eReauth: 'La connexion à Kiwi.com a expiré. Reconnecte-le dans claude.ai, Réglages → Connecteurs.', eDenied: 'LayGo n’a pas l’autorisation d’utiliser Kiwi.com sur cette page.', eApproval: 'LayGo a besoin de ton accord pour interroger Kiwi.com.', eDown: 'Kiwi.com ne répond pas pour l’instant.', eTool: (m, p) => `${p} a renvoyé une erreur : ${m}`, eConf: 'La recherche de vols réels n’est pas encore configurée sur ce site.', eTest: tm => `Mode test Duffel : ce ne sont pas de vrais vols (relevé à ${tm}).`, eOther: 'La recherche de vols réels a échoué.', eNA: 'Les vols réels ne sont pas disponibles dans cette vue. Voici la démo.',
   noLive: (o, d, p) => `<b>${o} → ${d}</b> : ${p} ne trouve aucune correspondance avec une escale assez longue à cette date. Essaie une autre date ou baisse le temps minimum.`,
   retry: 'Réessayer', allow: 'Autoriser et chercher', toDemo: 'Voir la démo', bookNote: 'Prix réel',
@@ -169,7 +169,7 @@ const T = {
   srcAria: 'Flight source', srcDemo: 'Demo', srcLive: 'Real flights', demoLive: p => `Real flights · ${p}`,
   loading: (o, d, p) => `Searching real flights ${o} → ${d} on ${p}…`, loadingRT: 'Outbound and return in progress…',
   liveNote: (tm, p) => `Real ${p} prices and schedules, fetched at ${tm}. Prices can change until you book.`, skipNote: l => ` Also found via ${l}, cities LayGo doesn’t cover yet.`,
-  book: 'Book on Kiwi.com ↗', bbFrom: (p, c, h) => `${p} · ${h} in ${c}`, bbFine: 'Price set by Kiwi.com. LayGo may earn a commission, at no cost to you.', bbGuard: 'If these are two separate tickets, your connection is not protected: check on the booking page.', bbEst: 'Indicative price: the final price shows on Kiwi.com.', bookAria: 'Book this flight on Kiwi.com (new tab)',
+  book: 'Book on Kiwi.com ↗', bbFrom: (p, c, h) => `${p} · ${h} in ${c}`, bbFine: 'Price from Kiwi.com, LayGo may earn a commission', bbGuard: 'If these are two separate tickets, your connection is not protected: check on the booking page.', bbEst: 'Indicative price: the final price shows on Kiwi.com.', bookAria: 'Book this flight on Kiwi.com (new tab)',
   eNotConn: 'Kiwi.com isn’t connected to your account. Add it in claude.ai Settings → Connectors, then try again.', eReauth: 'Your Kiwi.com connection expired. Reconnect it in claude.ai Settings → Connectors.', eDenied: 'LayGo isn’t allowed to use Kiwi.com on this page.', eApproval: 'LayGo needs your OK to search Kiwi.com.', eDown: 'Kiwi.com isn’t answering right now.', eTool: (m, p) => `${p} returned an error: ${m}`, eConf: 'Real flight search isn’t set up on this site yet.', eTest: tm => `Duffel test mode: these aren’t real flights (fetched at ${tm}).`, eOther: 'The real flight search failed.', eNA: 'Real flights aren’t available in this view. Here’s the demo.',
   noLive: (o, d, p) => `<b>${o} → ${d}</b>: ${p} finds no connection with a long enough layover on this date. Try another date or lower the minimum time.`,
   retry: 'Try again', allow: 'Allow and search', toDemo: 'Show the demo', bookNote: 'Real price',
@@ -417,7 +417,9 @@ const needHint = (msg, el) => { let h = $('#need'); if (!h) { h = document.creat
 $('#date').addEventListener('change', () => { if (needHint.go && $('#date').value && $('#from').value.trim() && $('#to').value.trim()) { needHint.go = false; run(); toRes(); } });
 function ready() {
   if (!$('#from').value.trim()) { needHint(L.needFrom, $('#from')); return false; }
+  if (!code($('#from').value)) { needHint(L.noDep, $('#from')); return false; }
   if (!$('#to').value.trim()) { needHint(L.needTo, $('#to')); return false; }
+  if (!code($('#to').value)) { needHint(L.noArr, $('#to')); return false; }
   if (!$('#date').value) { needHint(L.needDate, $('#dateB')); return false; }
   const h = $('#need'); if (h) h.hidden = true; return true;
 }

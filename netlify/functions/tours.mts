@@ -149,7 +149,7 @@ export default async (req: Request) => {
   const here = inCity(hub, city), fits = inHours(a0, b0)
   const layover = got(0).filter((x) => here(x) && fits(x) && isLay(x) && !isFar(x) && !isDark(x) && (x.d == null || (x.d >= 90 && x.d <= win))).sort((a, b) => score(b) - score(a)).filter(uniq).slice(0, 3)
   const tours = got(1).filter((x) => here(x) && !isAway(x) && fits(x) && !isTransfer(x) && !isFar(x) && !isDark(x) && x.d != null && x.d >= 45 && x.d <= town).sort((a, b) => good(b) - good(a)).filter(uniq).slice(0, 3)
-  const transfer = got(2).filter((x) => here(x) && isTransfer(x) && !(OTHER[hub] && OTHER[hub].test(fold(x.t))) && /airport/i.test(x.t) && x.p != null && (x.r == null || x.r >= 4)).sort((a, b) => (a.p! - b.p!) || score(b) - score(a))[0] || null
+  const transfer = got(2).filter((x) => here(x) && isTransfer(x) && !(OTHER[hub] && OTHER[hub].test(fold(x.t))) && /airport/i.test(x.t) && !/expo|exhibition|convention|cruise|\bport\b|seaport|railway|train station|disney|stadium/i.test(x.t) && x.p != null && (x.r == null || x.r >= 4)).sort((a, b) => (a.p! - b.p!) || score(b) - score(a))[0] || null
   const forSight: Record<string, P> = {}
   sights.forEach((s, i) => {
     const want = toks(s, city); if (!want.length) return

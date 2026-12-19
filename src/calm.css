@@ -75,3 +75,7 @@ details.fold,details.ap-d{margin:0;padding:0;border:0;border-radius:0;background
 .tw button{align-self:start}.tw button:focus-visible{outline-offset:6px}
 #res .rff .likes,#res .rff .likes .lkc{width:auto;margin:0;padding:0}.rf .rank.rank>summary{display:flex;align-items:center;min-height:44px;list-style:none;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--line)}.rf .rank>summary::-webkit-details-marker{display:none}
 .ap-o.hot .ap-cta>*{border-color:currentColor;color:var(--ink)}
+
+/* the help face steps aside while a list, the calendar or a city is open, so it never sits on a button */
+body:has(.sug:not([hidden])) #chB,body:has(.cal:not([hidden])) #chB{visibility:hidden}
+@media(max-width:640px){body.mopen #chB{width:46px;height:46px;min-height:46px}body.mopen #chB svg.f-btn{width:32px;height:27px}}
