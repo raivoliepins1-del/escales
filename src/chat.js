@@ -183,7 +183,8 @@ async function chGo(id, plan) {
 
 /* one request: streams the text into the log and returns the full turn */
 async function chTurn(m, sig) {
-  const res = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: CH.msgs }), signal: sig });
+  const ask = () => fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: CH.msgs }), signal: sig });
+  let res = await ask(); if (res.status >= 500) { await new Promise(r => setTimeout(r, 900)); res = await ask(); } /* the server was just waking up: one more try before saying sorry */
   if (!res.ok || !res.body) throw { k: res.status === 429 ? ((await res.json().catch(() => null)) || {}).error === 'daily_limit' ? 'day' : 'busy' : res.status === 413 ? 'long' : 'err' };
   const rd = res.body.getReader(), dec = new TextDecoder(); let buf = '', end = null;
   for (;;) {

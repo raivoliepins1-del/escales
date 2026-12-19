@@ -2,13 +2,13 @@
    Each leg is chosen on its own: a layover city (st.sel) or a direct flight (st.dir). Once both are chosen, the server asks
    Kiwi.com for that exact pair as one booking, and the page offers whichever costs less: that booking or the two flights apart. Inserted into app.js scope by build.py */
 const DRT = {
-  fr: { sub: 'Choisis un vol direct si tu ne veux pas d’escale sur ce trajet', noD: 'Pas de vol direct ce jour‑là : voici les trajets les plus rapides', fail: 'La recherche des vols directs n’a pas répondu. Relance la recherche pour les voir.',
+  fr: { sub: 'Choisis un vol direct si tu ne veux pas d’escale sur ce trajet', fastH: 'Le plus rapide', noD: 'Pas de vol direct ce jour‑là : voici les trajets les plus rapides', fail: 'La recherche des vols directs n’a pas répondu. Relance la recherche pour les voir.',
     pick: 'Choisir', on: 'Choisi ✓', book: 'Réserver ↗', via: (c, h) => `1 arrêt à ${c}, ${h}`, dir: 'vol direct', fast: 'trajet rapide', chosen: h => `Vol direct, ${h}`, chosenF: h => `Trajet rapide, ${h}`,
     pickO: 'Choisir pour l’aller', pickR: 'Choisir pour le retour', leg: 'Choisis chaque trajet, puis réserve au prix le plus bas.',
     load: p => `${p} au total. On cherche le prix en une seule réservation…`, ok: p => `${p} l’aller-retour, en une seule réservation`, less: p => `${p} de moins qu’en deux réservations`, twoT: p => `${p} l’aller-retour, en deux réservations`, why: p => `Pour payer moins cher, ce voyage demande deux réservations : ${p} de moins qu’en une seule.`,
     go: 'Réserver l’aller-retour ↗', err: 'Kiwi.com ne répond pas : impossible de vérifier la réservation unique.', retry: 'Réessayer', sep: 'Ce sont deux billets séparés : si un vol change ou est annulé, l’autre billet n’est pas protégé.', out: p => `Aller ${p} ↗`, ret: p => `Retour ${p} ↗`,
     near: 'Le même aller, en une seule réservation, avec ce retour :', opts: 'Autres options', rest: n => `Plus de détails : ${n} ${n > 1 ? 'autres trajets' : 'autre trajet'}`, bag: 'Petit sac seulement', fine: 'Prix fixé par Kiwi.com. LayGo peut toucher une commission.', sLine: (k, ds, o, d, x, p) => `${k} ${ds} · ${o} → ${d} : ${x}, ${p}` },
-  en: { sub: 'Pick a direct flight if you don’t want a layover on this leg', noD: 'No direct flight that day: here are the fastest trips', fail: 'The direct flight search did not answer. Search again to see them.',
+  en: { sub: 'Pick a direct flight if you don’t want a layover on this leg', fastH: 'Fastest trip', noD: 'No direct flight that day: here are the fastest trips', fail: 'The direct flight search did not answer. Search again to see them.',
     pick: 'Choose', on: 'Chosen ✓', book: 'Book ↗', via: (c, h) => `1 stop in ${c}, ${h}`, dir: 'direct flight', fast: 'fast trip', chosen: h => `Direct flight, ${h}`, chosenF: h => `Fast trip, ${h}`,
     pickO: 'Choose for the way out', pickR: 'Choose for the way back', leg: 'Choose each leg, then book at the lowest price.',
     load: p => `${p} in total. Looking for the price as one booking…`, ok: p => `${p} for the round trip, one booking`, less: p => `${p} less than two bookings`, twoT: p => `${p} for the round trip, two bookings`, why: p => `This trip needs two bookings to get the cheaper total: ${p} less than one booking.`,
@@ -31,7 +31,7 @@ function usualHtml(r, shortRow) {
   const X = DR(), d = drList(r), fast = d.length && d[0].legs.length > 1; if (!d.length && !shortRow && !r.directFailed) return '';
   /* the cheapest one in view, the others one click away */
   const rows = [...d.map((x, i) => drRow(r, x, i)), fast ? '' : shortRow].filter(Boolean), rest = rows.slice(1);
-  return `<section class="usual" aria-label="${esc(L.usualH)}"><div class="uh"><h3>${esc(L.usualH)}</h3><span>${esc(r.directFailed ? X.fail : fast ? X.noD + ' (Kiwi.com)' : d.length && trips.ret && r.live ? X.sub : L.usualS)}</span></div><div class="urows">${rows[0] || ''}${rest.length ? `<details class="ux"${r.st.dir && r.st.dir !== d[0] ? ' open' : ''}><summary>${esc(X.rest(rest.length))}</summary><div>${rest.join('')}</div></details>` : ''}</div></section>`;
+  return `<section class="usual" aria-label="${esc(fast ? X.fastH : L.usualH)}"><div class="uh"><h3>${esc(fast ? X.fastH : L.usualH)}</h3><span>${esc(r.directFailed ? X.fail : fast ? X.noD + ' (Kiwi.com)' : d.length && trips.ret && r.live ? X.sub : L.usualS)}</span></div><div class="urows">${rows[0] || ''}${rest.length ? `<details class="ux"${r.st.dir && r.st.dir !== d[0] ? ' open' : ''}><summary>${esc(X.rest(rest.length))}</summary><div>${rest.join('')}</div></details>` : ''}</div></section>`;
 }
 /* choose or drop a direct flight for the leg on screen */
 function drPick(i) {

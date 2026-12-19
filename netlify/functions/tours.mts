@@ -96,6 +96,12 @@ const LATE = /\b(evening|night|nights|nighttime|sunset|dinner|nightlife|by night
 const gapOf = (h: number) => (h >= 16.5 ? 6 : 1.5)   // a stop after 16:30 can be an evening visit
 const inHours = (a: number, b: number) => (x: P) => { const t = fold(x.t + " " + ((x.u.match(/\/tours\/[^/?]+\/([^/?]+)\//) || [])[1] || "").replace(/-/g, " ")), len = (x.d || 60) / 60; return !(LATE.test(t) && b < 17.5 + len) && !(LATE.test(t) && a > 23) && !(EARLY.test(t) && !/sunset/.test(t) && a > 8.5) }
 
+// cities with several airports: a transfer from one of the others is no use to someone who lands here
+const OTHER: Record<string, RegExp> = {
+  PVG: /hongqiao|\bsha\b/, SHA: /pudong|\bpvg\b/, PEK: /daxing|\bpkx\b/, PKX: /capital airport|\bpek\b/, IST: /sabiha|gokcen|\bsaw\b/, SAW: /new airport|\bist\b/, HND: /narita|\bnrt\b/, NRT: /haneda|\bhnd\b/,
+  CDG: /orly|beauvais/, ORY: /charles|\bcdg\b|beauvais/, LHR: /gatwick|stansted|luton|london city airport/, LGW: /heathrow|stansted|luton|london city airport/, MXP: /linate|bergamo|\bbgy\b/, FCO: /ciampino/, BKK: /don mu|\bdmk\b/, DMK: /suvarna|\bbkk\b/,
+  ICN: /gimpo|\bgmp\b/, JFK: /newark|\bewr\b|la ?guardia|\blga\b/, EWR: /\bjfk\b|kennedy|la ?guardia|\blga\b/, DXB: /sharjah|maktoum|\bdwc\b/, KUL: /subang/, IAD: /reagan|\bdca\b|baltimore|\bbwi\b/, YYZ: /billy bishop/, EZE: /aeroparque|jorge newbery/, GRU: /congonhas|viracopos/,
+}
 const STOP = new Set(["museum", "museo", "musee", "church", "cathedral", "palace", "castle", "tower", "temple", "garden", "gardens", "park", "square", "market", "bridge", "gallery", "street", "house", "old", "town", "city", "centre", "center", "national", "royal", "imperial", "great", "saint", "st", "the", "and", "der", "die", "das", "des", "del", "della", "von", "und"])
 const toks = (s: string, city: string) => fold(s).split(/[^a-z0-9]+/).filter((w) => w.length >= 5 && !STOP.has(w) && !fold(city).split(/\s+/).includes(w))
 
@@ -143,7 +149,7 @@ export default async (req: Request) => {
   const here = inCity(hub, city), fits = inHours(a0, b0)
   const layover = got(0).filter((x) => here(x) && fits(x) && isLay(x) && !isFar(x) && !isDark(x) && (x.d == null || (x.d >= 90 && x.d <= win))).sort((a, b) => score(b) - score(a)).filter(uniq).slice(0, 3)
   const tours = got(1).filter((x) => here(x) && !isAway(x) && fits(x) && !isTransfer(x) && !isFar(x) && !isDark(x) && x.d != null && x.d >= 45 && x.d <= town).sort((a, b) => good(b) - good(a)).filter(uniq).slice(0, 3)
-  const transfer = got(2).filter((x) => here(x) && isTransfer(x) && /airport/i.test(x.t) && x.p != null && (x.r == null || x.r >= 4)).sort((a, b) => (a.p! - b.p!) || score(b) - score(a))[0] || null
+  const transfer = got(2).filter((x) => here(x) && isTransfer(x) && !(OTHER[hub] && OTHER[hub].test(fold(x.t))) && /airport/i.test(x.t) && x.p != null && (x.r == null || x.r >= 4)).sort((a, b) => (a.p! - b.p!) || score(b) - score(a))[0] || null
   const forSight: Record<string, P> = {}
   sights.forEach((s, i) => {
     const want = toks(s, city); if (!want.length) return
