@@ -8,10 +8,13 @@ const Escale = (() => {
   const get = c => BY[c];
   const metro = a => a.city.split(' ')[0];
 
+  // two city centres are split by water nobody can walk across: the Huangpu in Shanghai, the harbour in Hong Kong. Same rule in blog.py (bank)
+  const bank = (la, lo) => la > 31.15 && la < 31.3 && lo > 121.4 && lo < 121.56 ? (la < 31.247 && lo > 121.494 ? 'pudong' : 'puxi') : la > 22.26 && la < 22.35 && lo > 114.12 && lo < 114.25 ? (la > 22.2925 ? 'kowloon' : 'island') : '';
   function km(a, b) {
     const dLa = (b.lat - a.lat) * RAD, dLo = (b.lon - a.lon) * RAD;
     const h = Math.sin(dLa / 2) ** 2 + Math.cos(a.lat * RAD) * Math.cos(b.lat * RAD) * Math.sin(dLo / 2) ** 2;
-    return 6371 * 2 * Math.asin(Math.sqrt(h));
+    const k = 6371 * 2 * Math.asin(Math.sqrt(h)), x = k < 2.3 && bank(+a.lat, +a.lon), y = x && bank(+b.lat, +b.lon);
+    return y && x !== y ? 2.3 : k;   // further than any walk the planner allows, so it plans a ride
   }
 
   function hash(s) { let h = 2166136261 >>> 0; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }

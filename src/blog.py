@@ -69,9 +69,14 @@ def sizes(H):   # the shortest layover that leaves 3 h in town, then a half day 
     a = math.ceil((over(H) + 180) / 60); return a, a + 3, a + 7
 
 # ---------- example days: same rules as the ready plan in guide.js, in short ----------
+def bank(la, lo):   # water nobody can walk across, same rule as engine.js
+    if 31.15 < la < 31.3 and 121.4 < lo < 121.56: return 'pudong' if la < 31.247 and lo > 121.494 else 'puxi'
+    if 22.26 < la < 22.35 and 114.12 < lo < 114.25: return 'kowloon' if la > 22.2925 else 'island'
+    return ''
 def km(a, b):
     p = math.pi / 180; x = math.sin((b[0] - a[0]) * p / 2) ** 2 + math.cos(a[0] * p) * math.cos(b[0] * p) * math.sin((b[1] - a[1]) * p / 2) ** 2
-    return 12742 * math.asin(math.sqrt(x))
+    k = 12742 * math.asin(math.sqrt(x)); p, q = bank(*map(float, a)), bank(*map(float, b))
+    return 2.3 if k < 2.3 and p and q and p != q else k
 nm = lambda s: f"{s.get('n', '')} {s.get('o', '')}"
 BIG = re.compile(r'museum|musée|museo|gallery|galerie|palace|palais|castle|château|fort|cité interdite|forbidden city', re.I)
 OPEN = re.compile(r'park|parc|garden|jardin|market|marché|souk|bazaar|square|place|street|rue|quarter|quartier|bridge|pont', re.I)
