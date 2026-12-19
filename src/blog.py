@@ -136,7 +136,7 @@ def codes(H): return H['c'] + (', ' + TWO[H['c']] if H['c'] in TWO else '')
 # the airline offers already described in data.json, in two or three words
 OFFER = {'SIN': ('visite guidée gratuite', 'free guided tour'), 'AUH': ('hôtel offert par Etihad', 'free Etihad hotel nights'), 'IST': ('tour Touristanbul gratuit', 'free Touristanbul tour'), 'LIS': ('stopover TAP', 'TAP stopover'), 'OPO': ('stopover TAP', 'TAP stopover'), 'KEF': ('stopover Icelandair', 'Icelandair stopover'), 'DOH': ('stopover Qatar Airways', 'Qatar Airways stopover'), 'HEL': ('stopover Finnair', 'Finnair stopover')}
 # the official page of each offer
-OFFER_URL = {'IST': 'https://www.turkishairlines.com/en-us/flights/fly-different/touristanbul/faq/', 'LIS': 'https://www.flytap.com/en-fr/stopover', 'OPO': 'https://www.flytap.com/en-fr/stopover', 'KEF': 'https://www.icelandair.us/flights/campaign/more-than-a-journey/', 'DOH': 'https://www.qatarairways.com/en-gb/offers/qatar-stopover.html', 'AUH': 'https://etihad.com/en/abu-dhabi/stopover', 'SIN': 'https://www.changiairport.com/en/experience/tours/free-singapore-tour.html'}
+OFFER_URL = {'IST': 'https://www.turkishairlines.com/en-us/flights/fly-different/touristanbul/faq/', 'HEL': 'https://www.finnair.com/fr/gb/stopover', 'LIS': 'https://www.flytap.com/en-fr/stopover', 'OPO': 'https://www.flytap.com/en-fr/stopover', 'KEF': 'https://www.icelandair.us/flights/campaign/more-than-a-journey/', 'DOH': 'https://www.qatarairways.com/en-gb/offers/qatar-stopover.html', 'AUH': 'https://etihad.com/en/abu-dhabi/stopover', 'SIN': 'https://www.changiairport.com/en/experience/tours/free-singapore-tour.html'}
 # the twelve cities linked from the home page
 POP = ['IST', 'DOH', 'DXB', 'KEF', 'LIS', 'SIN', 'AUH', 'AMS', 'LHR', 'FRA', 'HEL', 'HND']
 def popular(l):
@@ -308,7 +308,7 @@ def city(H, l, d, kit):
         if L: food += f'<section><h3><i>{"€" * lv}</i> {x["lv"][lv]}</h3>'; li = [f'<li><b>{e(q["n"])}</b><span>{span(*q["e"], l)} {x["pp"]}{" · " + x["spec"] + (NB if l == "fr" else "") + ": " + e(q["dish"]) if q.get("dish") else ""}</span>{f"<p>{e(clean(q.get(chr(100))))}</p>" if clean(q.get("d")) else ""}</li>' for q in L]; food += f'<ul>{"".join(li[:2])}</ul>' + (fold(len(li) - 2, f'<ul>{"".join(li[2:])}</ul>') if len(li) > 2 else '') + '</section>'
     P = PAY[H['cc']]; stop = H['stop'] if l == 'fr' else H['stopEN']
     cards = [(x['visa'], x['visaT'](H), f'<p class="more"><a href="https://www.iata.org/en/travel-centre/" rel="noopener nofollow" target="_blank">{x["iata"]}</a></p>'), (x['bag'], x['bagT'], tip('bag') + pt('bags', l)), (x['money'], x['pay'][P['pay']].format(P[l]), tip('money')), (x['sos'], x['sosT'](P['sos']), tip('safe')),
-             (x['net'], x['netT']['cn' if H['cc'] == 'CN' else 'eu' if H['cc'] in EU_NET else 'x'], tip('net') + ('' if H['cc'] in EU_NET else pt('esim', l)))] + ([(x['stop'], stop + '.', f'<p class="more"><a href="{OFFER_URL[H["c"]]}" target="_blank" rel="noopener">{x["stopU"]}</a></p>' if H['c'] in OFFER_URL else '')] if stop else [])
+             (x['net'], x['netT']['cn' if H['cc'] == 'CN' else 'eu' if H['cc'] in EU_NET else 'x'], tip('net') + ('' if H['cc'] in EU_NET else pt('esim', l)))] + ([(x['stop'], stop + '.', f'<p class="more"><a href="{OFFER_URL[H["c"]]}" target="_blank" rel="noopener">{x["stopU"]}</a></p><p class="more"><a href="{SPATH[l]}">{SX[l]["all"]}</a></p>' if H['c'] in OFFER_URL else '')] if stop else [])
     know = ''.join(f'<section><h3>{h}</h3><p>{e(a)}</p>{b}</section>' for h, a, b in cards)
     F = faq(H, l, d); fq = ''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in F)
     near = sorted((o for o in AP if o['c'] != H['c'] and o['reg'] == H['reg']), key=lambda o: km((H['lat'], H['lon']), (o['lat'], o['lon'])))[:6]
@@ -336,7 +336,7 @@ def card(H, l, tag='h3'):
     return f'<a class="card" href="{url(H, l)}" style="--city:{c[0]};--cityT:{c[1]}"><img src="{PHOTOS[H["cityEN"]]["u"]}" alt="" width="500" height="500" loading="lazy" decoding="async"><{tag}>{e(name(H, l))}</{tag}><span>{X[l]["from"](sizes(H)[0])}</span></a>'
 
 def index(l, kit):
-    x = X[l]; body = f'<div class="wrap top idx"><h1><span>{x["it"].split(":")[0].strip()}{NB if l == "fr" else ""}:</span> <em>{x["it"].split(":", 1)[1].strip()}</em></h1><p class="lead"><b>{" ".join(x["ih"])}</b> {x["ip"]}</p></div>'
+    x = X[l]; body = f'<div class="wrap top idx"><h1><span>{x["it"].split(":")[0].strip()}{NB if l == "fr" else ""}:</span> <em>{x["it"].split(":", 1)[1].strip()}</em></h1><p class="lead"><b>{" ".join(x["ih"])}</b> {x["ip"]}</p><p class="more"><a href="{SPATH[l]}">{SX[l]["nav"]}</a></p></div>'
     for r, t in x['reg'].items():
         L = sorted((H for H in AP if H['reg'] == r), key=lambda H: slug(name(H, l)))
         body += f'<section class="wrap"><h2>{t}</h2><div class="cards">{"".join(card(H, l) for H in L)}</div></section>'
@@ -387,11 +387,49 @@ def partners(l, kit):
     data = ld([{'@type': 'WebPage', 'name': x['title'], 'description': x['desc'], 'url': SITE + PPATH[l], 'inLanguage': l, 'publisher': {'@id': SITE + '/#org'}}, ORG])
     return shell(l, x['title'], x['desc'], PPATH, '/brand/og.jpg', 'LayGo', 'website', data, body, '', kit)
 
+# ---------- free stopovers: /stopover-gratuit (French), /free-stopover (English). Facts read on the airlines' own pages on 19 December 2026 ----------
+SPATH = {'fr': '/stopover-gratuit', 'en': '/free-stopover'}
+SX = {
+ 'fr': {'title': f'Stopover gratuit ou à petit prix : 8 offres ({YEAR})', 'h': ('Stopover :', '8 offres gratuites ou à petit prix'), 'nav': 'Stopovers gratuits', 'all': 'Voir toutes les offres de stopover',
+  'desc': 'Hôtel offert à Istanbul ou Abu Dhabi, visite guidée gratuite à Singapour, jusqu’à 10 jours à Lisbonne sans payer le vol plus cher : les offres et leurs conditions.',
+  'lead': 'Un stopover est une escale que tu prolonges, de quelques heures à plusieurs jours. Certaines compagnies offrent une visite ou l’hôtel, d’autres te laissent t’arrêter sans supplément de vol.',
+  'guide': 'Voir le guide', 'off': 'Conditions officielles ↗', 'note': 'Conditions lues sur les sites officiels le 19 décembre 2026. Elles peuvent changer : vérifie-les avant de réserver, avec les règles d’entrée pour ton passeport. LayGo ne gère pas ces offres et ne touche rien dessus.',
+  'c': {'IST': ('Istanbul, Turkish Airlines', 'Visite guidée Touristanbul gratuite pour une escale de 6 à 24 h. Ou hôtel offert dès 20 h d’escale : une nuit ou plus, sur un aller-retour, à demander au moins 72 h avant le départ. Pas les deux pendant la même escale.'),
+        'SIN': ('Singapour, aéroport de Changi', 'Free Singapore Tour : visite guidée gratuite pour les passagers en transit de 5 h 30 à 24 h. Une seule visite par escale.'),
+        'AUH': ('Abu Dhabi, Etihad', 'Jusqu’à deux nuits d’hôtel offertes avec un billet aller-retour acheté sur etihad.com. Réserve l’hôtel au moins trois jours avant ton vol.'),
+        'KEF': ('Reykjavik, Icelandair', 'Entre l’Europe et l’Amérique du Nord, jusqu’à 7 jours en Islande sans supplément de vol. Les billets les moins chers peuvent limiter la durée.'),
+        'LIS': ('Lisbonne, TAP', 'Jusqu’à 10 jours à Lisbonne sans supplément de vol, à l’aller ou au retour, si ton billet y donne droit.'),
+        'OPO': ('Porto, TAP', 'La même offre qu’à Lisbonne : jusqu’à 10 jours à Porto, à l’aller ou au retour.'),
+        'HEL': ('Helsinki, Finnair', 'De 5 heures à 5 jours à Helsinki sur un aller-retour entre l’Europe et l’Asie. L’hôtel reste à ta charge.'),
+        'DOH': ('Doha, Qatar Airways', 'Pas gratuit, mais à prix réduit : hôtel de une à quatre nuits dès 12 h d’escale, à réserver en même temps que le vol.')}},
+ 'en': {'title': f'Free and cheap stopover programmes: 8 offers ({YEAR})', 'h': ('Stopovers:', '8 free or cheap offers'), 'nav': 'Free stopovers', 'all': 'See all stopover offers',
+  'desc': 'A free hotel in Istanbul or Abu Dhabi, a free guided tour in Singapore, up to 10 days in Lisbon at no extra airfare: the offers and their conditions.',
+  'lead': 'A stopover is a layover you make longer, from a few hours to several days. Some airlines give you a tour or a hotel, others let you stop at no extra airfare.',
+  'guide': 'See the guide', 'off': 'Official conditions ↗', 'note': 'Conditions read on the official websites on 19 December 2026. They can change: check them before you book, along with the entry rules for your passport. LayGo does not run these offers and earns nothing from them.',
+  'c': {'IST': ('Istanbul, Turkish Airlines', 'Free Touristanbul guided tour on a 6 to 24 hour layover. Or a free hotel from 20 hours: one night or more, on a return trip, requested at least 72 hours before you leave. Not both on the same layover.'),
+        'SIN': ('Singapore, Changi Airport', 'Free Singapore Tour: a free guided tour for passengers in transit for 5.5 to 24 hours. One tour per layover.'),
+        'AUH': ('Abu Dhabi, Etihad', 'Up to two free hotel nights with a return ticket bought on etihad.com. Book the hotel at least three days before your flight.'),
+        'KEF': ('Reykjavik, Icelandair', 'Between Europe and North America, up to 7 days in Iceland at no extra airfare. The cheapest fares can limit the length.'),
+        'LIS': ('Lisbon, TAP', 'Up to 10 days in Lisbon at no extra airfare, on the way out or back, if your ticket is eligible.'),
+        'OPO': ('Porto, TAP', 'The same offer as Lisbon: up to 10 days in Porto, on the way out or back.'),
+        'HEL': ('Helsinki, Finnair', 'From 5 hours to 5 days in Helsinki on a return trip between Europe and Asia. You pay for the hotel.'),
+        'DOH': ('Doha, Qatar Airways', 'Not free, but cheaper: a hotel for one to four nights from a 12 hour layover, booked together with the flight.')}}}
+def stopovers(l, kit):
+    x = SX[l]; by = {H['c']: H for H in AP}
+    cards = ''.join(f'<section><h2>{e(t)}</h2><p>{re.sub(r'(?<=[0-9]) (?=h|jours|days|hour)', NB, e(p))}</p><p class="more"><a href="{url(by[c], l)}">{x["guide"]}</a> &nbsp; <a href="{OFFER_URL[c]}" target="_blank" rel="noopener">{x["off"]}</a></p></section>' for c, (t, p) in x['c'].items())
+    body = f'''<div class="wrap top idx"><h1><span>{x['h'][0]}</span> <em>{x['h'][1]}</em></h1><p class="lead">{e(x['lead'])}</p></div>
+<div class="wrap know so">{cards}</div>
+<div class="wrap"><p class="note">{e(x['note'])}</p></div>'''
+    data = ld([{'@type': 'WebPage', 'name': x['title'], 'description': x['desc'], 'url': SITE + SPATH[l], 'inLanguage': l, 'publisher': {'@id': SITE + '/#org'},
+                'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(x['c']), 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': t} for i, (t, p) in enumerate(x['c'].values())]}}, ORG])
+    return shell(l, x['title'], x['desc'], SPATH, '/brand/og.jpg', 'LayGo', 'website', data, body, '', kit)
+
 def build(logo, font):
     css = read('blog.css') + read('consent.css')
     kit = {'logo': logo, 'font': font, 'consent': read('consent.js'), 'v': hashlib.sha1(css.encode()).hexdigest()[:8]}
     open(os.path.join(PUB, 'blog.css'), 'w', encoding='utf-8').write(css)
     for l in PPATH: open(os.path.join(PUB, PPATH[l][1:] + '.html'), 'w', encoding='utf-8').write(partners(l, kit))
+    for l in SPATH: open(os.path.join(PUB, SPATH[l][1:] + '.html'), 'w', encoding='utf-8').write(stopovers(l, kit))
     for l in BASE:
         assert len({url(H, l) for H in AP}) == len(AP), 'two cities share one address'
         out = os.path.join(PUB, BASE[l].strip('/')); os.makedirs(out, exist_ok=True)
@@ -402,4 +440,4 @@ def build(logo, font):
             d = json.load(open(os.path.join(PUB, 'guides', f'{H["c"]}.{l}.json'), encoding='utf-8'))
             open(os.path.join(out, slug(name(H, l)) + '.html'), 'w', encoding='utf-8').write(city(H, l, d, kit))
     # for the sitemap: each page with its other language
-    return [dict(PPATH), dict(BASE)] + [{l: url(H, l) for l in BASE} for H in AP]
+    return [dict(PPATH), dict(SPATH), dict(BASE)] + [{l: url(H, l) for l in BASE} for H in AP]
