@@ -133,6 +133,8 @@ def day(H, d, mins):
 YEAR = 2027
 TWO = {'HND': 'NRT', 'JFK': 'EWR', 'LHR': 'LGW', 'MXP': 'LIN', 'IST': 'SAW', 'PVG': 'SHA', 'PEK': 'PKX', 'ICN': 'GMP'}
 def codes(H): return H['c'] + (', ' + TWO[H['c']] if H['c'] in TWO else '')
+# the airline offers already described in data.json, in two or three words
+OFFER = {'IST': ('tour Touristanbul gratuit', 'free Touristanbul tour'), 'LIS': ('stopover TAP', 'TAP stopover'), 'OPO': ('stopover TAP', 'TAP stopover'), 'KEF': ('stopover Icelandair', 'Icelandair stopover'), 'DOH': ('stopover Qatar Airways', 'Qatar Airways stopover'), 'HEL': ('stopover Finnair', 'Finnair stopover')}
 # the twelve cities linked from the home page
 POP = ['IST', 'DOH', 'DXB', 'KEF', 'LIS', 'SIN', 'AUH', 'AMS', 'LHR', 'FRA', 'HEL', 'HND']
 def popular(l):
@@ -142,9 +144,9 @@ X = {
  'fr': {'home': 'Accueil', 'idx': 'Guides d’escale', 'plan': 'Trouver un vol', 'other': 'English', 'skip': 'Aller au contenu', 'good': 'Bon à savoir', 'lg': 'Mentions légales', 'tc': 'Conditions d’utilisation', 'pv': 'Confidentialité', 'sp': 'Aide',
   'title': lambda H, s: f"Escale {at(name(H, 'fr'))} ({codes(H)}) : que faire en {s[0]} à 24 h ? Guide {YEAR}",
   'h1': lambda H, s: f"Escale {at(name(H, 'fr'))} : que faire en {s[0]} à 24 h ?",
-  'worth': 'Faut-il sortir de l’aéroport ?', 'lay': 'Ton escale', 'free': 'Ton temps en ville', 'low': 'trop court, reste à l’aéroport', 'mid': lambda t: f'{t}, juste pour une courte balade',
+  'worth': lambda H: f"Combien de temps faut-il pour sortir de l’aéroport {of(town(H, 'fr'))} ?", 'lay': 'Ton escale', 'free': 'Ton temps en ville', 'low': 'trop court, reste à l’aéroport', 'mid': lambda t: f'{t}, juste pour une courte balade',
   'calc': lambda H: f"Notre calcul : {hm(H['ex'], 'fr')} pour sortir de l’avion et passer la frontière, {hm(H['tr'], 'fr')} de trajet à l’aller et autant au retour, et {hm(BUF, 'fr')} de marge avant le vol suivant. Compte 30 min de plus si tu continues vers les États-Unis." + (' Entre deux vols de l’espace Schengen, il faut moins de temps, car il n’y a pas de contrôle aux frontières.' if H['sch'] else ''),
-  'ride': lambda H: f"De l’aéroport au centre {of(town(H, 'fr'))}", 'k': {'train': 'Train ou métro', 'bus': 'Bus', 'taxi': 'Taxi'}, 'rh': ('Trajet', 'Durée', 'Prix de l’aller'), 'rn': 'Durées et prix arrondis, estimés par LayGo. La durée du premier trajet compte un peu de marche et d’attente : le train ou le bus seul peut être plus court. Vérifie avant de partir.', 'per': {'train': 'par personne', 'bus': 'par personne', 'taxi': 'par voiture'},
+  'ride': lambda H, k: f"De l’aéroport {H['c']} au centre {of(town(H, 'fr'))} : {k}", 'k': {'train': 'Train ou métro', 'bus': 'Bus', 'taxi': 'Taxi'}, 'rh': ('Trajet', 'Durée', 'Prix de l’aller'), 'rn': 'Durées et prix arrondis, estimés par LayGo. La durée du premier trajet compte un peu de marche et d’attente : le train ou le bus seul peut être plus court. Vérifie avant de partir.', 'per': {'train': 'par personne', 'bus': 'par personne', 'taxi': 'par voiture'},
   'iti': 'Trois itinéraires prêts à suivre', 'itp': 'Exemples calculés avec une arrivée dans le centre à 10:00. Avec tes vrais horaires de vol, LayGo refait le plan à la minute. Ces exemples ne tiennent pas compte des jours de fermeture.',
   'dh': lambda n, t: f'Escale de {n} h : {t} en ville', 'm': {'lunch': 'Déjeuner', 'dinner': 'Dîner', 'coffee': 'Pause', 'free': 'Temps libre'}, 'mx': {'lunch': 'Déjeuner dans le quartier', 'dinner': 'Dîner dans le quartier', 'free': 'Temps libre pour flâner'},
   'go': lambda k, m: f'{m} min à pied' if k <= 1.5 else f'{m} min en transports', 'stay': lambda t: f'{t} sur place', 'in': 'Arrivée dans le centre', 'outt': 'Retour vers l’aéroport',
@@ -156,7 +158,7 @@ X = {
   'pay': {'c': 'On paie en {}, et la carte passe presque partout.', 'k': 'On paie en {} : garde un peu de liquide pour les petits achats.', 'a': 'On paie en {}, surtout au téléphone : relie ta carte à Alipay avant de partir.'},
   'sosT': lambda s: f'Police : {s[0]}, ambulance : {s[1]}.' if len(s) > 1 else f'En cas d’urgence, compose le {s[0]}.',
   'netT': {'eu': 'Ton forfait européen marche ici sans frais en plus.', 'cn': 'Google et WhatsApp sont bloqués : installe une eSIM de voyage avant de partir.', 'x': 'Installe une eSIM avant de partir, ou utilise le wifi de l’aéroport.'},
-  'faq': 'Questions fréquentes', 'cta': lambda H: f"Trouver un vol avec escale {at(name(H, 'fr'))}", 'ctaT': lambda H: f"Passe quelques heures {at(town(H, 'fr'))}", 'ctaP': 'Choisis ton départ, ton arrivée et ta date. LayGo garde les vols avec assez de temps en ville et prépare ton plan.',
+  'faq': lambda H: f"Escale {at(name(H, 'fr'))} : tes questions", 'cta': lambda H: f"Trouver un vol avec escale {at(name(H, 'fr'))}", 'ctaT': lambda H: f"Passe quelques heures {at(town(H, 'fr'))}", 'ctaP': 'Choisis ton départ, ton arrivée et ta date. LayGo garde les vols avec assez de temps en ville et prépare ton plan.',
   'near': 'Autres villes pour une longue escale', 'all': 'Voir toutes les villes', 'src': lambda u, t: f'Textes des lieux et conseils : adaptés par LayGo de l’article Wikivoyage <a href="{u}" rel="noopener">« {t} »</a>, par ses auteurs. Le texte adapté est aussi sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" rel="noopener">CC BY-SA 4.0</a>. Photos des lieux : Wikimedia Commons, auteur et licence sur la page de chaque photo.',
   'cover': lambda p: f'Photo : <a href="{e(p["p"])}" rel="noopener">{e(p["a"])}, {e(p["l"])}</a>', 'upd': 'Mis à jour le 18 décembre 2026',
   'reg': {'EU': 'Europe', 'ME': 'Moyen-Orient', 'AS': 'Asie', 'AF': 'Afrique et océan Indien', 'NA': 'Amérique du Nord', 'LA': 'Amérique latine', 'OC': 'Océanie'},
@@ -165,9 +167,9 @@ X = {
  'en': {'home': 'Home', 'idx': 'Layover guides', 'plan': 'Find a flight', 'other': 'Français', 'skip': 'Skip to content', 'good': 'Good to know', 'lg': 'Legal notice', 'tc': 'Terms of use', 'pv': 'Privacy', 'sp': 'Help',
   'title': lambda H, s: f"{name(H, 'en')} layover ({codes(H)}): what to do in {s[0]} to 24 hours ({YEAR})",
   'h1': lambda H, s: f"{name(H, 'en')} layover: what to do in {s[0]} to 24 hours",
-  'worth': 'Is it worth leaving the airport?', 'lay': 'Your layover', 'free': 'Your time in town', 'low': 'too short, stay at the airport', 'mid': lambda t: f'{t}, only enough for a short walk',
+  'worth': lambda H: f"How long a layover do you need to leave the airport in {town(H, 'en')}?", 'lay': 'Your layover', 'free': 'Your time in town', 'low': 'too short, stay at the airport', 'mid': lambda t: f'{t}, only enough for a short walk',
   'calc': lambda H: f"How we count: {hm(H['ex'], 'en')} to leave the plane and clear the border, {hm(H['tr'], 'en')} to the centre and the same back, and a {hm(BUF, 'en')} margin before the next flight. Add 30 min if you fly on to the United States." + (' Between two flights inside the Schengen area you need less time, as there is no border check.' if H['sch'] else ''),
-  'ride': lambda H: f"From the airport to the centre of {town(H, 'en')}", 'k': {'train': 'Train or metro', 'bus': 'Bus', 'taxi': 'Taxi'}, 'rh': ('Ride', 'Time', 'One-way price'), 'rn': 'Rounded times and prices, estimated by LayGo. The first time includes some walking and waiting: the train or bus ride alone can be shorter. Check before you go.', 'per': {'train': 'per person', 'bus': 'per person', 'taxi': 'per car'},
+  'ride': lambda H, k: f"From {H['c']} airport to the centre of {town(H, 'en')}: {k}", 'k': {'train': 'Train or metro', 'bus': 'Bus', 'taxi': 'Taxi'}, 'rh': ('Ride', 'Time', 'One-way price'), 'rn': 'Rounded times and prices, estimated by LayGo. The first time includes some walking and waiting: the train or bus ride alone can be shorter. Check before you go.', 'per': {'train': 'per person', 'bus': 'per person', 'taxi': 'per car'},
   'iti': 'Three itineraries ready to follow', 'itp': 'Examples worked out for an arrival in the centre at 10:00. With your real flight times, LayGo redoes the plan to the minute. These examples do not take closing days into account.',
   'dh': lambda n, t: f'{n} hour layover: {t} in town', 'm': {'lunch': 'Lunch', 'dinner': 'Dinner', 'coffee': 'Break', 'free': 'Free time'}, 'mx': {'lunch': 'Lunch in the area', 'dinner': 'Dinner in the area', 'free': 'Free time to wander'},
   'go': lambda k, m: f'{m} min walk' if k <= 1.5 else f'{m} min by public transport', 'stay': lambda t: f'{t} there', 'in': 'Arrive in the centre', 'outt': 'Head back to the airport',
@@ -179,7 +181,7 @@ X = {
   'pay': {'c': 'You pay in {}, and cards work almost everywhere.', 'k': 'You pay in {}: keep some cash for small things.', 'a': 'You pay in {}, mostly by phone: link your card to Alipay before you fly.'},
   'sosT': lambda s: f'Police: {s[0]}, ambulance: {s[1]}.' if len(s) > 1 else f'In an emergency, call {s[0]}.',
   'netT': {'eu': 'An EU phone plan works here at no extra cost.', 'cn': 'Google and WhatsApp are blocked: set up a travel eSIM before you fly.', 'x': 'Set up an eSIM before you fly, or use the airport wifi.'},
-  'faq': 'Common questions', 'cta': lambda H: f"Find a flight with a {name(H, 'en')} layover", 'ctaT': lambda H: f"Spend a few hours in {town(H, 'en')}", 'ctaP': 'Pick where you leave from, where you are going and your date. LayGo keeps the flights with enough time in town and plans your visit.',
+  'faq': lambda H: f"{name(H, 'en')} layover: your questions", 'cta': lambda H: f"Find a flight with a {name(H, 'en')} layover", 'ctaT': lambda H: f"Spend a few hours in {town(H, 'en')}", 'ctaP': 'Pick where you leave from, where you are going and your date. LayGo keeps the flights with enough time in town and plans your visit.',
   'near': 'Other cities for a long layover', 'all': 'See all cities', 'src': lambda u, t: f'Text about the places and tips: adapted by LayGo from the Wikivoyage article <a href="{u}" rel="noopener">“{t}”</a>, by its authors. The adapted text is also under the licence <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>. Photos of the places: Wikimedia Commons, author and licence on the page of each photo.',
   'cover': lambda p: f'Photo: <a href="{e(p["p"])}" rel="noopener">{e(p["a"])}, {e(p["l"])}</a>', 'upd': 'Updated on 18 December 2026',
   'reg': {'EU': 'Europe', 'ME': 'Middle East', 'AS': 'Asia', 'AF': 'Africa and Indian Ocean', 'NA': 'North America', 'LA': 'Latin America', 'OC': 'Oceania'},
@@ -267,16 +269,16 @@ def city(H, l, d, kit):
     for q in d['sights']: q['must'] = must(q, H['c'])
     x = X[l]; s = sizes(H); ov = over(H); n = name(H, l); tw = town(H, l); p = PHOTOS[H['cityEN']]
     paths = {k: url(H, k) for k in BASE}; img = p['u'].replace('500px', '1000px')
-    title = x['title'](H, s); R = rides(H, l); ch = min(R, key=lambda r: r[3]); col = COL.get(H['c'], ['#000000', '#FFFFFF'])
+    title = x['title'](H, s); R = rides(H, l); modes = [x['k'][q[0]].lower() for q in R]; modes = (', '.join(modes[:-1]) + (' ou ' if l == 'fr' else ' or ') if len(modes) > 1 else '') + modes[-1]; ch = min(R, key=lambda r: r[3]); col = COL.get(H['c'], ['#000000', '#FFFFFF'])
     t0 = hm(s[0] * 60 - ov, l); cta = f'<a class="cta" href="{HOME[l]}?via={H["c"]}">{e(x["cta"](H))}</a>'
     if l == 'fr':
-        desc = f'Escale {at(n)} : dès {s[0]} h, tu as le temps de sortir. Trajet depuis l’aéroport ({hm(H["tr"], l)}, dès {eur(ch[3], l)}), itinéraires, restaurants par budget, visa et bagages.'
+        desc = f'Escale {at(n)} : sortir dès {s[0]} h, {hm(H["tr"], l)} jusqu’au centre, dès {eur(ch[3], l)}. Visa, bagages, {OFFER[H["c"]][0] + ", " if H["c"] in OFFER else ""}restaurants et 3 itinéraires.'
         lead = f'Avec {s[0]} h d’escale {at(n)}, tu gardes environ {t0} en ville. Voici comment les utiliser : le trajet, les visites, les repas et les formalités.'
-        yes = f'Oui, à partir de {s[0]} h d’escale. Tu as alors environ {t0} dans le centre, retour et marge compris. En dessous, le trajet et les contrôles prennent presque tout ton temps.'
+        yes = f'Il faut au moins {s[0]} h d’escale. Tu as alors environ {t0} dans le centre, retour et marge compris. En dessous, le trajet et les contrôles prennent presque tout ton temps.'
     else:
-        desc = f'{n} layover: from {s[0]} hours, you have time to go out. Airport transfer ({hm(H["tr"], l)}, from {eur(ch[3], l)}), itineraries, places to eat by budget, visa and luggage.'
+        desc = f'{n} layover: leave the airport from {s[0]} hours, {hm(H["tr"], l)} to the centre, from {eur(ch[3], l)}. Visa, luggage, {OFFER[H["c"]][1] + ", " if H["c"] in OFFER else ""}places to eat and 3 itineraries.'
         lead = f'With a {s[0]} hour layover in {tw}, you keep about {t0} in town. Here is how to use it: the ride, the sights, the food and the entry rules.'
-        yes = f'Yes, from a {s[0]} hour layover. You then have about {t0} in the centre, with the way back and the margin already counted. Below that, the ride and the checks take up most of your time.'
+        yes = f'You need a layover of at least {s[0]} hours. You then have about {t0} in the centre, with the way back and the margin already counted. Below that, the ride and the checks take up most of your time.'
     unit = f'{NB}h' if l == 'fr' else ' hours'
     rows = ''
     for h in sorted({5, 6, 8, 10, 12, 15} | {s[0]}):
@@ -310,19 +312,19 @@ def city(H, l, d, kit):
     near = sorted((o for o in AP if o['c'] != H['c'] and o['reg'] == H['reg']), key=lambda o: km((H['lat'], H['lon']), (o['lat'], o['lon'])))[:6]
     if len(near) < 6: near += sorted((o for o in AP if o['reg'] != H['reg']), key=lambda o: km((H['lat'], H['lon']), (o['lat'], o['lon'])))[:6 - len(near)]
     data = ld([{'@type': 'Article', '@id': SITE + paths[l] + '#article', 'headline': title, 'description': desc, 'image': [SITE + img], 'datePublished': DATE, 'dateModified': DATE, 'inLanguage': l, 'mainEntityOfPage': SITE + paths[l],
-                'author': {'@id': SITE + '/#org'}, 'publisher': {'@id': SITE + '/#org'}, 'about': {'@type': 'City', 'name': tw}}, ORG, crumbs(l, H),
+                'author': {'@id': SITE + '/#org'}, 'publisher': {'@id': SITE + '/#org'}, 'about': [{'@type': ['City', 'TouristDestination'], 'name': tw}, {'@type': 'Airport', 'iataCode': H['c']}]}, ORG, crumbs(l, H),
                {'@type': 'FAQPage', '@id': SITE + paths[l] + '#faq', 'inLanguage': l, 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in F]}])
     taste = f'<p class="sub">{x["try"]}{NB if l == "fr" else ""}: ' + '; '.join(f'<b>{e(q["n"])}</b>, {e(q["d"])}' for q in d['dishes']) + '.</p>' if d.get('dishes') else ''
     eat = f'<section class="wrap eat"><h2>{e(x["eat"](H))}</h2>{taste}<div class="g3">{food}</div><p class="note">{x["en"]}</p></section>' if food else ''
     body = f'''<div class="wrap top"><nav class="cr" aria-label="{x['idx']}"><a href="{HOME[l]}">LayGo</a> / <a href="{BASE[l]}">{x['idx']}</a> / <span>{e(n)}</span></nav>
 <div class="hero"><div><h1>{e(x['h1'](H, s))}</h1><p class="lead">{e(lead)}</p>{cta}<p class="note">{x['upd']}</p></div><figure><img src="{img}" alt="{e(n)}" width="1000" height="1000" fetchpriority="high"><figcaption>{x['cover'](p)}</figcaption></figure></div></div>
-<section class="wrap two"><div><h2>{x['worth']}</h2><p>{e(yes)}</p><p class="more">{e(x['calc'](H))}</p></div><table><thead><tr><th scope="col">{x['lay']}</th><th scope="col">{x['free']}</th></tr></thead><tbody>{rows}</tbody></table></section>
-<section class="wrap two"><div><h2>{e(x['ride'](H))}</h2>{tip('air')}<p class="note">{x['rn']}</p>{pt('ride', l)}</div><table><thead><tr>{''.join(f'<th scope="col">{q}</th>' for q in x['rh'])}</tr></thead><tbody>{rt}</tbody></table></section>
+<section class="wrap two"><div><h2>{e(x['worth'](H))}</h2><p>{e(yes)}</p><p class="more">{e(x['calc'](H))}</p></div><table><thead><tr><th scope="col">{x['lay']}</th><th scope="col">{x['free']}</th></tr></thead><tbody>{rows}</tbody></table></section>
+<section class="wrap two"><div><h2>{e(x['ride'](H, modes))}</h2>{tip('air')}<p class="note">{x['rn']}</p>{pt('ride', l)}</div><table><thead><tr>{''.join(f'<th scope="col">{q}</th>' for q in x['rh'])}</tr></thead><tbody>{rt}</tbody></table></section>
 <section class="wrap"><h2>{x['iti']}</h2><p class="sub">{x['itp']}</p><div class="g3">{days}</div></section>
 <section class="wrap"><h2>{e(x['see'](H))}</h2>{sights}{pt('sights', l)}</section>
 {eat}
 <section class="wrap"><h2>{x['know']}</h2><div class="know">{know}</div></section>
-<section class="wrap faq"><h2>{x['faq']}</h2>{fq}</section>
+<section class="wrap faq"><h2>{e(x['faq'](H))}</h2>{fq}</section>
 <section class="wrap"><div class="end"><h2>{e(x['ctaT'](H))}</h2><p>{x['ctaP']}</p>{cta}</div></section>
 <section class="wrap"><h2>{x['near']}</h2><div class="cards">{''.join(card(o, l) for o in near)}</div><p><a href="{BASE[l]}">{x['all']}</a></p><p class="note">{x['src'](e(d['src']['url']), e(d['src']['title']))}</p></section>'''
     return shell(l, title, desc, paths, img, n, 'article', data, body, f' style="--city:{col[0]};--cityT:{col[1]}"', kit)
@@ -332,7 +334,7 @@ def card(H, l, tag='h3'):
     return f'<a class="card" href="{url(H, l)}" style="--city:{c[0]};--cityT:{c[1]}"><img src="{PHOTOS[H["cityEN"]]["u"]}" alt="" width="500" height="500" loading="lazy" decoding="async"><{tag}>{e(name(H, l))}</{tag}><span>{X[l]["from"](sizes(H)[0])}</span></a>'
 
 def index(l, kit):
-    x = X[l]; body = f'<div class="wrap top idx"><h1><span>{x["ih"][0]}</span> <em>{x["ih"][1]}</em></h1><p class="lead">{x["ip"]}</p></div>'
+    x = X[l]; body = f'<div class="wrap top idx"><h1><span>{x["it"].split(":")[0].strip()}{NB if l == "fr" else ""}:</span> <em>{x["it"].split(":", 1)[1].strip()}</em></h1><p class="lead"><b>{" ".join(x["ih"])}</b> {x["ip"]}</p></div>'
     for r, t in x['reg'].items():
         L = sorted((H for H in AP if H['reg'] == r), key=lambda H: slug(name(H, l)))
         body += f'<section class="wrap"><h2>{t}</h2><div class="cards">{"".join(card(H, l) for H in L)}</div></section>'
