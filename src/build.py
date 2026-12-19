@@ -22,10 +22,12 @@ elif not os.path.isdir(dest): print('WARNING: brand files not found, the page wi
 # NV Anthem Grotesk: Envato's licence allows the untouched web font files on the site (not in the app, not in Git).
 # Without the files, the free font Onest stands in.
 W = {'light': 300, 'regular': 400, 'medium': 500, 'semibold': 600, 'bold': 700, 'extrabold': 800, 'black': 900}
-FONT = (''.join(f'<link rel="preload" href="/brand/anthem-{n}.woff2" as="font" type="font/woff2" crossorigin>' for n in ('light', 'regular', 'extrabold'))
-        + '<style>' + ''.join(f'@font-face{{font-family:"NV Anthem Grotesk";src:url(/brand/anthem-{n}.woff2) format("woff2");font-weight:{w};font-display:swap;ascent-override:92%;descent-override:18%;line-gap-override:0%}}' for n, w in W.items()) + '</style>'
-        if all(os.path.exists(os.path.join(dest, f'anthem-{n}.woff2')) for n in W) else
-        '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@100..900&display=swap" rel="stylesheet">')
+def font(*first):   # preload only the weights of the page's own H1, the others load when the text needs them
+    if not all(os.path.exists(os.path.join(dest, f'anthem-{n}.woff2')) for n in W):
+        return '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@100..900&display=swap" rel="stylesheet">'
+    return (''.join(f'<link rel="preload" href="/brand/anthem-{n}.woff2" as="font" type="font/woff2" crossorigin>' for n in first)
+        + '<style>' + ''.join(f'@font-face{{font-family:"NV Anthem Grotesk";src:url(/brand/anthem-{n}.woff2) format("woff2");font-weight:{w};font-display:swap;ascent-override:92%;descent-override:18%;line-gap-override:0%}}' for n, w in W.items()) + '</style>')
+FONT = font('light', 'extrabold')   # the home page H1 is set in these two
 html = (read('head.html').replace('<!--@consent-->', read('consent.js')).replace('<!--@font-->', FONT) + read('body.html').replace('<!--@logo-->', LOGO) + '<style>\n' + read('brand.css') + read('space.css') + read('calm.css') + read('consent.css') + '</style>' + '\n</body>\n</html>\n')
 # The scripts are files of their own, named after their content: a browser keeps them for a year, and a change gives a new name.
 JS_DATA = ('const DATA = ' + read('data.json') + ';\nconst PHOTOS = ' + read('photos.json') + ';\n' + engine + '\n')
@@ -88,7 +90,7 @@ import blog
 def page(l):
     # every text marked data-t is written into the page, so it can be read without running any script
     t = re.sub(r'(<\w+[^>]*\sdata-t="(\w+)"[^>]*>)([^<]*)(?=</)', lambda m: m[1] + (escape(TXT[l][m[2]], quote=False) if m[2] in TXT[l] else m[3]), html)
-    if l == 'en': t = t.replace('href="/escales/"', 'href="/layovers/"').replace('href="/partenaires"', 'href="/partners"')
+    if l == 'en': t = t.replace('href="/escales/"', 'href="/layovers/"').replace('href="/partenaires"', 'href="/partners"').replace('href="/a-propos"', 'href="/about"')
     return t.replace('{NMAP}', str(N_MAP)).replace('<!--@meta-->', meta(l)).replace('<!--@lang-->', l).replace('<!--@popular-->', blog.popular(l))
 pubdir = os.path.dirname(out)
 for l, n in (('fr', 'index.html'), ('en', 'en.html')): open(os.path.join(pubdir, n), 'w', encoding='utf-8').write(page(l))
@@ -107,7 +109,7 @@ for _f in sorted(_g.glob(os.path.join(pubdir, 'guides', '*.json'))):
         assert not (_x.get('d') and _HOLE.search(_x['d'])), f"hole in {os.path.basename(_f)}, {_x['n']}: {_x['d'][:120]}"
         assert not (_x.get('d') and _DATED.search(_x['d'])), f"dated claim in {os.path.basename(_f)}, {_x['n']}: {_x['d'][:160]}"
 # the city guides: /escales/ and /layovers/, src/blog.py
-GUIDES = blog.build(LOGO, FONT)
+GUIDES = blog.build(LOGO, font)
 def locs(p, mod=''):
     alt = ''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{SITE}{p[l]}"/>' for h, l in (('fr', 'fr'), ('en', 'en'), ('x-default', 'en')))
     return ''.join(f'<url><loc>{SITE}{p[l]}</loc>{mod}{alt}</url>\n' for l in ('fr', 'en'))

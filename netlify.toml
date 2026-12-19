@@ -43,3 +43,48 @@
   to = "https://laygo.fr/en"
   status = 301
   force = true
+[[redirects]]
+  from = "https://laygo-app.netlify.app/escales/*"
+  to = "https://laygo.fr/escales/:splat"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://laygo-app.netlify.app/layovers/*"
+  to = "https://laygo.fr/layovers/:splat"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://laygo-app.netlify.app/partenaires"
+  to = "https://laygo.fr/partenaires"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://laygo-app.netlify.app/partners"
+  to = "https://laygo.fr/partners"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://laygo-app.netlify.app/stopover-gratuit"
+  to = "https://laygo.fr/stopover-gratuit"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://laygo-app.netlify.app/free-stopover"
+  to = "https://laygo.fr/free-stopover"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://laygo-app.netlify.app/a-propos"
+  to = "https://laygo.fr/a-propos"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://laygo-app.netlify.app/about"
+  to = "https://laygo.fr/about"
+  status = 301
+  force = true
+[[redirects]]
+  from = "https://laygo-app.netlify.app/conditions"
+  to = "https://laygo.fr/conditions"
+  status = 301
+  force = true
