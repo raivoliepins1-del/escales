@@ -109,7 +109,9 @@ for _f in sorted(_g.glob(os.path.join(pubdir, 'guides', '*.json'))):
         assert not (_x.get('d') and _HOLE.search(_x['d'])), f"hole in {os.path.basename(_f)}, {_x['n']}: {_x['d'][:120]}"
         assert not (_x.get('d') and _DATED.search(_x['d'])), f"dated claim in {os.path.basename(_f)}, {_x['n']}: {_x['d'][:160]}"
 # the city guides: /escales/ and /layovers/, src/blog.py
-GUIDES = blog.build(LOGO, font)
+KIT = blog.kit(LOGO, font)
+import pages
+GUIDES = blog.build(KIT) + pages.build(KIT)
 def locs(p, mod=''):
     alt = ''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{SITE}{p[l]}"/>' for h, l in (('fr', 'fr'), ('en', 'en'), ('x-default', 'en')))
     return ''.join(f'<url><loc>{SITE}{p[l]}</loc>{mod}{alt}</url>\n' for l in ('fr', 'en'))

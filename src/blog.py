@@ -480,10 +480,9 @@ def about(l, kit):
     data = ld([{'@type': 'AboutPage', 'name': x['title'], 'description': x['desc'], 'url': SITE + APATH[l], 'inLanguage': l, 'mainEntity': {'@id': SITE + '/#author'}, 'publisher': {'@id': SITE + '/#org'}}, ORG, person(l)])
     return shell(l, x['title'], x['desc'], APATH, '/brand/og.jpg', 'LayGo', 'website', data, body, '', kit)
 
-def build(logo, font):
-    css = read('blog.css') + read('consent.css')
-    kit = {'logo': logo, 'font': font, 'consent': read('consent.js'), 'v': hashlib.sha1(css.encode()).hexdigest()[:8]}
-    open(os.path.join(PUB, 'blog.css'), 'w', encoding='utf-8').write(css)
+def kit(logo, font): return {'logo': logo, 'font': font, 'consent': read('consent.js'), 'css': read('blog.css') + read('consent.css'), 'v': hashlib.sha1((read('blog.css') + read('consent.css')).encode()).hexdigest()[:8]}
+def build(kit):
+    open(os.path.join(PUB, 'blog.css'), 'w', encoding='utf-8').write(kit['css'])
     for l in PPATH: open(os.path.join(PUB, PPATH[l][1:] + '.html'), 'w', encoding='utf-8').write(partners(l, kit))
     for l in APATH: open(os.path.join(PUB, APATH[l][1:] + '.html'), 'w', encoding='utf-8').write(about(l, kit))
     for l in SPATH: open(os.path.join(PUB, SPATH[l][1:] + '.html'), 'w', encoding='utf-8').write(stopovers(l, kit))
