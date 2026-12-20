@@ -4,16 +4,23 @@ import { handle, type Person } from "../lib/account.ts"
 import { brevo, type Code, type Post } from "../lib/code.ts"
 import { overDay, STORE } from "../lib/limit.ts"
 
-// Sign in with Apple, or with an email and a code, for the iPhone app. Email needs BREVO_API_KEY and MAIL_FROM in Netlify; without them the app hides it. Emails are kept in the private Netlify store "people"; no page or address of the site can list them.
-let cached: { at: number; keys: JsonWebKey[] } | null = null
-const keys = async () => {
-  if (!cached || Date.now() - cached.at > 3_600_000) {
-    const r = await fetch("https://appleid.apple.com/auth/keys", { signal: AbortSignal.timeout(5000) })
-    if (!r.ok) throw new Error("apple keys " + r.status)
-    cached = { at: Date.now(), keys: ((await r.json()) as any).keys }
+// Sign in with Apple, with Google, or with an email and a code, for the iPhone app. Email needs BREVO_API_KEY and MAIL_FROM in Netlify; without them the app hides it. Emails are kept in the private Netlify store "people"; no page or address of the site can list them.
+// Public, not a secret: the iPhone client ID from Google Cloud (project "My First Project"). Empty hides "Continue with Google" in the app.
+const GOOGLE_CLIENT = "375335323036-pj87rmit7421ejbv3cvhlhe8kiud0boc.apps.googleusercontent.com"
+
+const keysFrom = (url: string) => {
+  let cached: { at: number; keys: JsonWebKey[] } | null = null
+  return async () => {
+    if (!cached || Date.now() - cached.at > 3_600_000) {
+      const r = await fetch(url, { signal: AbortSignal.timeout(5000) })
+      if (!r.ok) throw new Error("keys " + r.status)
+      cached = { at: Date.now(), keys: ((await r.json()) as any).keys }
+    }
+    return cached.keys
   }
-  return cached.keys
 }
+const keys = keysFrom("https://appleid.apple.com/auth/keys")
+const google = GOOGLE_CLIENT ? { client: GOOGLE_CLIENT, keys: keysFrom("https://www.googleapis.com/oauth2/v3/certs") } : null
 
 const mail = (ip: string): Post | null => {
   const key = process.env.BREVO_API_KEY, from = process.env.MAIL_FROM
@@ -34,7 +41,7 @@ export default async (req: Request, ctx: Context) => {
       get: (id) => s.get(id, { type: "json" }) as Promise<Person | null>,
       set: async (id, p) => { await s.setJSON(id, p) },
       delete: (id) => s.delete(id),
-    }, keys, mail(ctx.ip))
+    }, keys, mail(ctx.ip), google)
   } catch (e) {
     console.error("account", (e as Error).name)   // never the email or the token
     return Response.json({ error: "try_later" }, { status: 503 })

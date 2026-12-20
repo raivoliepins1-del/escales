@@ -41,4 +41,11 @@ assert.equal(await sendCode(post, 'di@example.com', 'en', T), 'sent'); assert.eq
 for (let i = 0; i < 5; i++) assert.equal(await sendCode(post, 'ed@example.com', 'en', T - 9e6 + i * 61e3), 'sent'); assert.equal(await sendCode(post, 'ed@example.com', 'en', T - 8e6), 'too_many'); assert.equal(sent.length, n + 6)
 assert.equal(await checkCode(post, 'ed@example.com', sent.at(-1).code, T - 9e6 + 4 * 61e3 + 601e3), 'expired', 'ten minutes')
 ok = false; assert.equal((await mail({ email: 'fa@example.com' }))[0], 429, 'too many from one visitor')
+// Google: same checks, its own people
+const G = '123-abc.apps.googleusercontent.com', gg = async (body, g = { client: G, keys }, method = 'POST') => { const r = await handle(new Request('https://x/api/account', method === 'GET' ? {} : { method, body: JSON.stringify(body) }), box, keys, null, g); return [r.status, await r.json()] }
+const gt = (c = {}, k) => token({ iss: 'https://accounts.google.com', aud: G, sub: 'ana', email: 'ana@gmail.com', ...c }, k), size = m.size
+assert.equal((await gg(0, undefined, 'GET'))[1].google, G); assert.equal((await gg(0, null, 'GET'))[1].google, null); assert.equal((await gg({ google: await gt(), nonce: 'n' }, null))[0], 503)
+for (const [n, t] of [['someone else', await gt({}, other.privateKey)], ['another app', await gt({ aud: 'x' })], ['an Apple token', await token()], ['too old', await gt({ exp: 1 })], ['another sign-in', await gt({ nonce: 'x' })], ['nothing', '']]) assert.equal((await gg({ google: t, nonce: 'n' }))[0], 401, n)
+assert.equal((await call('POST', { token: await gt(), nonce: 'n' }))[0], 401, 'a Google token is not an Apple token'); assert.equal((await gg({ google: await gt({ email_verified: false }), nonce: 'n' }))[0], 422); assert.equal(m.size, size)
+const [gs, ga] = await gg({ google: await gt(), nonce: 'n' }), [, ap] = await call('POST', { token: await token(), nonce: 'n' }); assert.equal(gs, 200); assert.equal(ga.email, 'ana@gmail.com'); assert.notEqual(ga.id, ap.id, 'same number at Apple and Google is not the same person')
 console.log('account rules OK')
