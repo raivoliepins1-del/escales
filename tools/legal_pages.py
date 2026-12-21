@@ -14,7 +14,7 @@ a.add_argument('--out', default=str(root / 'public'))
 o = a.parse_args()
 D = json.loads(pathlib.Path(o.details).read_text(encoding='utf-8'))
 assert all(D[k].strip() for k in ('name', 'person', 'address', 'siren', 'siret')) and re.fullmatch(r'[^@\s]+@[^@\s]+\.[a-z]{2,}', D['email']), 'give a real name, address, numbers and email'
-DATE = ('19 December 2026', '19 décembre 2026')
+DATE = ('21 December 2026', '21 décembre 2026')
 
 MENTIONS = f"""# Mentions légales
 
@@ -79,7 +79,7 @@ This part is about the website laygo.fr. The iPhone app has its own part below. 
 
 **Partner cookies, with your consent.** If you accept, Travelpayouts and GetYourGuide use cookies to measure visits and pay us a commission if you book. If you refuse, they are not loaded and the site still works. We ask again after 6 months. You can change your mind at any time with “Manage cookies” at the bottom of the site.
 
-**When you click a partner link.** Whatever your cookie choice, a link marked “Partner link” or a flight booking button takes you to the partner’s site through Travelpayouts, which counts the click so that we can earn a commission. Travelpayouts then sees your IP address and that you come from laygo.fr, and Travelpayouts and the partner may set cookies on their own sites. These links set no cookie on laygo.fr, and nothing is sent to Travelpayouts by them until you click. Viator and GetYourGuide links go straight to those sites. For flights, our server first asks Kiwi.com for the address of the booking page, without telling it who you are.
+**When you click a partner link.** Whatever your cookie choice, a link marked “Partner link” or a flight booking button takes you to the partner’s site through Travelpayouts, which counts the click so that we can earn a commission. Travelpayouts then sees your IP address and that you come from laygo.fr, and Travelpayouts and the partner may set cookies on their own sites. These links set no cookie on laygo.fr, and nothing is sent to Travelpayouts by them until you click. Viator and GetYourGuide links go straight to those sites. For flights, the link only holds the airports and dates of the trip.
 
 **If you write to us.** We use your email address only to answer you.
 
@@ -113,7 +113,7 @@ Cette partie concerne le site laygo.fr. L’app iPhone a sa propre partie plus b
 
 **Cookies partenaires, avec ton accord.** Si tu acceptes, Travelpayouts et GetYourGuide utilisent des cookies pour mesurer les visites et nous verser une commission si tu réserves. Si tu refuses, ils ne sont pas chargés et le site marche quand même. Nous redemandons après 6 mois. Tu peux changer d’avis à tout moment avec « Gérer les cookies » en bas du site.
 
-**Quand tu cliques sur un lien partenaire.** Quel que soit ton choix sur les cookies, un lien marqué « Lien partenaire » ou un bouton de réservation de vol t’amène chez le partenaire en passant par Travelpayouts, qui compte le clic pour que nous puissions toucher une commission. Travelpayouts voit alors ton adresse IP et le fait que tu viens de laygo.fr, et Travelpayouts et le partenaire peuvent déposer des cookies sur leurs propres sites. Ces liens ne déposent aucun cookie sur laygo.fr, et ils n’envoient rien à Travelpayouts tant que tu ne cliques pas. Les liens Viator et GetYourGuide vont directement sur ces sites. Pour les vols, notre serveur demande d’abord à Kiwi.com l’adresse de la page de réservation, sans lui dire qui tu es.
+**Quand tu cliques sur un lien partenaire.** Quel que soit ton choix sur les cookies, un lien marqué « Lien partenaire » ou un bouton de réservation de vol t’amène chez le partenaire en passant par Travelpayouts, qui compte le clic pour que nous puissions toucher une commission. Travelpayouts voit alors ton adresse IP et le fait que tu viens de laygo.fr, et Travelpayouts et le partenaire peuvent déposer des cookies sur leurs propres sites. Ces liens ne déposent aucun cookie sur laygo.fr, et ils n’envoient rien à Travelpayouts tant que tu ne cliques pas. Les liens Viator et GetYourGuide vont directement sur ces sites. Pour les vols, le lien contient seulement les aéroports et les dates du trajet.
 
 **Si tu nous écris.** Ton adresse e-mail sert seulement à te répondre.
 
