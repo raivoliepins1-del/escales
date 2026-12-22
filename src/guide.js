@@ -210,6 +210,8 @@ function gPlan(d, it, H) {
   }
   return P;
 }
+/* the high viewpoints of the big cities: one a day is enough */
+const gHigh = s => /world financial cent|jin ?mao|oriental pearl|shanghai tower|observation|observatory|sky ?tree|tokyo tower|shibuya sky|sky ?deck|burj khalifa|taipei 101|petronas|menara|kl tower|empire state|rockefeller|top of the rock|one world|summit one|\bthe edge\b|willis tower|360 chicago|cn tower|n seoul|namsan tower|lotte world tower|the shard|sky ?100|macau tower/i.test(gNm(s));
 function gPlanRun(d, it, H, pad, hours) {
   const C = CEN[H.cityEN] || [H.lat, H.lon], km_ = (a, b) => Escale.km({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] });
   const PC = GPACE[wp.pace] || GPACE.normal, SK = gSkipL(H.c), PN = gPinL(H.c), M = 60000, r5 = ms => Math.ceil(ms / 3e5) * 3e5;
@@ -253,7 +255,7 @@ function gPlanRun(d, it, H, pad, hours) {
     const due = mealDue(); if (due) { eat(due); continue; }
     let best = null, bs = -1e9;
     if (nS < max) S.forEach((s, i) => {
-      if (used.has(i) || (big_(s) && mus >= musMax)) return;
+      if (used.has(i) || (big_(s) && mus >= musMax) || (gHigh(s) && out.some(o => o.type === 'sight' && gHigh(o.s)))) return;
       const k = km_(pos, [s.lat, s.lon]), mv = gMove(k), v0 = Math.max(20, Math.round(gVisit(s) * PC.k / 5) * 5), v = v0 + Math.min(pad, Math.round(v0 * .25 / 5) * 5), back = gMove(km_([s.lat, s.lon], C));
       let arrive = r5(tm + mv * M);
       if (s.off && s.off.includes(wd(arrive))) return;
@@ -297,7 +299,7 @@ function gPlanHtml(d, it, id, H, P, hero, T) {
   const img = x => x.s.img ? `<img src="${esc(gim(x.s.img))}" data-fb="${esc(x.s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin');
   const w = CL(), tk = x => { if (gMust(x.s, H.c)) return ''; const p = T && T !== 'err' && T.sights && T.sights[x.s.o || x.s.n]; return p ? `<a class="gp-tk" href="${esc(p.u)}" target="_blank" rel="sponsored noopener"><span class="gp-tkl">${esc(g.tkL)}</span><span class="gp-tkt">${esc(p.t)}</span><span class="gp-tkm">${[tvR(p), p.p != null ? esc(g.from(eur(p.p))) : ''].filter(Boolean).join(' · ')} <i>Viator ↗</i></span></a>` : ''; };
   const nt = x => gMust(x.s, H.c) ? `<em class="gp-nt must">${esc(PXN[lang].must)}</em>` : '';
-  const why_ = x => x.s.w ? `<p class="gp-w">${esc(x.s.w)}</p>` : '', pr = x => `<i class="gp-pr${x.s.pr === 0 || (!gTicket(x.s) && x.s.pr == null) ? ' fr' : ''}">${esc(prTag(x.s))}</i>`;
+  const why_ = x => x.s.w ? `<p class="gp-w">${esc(x.s.w)}</p>` : '', pr = x => { const p_ = prTag(x.s); return p_ ? `<i class="gp-pr${x.s.pr === 0 || (!gTicket(x.s) && x.s.pr == null) ? ' fr' : ''}">${esc(p_)}</i>` : ''; };
   const when = x => `<small>${t(tz, x.arrive)} to ${t(tz, x.leave)} · ${esc(mv(x.mv, x.k))}</small>`.replace(' to ', lang === 'fr' ? ' à ' : ' to ');
   const fbed = freeBed(it), night = x => `<li class="gp-s night"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">🌙</span><div><b>${esc(w.sleep)}</b><small>${esc(fbed ? w.sleepF(fbed) : w.sleepB(eu(HOSTEL[H.c] || 25)))}</small></div></li>`;
   const row = x => x.type === 'meal' && x.kind === 'night' ? night(x) : x.type === 'meal' && x.place && fSrc(x.place) ? fMeal(x, tz, H, mv) : x.type === 'meal'

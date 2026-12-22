@@ -6,14 +6,14 @@ const TWT = {
     h: (n, d) => `${n} trajet${n > 1 ? 's' : ''} vers ${d} avec deux villes`, noFit: h => `Aucun trajet avec ${h} dans chaque ville`, p: h => `Au moins ${h} dans chaque ville, un seul prix pour tout le trajet.`,
     note: 'Ces trajets sont souvent en billets séparés. À chaque escale, tu récupères ton bagage et tu refais l’enregistrement. Ta correspondance n’est pas protégée : si tu rates un vol, la compagnie suivante n’a pas à te replacer. Vérifie aussi les bagages inclus.',
     no: 'trop court pour sortir', night: c => `🌙 Nuit à ${c}`, sep: 'Billets séparés', one1: 'Un seul billet', total: h => `${h} de trajet`, less1: p => `${p} de moins qu’avec 1 escale`, more1: p => `${p} de plus qu’avec 1 escale`, same1: 'même prix qu’avec 1 escale', less0: p => `${p} de moins que le direct`, more0: p => `${p} de plus que le direct`, same0: 'même prix que le direct', noD: 'pas de vol direct ce jour‑là', dirP: p => `Vol direct : ${p}`,
-    tab: (i, h) => `Escale ${i} · ${h}`, town: h => `${h} en ville`, bag: 'Billets séparés : récupère ton bagage, passe la frontière et réenregistre‑le pour le vol suivant.',
+    tab: (i, h) => `Ville ${i} · ${h}`, town: h => `${h} en ville`, bag: 'Billets séparés : récupère ton bagage, passe la frontière et réenregistre‑le pour le vol suivant.',
     sepT: 'Ce trajet réunit plusieurs réservations. Tu récupères ton bagage et tu refais l’enregistrement à chaque escale, et tu dois avoir le droit d’entrer dans chaque pays. Si un vol a du retard, la compagnie suivante n’a pas à te replacer. Kiwi.com propose une option payante, la Kiwi.com Guarantee : lis ses conditions avant de la prendre.',
     bb: (p, t) => `${p} pour tout le trajet · ${t.stays.map(s => cn(A(s.hub))).join(' + ')}`, via: c => `Aucun trajet à deux escales ne passe par ${c} ce jour‑là.`, more: n => `Voir ${n} autre${n > 1 ? 's' : ''} trajet${n > 1 ? 's' : ''}`, times: 'Choisis ton horaire', ar: (a, b, p) => `${a} puis ${b}, ${p}` },
   en: { one: '1 layover', two: '2 layovers', from: p => `from ${p}`, less: p => `${p} less`, load: 'Searching…', none: 'No trips that day', err: 'Search unavailable, try again', aria: 'Number of layovers',
     h: (n, d) => `${n} trip${n > 1 ? 's' : ''} to ${d} with two cities`, noFit: h => `No trip with ${h} in each city`, p: h => `At least ${h} in each city, one price for the whole trip.`,
     note: 'These trips are often on separate tickets. At each stop you collect your bag and check in again. Your connection is not protected: if you miss a flight, the next airline does not have to rebook you. Check which bags are included too.',
     no: 'too short to go out', night: c => `🌙 Night in ${c}`, sep: 'Separate tickets', one1: 'One ticket', total: h => `${h} journey`, less1: p => `${p} less than 1 layover`, more1: p => `${p} more than 1 layover`, same1: 'same price as 1 layover', less0: p => `${p} less than direct`, more0: p => `${p} more than direct`, same0: 'same price as direct', noD: 'no direct flight that day', dirP: p => `Direct flight: ${p}`,
-    tab: (i, h) => `Layover ${i} · ${h}`, town: h => `${h} in town`, bag: 'Separate tickets: collect your bag, go through border control and check it in again for the next flight.',
+    tab: (i, h) => `City ${i} · ${h}`, town: h => `${h} in town`, bag: 'Separate tickets: collect your bag, go through border control and check it in again for the next flight.',
     sepT: 'This trip is made of several bookings. You collect your bag and check in again at each stop, and you need the right to enter each country. If a flight is late, the next airline does not have to rebook you. Kiwi.com sells an optional extra, the Kiwi.com Guarantee: read its terms before you add it.',
     bb: (p, t) => `${p} for the whole trip · ${t.stays.map(s => cn(A(s.hub))).join(' + ')}`, via: c => `No two layover trip goes through ${c} that day.`, more: n => `See ${n} more trip${n > 1 ? 's' : ''}`, times: 'Pick your time', ar: (a, b, p) => `${a} then ${b}, ${p}` }
 };
@@ -52,7 +52,7 @@ function twSwitch(r) {
 }
 function twSet(on) {
   const r = trips[cur], T = r && r.two; if (!T) return; if (on && T.st === 'err') { twLoad(r); return; } if (T.on === on || (on && T.st !== 'ok')) return;
-  T.on = on; animNext = true; render(); dock(); const b = document.querySelector(`.tw [data-two="${on ? 2 : 1}"]`); if (b) b.focus({ preventScroll: true });
+  T.on = on; animNext = true; render(); dock(); toRes();
 }
 const twKey = t => t.stays.map(s => s.hub).join('+');
 function renderTwo(base) {
@@ -68,19 +68,23 @@ function renderTwo(base) {
     const P = [r.O, ...t.stays.map(s => A(s.hub)), r.D], d = dmin === null ? (p1 === null ? null : t.price - p1) : t.price - dmin, nAlt = by[twKey(t)].length - 1;
     /* compared with the direct flight; only when there is none that day, with one layover */
     const cmp = d === null ? '' : dmin !== null ? (d < 0 ? x.less0(eur(-d)) : d > 0 ? x.more0(eur(d)) : x.same0) : d < 0 ? x.less1(eur(-d)) : d > 0 ? x.more1(eur(d)) : x.same1;
-    const cars = [...new Set(t.legs.map(l => l.car).filter(Boolean))], logos = t.legs.filter((l, k) => t.legs.findIndex(m => alCode(m) === alCode(l)) === k);
-    const pic = H => { const ph = PHOTOS[H.cityEN]; return `<span>${ph ? `<img src="${esc(ph.u)}" alt="" loading="lazy" decoding="async">` : ''}</span>`; };
-    const ws = t.stays.map(withMode);
-    return `<div class="rwx rwx2" style="--i:${i}"><button class="rw rw2" data-det="${r.items.indexOf(t.stays[0])}" aria-label="${esc(nb(x.ar(cn(P[1]), cn(P[2]), eur(t.price)) + (t.sep ? ', ' + x.sep : '')))}"><span class="rw-ph">${pic(P[1])}${pic(P[2])}</span><span class="rw-in"><span class="rw-m"><span class="tw-c">${ws.map((s, k) => `<span style="${cityCss(s.hub)}"><i>${k + 1}</i><b>${esc(cn(P[k + 1]))}</b>${s.explore >= 45 ? `<em${s.overnight ? ` title="${esc(x.night(cn(P[k + 1])))}"` : ''}>${s.overnight ? '🌙 ' : ''}${esc(x.town(hm(s.explore)))}</em>` : `<em class="no">${esc(x.no)}</em>`}</span>`).join('')}</span><span class="rw-a"><span class="rw-al">${logos.map(l => alLogo(l, 'sm')).join('')}</span><small>${esc(cars.join(' + '))}</small><small class="rw-b">${esc(bagSay(t.bag))}</small>${nAlt > 0 ? `<em class="rw-n">${esc(PXL().moreN(nAlt))}</em>` : ''}</span><span class="rw-p"><b>${eur(t.price)}</b>${cmp ? `<small class="${d < 0 && !bagGap(t, dref) ? 'save' : ''}">${esc(cmp)}</small>` : ''}${fairHtml(t, dref)}</span></span>
-     <span class="rw-x" aria-hidden="true"><span class="rw-xi"><span class="rw-ls">${t.legs.map((l, k) => `<span class="rw-l">${alLogo(l, 'sm')}<span><b>${tAt(P[k], l.dep, r.ds)} ${esc(l.a)} → ${tAt(P[k + 1], l.arr, r.ds)} ${esc(l.b)}</b><small>${esc(l.car + (l.fn ? ' ' + l.fn : ''))} · ${hm(l.dur)}</small></span></span>`).join('')}</span><span class="rw-f"><em>${esc(t.sep ? '! ' + x.sep : '✓ ' + x.one1)}</em>${t.stays.filter(s => s.overnight).map(s => `<em>${esc(x.night(cn(A(s.hub))))}</em>`).join('')}<em>${esc(x.total(hm(t.dur)))}</em><strong>${esc(PXL().open)} →</strong></span></span></span></span></button>${t.stays.map((s, k) => PHOTOS[A(s.hub).cityEN] ? sgBtn(s.hub, k) : '').join('')}</div>`;
+    const w = CL(), id = r.items.indexOf(t.stays[0]), nm = P.slice(1, 3).map(cn), pic = H => { const ph = PHOTOS[H.cityEN]; return ph ? `<img src="${esc(ph.u)}" alt="" loading="lazy" decoding="async">` : ''; };
+    const ws = t.stays.map(withMode), late = dref && dref.dur ? t.dur - dref.dur : 0, visa = t.stays.map(s => entOf(A(s.hub), r.pass)).find(e => e.s !== 'ok');
+    return `<article class="cl-c" style="--i:${i}"><button type="button" class="cl-im two" data-det="${id}" tabindex="-1" aria-hidden="true">${pic(P[1])}${pic(P[2])}</button>
+      <div class="cl-in"><div class="cl-top"><div class="cl-tt"><h3>${esc(nm.join(w.and))}</h3><p class="cl-st">${esc(nb(ws.map((s, k) => s.explore >= 45 || s.overnight ? stayIn(s) : `${nm[k]}: ${x.no}`).join(', ')))}</p></div>
+       <div class="cl-pr"><b>${eur(t.price)}</b><span class="${d !== null && d < 0 ? 'save' : ''}">${esc(cmp)}</span></div></div>
+       ${late > 15 ? `<p class="cl-ti">${esc(nb(w.later2(hTxt(late))))}</p>` : ''}
+       <p class="cl-tg">${t.sep ? `<em class="warn">${esc(w.sepS)}</em>` : ''}${visa ? `<em class="v-${visa.s}">${esc(w.visaT[visa.s])}</em>` : `<em class="v-ok">${esc(w.visaT.ok)}</em>`}${t.bag && !t.bag.checkedBag ? `<em>${esc(w.noBag)}</em>` : ''}</p>
+       <button type="button" class="cl-go" data-det="${id}">${esc(w.see2)}</button></div></article>`;
   };
   const det = state.det != null && r.items[state.det] ? withMode(r.items[state.det]) : null; DETC = det ? { it: det, alts: [] } : null;
-  $('#res').innerHTML = `${tripTabs()}<div class="head${anim ? ' anim' : ''}"><button class="shr" data-share>${esc(L.share)}</button><h2>${esc(x.h(list.length, cn(D)))}</h2><p>${esc(nb(x.p(hm($('#min').value * 60))) + ' ' + FRX().sub[sort0()])}</p><p class="tw-d">${dmin !== null ? `✈ <b>${esc(x.dirP(eur(dmin)))}</b>` : esc(x.noD)}</p></div>
-   <div class="twph">${twSwitch(base)}</div>
-   ${shown.some(t => t.sep) ? `<p class="tw-n"><i aria-hidden="true">!</i><span>${esc(x.note)}</span></p>` : ''}
-   ${list.length ? refHtml() : ''}
-   ${list.length ? `<div class="rows${anim ? ' anim' : ''}">${shown.map(row).join('')}</div>${credits(shown.flatMap(t => t.stays))}` : `<div class="empty none">${esc(via ? x.via(cn(A(via))) : x.noFit(hm($('#min').value * 60)))}</div>`}
-   ${list.length > state.shown ? `<button class="more" data-more>${esc(x.more(list.length - state.shown))}</button>` : ''}
+  const w = CL();
+  $('#res').innerHTML = `${tripTabs()}<div class="head${anim ? ' anim' : ''}"><h2>${esc(x.h(list.length, cn(D)))}</h2></div>
+   ${dmin !== null ? `<p class="cl-dir">${esc(x.dirP(eur(dmin)))}</p>` : ''}
+   <p class="cl-row"><button type="button" class="cl-tw" data-two="1">${esc(w.one1)}</button></p>
+   ${shown.some(t => t.sep) ? `<p class="tw-n"><i aria-hidden="true">!</i><span>${esc(w.sepN)}</span></p>` : ''}
+   ${list.length ? `<div class="cl-list${anim ? ' anim' : ''}">${shown.map(row).join('')}</div>${credits(shown.flatMap(t => t.stays))}` : `<div class="cl-no"><p>${esc(via ? x.via(cn(A(via))) : x.noFit(hm($('#min').value * 60)))}</p></div>`}
+   ${list.length > state.shown ? `<button class="cl-mo" data-more>${esc(x.more(list.length - state.shown))}</button>` : ''}
    ${det ? detHtml(det, []) : ''}`;
   { const ph = $('#res .lkph'), lk = document.getElementById('likes'); if (ph && lk) ph.replaceWith(lk); }
   detMount(det);
@@ -89,7 +93,7 @@ const tAt = (a, ms, ds) => `${t(a.tz, ms)}${plus(a.tz, ms, ds)}`;
 /* in the city window: one button per city of the trip */
 function twTabs(it) {
   if (!it.trip) return ''; const r = last, x = TW();
-  return `<div class="tw-t" role="group" aria-label="${esc(x.two)}">${it.trip.stays.map((s, i) => { const H = A(s.hub), ph = PHOTOS[H.cityEN], w = withMode(s); return `<button type="button" data-det="${r.items.indexOf(s)}" class="twb" aria-pressed="${s === rawIt(it)}" style="${cityCss(s.hub)}">${ph ? `<img src="${esc(ph.u)}" alt="">` : ''}<span><b>${esc(cn(H))}</b><small>${esc(x.tab(i + 1, w.explore >= 45 ? x.town(hm(w.explore)) : x.no))}</small></span></button>`; }).join('')}</div>`;
+  return `<div class="tw-t" role="group" aria-label="${esc(x.two)}">${it.trip.stays.map((s, i) => { const H = A(s.hub), ph = PHOTOS[H.cityEN], w = withMode(s); return `<button type="button" data-det="${r.items.indexOf(s)}" class="twb" aria-pressed="${s === rawIt(it)}" style="${cityCss(s.hub)}">${ph ? `<img src="${esc(ph.u)}" alt="">` : ''}<span><b>${esc(cn(H))}</b><small>${esc(x.tab(i + 1, w.explore >= 45 ? hTxt(w.explore) : x.no))}</small></span></button>`; }).join('')}</div>`;
 }
 /* other departures through the same two cities */
 function twTimes(it) {

@@ -1,91 +1,42 @@
-/* "How it works": the full story in a dialog — the problem, how LayGo finds and times a layover, the maths,
-   why it is safe and how it stays free. Opened from the menu and from the How it works section.
-   Inserted into app.js scope by build.py */
+/* "How it works": three pictures with one sentence each, the short film, and the way back to the search.
+   The maths and the questions live on the Help page (tools/legal_pages.py).
+   Opened from the menu and from the How it works section. Inserted into app.js scope by build.py */
 const HOW = {
   fr: {
-    k: 'Comment ça marche', h: 'Ta correspondance devient une visite.',
-    lead: 'Les comparateurs te montrent le vol le plus rapide. LayGo cherche les longues correspondances que personne ne veut, garde celles où tu peux vraiment sortir de l’aéroport, et prépare tes heures en ville.',
-    v: [['🏙️', 'Une ville en plus', 'Même destination, mêmes bagages, et une journée ou une soirée à Vienne, Istanbul ou Doha en route.'],
-        ['💶', 'Souvent moins cher', 'Les longues correspondances coûtent souvent moins que le direct. Chaque résultat affiche l’écart, en euros et en heures.'],
-        ['🗺️', 'Préparé pour toi', 'Un plan prêt : les incontournables d’abord, un déjeuner local, et l’heure à laquelle repartir.']],
-    sH: 'Comment on trouve ton escale',
-    s: [['On cherche de vrais vols', 'Prix et horaires en direct avec Kiwi.com, avec une correspondance en route.'],
-        ['On garde les villes visitables', '87 villes d’escale dont on connaît les règles de frontière, le train vers le centre et sa durée.'],
-        ['On calcule ton vrai temps en ville', 'Porte à porte, avec des marges. Le calcul est juste en dessous.'],
-        ['On classe ce qui vaut le coup', 'Temps en ville, heures de jour, prix, protection du billet et ce que tu aimes.']],
-    mH: 'Le calcul, porte à porte', mS: 'Exemple : Paris → Bangkok avec 11 h 10 de correspondance à Vienne.',
-    m: [['Sortir de l’aéroport', 'passeport, sortie', 20], ['Aller au centre', 'train', 25], ['En ville', 'ta visite', 500], ['Retour', 'train', 25], ['Marge avant ton vol', 'sécurité, embarquement', 100]],
-    mR: ['Correspondance', 'Sortir de l’aéroport', 'Trajets aller et retour', 'Marge avant ton vol', 'Temps en ville'],
-    mN: 'Les marges dépendent de l’aéroport, de ton passeport et du billet. Le mode serein ajoute 30 min.',
-    fH: 'Pourquoi c’est sûr',
-    f: [['Un seul billet, si possible', 'Si le premier vol a du retard, la compagnie doit te replacer. Si les deux vols sont sur des billets séparés, on te le dit avant que tu réserves.'],
-        ['Visa vérifié', 'On indique si ton passeport te permet de sortir de l’aéroport.'],
-        ['Des marges larges', 'Chaque aéroport a ses temps de sortie et de retour, et on garde une marge avant l’embarquement.'],
-        ['LayGo Live le jour J', 'Un compte à rebours, un plan qui se réduit si tu atterris en retard, et un bouton pour rentrer à l’aéroport.']],
-    pH: 'Comment LayGo reste gratuit', p: 'Chercher et préparer ton escale est gratuit. Quand tu réserves un vol sur Kiwi.com ou une activité avec Viator ou GetYourGuide via LayGo, le partenaire peut nous verser une commission. Ton prix reste le même.',
-    qH: 'Questions fréquentes',
-    q: [['Ai-je besoin d’un visa pour sortir ?', 'Ça dépend de ton passeport et du pays. Chaque escale l’indique dans la liste « Avant de sortir de l’aéroport ». Avec un passeport hors UE, choisis-le dans Plus de filtres.'],
-        ['Que deviennent mes bagages ?', 'Avec un billet unique, ils vont directement à destination. Avec deux billets, tu les récupères et tu les réenregistres, ou tu les laisses à la consigne.'],
-        ['Et si mon premier vol a du retard ?', 'Avec un billet unique, la compagnie te replace. LayGo Live réduit ton plan pour que tu quittes le centre à l’heure.'],
-        ['C’est vraiment moins cher ?', 'Souvent, pas toujours. Chaque résultat montre l’écart avec le vol direct, en prix et en temps.']],
-    try: 'Essayer Paris → Tokyo', close: 'Fermer'
+    k: 'Comment ça marche', h: 'Ajoute une ville à ton vol.',
+    s: [['avion', (o, d, p) => `Le vol direct ${o} → ${d} coûte ${p}. Tu vois ${d}.`], ['', (h, c, p) => `Nous, on trouve un vol avec ${h} à ${c}. Il coûte ${p}.`], ['rue', (c, tm) => `On prépare tes heures à ${c} et on te dit quand repartir : ici, à ${tm}.`]],
+    seen: d => `Un vrai trajet, prix vus le ${d}.`, film: 'Le même trajet en 20 secondes', pay: 'Chercher et préparer est gratuit. Tu achètes le billet sur Kiwi.com, qui peut nous verser une commission. Ton prix reste le même.',
+    try: 'Trouver ma ville en plus', ex: 'Voir cet exemple', help: 'D’autres questions ? Lis l’aide', close: 'Fermer'
   },
   en: {
-    k: 'How it works', h: 'Your connection, turned into a visit.',
-    lead: 'Regular flight search shows you the fastest way to fly. LayGo looks for the long connections nobody wants, keeps the ones where you can really leave the airport, and plans your hours in the city.',
-    v: [['🏙️', 'One more city', 'Same destination, same bags, plus a day or an evening in Vienna, Istanbul or Doha on the way.'],
-        ['💶', 'Often cheaper', 'Long connections are often priced below the direct flight. Every result shows the difference, in euros and in hours.'],
-        ['🗺️', 'Planned for you', 'A ready plan: the must sees first, a local lunch, and the time to head back.']],
-    sH: 'How we find your layover',
-    s: [['We search real flights', 'Live prices and schedules from Kiwi.com, with one connection on the way.'],
-        ['We keep cities you can visit', '87 layover cities where we know the border rules, the train to the centre and how long it takes.'],
-        ['We work out your real time in town', 'Door to door, with margins. The maths is just below.'],
-        ['We rank what is worth it', 'Time in town, daylight, price, ticket protection and what you like.']],
-    mH: 'The maths, door to door', mS: 'Example: Paris → Bangkok with an 11h 10m connection in Vienna.',
-    m: [['Leave the airport', 'passport, exit', 20], ['To the centre', 'train', 25], ['In town', 'your visit', 500], ['Back', 'train', 25], ['Margin before your flight', 'security, boarding', 100]],
-    mR: ['Connection', 'Leave the airport', 'Train there and back', 'Margin before your flight', 'Time in town'],
-    mN: 'Margins depend on the airport, your passport and the ticket. Calm mode adds 30 minutes.',
-    fH: 'Why it is safe',
-    f: [['One ticket where possible', 'If the first flight is late, the airline must rebook you. When the two flights are on separate tickets, we tell you before you book.'],
-        ['Visa checked', 'We show whether your passport lets you leave the airport.'],
-        ['Generous margins', 'Every airport has its own exit and return times, and we keep a margin before boarding.'],
-        ['LayGo Live on the day', 'A countdown, a plan that shrinks if you land late, and one tap back to the airport.']],
-    pH: 'How LayGo stays free', p: 'Searching and planning are free. When you book a flight on Kiwi.com or an activity with Viator or GetYourGuide through LayGo, the partner may pay us a commission. Your price stays the same.',
-    qH: 'Questions',
-    q: [['Do I need a visa to leave the airport?', 'It depends on your passport and the country. Each layover shows it in “Before you leave the airport”. With a non EU passport, choose it in More filters.'],
-        ['What happens to my bags?', 'With one ticket, they go straight to your destination. With two tickets, you collect them and check in again, or leave them at left luggage.'],
-        ['What if my first flight is late?', 'With one ticket, the airline rebooks you. LayGo Live shrinks your plan so you still leave the centre on time.'],
-        ['Is it really cheaper?', 'Often, not always. Every result shows the difference with the direct flight, in price and in time.']],
-    try: 'Try Paris → Tokyo', close: 'Close'
+    k: 'How it works', h: 'Add a city to your flight.',
+    s: [['avion', (o, d, p) => `The direct flight from ${o} to ${d} costs ${p}. You see ${d}.`], ['', (h, c, p) => `We find a flight with ${h} in ${c}. It costs ${p}.`], ['rue', (c, tm) => `We plan your hours in ${c} and tell you when to go back: here, at ${tm}.`]],
+    seen: d => `A real trip, prices seen on ${d}.`, film: 'The same trip in 20 seconds', pay: 'Searching and planning are free. You buy the ticket on Kiwi.com, which may pay us a commission. Your price stays the same.',
+    try: 'Find my extra city', ex: 'See this example trip', help: 'More questions? Read the help page', close: 'Close'
   }
 };
+/* the hour to leave the centre in each example (example.json and exemple.json) */
+const HOWT = { PVG: '19:30', WAW: '19:55' };
 function howHtml() {
-  const X = HOW[lang], M = X.m, tot = M.reduce((a, x) => a + x[2], 0), lay = tot, off = M[0][2], tr = M[1][2] + M[3][2], mg = M[4][2], town = M[2][2];
+  const X = HOW[lang], x = exTrip(), H = A(x.hub), c = cn(H), o = cn(A(x.o)), d = cn(A(x.d)), ph = PHOTOS[H.cityEN], say = [X.s[0][1](o, d, moneyIn(x.dir, x.cur)), X.s[1][1](hTxt(x.m), c, moneyIn(x.p, x.cur)), X.s[2][1](c, HOWT[x.hub] || '')];
   return `<div class="howp" role="document">
    <button type="button" class="howx" data-how="close" aria-label="${esc(X.close)}">✕</button>
-   <span class="howk">${esc(X.k)}</span><h2 id="howT">${esc(X.h)}</h2><p class="howl">${esc(X.lead)}</p>
-   <div class="howv">${X.v.map(([e, h, p]) => `<div><span aria-hidden="true">${e}</span><b>${esc(h)}</b><p>${esc(p)}</p></div>`).join('')}</div>
-   <h3>${esc(X.sH)}</h3>
-   <ol class="hows">${X.s.map(([h, p], i) => `<li><span>${i + 1}</span><div><b>${esc(h)}</b><p>${esc(p)}</p></div></li>`).join('')}</ol>
-   <h3>${esc(X.mH)}</h3><p class="howm">${esc(X.mS)}</p>
-   <div class="howbar" role="img" aria-label="${esc(X.mR[4])}: ${hm(town)}">${M.map(([h, s, m], i) => `<i class="b${i === 2 ? ' town' : i === 4 ? ' mg' : ''}" style="flex:${m} 1 0"><span>${i === 2 ? `<b>${hm(m)}</b> ${esc(h)}` : ''}</span></i>`).join('')}</div>
-   <div class="howlg">${M.map(([h, s, m], i) => `<span class="${i === 2 ? 'town' : i === 4 ? 'mg' : ''}"><i></i>${esc(h)} <b>${hm(m)}</b></span>`).join('')}</div>
-   <table class="howt"><tbody>
-    <tr><td>${esc(X.mR[0])}</td><td>${hm(lay)}</td></tr>
-    <tr><td>− ${esc(X.mR[1])}</td><td>${hm(off)}</td></tr>
-    <tr><td>− ${esc(X.mR[2])}</td><td>${hm(tr)}</td></tr>
-    <tr><td>− ${esc(X.mR[3])}</td><td>${hm(mg)}</td></tr>
-    <tr class="tot"><td>= ${esc(X.mR[4])}</td><td>${hm(town)}</td></tr>
-   </tbody></table>
-   <p class="hown">${esc(X.mN)}</p>
-   <h3>${esc(X.fH)}</h3>
-   <div class="howf">${X.f.map(([h, p]) => `<div><b>✓ ${esc(h)}</b><p>${esc(p)}</p></div>`).join('')}</div>
-   <h3>${esc(X.pH)}</h3><p class="howpp">${esc(X.p)}</p>
-   <h3>${esc(X.qH)}</h3>
-   <div class="howq">${X.q.map(([h, p]) => `<details><summary>${esc(h)}</summary><p>${esc(p)}</p></details>`).join('')}</div>
-   <div class="howa"><button type="button" class="howgo" data-how="try">${esc(X.try)}</button><button type="button" data-how="close">${esc(X.close)}</button></div>
+   <span class="howk">${esc(X.k)}</span><h2 id="howT">${esc(X.h)}</h2>
+   <ol class="how3">${X.s.map(([k], i) => `<li><img src="${esc(k ? `/brand/${k}-s.webp` : ph ? ph.u : '/brand/route.webp')}" alt="" width="480" height="360" decoding="async"><p>${esc(nb(say[i]))}</p></li>`).join('')}</ol>
+   <p class="cl-mut">${esc(X.seen(dayL(x.at)))}</p>
+   <h3>${esc(X.film)}</h3><div class="howfilm"></div>
+   <p class="howpp">${esc(X.pay)}</p>
+   <div class="howa"><button type="button" class="howgo" data-how="try">${esc(X.try)}</button><button type="button" data-how="ex">${esc(X.ex)}</button></div>
+   <p><a class="howhelp" href="/support#${lang}">${esc(X.help)}</a></p>
   </div>`;
 }
+/* the film has one place in the page: it moves into the window while it is open, and back after */
+let howBack = null;
+function howFilm(d) {
+  const m = $('#hmap'), c = $('#hcap'), to = d.querySelector('.howfilm'); if (!m || !c || !to) return;
+  howBack = [[m, m.parentNode, m.nextSibling], [c, c.parentNode, c.nextSibling]]; to.append(m, c); if (m._replay) m._replay();
+}
+function howFilmBack() { if (howBack) howBack.forEach(([el, p, n]) => p.insertBefore(el, n && n.parentNode === p ? n : null)); howBack = null; }
 function howOpen() {
   let d = document.getElementById('howDlg');
   if (!d) {
@@ -93,15 +44,12 @@ function howOpen() {
     d.addEventListener('click', e => {
       if (e.target === d) { d.close(); return; }
       const b = e.target.closest('[data-how]'); if (!b) return;
-      d.close();
-      if (b.dataset.how === 'try') {
-        if (!$('#date').value) { const x = new Date(Date.now() + 30 * 864e5); $('#date').value = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; try { syncDates(); } catch (er) { } }
-        const c = document.querySelector('#chips button[data-o="CDG"][data-d="HND"]') || document.querySelector('#chips button'); if (c) c.click();
-      }
+      d.close(); if (b.dataset.how === 'ex') openExample();
+      if (b.dataset.how === 'try') { scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); const f = $($('#from').value ? '#to' : '#from'); if (f && matchMedia('(pointer: fine)').matches) f.focus({ preventScroll: true }); }
     });
-    d.addEventListener('close', () => document.body.classList.remove('howon'));
+    d.addEventListener('close', () => { howFilmBack(); document.body.classList.remove('howon'); });
   }
-  d.innerHTML = howHtml();
+  howFilmBack(); d.innerHTML = howHtml(); howFilm(d);
   if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
   document.body.classList.add('howon'); d.scrollTop = 0;
 }

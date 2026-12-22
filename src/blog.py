@@ -41,6 +41,7 @@ EU_NET = re.search(r"const GEU = '([^']+)'", read('guide.js'))[1].split(' ')
 # ---------- words ----------
 BASE = {'fr': '/escales/', 'en': '/layovers/'}
 NB = '\u00a0'
+def an(s): return 'an' if re.match(r'(8|11(?!\d)|18(?!\d))|[aeiouAEIOU](?!ni|se|ur)', str(s)) else 'a'   # an 8 hour layover, an Istanbul layover
 def slug(s): return re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFD', s).encode('ascii', 'ignore').decode().lower()).strip('-')
 def name(H, l): return H['city'] if l == 'fr' else H['cityEN']
 def town(H, l): return 'Paris' if H['c'] == 'ORY' else 'Saint-Denis' if H['c'] == 'RUN' else name(H, l)
@@ -160,7 +161,7 @@ def popular(l):
     by = {H['c']: H for H in AP}
     return ''.join(f'<li><a href="{url(by[c], l)}" data-pop="{c}" data-fr="{url(by[c], "fr")}" data-en="{url(by[c], "en")}">{e(name(by[c], l))}</a></li>' for c in POP)
 X = {
- 'fr': {'home': 'Accueil', 'idx': 'Guides d’escale', 'plan': 'Trouver un vol', 'other': 'English', 'skip': 'Aller au contenu', 'good': 'Bon à savoir', 'lg': 'Mentions légales', 'tc': 'Conditions d’utilisation', 'pv': 'Confidentialité', 'sp': 'Aide',
+ 'fr': {'home': 'Accueil', 'idx': 'Guides d’escale', 'plan': 'Ma ville en plus', 'who': 'LayGo trouve des vols avec une longue escale et prépare tes heures en ville.', 'own': 'Préparer mon escale', 'other': 'English', 'skip': 'Aller au contenu', 'good': 'Bon à savoir', 'lg': 'Mentions légales', 'tc': 'Conditions d’utilisation', 'pv': 'Confidentialité', 'sp': 'Aide',
   'title': lambda H, s: f"Escale {at(name(H, 'fr'))} ({codes(H)}) : que faire en {s[0]} à 24 h ? Guide {YEAR}",
   'h1': lambda H, s: f"Escale {at(name(H, 'fr'))} ({codes(H)}) : que faire en {s[0]} à 24 h ?",
   'worth': lambda H: f"Combien de temps faut-il pour sortir de l’aéroport {of(town(H, 'fr'))} ?", 'lay': 'Ton escale', 'free': 'Ton temps en ville', 'low': 'trop court, reste à l’aéroport', 'mid': lambda t: f'{t}, juste pour une courte balade',
@@ -183,11 +184,11 @@ X = {
   'reg': {'EU': 'Europe', 'ME': 'Moyen-Orient', 'AS': 'Asie', 'AF': 'Afrique et océan Indien', 'NA': 'Amérique du Nord', 'LA': 'Amérique latine', 'OC': 'Océanie'},
   'it': 'Guides d’escale : que faire dans {NCITY} villes entre deux vols', 'ih': ('Une escale,', 'une ville en plus.'), 'ip': 'Choisis ta ville. Chaque guide te dit si ça vaut le coup de sortir de l’aéroport, combien de temps il faut, comment rejoindre le centre, quoi voir et où manger.', 'from': lambda n: f'dès {n} h d’escale',
   'id': 'Escale longue ? {NCITY} villes à visiter entre deux vols : temps nécessaire, trajet depuis l’aéroport, itinéraires, restaurants par budget, visa et bagages.'},
- 'en': {'home': 'Home', 'idx': 'Layover guides', 'plan': 'Find a flight', 'other': 'Français', 'skip': 'Skip to content', 'good': 'Good to know', 'lg': 'Legal notice', 'tc': 'Terms of use', 'pv': 'Privacy', 'sp': 'Help',
+ 'en': {'home': 'Home', 'idx': 'Layover guides', 'plan': 'Add a city', 'who': 'LayGo finds flights with a long layover and plans your hours in the city.', 'own': 'Plan my layover', 'other': 'Français', 'skip': 'Skip to content', 'good': 'Good to know', 'lg': 'Legal notice', 'tc': 'Terms of use', 'pv': 'Privacy', 'sp': 'Help',
   'title': lambda H, s: f"{name(H, 'en')} layover ({codes(H)}): what to do in {s[0]} to 24 hours ({YEAR})",
   'h1': lambda H, s: f"{name(H, 'en')} layover ({codes(H)}): what to do in {s[0]} to 24 hours",
   'worth': lambda H: f"How long do you need to leave {town(H, 'en')} airport?", 'lay': 'Your layover', 'free': 'Your time in town', 'low': 'too short, stay at the airport', 'mid': lambda t: f'{t}, only enough for a short walk',
-  'calc': lambda H: f"How we count: {hm(H['ex'], 'en')} to leave the plane and clear the border, {hm(H['tr'], 'en')} to the centre and the same back, and a {hm(BUF, 'en')} margin before the next flight. Add 30 min if you fly on to the United States." + (' Between two flights inside the Schengen area you need less time, as there is no border check.' if H['sch'] else ''),
+  'calc': lambda H: f"How we count: {hm(H['ex'], 'en')} to leave the plane and clear the border, {hm(H['tr'], 'en')} to the centre and the same back, and {an(hm(BUF, 'en'))} {hm(BUF, 'en')} margin before the next flight. Add 30 min if you fly on to the United States." + (' Between two flights inside the Schengen area you need less time, as there is no border check.' if H['sch'] else ''),
   'ride': lambda H, k: f"{H['c']} airport to {town(H, 'en')} centre: {k}", 'k': {'train': 'Train or metro', 'bus': 'Bus', 'taxi': 'Taxi'}, 'rh': ('Ride', 'Time', 'One-way price'), 'rn': 'Rounded times and prices, estimated by LayGo. The first time includes some walking and waiting: the train or bus ride alone can be shorter. Check before you go.', 'per': {'train': 'per person', 'bus': 'per person', 'taxi': 'per car'},
   'take': 'Our take', 'iti': 'Three itineraries ready to follow', 'itp': 'Examples worked out for an arrival in the centre at 10:00. With your real flight times, LayGo redoes the plan to the minute. These examples do not take closing days into account.',
   'dh': lambda n, t: f'{n} hour layover ({t} in town)', 'm': {'lunch': 'Lunch', 'dinner': 'Dinner', 'coffee': 'Break', 'free': 'Free time'}, 'mx': {'lunch': 'Lunch in the area', 'dinner': 'Dinner in the area', 'free': 'Free time to wander'},
@@ -200,11 +201,11 @@ X = {
   'pay': {'c': 'You pay in {}, and cards work almost everywhere.', 'k': 'You pay in {}: keep some cash for small things.', 'a': 'You pay in {}, mostly by phone: link your card to Alipay before you fly.'},
   'sosT': lambda s: f'Police: {s[0]}, ambulance: {s[1]}.' if len(s) > 1 else f'In an emergency, call {s[0]}.',
   'netT': {'eu': 'An EU phone plan works here at no extra cost.', 'cn': 'Google and WhatsApp are blocked: set up a travel eSIM before you fly.', 'x': 'Set up an eSIM before you fly, or use the airport wifi.'},
-  'faq': lambda H: f"{name(H, 'en')} layover: your questions", 'cta': lambda H: f"Find a flight with a {name(H, 'en')} layover", 'ctaT': lambda H: f"Spend a few hours in {town(H, 'en')}", 'ctaP': 'Pick where you leave from, where you are going and your date. LayGo keeps the flights with enough time in town and plans your visit.',
+  'faq': lambda H: f"{name(H, 'en')} layover: your questions", 'cta': lambda H: f"Find a flight with {an(name(H, 'en'))} {name(H, 'en')} layover", 'ctaT': lambda H: f"Spend a few hours in {town(H, 'en')}", 'ctaP': 'Pick where you leave from, where you are going and your date. LayGo keeps the flights with enough time in town and plans your visit.',
   'near': 'Other cities for a long layover', 'all': 'See all cities', 'src': lambda u, t: f'Text about the places and tips: adapted by LayGo from the Wikivoyage article <a href="{u}" rel="noopener">“{t}”</a>, by its authors. The adapted text is also under the licence <a href="https://creativecommons.org/licenses/by-sa/4.0/" rel="noopener">CC BY-SA 4.0</a>. Photos of the places: Wikimedia Commons, author and licence on the page of each photo.',
   'cover': lambda p: f'Photo: <a href="{e(p["p"])}" rel="noopener">{e(p["a"])}, {e(p["l"])}</a>', 'upd': lambda: f'Updated <time datetime="{DATE}">{date("en")}</time> by <a href="{APATH["en"]}" rel="author">{AUTHOR}</a>', 'regA': lambda r: f'All cities: {r}',
   'reg': {'EU': 'Europe', 'ME': 'Middle East', 'AS': 'Asia', 'AF': 'Africa and Indian Ocean', 'NA': 'North America', 'LA': 'Latin America', 'OC': 'Oceania'},
-  'it': 'Layover guides: what to do in {NCITY} cities between flights', 'ih': ('One layover,', 'one more city.'), 'ip': 'Pick your city. Each guide tells you if it is worth leaving the airport, how long you need, how to reach the centre, what to see and where to eat.', 'from': lambda n: f'from a {n} hour layover',
+  'it': 'Layover guides: what to do in {NCITY} cities between flights', 'ih': ('One layover,', 'one more city.'), 'ip': 'Pick your city. Each guide tells you if it is worth leaving the airport, how long you need, how to reach the centre, what to see and where to eat.', 'from': lambda n: f'from {an(n)} {n} hour layover',
   'id': 'Long layover? {NCITY} cities to visit between two flights: time needed, airport transfer, itineraries, places to eat by budget, visa and luggage.'}}
 
 for _l in X:
@@ -289,14 +290,14 @@ def city(H, l, d, kit):
     x = X[l]; s = sizes(H); ov = over(H); n = name(H, l); tw = town(H, l); p = PHOTOS[H['cityEN']]
     paths = {k: url(H, k) for k in BASE}; img = p['u'].replace('500px', '1000px')
     title = x['title'](H, s); R = rides(H, l); modes = [mode(H, q[0], l) for q in R]; modes = (', '.join(modes[:-1]) + (' ou ' if l == 'fr' else ' or ') if len(modes) > 1 else '') + modes[-1]; ch = min(R, key=lambda r: r[3]); col = COL.get(H['c'], ['#000000', '#FFFFFF'])
-    t0 = hm(s[0] * 60 - ov, l); cta = f'<a class="cta" href="{HOME[l]}?via={H["c"]}">{e(x["cta"](H))}</a>'
+    t0 = hm(s[0] * 60 - ov, l); cta = f'<a class="cta" href="{HOME[l]}?own={H["c"]}#{l}">{x["own"]}</a><a class="cta2" href="{HOME[l]}?via={H["c"]}#{l}">{e(x["cta"](H))}</a>'
     if l == 'fr':
         desc = f'Escale {at(n)} : sortir dès {s[0]} h, {hm(H["tr"], l)} jusqu’au centre, dès {eur(ch[3], l)}. {"Visa de transit, consigne bagages, " + OFFER[H["c"]][0] if H["c"] in OFFER else "Visa de transit, consigne bagages, restaurants"} et {"conseils de sécurité" if H["c"] in NODAYS else "3 itinéraires"}.'
         lead = f'Avec {s[0]} h d’escale {at(n)}, tu gardes environ {t0} en ville. Voici comment les utiliser : le trajet, les visites, les repas et les formalités.'
         yes = f'Il faut au moins {s[0]} h d’escale. Tu as alors environ {t0} dans le centre, retour et marge compris. En dessous, le trajet et les contrôles prennent presque tout ton temps.'
     else:
         desc = f'{n} layover: leave the airport from {s[0]} hours, {hm(H["tr"], l)} to the centre, from {eur(ch[3], l)}. {"Transit visa, luggage storage, " + OFFER[H["c"]][1] if H["c"] in OFFER else "Transit visa, luggage storage, food"} and {"safety advice" if H["c"] in NODAYS else "3 itineraries"}.'
-        lead = f'With a {s[0]} hour layover in {tw}, you keep about {t0} in town. Here is how to use it: the ride, the sights, the food and the entry rules.'
+        lead = f'With {an(s[0])} {s[0]} hour layover in {tw}, you keep about {t0} in town. Here is how to use it: the ride, the sights, the food and the entry rules.'
         yes = f'You need a layover of at least {s[0]} hours. You then have about {t0} in the centre, with the way back and the margin already counted. Below that, the ride and the checks take up most of your time.'
     unit = f'{NB}h' if l == 'fr' else ' hours'
     rows = ''
@@ -354,7 +355,7 @@ def city(H, l, d, kit):
     taste = f'<p class="sub">{x["try"]}{NB if l == "fr" else ""}: ' + '; '.join(f'<b>{e(q["n"])}</b>, {e(q["d"])}' for q in d['dishes']) + '.</p>' if d.get('dishes') else ''
     eat = f'<section class="wrap eat"><h2>{e(x["eat"](H))}</h2>{taste}<div class="g3">{food}</div><p class="note">{x["en"]}</p></section>' if food else ''
     body = f'''<div class="wrap top"><nav class="cr" aria-label="{x['idx']}"><a href="{HOME[l]}">LayGo</a> / <a href="{BASE[l]}">{x['idx']}</a> / <span>{e(n)}</span></nav>
-<div class="hero"><div><h1>{e(x['h1'](H, s))}</h1><p class="lead">{e(lead)}</p>{cta}<p class="note">{x['upd']()}</p></div><figure><img src="{img}" alt="{e(n)}" width="1000" height="1000" fetchpriority="high"><figcaption>{x['cover'](p)}</figcaption></figure></div></div>
+<div class="hero"><div><h1>{e(x['h1'](H, s))}</h1><p class="lead">{e(lead)}</p><p class="who">{x['who']}</p>{cta}<p class="note">{x['upd']()}</p></div><figure><img src="{img}" alt="{e(n)}" width="1000" height="1000" fetchpriority="high"><figcaption>{x['cover'](p)}</figcaption></figure></div></div>
 {take}<section class="wrap two"><div><h2>{e(x['worth'](H))}</h2><p>{e(yes)}</p><p class="more">{e(x['calc'](H))}</p><p class="more">{x['durA']} {', '.join(f'<a href="{TP[h][l]}">{h} h</a>' for h in (6, 10, 12, 24))}</p></div><table><thead><tr><th scope="col">{x['lay']}</th><th scope="col">{x['free']}</th></tr></thead><tbody>{rows}</tbody></table></section>
 <section class="wrap two"><div><h2>{e(x['ride'](H, modes))}</h2>{tip('air')}<p class="note">{x['rn']}</p>{pt('ride', l)}</div><table><thead><tr>{''.join(f'<th scope="col">{q}</th>' for q in x['rh'])}</tr></thead><tbody>{rt}</tbody></table></section>
 {f'<section class="wrap txt after">{paras(O["ride"])}</section>' if O.get('ride') else ''}
@@ -381,7 +382,7 @@ def index(l, kit):
     items = sorted(AP, key=lambda H: slug(name(H, l)))
     data = ld([{'@type': 'CollectionPage', 'name': x['it'], 'description': x['id'], 'url': SITE + BASE[l], 'inLanguage': l, 'publisher': {'@id': SITE + '/#org'},
                 'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(items), 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': name(H, l), 'url': SITE + url(H, l)} for i, H in enumerate(items)]}}, ORG, crumbs(l)])
-    return shell(l, x['it'], x['id'], BASE, '/brand/og.jpg', 'LayGo', 'website', data, body, '', kit)
+    return shell(l, x['it'], x['id'], BASE, f'/share-{l}.jpg', 'LayGo', 'website', data, body, '', kit)
 
 # ---------- partner links and their page: /partenaires (French), /partners (English) ----------
 PT = json.loads(read('partners.json'))
@@ -423,7 +424,7 @@ def partners(l, kit):
 <div class="wrap know pts">{cards}</div>
 <div class="wrap"><p class="note">{x['how']}</p></div>'''
     data = ld([{'@type': 'WebPage', 'name': x['title'], 'description': x['desc'], 'url': SITE + PPATH[l], 'inLanguage': l, 'publisher': {'@id': SITE + '/#org'}}, ORG])
-    return shell(l, x['title'], x['desc'], PPATH, '/brand/og.jpg', 'LayGo', 'website', data, body, '', kit)
+    return shell(l, x['title'], x['desc'], PPATH, f'/share-{l}.jpg', 'LayGo', 'website', data, body, '', kit)
 
 # ---------- the stopover programmes page is in src/pages.py; the guides and the hubs link to it ----------
 SPATH = {'fr': '/escales/programmes-stopover-gratuits', 'en': '/layovers/free-stopover-programmes'}
@@ -452,7 +453,7 @@ def about(l, kit):
     x = AX[l]; body = f'''<div class="wrap top idx"><h1><span>{x['h'][0]}</span> <em>{x['h'][1]}</em></h1><p class="lead">{x['lead']}</p></div>
 <div class="wrap know so">{''.join(f'<section><h2>{t}</h2><p>{p}</p></section>' for t, p in x['c'])}</div>'''
     data = ld([{'@type': 'AboutPage', 'name': x['title'], 'description': x['desc'], 'url': SITE + APATH[l], 'inLanguage': l, 'mainEntity': {'@id': SITE + '/#author'}, 'publisher': {'@id': SITE + '/#org'}}, ORG, person(l)])
-    return shell(l, x['title'], x['desc'], APATH, '/brand/og.jpg', 'LayGo', 'website', data, body, '', kit)
+    return shell(l, x['title'], x['desc'], APATH, f'/share-{l}.jpg', 'LayGo', 'website', data, body, '', kit)
 
 def kit(logo, font): return {'logo': logo, 'font': font, 'consent': read('consent.js'), 'css': read('blog.css') + read('consent.css'), 'v': hashlib.sha1((read('blog.css') + read('consent.css')).encode()).hexdigest()[:8]}
 def build(kit):

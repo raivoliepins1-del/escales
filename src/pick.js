@@ -40,6 +40,7 @@ function sugData(inp) {
   const exact = code(inp.value);
   if (q && !(exact && inp.value === relabel(inp.value))) {
     const hits = all.map(a => [a, score(a, q)]).filter(x => x[1] >= 0).sort((x, y) => y[1] - x[1]).slice(0, 7).map(x => x[0]);
+    const nt = hits.length ? null : nearTown(q); if (nt) return [{ h: CL().noFrom(nt.n, cn(nt.l[0])), items: nt.l, long: 1 }];
     return [{ h: PL().sMatch, items: apRows(hits).slice(0, 8) }];
   }
   const groups = [], seen = new Set([other]);
@@ -49,11 +50,19 @@ function sugData(inp) {
   groups.push({ h: inp.id === 'to' ? PL().sIdeas : PL().sPop, items: pool.filter(a => !seen.has(a.c)).slice(0, 6) });
   return groups;
 }
+/* towns people type that have no flights here, with their place on the map */
+const TOWNS = 'Aberdeen 57.2 -2.2|Annecy 45.9 6.1|Angers 47.5 -0.6|Antwerp 51.2 4.4|Bath 51.4 -2.4|Belfast 54.6 -5.9|Biarritz 43.5 -1.5|Birmingham 52.5 -1.7|Blackpool 53.8 -3|Bologna 44.5 11.3|Bonn 50.7 7.1|Boulogne 50.7 1.6|Bournemouth 50.8 -1.9|Bradford 53.8 -1.8|Bremen 53 8.8|Brest 48.4 -4.5|Brighton 50.8 -0.1|Bristol 51.4 -2.6|Bruges 51.2 3.2|Caen 49.2 -0.4|Calais 50.9 1.9|Cambridge 52.2 0.1|Canterbury 51.3 1.1|Cardiff 51.5 -3.2|Chester 53.2 -2.9|Clermont Ferrand 45.8 3.1|Cologne 50.9 7|Cork 51.9 -8.5|Coventry 52.4 -1.5|Derby 52.9 -1.5|Dijon 47.3 5|Dortmund 51.5 7.5|Dresden 51 13.7|Dundee 56.5 -3|Durham 54.8 -1.6|Düsseldorf 51.2 6.8|Eindhoven 51.4 5.5|Essex 51.8 0.6|Exeter 50.7 -3.5|Galway 53.3 -9.1|Ghent 51.1 3.7|Glasgow 55.9 -4.3|Gloucester 51.9 -2.2|Grenoble 45.2 5.7|Hanover 52.4 9.7|Hull 53.7 -0.3|Inverness 57.5 -4.2|Kent 51.3 0.7|Lancaster 54 -2.8|La Rochelle 46.2 -1.2|Le Havre 49.5 0.1|Le Mans 48 0.2|Leeds 53.8 -1.5|Leicester 52.6 -1.1|Leipzig 51.3 12.4|Lille 50.6 3.1|Limerick 52.7 -8.6|Limoges 45.8 1.3|Lincoln 53.2 -0.5|Liverpool 53.4 -3|Loughborough 52.8 -1.2|Maastricht 50.8 5.7|Metz 49.1 6.2|Montpellier 43.6 3.9|Mulhouse 47.7 7.3|Nancy 48.7 6.2|Nantes 47.2 -1.6|Newcastle 55 -1.6|Nîmes 43.8 4.4|Northampton 52.2 -0.9|Norwich 52.6 1.3|Nottingham 53 -1.1|Nuremberg 49.5 11.1|Orléans 47.9 1.9|Oxford 51.8 -1.3|Pau 43.3 -0.4|Perpignan 42.7 2.9|Pisa 43.7 10.4|Plymouth 50.4 -4.1|Poitiers 46.6 0.3|Portsmouth 50.8 -1.1|Quimper 48 -4.1|Reading 51.5 -1|Reims 49.3 4|Rennes 48.1 -1.7|Rotterdam 51.9 4.5|Rouen 49.4 1.1|Saint Étienne 45.4 4.4|Saint Andrews 56.3 -2.8|Sheffield 53.4 -1.5|Southampton 50.9 -1.4|Southend 51.6 0.7|Stirling 56.1 -3.9|Strasbourg 48.6 7.8|Stuttgart 48.8 9.2|Swansea 51.6 -3.9|Toulon 43.1 5.9|Tours 47.4 0.7|Turin 45.1 7.7|Utrecht 52.1 5.1|Valence 44.9 4.9|Versailles 48.8 2.1|Warwick 52.3 -1.6|York 54 -1.1|Kyoto 35 135.8|Chiang Mai 18.8 99|Phuket 7.9 98.3|Krabi 8.1 98.9|Koh Samui 9.5 100.1|Pattaya 12.9 100.9|Siem Reap 13.4 103.9|Luang Prabang 19.9 102.1|Hue 16.5 107.6|Hoi An 15.9 108.3|Lombok -8.6 116.3|Ubud -8.5 115.3|Goa 15.5 73.8|Jaipur 26.9 75.8|Agra 27.2 78|Pokhara 28.2 84|Hiroshima 34.4 132.5|Nara 34.7 135.8|Cairns -16.9 145.8|Gold Coast -28 153.4|Queenstown -45 168.7|Cusco -13.5 -72|Cancun 21 -86.9|Tulum 20.2 -87.5|San Diego 32.7 -117.2|Philadelphia 40 -75.2|Austin 30.3 -97.7|Nashville 36.2 -86.8|New Orleans 30 -90.1|Quebec 46.8 -71.2|Ottawa 45.4 -75.7|Zanzibar -6.2 39.2|Marrakech 31.6 -8|Agadir 30.4 -9.6'.split('|').map(x => { const m = x.match(/^(.+?) (-?[\d.]+) (-?[\d.]+)$/); return { n: m[1], lat: +m[2], lon: +m[3] }; });
+const flatN = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+function nearTown(q) {
+  const k = flatN(q); if (k.length < 3) return null; const t_ = TOWNS.find(x => flatN(x.n) === k) || (k.length > 3 && TOWNS.find(x => flatN(x.n).startsWith(k))); if (!t_) return null;
+  const l = Escale.list().map(a => [a, Escale.km(a, t_)]).sort((x, y) => x[1] - y[1]).slice(0, 3).filter((x, i, m) => i === 0 || x[1] < Math.max(120, m[0][1] * 1.8)).map(x => x[0]);
+  return l.length ? { n: t_.n, l: l.filter((a, i) => l.findIndex(b => cn(b) === cn(a)) === i) } : null;
+}
 function sugRender() {
   const gs = sugData(sgIn); sgItems = []; let h = '';
   gs.forEach(g => {
     if (!g.items.length) return;
-    h += `<div class="sgh">${esc(g.h)}</div>`;
+    h += `<div class="sgh${g.long ? ' long' : ''}">${esc(g.h)}</div>`;
     g.items.forEach(a => { const i = sgItems.length; sgItems.push(a); h += `<div class="sgo" role="option" id="sgo${i}" data-i="${i}" aria-selected="${i === sgIdx}"><span class="sgi">${g.ico || PIN}</span><span class="sgt"><b>${esc(a.only ? apSign(a.c).replace(/ \(.*$/, '') : cn(a))}</b><small>${esc(region(a.cc))}${apAll(a) ? ', ' + esc(L.allAp) : ''}${a.car ? ' · ' + esc(PL().sHub) : ''}</small></span><span class="sgc" style="${cityCss(a.c)}">${apAll(a) ? apSame(a).map(b => b.c).concat(APX[a.c] || []).join(' ') : a.c}</span></div>`; });
   });
   sg.innerHTML = h || `<div class="sgn">${esc(PL().sNone)}</div>`;
@@ -127,21 +136,6 @@ function calClose(back) {
   if (cal.hidden) return; cal.hidden = true; ['#dateB', '#retB'].forEach(b => $(b).setAttribute('aria-expanded', 'false')); if (calBtn && back) calBtn.focus({ preventScroll: true }); calIn = calBtn = null;
   if (calNow() !== calWas) { calWas = calNow(); $('#date').dispatchEvent(new Event('change')); }
 }
-/* Estimates can be far from the real fare, so the calendar never shows a figure: only €, €€ or €€€, from the
-   cheapest to the dearest days of this route over the year. Both directions count together, so a day has the
-   same mark in the outbound and the return step. */
-const CPC = {}, CPR = {};
-function calOne(a, b, s, op, min) { let best = null; try { Escale.search(a, b, s, op).items.forEach(it => { if (it.explore >= min && (best === null || it.price < best)) best = it.price; }); } catch (e) { } return best; }
-function calLevels(ms, n) {
-  const out = {}; if (!calIn) return out;
-  const [o, d] = [code($('#from').value), code($('#to').value)].sort(); if (!o || !d || o === d) return out;
-  const t0 = today(), min = $('#min').value * 60, op = opts(), key0 = `${o}|${d}|${op.passport}|${op.serene}|${min}|`;
-  const at = s => { const k = key0 + s; if (!(k in CPC)) { const v = [calOne(o, d, s, op, min), calOne(d, o, s, op, min)].filter(x => x !== null); CPC[k] = v.length ? v.reduce((x, y) => x + y, 0) / v.length : null; } return CPC[k]; };
-  if (!CPR[key0]) { const v = []; for (let i = 3; i < 340; i += 17) { const p = at(addD(t0, i)); if (p !== null) v.push(p); } v.sort((x, y) => x - y); CPR[key0] = v.length > 5 ? [v[Math.floor(v.length / 3)], v[Math.floor(v.length * 2 / 3)]] : [0, 0]; }
-  const [a, b] = CPR[key0]; if (!b) return out;
-  for (let i = 1; i <= n; i++) { const s = `${ms.slice(0, 8)}${String(i).padStart(2, '0')}`; if (s < t0) continue; const p = at(s); if (p !== null) out[s] = p <= a ? 1 : p <= b ? 2 : 3; }
-  return out;
-}
 function monthGrid(ms) {
   const d0 = new Date(ms + 'T00:00:00Z'), y = d0.getUTCFullYear(), m = d0.getUTCMonth();
   const lead = (d0.getUTCDay() + 6) % 7, n = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
@@ -150,11 +144,10 @@ function monthGrid(ms) {
   let h = `<div class="cm"><div class="cmh">${esc(dfmt({ month: 'long', year: 'numeric' }, ms))}</div><div class="cwk">`;
   for (let i = 0; i < 7; i++) h += `<span>${esc(dfmt({ weekday: 'narrow' }, addD('2024-01-01', i)))}</span>`;
   h += '</div><div class="cgrid" role="grid">' + '<span></span>'.repeat(lead);
-  const pr = calLevels(ms, n);
   for (let i = 1; i <= n; i++) {
     const s = `${y}-${String(m + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`, off = s < min;
     const cls = [s === sel ? 'sel' : '', s === t0 ? 'tod' : '', out && ret && s > out && s < ret ? 'rng' : '', out && ret && s === out ? 'rs' : '', out && ret && s === ret ? 're' : '', out && s === out ? 'isO' : '', ret && s === ret ? 'isR' : ''].filter(Boolean).join(' ');
-    h += `<button type="button" data-d="${s}" class="${cls}" ${off ? 'disabled' : ''} tabindex="${s === calFocus ? 0 : -1}" aria-pressed="${s === sel}" aria-label="${esc(dfmt({ weekday: 'long', day: 'numeric', month: 'long' }, s))}${!off && pr[s] ? ', ' + esc(L.calLv[pr[s] - 1]) : ''}">${i}${!off && pr[s] ? `<small class="cpr" aria-hidden="true">${'€'.repeat(pr[s])}</small>` : ''}</button>`;
+    h += `<button type="button" data-d="${s}" class="${cls}" ${off ? 'disabled' : ''} tabindex="${s === calFocus ? 0 : -1}" aria-pressed="${s === sel}" aria-label="${esc(dfmt({ weekday: 'long', day: 'numeric', month: 'long' }, s))}">${i}</button>`;
   }
   return h + '</div></div>';
 }
@@ -163,7 +156,7 @@ function calRender() {
   cal.setAttribute('aria-label', PL().calAria);
   const out = $('#date').value, ret = $('#ret').value;
   const nN = out && ret ? PL().nights(Math.round((Date.parse(ret) - Date.parse(out)) / 864e5)) : '';
-  const foot = `<div class="cft"><span>${nN ? esc(nN) : code($('#from').value) && code($('#to').value) ? esc(L.calEst) : esc(L.calHint)}</span>${out ? `<span class="cfa">${isR || ret ? `<button type="button" class="cbt" data-clr>${esc(PL().oneW)}</button>` : ''}<button type="button" class="cbt pri" data-ok>${esc(PL().ok)}</button></span>` : ''}</div>`;
+  const foot = `<div class="cft"><span>${esc(nN)}</span>${out ? `<span class="cfa">${isR || ret ? `<button type="button" class="cbt" data-clr>${esc(PL().oneW)}</button>` : ''}<button type="button" class="cbt pri" data-ok>${esc(PL().ok)}</button></span>` : ''}</div>`;
   const tab = (k, lab, v, on) => `<button type="button" class="cst" data-step="${k}" aria-pressed="${on}"${k === 'ret' && !out ? ' disabled' : ''}><small>${esc(lab)}</small><b>${esc(v ? dLabel(v) : k === 'ret' ? PL().addRet : L.pickDate)}</b></button>`;
   const steps = `<div class="csts">${tab('date', L.outDate, out, !isR)}<i aria-hidden="true">→</i>${tab('ret', L.retDate, ret, isR)}</div><p class="csh" aria-live="polite">${esc(isR ? PL().s2 : PL().s1)}</p>`;
   cal.innerHTML = `${steps}<div class="cmw"><div class="cnav"><button type="button" class="cnb" data-mv="-1" aria-label="${esc(PL().calPrev)}" ${calM <= minM ? 'disabled' : ''}>‹</button><button type="button" class="cnb" data-mv="1" aria-label="${esc(PL().calNext)}">›</button></div><div class="cms">${monthGrid(calM)}${two ? monthGrid(addM(calM, 1)) : ''}</div></div>${foot}`;

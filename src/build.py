@@ -75,7 +75,7 @@ def meta(l):
             f'<link rel="alternate" hreflang="fr" href="{SITE}/"><link rel="alternate" hreflang="en" href="{SITE}/en"><link rel="alternate" hreflang="x-default" href="{SITE}/en">\n'
             f'<meta property="og:type" content="website"><meta property="og:site_name" content="LayGo"><meta property="og:locale" content="{"fr_FR" if l == "fr" else "en_GB"}">\n'
             f'<meta property="og:url" content="{SITE}{path}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">\n'
-            f'<meta property="og:image" content="{SITE}/brand/og.jpg">\n'
+            f'<meta property="og:image" content="{SITE}/share-{l}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{e("Add a city to your flight." if l == "en" else "Ajoute une ville à ton vol.")}"><meta name="twitter:card" content="summary_large_image">\n'
             '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('</', '<\\/') + '</script>')
 src = read('app.js'); cut = src.index('\n en: {')
 def words(block):
@@ -112,6 +112,24 @@ for _f in sorted(_g.glob(os.path.join(pubdir, 'guides', '*.json'))):
 KIT = blog.kit(LOGO, font)
 import pages
 GUIDES = blog.build(KIT) + pages.build(KIT)
+# a wrong address: one line and the way back, in the language of the address or of the browser (Netlify serves 404.html by itself)
+open(os.path.join(pubdir, '404.html'), 'w', encoding='utf-8').write(f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Page not found | LayGo</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+{font('regular', 'black')}
+<style>:root{{color-scheme:light dark}}*{{box-sizing:border-box}}body{{margin:0;min-height:100vh;display:grid;align-content:center;justify-items:center;text-align:center;gap:18px;padding:32px 22px;font:18px/1.5 "NV Anthem Grotesk",system-ui,sans-serif;background:light-dark(#eceefc,#101014);color:light-dark(#000,#fafafa)}}svg{{width:150px;fill:currentColor}}h1{{font-size:clamp(34px,9vw,64px);line-height:1;letter-spacing:-.03em;font-weight:900;margin:14px 0 0}}p{{margin:0;max-width:34ch}}a.b{{display:inline-flex;align-items:center;min-height:56px;padding:12px 28px;border-radius:14px;background:light-dark(#000,#fafafa);color:light-dark(#fff,#000);font-weight:700;text-decoration:none;margin-top:8px}}a.s{{color:inherit;font-weight:700;padding:12px;text-underline-offset:4px}}</style>
+</head>
+<body>
+<a href="/en" id="lg" aria-label="LayGo" style="color:inherit">{LOGO}</a>
+<h1 id="t">This page does not exist.</h1><p id="p">We find flights with a long layover and plan your hours in the city.</p>
+<a class="b" id="b" href="/en">Find my extra city</a><a class="s" id="s" href="/layovers/">See the city guides</a>
+<script>try{{if(/^\\/(escales|partenaires|a-propos)/.test(location.pathname)||(!/^\\/(en|layovers|partners|about)/.test(location.pathname)&&/^fr/i.test(navigator.language||''))){{document.documentElement.lang='fr';document.title='Page introuvable | LayGo';var q=function(i){{return document.getElementById(i)}};q('t').textContent='Cette page n\\u2019existe pas.';q('p').textContent='On trouve des vols avec une longue escale et on pr\\u00e9pare tes heures en ville.';q('b').textContent='Trouver ma ville en plus';q('b').href=q('lg').href='/';q('s').textContent='Voir les guides des villes';q('s').href='/escales/'}}}}catch(e){{}}</script>
+</body>
+</html>
+""")
 def locs(p, mod=''):
     alt = ''.join(f'<xhtml:link rel="alternate" hreflang="{h}" href="{SITE}{p[l]}"/>' for h, l in (('fr', 'fr'), ('en', 'en'), ('x-default', 'en')))
     return ''.join(f'<url><loc>{SITE}{p[l]}</loc>{mod}{alt}</url>\n' for l in ('fr', 'en'))

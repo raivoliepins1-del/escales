@@ -142,3 +142,21 @@ body:not(.scrolled) #chB#chB{opacity:0;pointer-events:none}
 .cl-det #guidePh{margin-top:0;padding-top:0}
 .cl-det .cl-rest.cl-rest{border:0;border-top:1.5px solid var(--line);border-radius:0;padding:0;margin:26px 0 0;background:none}.cl-det .cl-rest>summary{display:grid;grid-template-columns:minmax(0,1fr) 16px;align-items:center;gap:2px 12px;padding:14px 0}.cl-det .cl-rest>summary b,.cl-det .cl-rest>summary span{grid-column:1}.cl-det .cl-rest>summary::after{grid-column:2;grid-row:1/span 2}
 .cl-det .bbar.bbar{display:flex;flex-direction:row;align-items:center;gap:14px;padding:10px 18px calc(10px + env(safe-area-inset-bottom))}.cl-det .bbar .bb-t{flex:none;display:grid;gap:0;text-align:left}.cl-det .bbar .bb-t b{font-size:21px;line-height:1.1}.cl-det .bbar .bb-t small{font-size:14px;max-width:104px;line-height:1.2}.cl-det .bbar .bb-a{flex:1;display:flex;gap:8px}.cl-det .bbar .bb-a>*{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;padding:0 12px;font-weight:800}
+
+/* cards: the picture fills the card, two pictures side by side for two cities */
+.cl-im.cl-im{display:block;width:100%;border:0;padding:0;margin:0;border-radius:0;cursor:pointer}.cl-im.cl-im.two{display:grid;grid-template-columns:1fr 1fr;gap:3px}.cl-im.two img{min-width:0}
+.cl-pr{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}.cl-top{display:grid;gap:8px}.cl-tt h3{font-size:inherit}.cl-tt .cl-st{font-weight:500;letter-spacing:0;margin-top:5px;color:var(--mute)}
+.cl-det .cl-dir{margin:4px 0 14px;font-size:15px}.cl-det .phd figcaption{bottom:0;top:auto}
+/* how it works */
+.howd .howp{padding:26px 20px 34px}.howd .howp h2{font-weight:900;margin:6px 0 16px}.howd .howp h3{margin:26px 0 8px;font-weight:800;font-size:20px}.howk{font-size:15px;color:var(--mute);font-weight:700}
+.how3{list-style:none;margin:0;padding:0;display:grid;gap:14px}.how3 li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center}.how3 img{width:112px;height:92px;object-fit:cover;border-radius:14px;display:block}.how3 p{margin:0;font-size:17px;line-height:1.4;font-weight:600}
+@media(min-width:760px){.howd .howp{padding:36px 40px}.how3{grid-template-columns:repeat(3,minmax(0,1fr))}.how3 li{grid-template-columns:1fr;align-content:start}.how3 img{width:100%;height:150px}}
+.howfilm{border-radius:18px;overflow:hidden;background:var(--panel);padding:8px 0 10px;position:relative}
+body .howfilm .hmap{display:block!important;position:relative;inset:auto;z-index:0;margin:0;height:auto;opacity:1;-webkit-mask-image:none;mask-image:none;pointer-events:auto}.howfilm .h-svg{position:static;display:block;width:100%;height:auto;aspect-ratio:1600/900}
+body .howfilm .hcap{display:flex!important;flex-direction:row;flex-wrap:wrap;gap:0 8px;align-items:baseline;justify-content:center;text-align:center;margin:0;padding:0 44px 0 14px;min-height:3.2em;position:relative;font-size:15px}.howfilm .hcap .hd{width:100%;font-size:14px}.howfilm .hv-pause{position:absolute;right:8px;top:0;margin:0}
+.howa button{min-height:52px;font-size:17px;font-weight:800;border-radius:14px}.howa .howgo{flex:1 1 220px}.howhelp{display:inline-block;padding:12px 0;font-weight:700;text-underline-offset:4px;color:inherit}.howd .howpp{margin:18px 0 0;font-size:16px}
+.howd .howa{margin-top:20px}
+.sgh.long{text-transform:none;letter-spacing:0;font-size:15px;line-height:1.4;color:var(--ink);white-space:normal;padding-bottom:8px}
+.cl-det .phd.phd figcaption{left:18px;right:18px;bottom:14px;top:auto}.cl-det .bbar .bb-go{font-size:16px;padding:0 8px}
+#ownBox{scroll-margin-top:80px}
+@media(hover:none){.cl-go:hover{filter:none}}

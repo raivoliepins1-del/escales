@@ -24,8 +24,8 @@ def row(*c): return f'<tr><th scope="row">{c[0]}</th>{"".join(f"<td>{v}</td>" fo
 def para(L): return ''.join(f'<p>{p}</p>' for p in L)
 def sec(h, body, i=''): return f'<section class="wrap txt"{f" id={i}" if i else ""}><h2>{h}</h2>{body}</section>'
 def faqs(l, Q): return sec({'fr': 'Vos questions', 'en': 'Your questions'}[l], ''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in Q)).replace('class="wrap txt"', 'class="wrap faq"')
-PLAN = {'fr': ('Trouve ton vol avec une longue escale', 'Donne ton départ, ton arrivée et ta date. LayGo calcule ton vrai temps en ville pour chaque vol.', 'Trouver un vol'),
-        'en': ('Find your flight with a long layover', 'Give your departure, your destination and your date. LayGo works out your real time in town for each flight.', 'Find a flight')}
+PLAN = {'fr': ('Ajoute une ville à ton vol', 'On trouve des vols avec une longue escale et on prépare tes heures en ville. Tu réserves sur Kiwi.com.', 'Trouver ma ville en plus'),
+        'en': ('Add a city to your flight', 'We find flights with a long layover and plan your hours in the city. You book on Kiwi.com.', 'Find my extra city')}
 def more(l, key):   # the other topic pages, as plain links
     return f'<p class="more">{" &nbsp; ".join(f"<a href={p[l]}>{NAV[k][l]}</a>" for k, p in GP.items() if k != key)}</p>'
 def write(l, key, title, desc, h, lead, body, Q, kit, items=None):
@@ -34,11 +34,11 @@ def write(l, key, title, desc, h, lead, body, Q, kit, items=None):
 {body}{faqs(l, Q) if Q else ''}
 <section class="wrap"><div class="end"><h2>{t}</h2><p>{p}</p><a class="cta" href="{HOME[l]}">{b}</a></div></section>
 <section class="wrap">{more(l, key)}</section>'''
-    g = [{'@type': 'Article', '@id': u + '#article', 'headline': title, 'description': desc, 'image': SITE + '/brand/og.jpg', 'datePublished': blog.DATE, 'dateModified': blog.DATE, 'inLanguage': l, 'mainEntityOfPage': u, 'author': {'@id': SITE + '/#author'}, 'publisher': {'@id': SITE + '/#org'}}, ORG, blog.person(l),
+    g = [{'@type': 'Article', '@id': u + '#article', 'headline': title, 'description': desc, 'image': SITE + f'/share-{l}.jpg', 'datePublished': blog.DATE, 'dateModified': blog.DATE, 'inLanguage': l, 'mainEntityOfPage': u, 'author': {'@id': SITE + '/#author'}, 'publisher': {'@id': SITE + '/#org'}}, ORG, blog.person(l),
          {'@type': 'BreadcrumbList', 'itemListElement': crumbs(l)['itemListElement'] + [{'@type': 'ListItem', 'position': 3, 'name': NAV[key][l], 'item': u}]}]
     if Q: g.append({'@type': 'FAQPage', '@id': u + '#faq', 'inLanguage': l, 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in Q]})
     if items: g.append({'@type': 'ItemList', 'numberOfItems': len(items), 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': name(H, l), 'url': SITE + url(H, l)} for i, H in enumerate(items)]})
-    open(os.path.join(PUB, GP[key][l][1:] + '.html'), 'w', encoding='utf-8').write(shell(l, title, desc, GP[key], '/brand/og.jpg', 'LayGo', 'article', ld(g), body, '', kit))
+    open(os.path.join(PUB, GP[key][l][1:] + '.html'), 'w', encoding='utf-8').write(shell(l, title, desc, GP[key], f'/share-{l}.jpg', 'LayGo', 'article', ld(g), body, '', kit))
 
 NAV = {h: {'fr': f'Escale de {h} h', 'en': f'{h} hour layover'} for h in DUR}
 NAV['student'] = {'fr': 'Meilleures villes pour étudiants', 'en': 'Best cities for students'}
@@ -88,7 +88,7 @@ D = {
       'h': ('24 hour layover:', 'one extra night and day'), 'lead': 'A full day is a small trip inside the trip. Sleep in the centre rather than at the airport: you win the evening and the morning.',
       'p': ['Ask at check-in if your suitcase goes all the way or if you collect it for the night. Keep what you need to sleep in your cabin bag.', 'Before you pay for a hotel, look at the stopover programmes: in Istanbul and Abu Dhabi, the airline can give you the night. In Singapore, the airport offers transit passengers a guided tour.'],
       'q': [('When does a layover become a stopover?', 'Usually past 24 hours on an international trip. The fare can change, except in the airlines’ stopover programmes.'), ('Who pays for the hotel on a 24 hour layover?', 'You do, most of the time. A few airlines offer it under conditions, such as Turkish Airlines in Istanbul and Etihad in Abu Dhabi.')]},
-  'H': ('City', 'Ride', 'In town', 'How to fill your time'), 'list': lambda h: f'Where to go on a {h} hour layover', 'ways': 'How to plan it',
+  'H': ('City', 'Ride', 'In town', 'How to fill your time'), 'list': lambda h: f'Where to go on {blog.an(h)} {h} hour layover', 'ways': 'How to plan it',
   'note': 'Cities sorted by ride time to the centre. Times worked out for an international connection, border and margin included. Between two flights inside the Schengen area you gain some time. The sights follow an example day that starts at 10:00.',
   'all': lambda n: f'{n} other cities work too: <a href="/layovers/">see all the guides</a>.', 'near': 'Just under 3 hours', 'nearP': 'These cities leave you between 2.5 and 3 hours. Possible for a short walk, if your flight lands on time: '}}
 def durations(l, kit):
