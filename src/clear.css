@@ -203,3 +203,5 @@ html[lang=fr] .cl-pb button{font-size:14px;padding:6px 2px;letter-spacing:-.02em
 .if-l .pt-t,.gd-cred,.gd-cred a{font-size:14px!important}
 .howfilm .hv-pause::after{content:"";position:absolute;inset:-8px}
 .sug,.cal{background:light-dark(#fff,#1c1c1f);-webkit-backdrop-filter:none;backdrop-filter:none}
+/* Your rights and Good to know are pages of their own: the search and the example step aside */
+body.p-rights .hcenter,body.p-rights #example{display:none!important}

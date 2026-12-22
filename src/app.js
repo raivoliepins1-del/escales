@@ -941,7 +941,7 @@ const downLab = () => { const s = $('#down span'); if (s) s.textContent = docume
 new MutationObserver(downLab).observe(document.body, { attributes: true, attributeFilter: ['class'] }); downLab();
 $('#res').addEventListener('toggle', e => { if (e.target.classList && e.target.classList.contains('xtra')) state.xtra = e.target.open; }, true);
 $('#swap').addEventListener('click', () => { const a = $('#from').value; $('#from').value = $('#to').value; $('#to').value = a; });
-$('#legal').addEventListener('click', e => { const l = e.target.closest('a:not([data-good])'); if (l) l.hash = lang; });
+$('#legal').addEventListener('click', e => { const l = e.target.closest('a:not([data-good])'); if (l && !/^#/.test(l.getAttribute('href') || '')) l.hash = lang; });   // "Your rights" and "The app" stay on this page
 $('#min').addEventListener('input', () => { syncMin(); if (last && !busy && view === 'list') { state.shown = 8; render(); } });
 $('#short').addEventListener('change', () => last && !busy && view === 'list' && render());
 $('#nightSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; night = b.dataset.night === '1'; document.querySelectorAll('#nightSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (last && !busy && view === 'list') { state.shown = 8; render(); } });

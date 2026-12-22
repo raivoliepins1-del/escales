@@ -1,7 +1,7 @@
 /* ---------- Good to know: money, emergency numbers, safety, internet for one city ----------
    A page of its own (#bon-a-savoir/LIS, #good-to-know/LIS), so the plan stays short. Inserted into app.js scope by build.py */
 const IFT = {
-  fr: { h: 'Bon à savoir', hc: c => `Bon à savoir : ${c}`, lead: 'Argent, numéros d’urgence, sécurité et internet, ville par ville.', city: 'Ville', card: 'Argent, numéros d’urgence, sécurité, internet et bagages', back: '← Retour', bagS: 'Demande à l’enregistrement si ta valise va jusqu’à ta destination finale.' },
+  fr: { h: 'Bon à savoir', hc: c => `Bon à savoir : ${c}`, lead: 'Argent, numéros d’urgence, sécurité et internet, ville par ville.', city: 'Ville', card: 'Argent, numéros d’urgence, sécurité, internet et bagages', back: '← Retour', bagS: 'Demande à l’enregistrement si ta valise va jusqu’à ta destination finale.' },
   en: { h: 'Good to know', hc: c => `Good to know: ${c}`, lead: 'Money, emergency numbers, safety and internet, city by city.', city: 'City', card: 'Money, emergency numbers, safety, internet and luggage', back: '← Back', bagS: 'Ask at check-in if your suitcase goes all the way to your final destination.' }
 };
 let INFO = null;
