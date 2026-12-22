@@ -168,7 +168,8 @@ function rideGo(R, k, min) {
   const step = n => { if (!R.box.isConnected) return; t0 = t0 || n; const e = (n - t0) % (T + rest), u = Math.min(1, e / T); put(u < .5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2); R.raf = requestAnimationFrame(step); };
   R.raf = requestAnimationFrame(step);
 }
-function tmPrivate(T) { const el = document.getElementById('tmTr'); if (el) el.innerHTML = T && T !== 'err' && T.transfer && T.transfer.p != null ? `<a href="${esc(T.transfer.u)}" target="_blank" rel="sponsored noopener">${esc(PXL().book(eur(T.transfer.p)))}</a>` : ''; }
+/* one transfer link is enough, and the partner one under the map stays */
+function tmPrivate() { const el = document.getElementById('tmTr'); if (el) el.hidden = true; }
 
 /* ---------- the tiles under the timeline, each opens a pop up ---------- */
 const QI = { fl: '<path d="M2 16l20-6-20-6 3 6zM5 10h9"/>', ca: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>' };

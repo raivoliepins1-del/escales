@@ -148,7 +148,7 @@ const tvR = x => x.r ? `★ ${String(x.r.toFixed(1)).replace('.', lang === 'fr' 
 const tvD = x => x.d == null ? '' : x.d2 && x.d2 !== x.d ? `${hm(x.d)}–${hm(x.d2)}` : hm(x.d);
 function gTourCard(x) {
   const g = GL[lang], im = tvImg(x.img);
-  return `<a class="tz-c" href="${esc(x.u)}" target="_blank" rel="sponsored noopener"><span class="tz-im">${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}${x.fc ? `<em>${esc(g.fc)}</em>` : ''}</span><span class="tz-tx"><b>${esc(x.t)}</b><span class="tz-m">${[tvR(x), tvD(x)].filter(Boolean).join(' · ')}</span><span class="tz-p">${x.p != null ? `<strong>${esc(g.from(eur(x.p)))}</strong>` : ''}<i>Viator ↗</i></span></span></a>`;
+  return `<a class="tz-c" href="${esc(x.u)}" target="_blank" rel="sponsored noopener"><span class="tz-im">${im ? `<img src="${esc(im)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}${x.fc ? `<em>${esc(g.fc)}</em>` : ''}</span><span class="tz-tx"><b>${esc(x.t)}</b><span class="tz-m">${[tvR(x), tvD(x), x.lay ? esc(CL().tourL) : ''].filter(Boolean).join(' · ')}</span><span class="tz-p">${x.p != null ? `<strong>${esc(g.from(eur(x.p)))}</strong>` : ''}<i>Viator ↗</i></span></span></a>`;
 }
 function gToursHtml(it, H, T) {
   const g = GL[lang], city = H.cityEN || cn(H);
@@ -157,13 +157,13 @@ function gToursHtml(it, H, T) {
   if (T === null) return `<section class="tz" aria-busy="true"><p class="tz-ld">${esc(g.tzLoad)}</p><div class="tz-row sk">${'<span class="tz-c"><span class="tz-im"></span><span class="tz-tx"><b></b></span></span>'.repeat(3)}</div></section>`;
   /* cheapest first, and one airport transfer at most */
   let tr1 = 0; const tidy = l => l.filter(x => !/transfer|transfert|pick.?up|private car|chauffeur/i.test(x.t || '') || ++tr1 === 1).sort((a, b) => (a.p == null) - (b.p == null) || a.p - b.p);
-  const ok = T && T !== 'err', lay = ok ? tidy(T.layover || []) : [], tours = ok ? tidy(T.tours || []) : [];
+  const ok = T && T !== 'err', all = ok ? tidy([...(T.layover || []).map(x => ({ ...x, lay: 1 })), ...(T.tours || [])]) : [], w = CL();
   return `<section class="tz">
-   <p class="cl-wk"><b>${esc(CL().walkT)}</b> ${esc(CL().walkS)} <a href="https://www.google.com/search?q=${encodeURIComponent('free walking tour ' + city)}" target="_blank" rel="noopener noreferrer">${esc(CL().walkB)}</a></p>
-   ${lay.length ? `<div class="tz-h"><h4>${esc(g.tzLayH)}</h4><span>${esc(g.tzLayS)}</span></div><div class="tz-row">${lay.map(gTourCard).join('')}</div>` : ''}
-   ${tours.length ? (lay.length ? `<details class="tz-more"><summary>${esc(PXL().moreT)} (${tours.length})</summary><div class="tz-row">${tours.map(gTourCard).join('')}</div></details>` : `<div class="tz-h"><h4>${esc(g.tzToursH(nb(hm(it.city))))}</h4><span>${esc(g.tzToursS)}</span></div><div class="tz-row">${tours.map(gTourCard).join('')}</div>`) : ''}
+   <p class="cl-wk"><b>${esc(w.walkT)}</b> ${esc(w.walkS)} <a href="https://www.google.com/search?q=${encodeURIComponent('free walking tour ' + city)}" target="_blank" rel="noopener noreferrer">${esc(w.walkB)}</a></p>
+   ${all.length ? `<div class="tz-h"><h4>${esc(w.tourH)}</h4></div><div class="tz-row">${all.slice(0, 3).map(gTourCard).join('')}</div>` : ''}
+   ${all.length > 3 ? `<details class="tz-more"><summary>${esc(w.tourM(all.length - 3))}</summary><div class="tz-row">${all.slice(3).map(gTourCard).join('')}</div></details>` : ''}
    ${gyg}
-   ${lay.length || tours.length ? `<p class="tz-fine">${esc(g.tzFine)}</p>` : ''}
+   ${all.length ? `<p class="tz-fine">${esc(g.tzFine)}</p>` : ''}
   </section>`;
 }
 function gygMount(slot, city) {
@@ -202,7 +202,7 @@ const gHours = (s, sun = [7.5, 17.5]) => {
 const gClosed = s => /closed to (the )?public|not open to (the )?public|headquarters of .{0,30}government|fermée? au public|siège du gouvernement/i.test(s.d || '');
 function gPlan(d, it, H) {
   let P = gPlanRun(d, it, H, 0, true);
-  if (!P.pts.length) { const Q = gPlanRun(d, it, H, 0, false); if (Q.pts.length) P = Q; }
+  if (!P.pts.length && !P.steps.some(x => x.kind === 'night')) { const Q = gPlanRun(d, it, H, 0, false); if (Q.pts.length) P = Q; }
   else if (wp.pace !== 'brisk' && P.idle > 40) {
     /* spread the spare time over the day instead of leaving it all at the end */
     const Q = gPlanRun(d, it, H, Math.min(wp.pace === 'slow' ? 60 : 30, Math.floor(P.idle / P.pts.length / 5) * 5), true);
@@ -249,7 +249,7 @@ function gPlanRun(d, it, H, pad, hours) {
     const night = () => {
       const morning = r5(tm + ((7.5 - h0 + 24) % 24) * 36e5);
       if (end - morning < 60 * M) return false;
-      rest(morning, 'night'); Object.keys(ate).forEach(k => delete ate[k]); lastEat = tm; pos = C; dayS = 0; return true;
+      const first = !out.length && morning - tm < 270 * M; rest(morning, 'night'); if (first && out.length) out[0].early = 1; Object.keys(ate).forEach(k => delete ate[k]); lastEat = tm; pos = C; dayS = 0; return true;
     };
     if (sleep) { if (night()) continue; break; }
     const due = mealDue(); if (due) { eat(due); continue; }
@@ -282,7 +282,12 @@ function gPlanRun(d, it, H, pad, hours) {
     idle += (until - tm) / M; const b = tm; rest(until); if (tm === b) tm = until;
   }
   const back = gMove(km_(pos, C)), lastT = end - back * M, spare = (lastT - tm) / M; idle += Math.max(0, spare);
-  if (spare >= 25) rest(Math.floor(lastT / 3e5) * 3e5);
+  if (spare >= 25) {
+    /* the streets go quiet around 22:15: with more than three hours to go you sleep, with less you go back to the airport */
+    const until = Math.floor(lastT / 3e5) * 3e5, hN = lh(tm), n0 = hN >= 22 || hN < 5.5 ? tm : hN >= 17 ? r5(tm + (22.25 - hN) * 36e5) : 0;
+    if (n0 && until - n0 >= 200 * M) { if (n0 > tm) rest(n0); rest(until, 'night'); }
+    else { const late = hN >= 22 || hN < 5.5; rest(until); if (late && out.length) out[out.length - 1].late = 1; }
+  }
   /* two breaks in a row are one break */
   for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.type === 'meal' && b.type === 'meal' && a.kind === 'free' && b.kind === 'free') { a.leave = b.leave; a.dur = Math.round((b.leave - a.arrive) / M); out.splice(i, 1); } }
   return { steps: out, home: tm + back * M, back, C, idle, pts: out.filter(x => x.type === 'sight').map(x => [x.s.lat, x.s.lon]) };
@@ -302,7 +307,9 @@ function gPlanHtml(d, it, id, H, P, hero, T) {
   const why_ = x => x.s.w ? `<p class="gp-w">${esc(x.s.w)}</p>` : '', pr = x => { const p_ = prTag(x.s); return p_ ? `<i class="gp-pr${x.s.pr === 0 || (!gTicket(x.s) && x.s.pr == null) ? ' fr' : ''}">${esc(p_)}</i>` : ''; };
   const when = x => `<small>${t(tz, x.arrive)} to ${t(tz, x.leave)} · ${esc(mv(x.mv, x.k))}</small>`.replace(' to ', lang === 'fr' ? ' à ' : ' to ');
   const fbed = freeBed(it), night = x => `<li class="gp-s night"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">🌙</span><div><b>${esc(w.sleep)}</b><small>${esc(fbed ? w.sleepF(fbed) : w.sleepB(eu(HOSTEL[H.c] || 25)))}</small></div></li>`;
-  const row = x => x.type === 'meal' && x.kind === 'night' ? night(x) : x.type === 'meal' && x.place && fSrc(x.place) ? fMeal(x, tz, H, mv) : x.type === 'meal'
+  const early = x => `<li class="gp-s night"><span class="gp-t">${t(tz, it.s0 - it.tr * 6e4)}</span><span class="gp-im">🌙</span><div><b>${esc(w.early)}</b><small>${esc(w.earlyS(t(tz, x.leave - it.tr * 6e4)))}</small></div></li>`;
+  const lateB = x => `<li class="gp-s night"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">🌙</span><div><b>${esc(w.lateB)}</b><small>${esc(w.lateS)}</small></div></li>`;
+  const row = x => x.early ? '' : x.late ? lateB(x) : x.type === 'meal' && x.kind === 'night' ? night(x) : x.type === 'meal' && x.place && fSrc(x.place) ? fMeal(x, tz, H, mv) : x.type === 'meal'
     ? `<li class="gp-s meal k-${x.kind}"><span class="gp-t">${t(tz, x.arrive)}</span><span class="gp-im">${GMEAL[x.kind]}</span><div><b>${x.place ? `<a href="${esc(mq(x.place))}" target="_blank" rel="noopener noreferrer" title="${esc(x.place.d || '')}">${esc(g.mealAt[x.kind](x.place.n))}</a> ${fPrice(x.place)}` : esc(x.near ? g.mealNear[x.kind](x.near) : g.meals[x.kind])}</b><small>${x.place && x.mv ? esc(mv(x.mv, x.mk)) + ' · ' : ''}${esc(hm(x.dur))}</small></div></li>`
     : hero.includes(x.s.n) && x.s.img
     ? `<li class="gp-s key"><span class="gp-t">${t(tz, x.arrive)}</span><div class="gp-hc"><span class="gp-hi">${img(x)}</span><div class="gp-ht"><b>${esc(x.s.n)}</b>${why_(x)}${when(x)}<span class="gp-r">${pr(x)}${nt(x)}</span>${tk(x)}</div></div>${skip(x)}</li>`
@@ -314,9 +321,9 @@ function gPlanHtml(d, it, id, H, P, hero, T) {
   const rows = P.steps.map((x, i) => cut && i > cutAt ? row(x).replace('<li class="', '<li hidden class="') : row(x)).join('');
   return `<div class="gp">${bookFirst(P, H, T)}
    <ol class="gp-l${cut ? ' cut' : ''}">
-    <li class="gp-s edge"><span class="gp-t">${t(tz, it.s0)}</span><span class="gp-im">🏁</span><div><b>${esc(g.start)}</b></div></li>
+    ${P.steps[0].early ? early(P.steps[0]) : ''}<li class="gp-s edge"><span class="gp-t">${t(tz, P.steps[0].early ? P.steps[0].leave : it.s0)}</span><span class="gp-im">🏁</span><div><b>${esc(g.start)}</b>${P.steps[0].early ? '' : rideLate(it, it.s0 - it.tr * 6e4)}</div></li>
     ${rows}
-    <li class="gp-s edge"${cut ? ' hidden' : ''}><span class="gp-t">${t(tz, it.s1)}</span><span class="gp-im">✈️</span><div><b>${esc(g.end(t(tz, it.s1)))}</b><small>${esc(tmBy(it))}</small></div></li>
+    <li class="gp-s edge"${cut ? ' hidden' : ''}><span class="gp-t">${t(tz, it.s1)}</span><span class="gp-im">✈️</span><div><b>${esc(g.end(t(tz, it.s1)))}</b><small>${esc(tmBy(it))}</small>${rideLate(it, it.s1)}</div></li>
    </ol>
    ${cut ? `<button type="button" class="cl-all" data-call>${esc(w.all)}</button>` : ''}
    ${fold('adj', 'gp-adj', esc(w.change), `<div class="gp-bar">${pace}${fBud()}${nsk ? `<button type="button" class="gp-un" data-gunskip="${esc(H.c)}">${esc(g.restore(nsk))}</button>` : ''}</div>
@@ -359,7 +366,8 @@ function guideHtml(d, it, id, H, part = '') {
   const other = ok && d.textLang !== lang ? ` <em class="gd-lang">${esc(g.en)}</em>` : '';
   let sights = '';
   if (loading) sights = `<div class="gd-row" aria-busy="true" aria-label="${esc(g.load)}">${'<div class="gd-c gd-sk"><div class="gd-im"></div><div class="gd-tx"><b></b><small></small></div></div>'.repeat(3)}</div>`;
-  else if (ok && d.sights.length) sights = `<div class="gd-row">${d.sights.map((s, i) => `<button type="button" class="gd-c" data-gsee="${i}"><span class="gd-im">${s.img ? `<img src="${esc(gim(s.img))}" data-fb="${esc(s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin')}</span><span class="gd-tx"><b>${esc(s.n)}</b>${s.km != null ? `<small>${esc(g.km(s.km))}</small>` : ''}</span></button>`).join('')}</div>`;
+  /* eight are enough, each with one reason to go, or how far it is */
+  else if (ok && d.sights.length) sights = `<div class="gd-row">${d.sights.slice(0, 8).map((s, i) => `<button type="button" class="gd-c" data-gsee="${i}"><span class="gd-im">${s.img ? `<img src="${esc(gim(s.img))}" data-fb="${esc(s.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : gIco('pin')}</span><span class="gd-tx"><b>${esc(s.n)}</b>${s.w || s.km != null ? `<small>${esc(s.w || g.km(s.km))}</small>` : ''}</span></button>`).join('')}</div>`;
   else if (ok) sights = `<p class="gd-note">${esc(g.noSights)}</p>`;
   const src_ = ok ? `<a class="gd-src" href="${esc(d.src.url)}" target="_blank" rel="noopener noreferrer">${esc(g.src)}</a>` : '';
   const rest = `${loading || (ok && d.sights.length) || ok ? `<h4>${esc(g.see)}${other}</h4>${sights}` : ''}

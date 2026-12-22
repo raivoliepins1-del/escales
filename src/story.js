@@ -19,7 +19,8 @@ const ST = {
     note: 'Illustrative example: prices and times vary by route.'
   }
 };
-const stMoney = n => lang === 'en' ? `€${n}` : `${n} €`;
+let ST_CUR = 'EUR';
+const stMoney = n => new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { style: 'currency', currency: ST_CUR, maximumFractionDigits: 0 }).format(n);
 const stH = m => m < 1 ? (lang === 'en' ? '0h' : '0 h') : hm(m);
 function storyText() {
   const s = ST[lang];
@@ -113,18 +114,20 @@ storyStatic(); { const b = $('#story'); if (b) b._redraw = storyStatic; }
 /* Hero film: the value in four beats, a real layover city each loop; after a search it replays the person's own best result. */
 let HERO = null;
 /* before a search the film shows a real trip, London to Bangkok on 31 January 2027, as seen on 22 December 2026 */
-const HERO0 = { code: 'PVG', town: 725, wi: 438, wo: 791, gate: 0, gap: 0, times: ['09:00', '11:30', '14:00', '17:00'], alts: ['DEL', 'PEK', 'DOH', 'AUH', 'IST', 'HEL'] };
+/* the film plays the example of the page: London to Bangkok in pounds, Paris to Tokyo in euros (prices seen on 22 December 2026) */
+const HEROS = { en: { code: 'PVG', town: 725, wi: 370, wo: 667, gate: 0, gap: 0, times: ['09:00', '11:30', '14:00', '17:00'], alts: ['DEL', 'PEK', 'DOH', 'AUH', 'IST', 'HEL'] },
+  fr: { code: 'WAW', town: 640, wi: 648, wo: 1277, gate: 0, gap: 0, times: ['11:00', '13:00', '15:30', '18:00'], alts: ['PVG', 'PEK', 'DOH', 'AUH', 'IST', 'HEL'] } };
 const HV = {
-  fr: { i1: 'Choisis où tu voles', i2: 'et découvre ce que tu peux explorer entre les deux.', i2h: 'Voici ce que tu peux explorer entre les deux.', same: '✓ Même arrivée', scan: n => [n ? `LayGo compare ${n} villes sur ta route` : 'LayGo passe en revue chaque ville sur la route', 'De longues escales dans de vraies villes, comparées en temps, prix et lumière du jour.'],
+  fr: { i1: 'Choisis où tu voles', i2: 'et découvre ce que tu peux explorer entre les deux.', i2h: 'Voici ce que tu peux explorer entre les deux.', same: '✓ Ta journée est prête', scan: n => [n ? `LayGo compare ${n} villes sur ta route` : 'LayGo passe en revue chaque ville sur la route', 'De longues escales dans de vraies villes, comparées en temps, prix et lumière du jour.'],
     gate: h => `Escale classique · ${h} à la porte`, cnt: (h, c) => `${h} à ${c}`, less: m => `${m} de moins`, more: 'une ville en plus',
     chip: { coffee: ['☕', 'Café'], food: ['🍜', 'Spécialités'], art: ['🎨', 'Musée'], arch: ['🏛️', 'Vieille ville'], nature: ['🌳', 'Parc'], shop: ['🛍️', 'Marché'], views: ['🌆', 'Point de vue'], quirky: ['🎭', 'Insolite'] },
     gateD: 'Vol direct · rien à voir en route', more2: 'pour une ville en plus',
-    caps: (c, t, H, M, v) => [[`Le trajet habituel · ${M(v.wo)}`, v.gate ? `${H(v.gate)} bloqué à la porte. Tu ne vois rien.` : 'Un vol direct : tu ne vois rien en route.'], [`LayGo trouve ${c}`, t], [`${hTxt(v.town)} à ${c}, planifiées pour toi`, 'Une balade prête, calée sur ton vol et sur tes goûts.'], v.save > 0 ? [`${M(v.save)} de moins, une ville en plus`, v.gap ? 'Même arrivée, mais sans valise en soute.' : 'Même arrivée. LayGo a planifié tout le voyage.'] : [`Seulement ${M(-v.save)} de plus`, `Pour ${hTxt(v.town)} à ${c}, avec ta balade prête.`]] },
-  en: { i1: 'Choose where you’re flying', i2: 'and find what you can explore in between.', i2h: 'Here’s what you can explore in between.', same: '✓ Same arrival', scan: n => [n ? `LayGo compares ${n} cities on your way` : 'LayGo checks every city on the way', 'Long layovers in real cities, compared on time, price and daylight.'],
+    caps: (c, t, H, M, v) => [[`Le trajet habituel · ${M(v.wo)}`, v.gate ? `${H(v.gate)} bloqué à la porte. Tu ne vois rien.` : 'Un vol direct : tu ne vois rien en route.'], [`LayGo trouve ${c}`, t], [`${hTxt(v.town)} à ${c}, planifiées pour toi`, 'Une balade prête, calée sur ton vol et sur tes goûts.'], v.save > 0 ? [`${M(v.save)} de moins, une ville en plus`, v.gap ? 'Une ville en plus, mais sans valise en soute.' : 'Tu arrives plus tard, avec une ville en plus.'] : [`Seulement ${M(-v.save)} de plus`, `Pour ${hTxt(v.town)} à ${c}, avec ta balade prête.`]] },
+  en: { i1: 'Choose where you’re flying', i2: 'and find what you can explore in between.', i2h: 'Here’s what you can explore in between.', same: '✓ Your day is planned', scan: n => [n ? `LayGo compares ${n} cities on your way` : 'LayGo checks every city on the way', 'Long layovers in real cities, compared on time, price and daylight.'],
     gate: h => `Classic layover · ${h} at the gate`, cnt: (h, c) => `${h} in ${c}`, less: m => `${m} less`, more: 'one more city',
     chip: { coffee: ['☕', 'Coffee'], food: ['🍜', 'Local food'], art: ['🎨', 'Museum'], arch: ['🏛️', 'Old town'], nature: ['🌳', 'Park'], shop: ['🛍️', 'Market'], views: ['🌆', 'Viewpoint'], quirky: ['🎭', 'Hidden gem'] },
     gateD: 'Direct flight · nothing to see on the way', more2: 'for one more city',
-    caps: (c, t, H, M, v) => [[`The usual way · ${M(v.wo)}`, v.gate ? `${H(v.gate)} stuck at the gate. You see nothing.` : 'A direct flight: you see nothing on the way.'], [`LayGo finds ${c}`, t], [`${hTxt(v.town)} in ${c}, planned for you`, 'A ready walk, timed to your flight and to what you like.'], v.save > 0 ? [`${M(v.save)} less, one more city`, v.gap ? 'Same arrival, but no checked bag.' : 'Same arrival. LayGo planned the whole trip.'] : [`Only ${M(-v.save)} more`, `For ${hTxt(v.town)} in ${c}, with your walk ready.`]] }
+    caps: (c, t, H, M, v) => [[`The usual way · ${M(v.wo)}`, v.gate ? `${H(v.gate)} stuck at the gate. You see nothing.` : 'A direct flight: you see nothing on the way.'], [`LayGo finds ${c}`, t], [`${hTxt(v.town)} in ${c}, planned for you`, 'A ready walk, timed to your flight and to what you like.'], v.save > 0 ? [`${M(v.save)} less, one more city`, v.gap ? 'One more city, but no checked bag.' : 'You arrive later, with one more city behind you.'] : [`Only ${M(-v.save)} more`, `For ${hTxt(v.town)} in ${c}, with your walk ready.`]] }
 };
 (() => {
   const box = $('#hmap'), svg = box && box.querySelector('svg.hv'); if (!svg) return;
@@ -152,7 +155,7 @@ const HV = {
   const small = innerWidth <= 760, circ = ph => small ? (ph ? ph.u : '') : bigOf(ph);
   const nameOf = h => lang === 'en' ? h.cityEN : (h.city || h.cityEN);
   function dress() {
-    const s = HV[lang], X = HERO || HERO0, code = X.code; H = Escale.get(code);
+    const s = HV[lang], X = HERO || HEROS[lang], code = X.code; ST_CUR = X.cur || (lang === 'fr' ? 'EUR' : 'GBP'); H = Escale.get(code);
     V = { wo: X.wo, wi: X.wi, town: X.town, gate: X.gate, save: X.wo - X.wi, gap: X.gap };
     TM = X.times || TIMES;
     const city = lang === 'en' ? H.cityEN : (H.city || H.cityEN), ph = PHOTOS[H.cityEN];
@@ -168,8 +171,8 @@ const HV = {
     const i2 = HERO || (fromN && toN) ? s.i2h : s.i2;
     if (innerWidth <= 760) { const w = i2.split(' '), m = Math.ceil(w.length / 2); E.i2.innerHTML = `<tspan x="800" dy="0">${esc(w.slice(0, m).join(' '))}</tspan><tspan x="800" dy="44">${esc(w.slice(m).join(' '))}</tspan>`; }
     else E.i2.textContent = i2;
-    E.from.textContent = cityOf($('#from') && $('#from').value) || cn(A('LHR'));
-    E.to.textContent = cityOf($('#to') && $('#to').value) || cn(A('BKK'));
+    E.from.textContent = cityOf($('#from') && $('#from').value) || cn(A(lang === 'fr' ? 'CDG' : 'LHR'));
+    E.to.textContent = cityOf($('#to') && $('#to').value) || cn(A(lang === 'fr' ? 'HND' : 'BKK'));
     E.pWo.textContent = stMoney(V.wo); E.pWi.textContent = stMoney(V.wi);
     E.finA.textContent = (V.save > 0 ? '−' : '+') + stMoney(Math.abs(V.save)); E.finB.textContent = V.save > 0 ? s.more : s.more2;
     const lk = (typeof liked === 'function' ? liked() : []).filter(k => s.chip[k]);

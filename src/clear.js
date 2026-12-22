@@ -17,6 +17,8 @@ const CLW = {
     wOne: 'One booking: if the airline makes you miss the second flight, it must rebook you.', wSep: 'Separate tickets: if the first flight is late, the second one is not protected.', wOwn: 'One booking for both flights? Then the airline must rebook you if it makes you miss the second one.', wCost: x => x, wBagO: 'Your big bag usually goes straight to your last stop. Ask at check in.',
     cost: (a, l) => `About ${a} for the day: ${l}.`, cF: p => `${p} food`, cR: p => `${p} to town and back`, cT: p => `${p} tickets`, cB: p => `${p} hostel bed`, cBfree: 'bed offered by the airline, ask', cP: 'plus tickets marked “Paid entry”',
     free: 'Free', about: p => `About ${p}`, paid: 'Paid entry', sleep: 'Sleep', sleepB: p => `A hostel bed costs about ${p}. Book it before you fly.`, sleepF: a => `${a} often offers a free hotel for a night like this. Ask before you pay for a bed.`,
+    early: 'Rest at the airport first', earlyS: h => `Nothing is open this early. Head into town at about ${h}.`, lateB: 'Go back to the airport early', lateS: 'Not much is open now. Wait there with a snack.', rideN: (d, p) => `Trains may be closed at this hour.${p ? ` A taxi takes about ${d} and costs about ${p}.` : ' Check the night bus.'}`,
+    tourH: 'Guided tours, cheapest first', tourM: n => n === 1 ? 'One more tour' : `${n} more tours`, tourL: 'airport pickup included',
     book: 'Book before you fly', bookS: 'These sell out or need a time slot.', bookO: 'Official tickets ↗', bookT: p => `Or a guided tour ${p} ↗`, change: 'Change my plan', all: 'See the whole day', less3: 'Show less', aiB: 'Write a new plan with AI →', eats: 'Places near you', usual: 'Usual hours and prices. Check the official site before you go.', restH: c => `More about ${c}`, restS: 'All the sights, food, tours and practical tips', yourDay: 'Your day', walkT: 'Free walking tours', walkS: 'You tip the guide what you want.', walkB: 'Find one ↗', flightsH: 'Your flights and the price',
     buy: 'Buy the ticket on Kiwi.com', leaveT: 'You pay on Kiwi.com', leaveS: 'Kiwi.com sells the ticket. LayGo keeps your plan, so save it first.', keep: 'Keep this plan', kept: 'Saved. The flight is not booked yet.', send: 'Send it to me', cal: 'Add to calendar', goK: 'Go to Kiwi.com ↗', sendT: (c, d) => `My LayGo plan: ${c}, ${d}`, copied: 'Copied. Paste it anywhere.', whole: 'for the whole trip', oneWay: 'one way, before bags',
     plans: 'Your plans', planOnly: 'Plan only', booked: 'Booked', markB: 'I bought the ticket', openP: 'Open', delP: 'Remove', startDay: 'Start my day',
@@ -39,6 +41,8 @@ const CLW = {
     wOne: 'Une seule réservation : si la compagnie te fait rater le deuxième vol, elle doit te replacer.', wSep: 'Billets séparés : si le premier vol a du retard, le deuxième n’est pas protégé.', wOwn: 'Une seule réservation pour les deux vols ? Alors la compagnie doit te replacer si elle te fait rater le deuxième.', wCost: x => x, wBagO: 'Ta valise va en général directement à ta dernière étape. Demande à l’enregistrement.',
     cost: (a, l) => `Environ ${a} pour la journée : ${l}.`, cF: p => `${p} de repas`, cR: p => `${p} d’aller‑retour au centre`, cT: p => `${p} d’entrées`, cB: p => `${p} de lit en auberge`, cBfree: 'lit offert par la compagnie, demande', cP: 'plus les visites marquées « Entrée payante »',
     free: 'Gratuit', about: p => `Environ ${p}`, paid: 'Entrée payante', sleep: 'Dormir', sleepB: p => `Un lit en auberge coûte environ ${p}. Réserve avant de partir.`, sleepF: a => `${a} offre souvent l’hôtel pour une nuit comme celle‑ci. Demande avant de payer un lit.`,
+    early: 'Repose‑toi d’abord à l’aéroport', earlyS: h => `Rien n’est ouvert si tôt. Pars vers le centre à ${h} environ.`, lateB: 'Retourne tôt à l’aéroport', lateS: 'Presque tout est fermé. Attends là‑bas avec un snack.', rideN: (d, p) => `Les trains peuvent être arrêtés à cette heure.${p ? ` Un taxi met environ ${d} et coûte environ ${p}.` : ' Regarde le bus de nuit.'}`,
+    tourH: 'Visites guidées, les moins chères d’abord', tourM: n => n === 1 ? 'Une autre visite' : `${n} autres visites`, tourL: 'départ de l’aéroport inclus',
     book: 'À réserver avant de partir', bookS: 'Vite complet, ou créneau obligatoire.', bookO: 'Billets officiels ↗', bookT: p => `Ou une visite guidée ${p} ↗`, change: 'Modifier mon plan', all: 'Voir toute la journée', less3: 'Réduire', aiB: 'Écrire un nouveau plan avec l’IA →', eats: 'Des adresses près de toi', usual: 'Horaires et prix habituels. Vérifie le site officiel avant d’y aller.', restH: c => `En savoir plus sur ${c}`, restS: 'Tous les lieux, où manger, visites et infos pratiques', yourDay: 'Ta journée', walkT: 'Visites à pied gratuites', walkS: 'Tu donnes ce que tu veux au guide.', walkB: 'En trouver une ↗', flightsH: 'Tes vols et le prix',
     buy: 'Voir le billet sur Kiwi.com', leaveT: 'Tu paies sur Kiwi.com', leaveS: 'Kiwi.com vend le billet. LayGo garde ton plan, alors enregistre‑le d’abord.', keep: 'Garder ce plan', kept: 'Gardé. Le vol n’est pas encore réservé.', send: 'Me l’envoyer', cal: 'Ajouter au calendrier', goK: 'Aller sur Kiwi.com ↗', sendT: (c, d) => `Mon plan LayGo : ${c}, ${d}`, copied: 'Copié. Colle‑le où tu veux.', whole: 'pour tout le trajet', oneWay: 'aller simple, sans les bagages',
     plans: 'Tes plans', planOnly: 'Plan seulement', booked: 'Réservé', markB: 'J’ai acheté le billet', openP: 'Ouvrir', delP: 'Retirer', startDay: 'Commencer ma journée',
@@ -79,6 +83,11 @@ function setPass(p) {
 const HOSTEL = { IST: 15, DOH: 35, DXB: 20, AUH: 30, SIN: 25, HKG: 25, ICN: 18, HND: 25, BKK: 10, PVG: 15, PEK: 15, CAN: 12, KUL: 9, AMS: 40, FRA: 30, LHR: 30, CDG: 40, MAD: 25, LIS: 22, KEF: 50, HEL: 35, WAW: 14, CPH: 35, JFK: 50, DUB: 35, OPO: 20, BCN: 30, MUC: 35, ZRH: 50, VIE: 25, FCO: 30, ATH: 20, BRU: 30, ARN: 30, RIX: 14, DEL: 7, YUL: 30, YYZ: 35, ORD: 35, ATL: 35, SFO: 45, MIA: 35, MEX: 14, PTY: 15, BOG: 11, GRU: 13, ADD: 15, NBO: 15, JNB: 15, CMN: 15, CAI: 9, SYD: 30, TPE: 17, TAS: 10, SGN: 8, AMM: 12 };
 /* airlines that give a bed on a long connection, with the hours it takes (checked on their sites, December 2026) */
 const FREEBED = [[/turkish/i, 'IST', 12, 99, 'Turkish Airlines'], [/emirates/i, 'DXB', 8, 26, 'Emirates'], [/qatar/i, 'DOH', 8, 24, 'Qatar Airways']];
+/* trains stop at night in most cities: say it next to a ride between midnight and 5:30, with the taxi price */
+const rideLate = (it, ms) => {
+  const [h, m] = t(A(it.hub).tz, ms).split(':').map(Number), x = h + m / 60; if (x >= 5.5 || (it.mode || tmKey(it)) === 'taxi') return '';
+  const o = tmOpts(it), v = o && o.list.find(y => y.k === 'taxi' && y.on); return `<small class="gp-warn">${esc(CL().rideN(v ? hm(v.m) : '', v ? eu(v.p) : ''))}</small>`;
+};
 const freeBed = it => { const l = it.legs || []; if (l.length < 2) return ''; const f = FREEBED.find(([re, h, a, b]) => h === it.hub && l.every(x => re.test(x.car || '')) && it.lay >= a * 60 && it.lay <= b * 60); return f ? f[4] : ''; };
 const PUBL = /\b(street|road|avenue|square|plaza|piazza|park|garden|bridge|beach|promenade|waterfront|riverside|market|bazaar|souk|souq|quarter|district|neighbou?rhood|old town|village)\b/i;
 const prTag = s => { const w = CL(); return s.pr === 0 ? w.free : s.pr > 0 ? w.about(eu(s.pr)) : gTicket(s) ? w.paid : gVisit(s) === 40 || s.day || s.lit || PUBL.test(gNm(s)) ? w.free : ''; };
@@ -87,7 +96,7 @@ function dayCost(P, it) {
   const lvl = Math.min(1.8, Math.max(.4, (HOSTEL[it.hub] || 25) / 25)), snack = { breakfast: 5, lunch: 10, dinner: 13, coffee: 4 };
   const food = Math.round(P.steps.filter(x => x.type === 'meal' && snack[x.kind]).reduce((n, x) => n + (x.place && x.place.e ? (x.place.e[0] + x.place.e[1]) / 2 : snack[x.kind] * lvl), 0));
   const S_ = P.steps.filter(x => x.type === 'sight'), tick = S_.reduce((n, x) => n + (x.s.pr || 0), 0), paid = S_.some(x => x.s.pr == null && gTicket(x.s));
-  const nights = P.steps.filter(x => x.type === 'meal' && x.kind === 'night').length || (it.overnight ? 1 : 0), fb = nights ? freeBed(it) : '', bed = nights && !fb ? nights * (HOSTEL[it.hub] || 25) : 0;
+  const nights = P.steps.filter(x => x.type === 'meal' && x.kind === 'night' && !x.early).length || (it.overnight && !P.steps.some(x => x.early) ? 1 : 0), fb = nights ? freeBed(it) : '', bed = nights && !fb ? nights * (HOSTEL[it.hub] || 25) : 0;
   return { ride, food, tick, bed, fb, paid, tot: ride + food + tick + bed };
 }
 function dayCostTxt(P, it) {
@@ -186,14 +195,15 @@ function ownOpen(it) {
   const old = document.querySelector('#res #guidePh'); if (old) { state.det = null; render(); }
   el.style.cssText = cityCss(H.c); el.hidden = false; document.body.classList.add('mopen', 'ownon'); cityOn(H.c);
   it.mode = tmKey(it);
-  el.innerHTML = `<div class="own-in cl-det"><div class="dhead"><div class="dh-t"><b>${esc(stayYour(it))}</b></div><button type="button" class="x xx" data-cown="0" aria-label="${esc(w.ownX)}">✕</button></div>${phead(it)}<section class="gd" id="guidePh"></section><details class="cl-rest" data-rest><summary><b>${esc(w.restH(cn(H)))}</b><span>${esc(w.restS)}</span></summary><section class="gd" id="guideMore"></section></details><div class="bbar"><div class="bb-t"><small>${esc(t(H.tz, it.s0))} → ${esc(t(H.tz, it.s1))}</small></div><div class="bb-a"><button type="button" class="bb-go" data-ckeep>${esc(w.keep)}</button></div></div></div>`;
+  el.innerHTML = `<div class="own-in cl-det"><div class="dhead"><div class="dh-t"><b>${esc(stayYour(it))}</b></div><button type="button" class="x xx" data-cown="0" aria-label="${esc(w.ownX)}">✕</button></div>${phead(it)}<section class="gd" id="guidePh"></section><details class="cl-rest" data-rest><summary><b>${esc(w.restH(cn(H)))}</b><span>${esc(w.restS)}</span></summary><section class="gd" id="guideMore"></section></details><div class="bbar"><div class="bb-t"><small>${esc(t(H.tz, it.s0))} → ${esc(t(H.tz, it.s1))}</small></div><div class="bb-a">${Math.abs(it.s0 - Date.now()) < 36 * 36e5 ? `<button type="button" class="bb-go" data-cstart>${esc(w.startDay)}</button>` : `<button type="button" class="bb-go" data-ckeep>${esc(w.keep)}</button>`}</div></div></div>`;
   OWN = it; guideMount(document.getElementById('guidePh'), it, null); el.scrollTop = 0; const x = el.querySelector('.xx'); if (x) x.focus({ preventScroll: true });
 }
 let OWN = null;
 function ownClose() { const el = document.getElementById('ownDay'); if (!el || el.hidden) return; el.hidden = true; el.innerHTML = ''; OWN = null; GM = null; document.body.classList.remove('mopen', 'ownon'); cityOff(); }
 function ownDraw() {
   const el = document.getElementById('ownForm'); if (!el) return; const w = CL(), v = { c: (el.querySelector('#owC') || {}).value || '', l: (el.querySelector('#owL') || {}).value || '', o: (el.querySelector('#owT') || {}).value || '' };
-  const hubs = DATA.filter(a => a.car).sort((a, b) => cn(a).localeCompare(cn(b), lang)), now = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+  /* the layover cities, and those with stops chosen by hand such as Beijing */
+  const hubs = DATA.filter(a => a.car || HOSTEL[a.c]).sort((a, b) => cn(a).localeCompare(cn(b), lang)), now = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
   el.innerHTML = `<label>${esc(w.ownC)}<select id="owC"><option value="">${esc(w.ownP)}</option>${hubs.map(a => `<option value="${a.c}"${a.c === v.c ? ' selected' : ''}>${esc(cn(a))} (${a.c})</option>`).join('')}</select></label><label>${esc(w.ownL)}<input id="owL" type="datetime-local" min="${now}" value="${esc(v.l)}"></label><label>${esc(w.ownT)}<input id="owT" type="datetime-local" min="${now}" value="${esc(v.o)}"></label><button type="submit" class="cl-go">${esc(w.ownGo)}</button><p class="cl-ok" role="alert"></p>`;
 }
 /* ---------- the home page: a real trip before and after, and the cheapest extra cities by departure ---------- */
@@ -232,13 +242,14 @@ async function openExample() {
 }
 /* ---------- clicks ---------- */
 document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-cpass],[data-cpassq],[data-callc],[data-cask],[data-cleave],[data-ckeep],[data-csave],[data-csend],[data-ccal],[data-cbooked],[data-cdel],[data-cown],[data-demo],[data-cday],[data-ctrip],[data-corg],[data-cnow]'); if (!b) return;
+  const b = e.target.closest && e.target.closest('[data-cpass],[data-cpassq],[data-callc],[data-cask],[data-cleave],[data-ckeep],[data-cstart],[data-csave],[data-csend],[data-ccal],[data-cbooked],[data-cdel],[data-cown],[data-demo],[data-cday],[data-ctrip],[data-corg],[data-cnow]'); if (!b) return;
   const s = b.dataset, w = CL(), it = OWN || (state && last && state.det != null ? withMode(last.items[state.det]) : null);
   if (s.cpass) { setPass(s.cpass); const L_ = b.closest('.cl-pass'); if (L_) L_.remove(); if (last && !busy) show(); }
   else if ('cpassq' in s) { const d = document.createElement('div'); d.innerHTML = passHtml(); b.closest('.cl-pl').replaceWith(d.firstChild); }
   else if ('callc' in s) { state.allc = 1; render(); }
   else if ('cask' in s) { const c = document.getElementById('chB'); if (c) c.click(); }
   else if ('cleave' in s && it) { e.preventDefault(); leaveSheet(it, b.href); }
+  else if ('cstart' in s && it) { planKeep(it); ownClose(); openLive(it); }
   else if ('ckeep' in s && it) { planKeep(it); leaveSheet(it, ''); lvSay(w.kept); }
   else if ('csave' in s && LV_IT) { planKeep(LV_IT); lvSay(w.kept); }
   else if ('csend' in s && LV_IT) planSend(LV_IT);
