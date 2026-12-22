@@ -81,7 +81,9 @@
   {"m": "Nanjing Road", "fr": "Rue de Nankin", "lat": 31.2363, "lon": 121.476, "pr": 0, "vi": 40, "lit": 1, "w": ["The big neon street, buns from small shops", "La grande rue des néons, des brioches à emporter"]},
   {"m": "Tianzifang", "fr": "Tianzifang", "lat": 31.2105, "lon": 121.464, "hr": [10, 21.5], "pr": 0, "vi": 45, "lit": 1, "w": ["Narrow lanes full of tiny shops and snacks", "Ruelles pleines de mini boutiques et de snacks"]},
   {"m": "Jing'an Temple", "hr": [7.5, 17], "pr": 6, "vi": 35, "w": ["Golden temple squeezed between skyscrapers", "Temple doré coincé entre les gratte‑ciel"]},
-  {"m": "Shanghai Tower", "hr": [9, 21.5], "pr": 23, "vi": 60, "lit": 1, "w": ["China’s tallest tower, above the clouds", "La plus haute tour de Chine, au-dessus des nuages"]}
+  {"m": "Shanghai Tower", "hr": [9, 21.5], "pr": 23, "vi": 60, "lit": 1, "w": ["China’s tallest tower, above the clouds", "La plus haute tour de Chine, au-dessus des nuages"]},
+  {"m": "Wukang Road, old French Concession", "fr": "Wukang Road, ancienne concession française", "lat": 31.2052, "lon": 121.4345, "pr": 0, "vi": 60, "lit": 1, "w": ["Plane trees, old villas, good coffee", "Platanes, vieilles villas, bon café"]},
+  {"m": "Shanghai Museum", "fr": "Musée de Shanghai", "lat": 31.2282, "lon": 121.4755, "hr": [9, 17], "off": [1], "pr": 0, "vi": 60, "w": ["Bronze and jade, free with your passport", "Bronzes et jades, gratuit avec ton passeport"]}
  ],
  "PEK": [
   {"m": "Forbidden City", "hr": [8.5, 16.5], "off": [1], "pr": 7, "vi": 120, "w": ["The emperors’ palace. Book days ahead with your passport.", "Le palais des empereurs. À réserver des jours avant."]},
