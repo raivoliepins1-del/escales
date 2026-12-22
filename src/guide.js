@@ -106,7 +106,7 @@ const gKind = s => (gNm(s).toLowerCase().match(/tower|museum|church|cathedral|te
 const gEatGood = /tradition|typical|typique|local|classic|classique|famous|célèbre|institution|authentic|authentique|historic|histori|since 1|depuis 1|old.?town|home.?cook|grandmother|specialit|spécialit|schnitzel|tapas|trattoria|osteria|taverna|brasserie|bistro|beisl|izakaya|ramen|dim sum|street food|market|meyhane|lokanta|kebab|pho|dumpling/i;
 const gEatBad = /generic|chain|fast.?food|franchise|international|hotel restaurant|food court|michelin|gourmet|fine dining/i;
 /* the budget counts for the whole day, as in the iPhone app: how far you walk, taxis between stops, and which sights come first */
-const gWalk = () => ({ low: 2.2, high: 1.2 })[wp.budget] || 1.5, gTaxi = k => wp.budget === 'high' && k > gWalk();
+const gWalk = () => ({ low: 1.8, high: 1.2 })[wp.budget] || 1.5, gTaxi = k => wp.budget === 'high' && k > gWalk();
 const gMove = k => k <= gWalk() ? Math.max(5, Math.round(k / 4.5 * 60)) : gTaxi(k) ? Math.round(6 + k * 2.6) : Math.round(10 + k * 3.2);
 const gGo = (m, k) => GL[lang][k <= gWalk() ? 'walk' : gTaxi(k) ? 'taxi' : 'transit'](hm(m));
 /* sights that usually sell tickets: the guides give no prices, so this goes by the kind of place */
@@ -200,25 +200,40 @@ const gHours = (s, sun = [7.5, 17.5]) => {
   return [up, gVisit(s) === 40 ? 22.5 : 21];
 };
 const gClosed = s => /closed to (the )?public|not open to (the )?public|headquarters of .{0,30}government|fermée? au public|siège du gouvernement/i.test(s.d || '');
+/* what a day is worth: the best sights count most, every minute on the way costs, and so does waiting around */
+const gWorth = P => P.steps.reduce((n, x, i) => n - (x.mv || 0) * .45 + (x.type === 'sight' ? (gPinL(P.city).includes(x.s.n) ? 60 : 0) + ([0, 60, 34, 27, 22, 18, 15][x.s.r] || (x.s.r ? 12 : 9)) + Math.min(12, gLike(x.s) * 4) - (x.s.r === 1 ? i * 2 : 0) : 0), 0) - P.back * .45 - P.idle * .08;
+/* the shortest round from the centre past these places and back */
+const gRound = (C, L) => {
+  const D = (a, b) => Escale.km({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] }), at = i => i < 0 || i >= T.length ? C : [T[i].s.lat, T[i].s.lon], T = [], rest = L.slice();
+  while (rest.length) { const p = at(T.length - 1), k = rest.map(x => D(p, [x.s.lat, x.s.lon])); T.push(rest.splice(k.indexOf(Math.min(...k)), 1)[0]); }
+  for (let go = 1, n = 0; go && n < 20; n++) { go = 0; for (let i = 0; i < T.length - 1; i++) for (let j = i + 1; j < T.length; j++) if (D(at(i - 1), at(j)) + D(at(i), at(j + 1)) < D(at(i - 1), at(i)) + D(at(j), at(j + 1)) - .05) { T.splice(i, j - i + 1, ...T.slice(i, j + 1).reverse()); go = 1; } }
+  return T.map(x => x.i);
+};
 function gPlan(d, it, H) {
   let P = gPlanRun(d, it, H, 0, true);
-  if (!P.pts.length && !P.steps.some(x => x.kind === 'night')) { const Q = gPlanRun(d, it, H, 0, false); if (Q.pts.length) P = Q; }
-  else if (wp.pace !== 'brisk' && P.idle > 40) {
+  if (!P.pts.length && !P.steps.some(x => x.kind === 'night')) { const Q = gPlanRun(d, it, H, 0, false); return Q.pts.length ? Q : P; }
+  if (P.pts.length > 2) {
+    /* the same day with less back and forth: count the way more, then walk the shortest round in both directions, and keep the best day */
+    const n = P.pts.length; let top = gWorth(P); const see = how => { const Q = gPlanRun(d, it, H, 0, true, how), w = gWorth(Q); if (Q.pts.length >= n && w > top + 2) { top = w; P = Q; } };
+    see({ way: .5 }); see({ way: 1.1 });
+    const seq = gRound(P.C, P.steps.filter(x => x.type === 'sight')); see({ way: 1.1, seq }); see({ way: 1.1, seq: seq.slice().reverse() });
+  }
+  if (wp.pace !== 'brisk' && P.idle > 40 && P.pts.length) {
     /* spread the spare time over the day instead of leaving it all at the end */
-    const Q = gPlanRun(d, it, H, Math.min(wp.pace === 'slow' ? 60 : 30, Math.floor(P.idle / P.pts.length / 5) * 5), true);
+    const Q = gPlanRun(d, it, H, Math.min(wp.pace === 'slow' ? 60 : 30, Math.floor(P.idle / P.pts.length / 5) * 5), true, P.how);
     if (Q.pts.length >= P.pts.length) P = Q;
   }
   return P;
 }
 /* the high viewpoints of the big cities: one a day is enough */
 const gHigh = s => /world financial cent|jin ?mao|oriental pearl|shanghai tower|observation|observatory|sky ?tree|tokyo tower|shibuya sky|sky ?deck|burj khalifa|taipei 101|petronas|menara|kl tower|empire state|rockefeller|top of the rock|one world|summit one|\bthe edge\b|willis tower|360 chicago|cn tower|n seoul|namsan tower|lotte world tower|the shard|sky ?100|macau tower/i.test(gNm(s));
-function gPlanRun(d, it, H, pad, hours) {
+function gPlanRun(d, it, H, pad, hours, how = {}) {
   const C = CEN[H.cityEN] || [H.lat, H.lon], km_ = (a, b) => Escale.km({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] });
   const PC = GPACE[wp.pace] || GPACE.normal, SK = gSkipL(H.c), PN = gPinL(H.c), M = 60000, r5 = ms => Math.ceil(ms / 3e5) * 3e5;
   const max = Math.min(PC.cap, wp.budget === 'low' && wp.pace !== 'brisk' ? (it.city >= 600 ? 6 : 5) : 99, Math.max(PC.min, Math.round(it.city / PC.per))), musMax = PC.mus + (it.city >= 540 ? 1 : 0), kinds = {}, big_ = s => gVisit(s) >= 75 && !s.lit && !s.day;
   const S0 = d.sights.filter(s => s.lat != null && s.km != null && (s.km <= 9 || (s.r && s.km <= 16)) && s.kind !== 'do' && !s.no && !SK.includes(s.n) && !gClosed(s));
-  /* where the stops were chosen by hand, a small budget never gets a ticket whose price we do not know */
-  const byHand = S0.some(s => s.r), blind = s => byHand && wp.budget === 'low' && !s.r && s.pr == null && gTicket(s) && !PN.includes(s.n) && !gLike(s);
+  /* where the stops were chosen by hand, a small budget never gets a ticket whose price we do not know, nor one above 15 € unless it is one of the two best sights */
+  const byHand = S0.some(s => s.r), blind = s => byHand && wp.budget === 'low' && !PN.includes(s.n) && !gLike(s) && ((!s.r && s.pr == null && gTicket(s)) || (s.pr > 15 && !(s.r < 3)));
   const top = Math.max(10, max + 3), S = S0.slice(0, top).concat(S0.slice(top).filter((s, n, l) => PN.includes(s.n) || (liked().length && gLike(s) > 0 && l.filter(q => gLike(q) > 0).indexOf(s) < 4)));
   const end = it.s1, out = [], used = new Set(), ate = {}, lh = ms => { const [h, m] = t(H.tz, ms).split(':').map(Number); return h + m / 60; };
   const light = ms => { const s = Escale.sun ? Escale.sun(ms, H.lat, H.lon) : null; if (!s) return [10, 14]; const a = lh(s.rise), b = lh(s.set); return [a, b < a ? 24 : b]; }, wd = ms => new Date(Escale.localDate(H.tz, ms) + 'T12:00:00Z').getUTCDay();
@@ -265,7 +280,7 @@ function gPlanRun(d, it, H, pad, hours) {
       else if (gIndoor(s) && (lh(arrive) >= 22 || lh(arrive) < 7)) return;
       const leave = arrive + v * M;
       if (leave + back * M > end) return;
-      const sc = (PN.includes(s.n) ? 40 : 0) + (s.r ? (s.r === 1 ? 22 : 12 - s.r) : 0) + (S.length - i) - mv / 8 + gLike(s) * 4 + gPurse(s) - (gKind(s) && kinds[gKind(s)] ? 6 * kinds[gKind(s)] : 0); if (sc > bs) { bs = sc; best = { s, k, mv, v, v0, arrive, leave, i }; }
+      const sc = (PN.includes(s.n) ? 40 : 0) + (s.r ? (s.r === 1 ? 22 : 12 - s.r) : 0) + (S.length - i) - mv * (how.way || .125) + (how.seq && how.seq.includes(i) ? 900 - 90 * how.seq.indexOf(i) : 0) + gLike(s) * 4 + gPurse(s) - (gKind(s) && kinds[gKind(s)] ? 6 * kinds[gKind(s)] : 0); if (sc > bs) { bs = sc; best = { s, k, mv, v, v0, arrive, leave, i }; }
     });
     if (best) {
       used.add(best.i); out.push({ type: 'sight', ...best }); tm = best.leave; pos = [best.s.lat, best.s.lon]; nS++; run++; dayS++;
@@ -292,7 +307,7 @@ function gPlanRun(d, it, H, pad, hours) {
   }
   /* two breaks in a row are one break */
   for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.type === 'meal' && b.type === 'meal' && a.kind === 'free' && b.kind === 'free') { a.leave = b.leave; a.dur = Math.round((b.leave - a.arrive) / M); out.splice(i, 1); } }
-  return { steps: out, home: tm + back * M, back, C, idle, pts: out.filter(x => x.type === 'sight').map(x => [x.s.lat, x.s.lon]) };
+  return { how, city: H.c, steps: out, home: tm + back * M, back, C, idle, pts: out.filter(x => x.type === 'sight').map(x => [x.s.lat, x.s.lon]) };
 }
 function gPlanHtml(d, it, id, H, P, hero, T) {
   const g = GL[lang], tz = H.tz;

@@ -34,7 +34,7 @@ const fRate = x => (gEatGood.test((x.d || '') + ' ' + (x.dish || '')) ? .45 : 0)
    0 = not a cheap city, the fixed price levels do the job */
 const fMid = x => (x.e[0] + x.e[1]) / 2;
 const fBase = d => { const c = (d.eats || []).filter(x => x.l === 1 && x.e && (x.t || 'meal') === 'meal'), h = c.filter(x => x.loc !== 0), p = (h.length < 3 ? c : h).map(fMid).sort((a, b) => a - b), m = p.length < 3 ? 0 : p[p.length >> 1]; return m < 9 ? m : 0; };
-const fLocal = (z, want, base) => { const g = Math.log2(fMid(z.x) / (base * [0, .8, 2.2, 5][want])); return z.k * .8 + (want === 1 ? Math.max(0, g) : Math.abs(g)) * 3 - fRate(z.x); };
+const fLocal = (z, want, base) => { const g = Math.log2(fMid(z.x) / (base * [0, .8, 2.2, 5][want])); return z.k * (want === 1 ? 1 : 1.3) + (want === 1 ? Math.max(0, g) : Math.abs(g)) * 3 - fRate(z.x); };
 function fPick(d, kind, pos, taken, hub) {
   const want = fWant(), pin = ((wp.eat || {})[hub] || {})[kind], km_ = x => Escale.km({ lat: pos[0], lon: pos[1] }, { lat: x.lat, lon: x.lon });
   const all = (d.eats || []).filter(x => fOpen(x) && fFor(x, kind) && !taken.includes(x)).map(x => ({ x, k: km_(x) })), by = w => (a, b) => fCost(a, w) - fCost(b, w);
