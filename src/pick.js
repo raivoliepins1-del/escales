@@ -1,7 +1,7 @@
 /* LayGo pickers: airport suggestions + calendar. Inserted into app.js scope by build.py */
 const P = {
-  fr: { sRecent: 'Recherches récentes', sPop: 'Grands départs', sIdeas: 'Idées de destinations', sMatch: 'Aéroports', sNone: 'Aucun aéroport trouvé. Essaie une ville ou un code (ex. NRT).', sHub: 'escale possible', calPrev: 'Mois précédent', calNext: 'Mois suivant', noRet: 'Aller simple', addRet: 'Ajouter', calAria: 'Choisir les dates', today: 'Aujourd’hui', s1: '1. Choisis ton aller', s2: '2. Choisis ton retour, si tu en veux un', oneW: 'Aller simple, sans retour', ok: 'Valider', edit: 'Modifier l’aller', nights: n => `${n} nuit${n > 1 ? 's' : ''} sur place` },
-  en: { sRecent: 'Recent searches', sPop: 'Big departure cities', sIdeas: 'Destination ideas', sMatch: 'Airports', sNone: 'No airport found. Try a city or a code (e.g. NRT).', sHub: 'layover city', calPrev: 'Previous month', calNext: 'Next month', noRet: 'One way', addRet: 'Add', calAria: 'Choose your dates', today: 'Today', s1: '1. Pick your outbound day', s2: '2. Pick your return day, if you want one', oneW: 'One way, no return', ok: 'Done', edit: 'Change the outbound', nights: n => `${n} night${n > 1 ? 's' : ''} at destination` }
+  fr: { sRecent: 'Recherches récentes', sPop: 'Grands départs', sIdeas: 'Idées de destinations', sMatch: 'Aéroports', sNone: 'Celui‑là n’est pas encore sur LayGo. Essaie une grande ville à côté.', sHub: 'escale possible', calPrev: 'Mois précédent', calNext: 'Mois suivant', noRet: 'Aller simple', addRet: 'Ajouter', calAria: 'Choisir les dates', today: 'Aujourd’hui', s1: '1. Choisis ton aller', s2: '2. Choisis ton retour, si tu en veux un', oneW: 'Aller simple, sans retour', ok: 'Valider', edit: 'Modifier l’aller', nights: n => `${n} nuit${n > 1 ? 's' : ''} sur place` },
+  en: { sRecent: 'Recent searches', sPop: 'Big departure cities', sIdeas: 'Destination ideas', sMatch: 'Airports', sNone: 'This one is not on LayGo yet. Try a big city nearby.', sHub: 'layover city', calPrev: 'Previous month', calNext: 'Next month', noRet: 'One way', addRet: 'Add', calAria: 'Choose your dates', today: 'Today', s1: '1. Pick your outbound day', s2: '2. Pick your return day, if you want one', oneW: 'One way, no return', ok: 'Done', edit: 'Change the outbound', nights: n => `${n} night${n > 1 ? 's' : ''} at destination` }
 };
 const PL = () => P[lang];
 /* the rows of the list: a city with several airports first as a whole, then each airport alone */
@@ -55,7 +55,7 @@ const TOWNS = 'Aberdeen 57.2 -2.2|Annecy 45.9 6.1|Angers 47.5 -0.6|Antwerp 51.2 
 const flatN = x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
 function nearTown(q) {
   const k = flatN(q); if (k.length < 3) return null; const t_ = TOWNS.find(x => flatN(x.n) === k) || (k.length > 3 && TOWNS.find(x => flatN(x.n).startsWith(k))); if (!t_) return null;
-  const l = Escale.list().map(a => [a, Escale.km(a, t_)]).sort((x, y) => x[1] - y[1]).slice(0, 3).filter((x, i, m) => i === 0 || x[1] < Math.max(120, m[0][1] * 1.8)).map(x => x[0]);
+  const l = Escale.list().map(a => [a, Escale.km(a, t_)]).sort((x, y) => x[1] - y[1]).slice(0, 3).filter((x, i, m) => x[1] < 450 && (i === 0 || x[1] < Math.max(120, m[0][1] * 1.8))).map(x => x[0]);
   return l.length ? { n: t_.n, l: l.filter((a, i) => l.findIndex(b => cn(b) === cn(a)) === i) } : null;
 }
 function sugRender() {

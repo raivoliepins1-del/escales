@@ -160,3 +160,21 @@ body .howfilm .hcap{display:flex!important;flex-direction:row;flex-wrap:wrap;gap
 .cl-det .phd.phd figcaption{left:18px;right:18px;bottom:14px;top:auto}.cl-det .bbar .bb-go{font-size:16px;padding:0 8px}
 #ownBox{scroll-margin-top:80px}
 @media(hover:none){.cl-go:hover{filter:none}}
+.cl-det .bbar .bb-a>*{white-space:normal!important;letter-spacing:-.01em!important}
+#dock #walkBtn{display:none!important}
+html[lang=fr] .cl-pb button{font-size:14px;padding:6px 2px;letter-spacing:-.02em}
+.gp-pr{font-style:normal!important;padding:0!important;background:none!important;margin:4px 0 0!important;display:block}
+.cl-det .gd.gd{margin-top:6px}.cl-det .cl-w.cl-w{margin-bottom:10px}.cl-det .gp-l.gp-l{margin-top:4px}.cl-det .cl-h{margin-top:26px}
+@media(min-width:761px){.cl-det .phd.phd{aspect-ratio:auto;height:340px;width:auto}}
+/* nothing under 14 px, nothing to tap under 44 px */
+.hnav .brand{min-height:44px;display:flex;align-items:center}.lang button{min-height:44px!important}.ff .swap{width:44px!important;height:44px!important}
+#res .ui b{font-size:16px}#res .ui small,#res .up small,#res .uh span,#res .uh small,.livenote,#res .pcred,#res .pcred summary{font-size:14px!important}#res small sup,#det sup{font-size:.72em!important}
+#res .dr-b{min-height:50px;font-size:15px!important;display:inline-flex;flex-direction:column;align-items:center;justify-content:center}#res .dr-b small,#res .pt-t,#det .pt-t{font-size:14px!important}
+#res .pcred summary,#res .ux>summary,#det .fd-altf>summary{min-height:44px;display:flex;align-items:center}.cl-ask button{min-height:44px;font-size:16px}
+#det .phc{font-size:14px!important;min-height:44px;display:flex;align-items:center;top:0!important;padding:0 2px}
+#det .x.xx,.own .x.xx{width:44px;height:44px}#det .gp-x,.own .gp-x{width:44px!important;height:44px!important;font-size:15px!important;border:0!important;background:none!important}
+#det .fd-ph,.own .fd-ph,#det .fd-k,.own .fd-k,#det .fp .fl,.own .fp .fl,#det .rd-g em,#det .fold small,#det summary small,#det .tm-f,#det .rt b{font-size:14px!important}
+#det .tb-t small,#det .ticks>div,#det .ticks b,#det .ticks small{font-size:14px!important;letter-spacing:-.02em}
+#det .gp-map,.own .gp-map{min-height:44px;display:inline-flex;align-items:center}#det .cl-of,.own .cl-of{display:inline-block;padding:11px 0}
+#det .gd-tx small,#det .gd-cred,.own .gd-tx small,.own .gd-cred,#det button small,#det .qk small{font-size:14px!important}#res .ux>summary,#det .fd-altf>summary,.own .fd-altf>summary{min-height:46px}
+#det #guidePh,.own #guidePh{margin-top:4px!important}.cl-w.cl-w{background:light-dark(#f4f4f7,#1a1a1d);border-radius:16px}

@@ -73,7 +73,7 @@
   {"m": "Khaosan Road", "hr": [11, 24], "pr": 0, "vi": 40, "lit": 1, "w": ["The backpacker street, loud and cheap", "La rue des routards, bruyante et pas chère"]}
  ],
  "PVG": [
-  {"m": "The Bund and the International Settlement", "pr": 0, "vi": 45, "lit": 1, "w": ["The skyline across the river, free, best at dusk", "Les tours de l’autre côté du fleuve, gratuit, top au crépuscule"]},
+  {"m": "The Bund and the International Settlement", "pr": 0, "vi": 45, "lit": 1, "w": ["The skyline across the river, free all day", "Les tours de l’autre côté du fleuve, gratuit, top au crépuscule"]},
   {"m": "Yu Garden", "hr": [9, 16.5], "off": [1], "pr": 5, "vi": 60, "w": ["Ming garden with rocks, ponds and dragon walls", "Jardin Ming : rochers, bassins et murs dragons"]},
   {"m": "Nanjing Road", "fr": "Rue de Nankin", "lat": 31.2363, "lon": 121.476, "pr": 0, "vi": 40, "lit": 1, "w": ["The big neon street, buns from small shops", "La grande rue des néons, des brioches à emporter"]},
   {"m": "Tianzifang", "fr": "Tianzifang", "lat": 31.2105, "lon": 121.464, "hr": [10, 21.5], "pr": 0, "vi": 45, "lit": 1, "w": ["Narrow lanes full of tiny shops and snacks", "Ruelles pleines de mini boutiques et de snacks"]},
