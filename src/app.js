@@ -300,6 +300,7 @@ function route() {
   if (isSub()) window.scrollTo({ top: 0, behavior: 'instant' }); else if (was && infoY !== null) { window.scrollTo({ top: infoY, behavior: 'instant' }); infoY = null; }
 }
 function applyStatic() {
+  document.querySelectorAll('#legal a[data-t^="lg"]').forEach(a => { a.hash = lang; });   // Help, Terms and Privacy open in the language of the page
   document.documentElement.lang = lang;
   document.querySelectorAll('[data-t]').forEach(el => { const v = L[el.dataset.t]; if (typeof v === 'string') el.textContent = v; });
   appSec();

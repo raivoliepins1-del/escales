@@ -201,7 +201,7 @@ Write to [CONTACT EMAIL]. Tell us your phone or browser and what happened.
 
 **What does LayGo do?** We find flights with a long layover and plan your hours in the city. You book on Kiwi.com.
 
-**How do you count my hours in the city?** We take the time between your two flights. We remove the time to leave the airport, the train there and back, and a margin before your next flight. What is left is your time in the city. Example: 16 hours and 50 minutes in Shanghai become 12 hours in town.
+**How do you count my hours in the city?** We take the time between your two flights. We remove the time to leave the airport, the train there and back, and a margin before your next flight. What is left is your time in the city. Example: 16 hours in Shanghai become 12 hours in town.
 
 **Do I need a visa to leave the airport?** It depends on your passport and the country. Each city shows it for EU, UK, US, Canadian and Australian passports. Always check the official page before you book.
 
@@ -235,7 +235,7 @@ LayGo is published by [LEGAL NAME], [ADDRESS OR P.O. BOX].
 
 **Que fait LayGo ?** On trouve des vols avec une longue escale et on prépare tes heures en ville. Tu réserves sur Kiwi.com.
 
-**Comment comptez‑vous mes heures en ville ?** On prend le temps entre tes deux vols. On enlève la sortie de l’aéroport, le train aller et retour, et une marge avant ton prochain vol. Le reste, c’est ton temps en ville. Exemple : 16 h 50 à Shanghai deviennent 12 h en ville.
+**Comment comptez‑vous mes heures en ville ?** On prend le temps entre tes deux vols. On enlève la sortie de l’aéroport, le train aller et retour, et une marge avant ton prochain vol. Le reste, c’est ton temps en ville. Exemple : 16 h à Shanghai deviennent 12 h en ville.
 
 **Ai‑je besoin d’un visa pour sortir ?** Ça dépend de ton passeport et du pays. Chaque ville l’indique pour les passeports de l’UE, du Royaume‑Uni, des États‑Unis, du Canada et de l’Australie. Vérifie toujours la page officielle avant de réserver.
 
@@ -276,6 +276,8 @@ LOGO = '<svg viewBox="55 47 247.2 65" role="img" aria-label="LayGo"><path d="' +
 FACES = ''.join(f'@font-face{{font-family:"NV Anthem Grotesk";src:url(/brand/anthem-{n}.woff2) format("woff2");font-weight:{w};font-display:swap}}' for n, w in (('regular', 400), ('bold', 700), ('black', 900)))
 NAMES = {'en': (('mentions-legales', 'Legal notice'), ('conditions', 'Terms of use'), ('privacy', 'Privacy'), ('support', 'Help')), 'fr': (('mentions-legales', 'Mentions légales'), ('conditions', 'Conditions d’utilisation'), ('privacy', 'Confidentialité'), ('support', 'Aide'))}
 
+EN_TITLES = dict(NAMES['en'])
+
 def page(parts, title, here):
     def part(l, t):
         other, word = ('fr', 'Français') if l == 'en' else ('en', 'English')
@@ -284,7 +286,7 @@ def page(parts, title, here):
         return f'<section lang="{l}" id="{l}"><nav>{nav}<a href="#{other}" lang="{other}">{word}</a></nav>{body}</section>'
     return f"""<!doctype html><html lang="{parts[0][0]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">{'' if here == 'conditions' else '<meta name="robots" content="noindex">'}<title>{title}</title><link rel="icon" type="image/svg+xml" href="/favicon.svg"><style>
 {FACES}:root{{color-scheme:light dark}}*{{box-sizing:border-box}}body{{margin:0;font:17px/1.6 "NV Anthem Grotesk",system-ui,sans-serif;background:#fff;color:#000}}main{{max-width:720px;margin:auto;padding:28px 22px 80px}}h1{{font-size:clamp(28px,6vw,40px);line-height:1.08;letter-spacing:-.025em;font-weight:900;margin:34px 0 22px}}a{{color:inherit;overflow-wrap:anywhere}}main{{display:flex;flex-direction:column;align-items:flex-start}}main section{{width:100%}}main:has(section:target) section:not(:target){{display:none}}main:has(section:target) section:target{{margin-top:0;padding-top:0;border:0}}section+section{{margin-top:64px;padding-top:24px;border-top:1px solid #8886}}.home{{display:inline-block;padding:8px 0}}.home svg{{display:block;width:120px;fill:currentColor}}nav{{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px;margin-top:14px}}nav a{{padding:8px 0}}nav a[aria-current]{{font-weight:700;text-decoration:none}}
-@media(prefers-color-scheme:dark){{body{{background:#0b0b0c;color:#f4f4f4}}}}</style></head><body><main><a class="home" href="/">{LOGO}</a>{''.join(part(l, t) for l, t in parts)}</main></body></html>"""
+@media(prefers-color-scheme:dark){{body{{background:#0b0b0c;color:#f4f4f4}}}}</style></head><body><main><a class="home" href="/">{LOGO}</a>{''.join(part(l, t) for l, t in parts)}</main><script>/* a phone that is not in French opens the English part */if(!location.hash&&!/^fr/i.test(navigator.language||''))location.replace('#en');function T(){{document.title=location.hash==='#en'?'{EN_TITLES[here]} · LayGo':'{title}'}}T();addEventListener('hashchange',T)</script></body></html>"""
 
 split = lambda md: re.split(r'\n(?=# )', md.strip())
 app_en, app_fr = split(pathlib.Path(o.app).read_text(encoding='utf-8'))
