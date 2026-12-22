@@ -184,3 +184,10 @@ html[lang=fr] .cl-pb button{font-size:14px;padding:6px 2px;letter-spacing:-.02em
 /* the plan of a layover you already have: a plain cross, and a bar that ends at the edge of the screen */
 #ownDay .x.xx{border:0;background:none;font-size:20px;color:inherit;cursor:pointer}
 #ownDay .bbar.bbar{left:0;right:0;bottom:0;width:auto;margin:0}
+
+/* nothing you have to read or press is small: tours, time bar, pace and budget buttons */
+:is(#det,.own) :is(.tz-im em,.tz-m,.tz-m i,.tz-p,.tz-p i,.tz-fine,.tz-all,.tz-h span,.fd-note,.tb-gh small,.tb-b,.tb-gc b,.gp-pace button){font-size:14px!important}
+:is(#det,.own) :is(.tb-f small,.tb-f em){font-size:13px!important}
+:is(#det,.own) :is(.gp-pace button,.tb-b,.gp-ai){min-height:44px}
+:is(#det,.own) :is(.pt-l,.tz-all,.gd-src){display:inline-flex;align-items:center;min-height:44px}
+:is(#det,.own) .gp-x{flex:none;min-width:44px!important;min-height:44px!important}
