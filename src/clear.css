@@ -122,6 +122,8 @@ body .pop.pop{padding-top:40px}body footer .legal a{font-size:16px;min-height:44
 /* ask us: a word on the home page, once at the end of the results */
 body #chB#chB{width:auto;height:auto;min-height:48px;padding:0 18px 0 12px;border-radius:999px;font-size:16px}body #chB#chB span{display:inline}body #chB#chB svg.f-btn{width:32px;height:27px;margin:0}
 body.searched #chB#chB,body.ownon #chB#chB{display:none}
+/* on a phone it would sit on top of prices, so there it is a line in the page and in the footer */
+.cl-askh{display:none;margin:6px 0 0;text-align:center}body footer .legal .ft-ask{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;font-size:16px;min-height:44px;display:inline-flex;align-items:center;cursor:pointer}@media(max-width:760px){body #chB#chB{display:none}.cl-askh{display:block}}
 /* the first screen belongs to the form: the chat button comes in once the visitor scrolls */
 body:not(.scrolled) #chB#chB{opacity:0;pointer-events:none}
 .pop.pop ul{justify-content:flex-start!important}.pop.pop .pop-a{display:inline-flex;min-height:44px;align-items:center;font-size:16px}.pop.pop{text-align:left}
@@ -159,7 +161,7 @@ body .howfilm .hcap{display:flex!important;flex-direction:row;flex-wrap:wrap;gap
 .howd .howa{margin-top:20px}
 .sgh.long{text-transform:none;letter-spacing:0;font-size:15px;line-height:1.4;color:var(--ink);white-space:normal;padding-bottom:8px}
 .cl-det .phd.phd figcaption{left:18px;right:18px;bottom:14px;top:auto}.cl-det .bbar .bb-go{font-size:16px;padding:0 8px}
-#ownBox{scroll-margin-top:80px}
+#ownBox,#how,#example,#deals{scroll-margin-top:80px}
 @media(hover:none){.cl-go:hover{filter:none}}
 .cl-det .bbar .bb-a>*{white-space:normal!important;letter-spacing:-.01em!important}
 #dock #walkBtn{display:none!important}
