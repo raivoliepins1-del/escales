@@ -1,0 +1,335 @@
+{
+ "_": "Stops chosen by hand, best first, for the ready made day in each city. m: name in the English guide (or a new place when it has lat and lon). fr: French name of a new place. mf: French name when it differs in the French guide. hr: usual opening hours (24 h, decimals). off: closed days, 0 is Sunday. pr: about how many euros, 0 is free. vi: minutes on site. lit: fine after dark. day: daylight only. no: never a stop. w: why go, English then French, ten words at most. Merged into public/guides by tools/picks.py. Hours and prices are the usual ones, written in December 2026: check the official site.",
+ "IST": [
+  {"m": "Bosphorus ferry from Eminönü", "fr": "Ferry sur le Bosphore depuis Eminönü", "lat": 41.0176, "lon": 28.9735, "hr": [7, 21], "pr": 2, "vi": 60, "lit": 1, "w": ["Public ferry between Europe and Asia, tea on deck", "Ferry public entre Europe et Asie, un thé sur le pont"]},
+  {"m": "Süleymaniye Mosque", "hr": [8.5, 17], "pr": 0, "vi": 45, "w": ["Calm, huge mosque with a free Bosphorus view", "Immense mosquée calme, vue gratuite sur le Bosphore"]},
+  {"m": "Hagia Sophia", "hr": [9, 19.5], "pr": 25, "vi": 60, "w": ["Church, then mosque: 1,500 years under one dome", "Église puis mosquée : 1 500 ans sous une coupole"]},
+  {"m": "Grand Bazaar", "hr": [9, 19], "off": [0], "pr": 0, "vi": 50, "w": ["Thousands of small shops under painted vaults", "Des milliers de petites boutiques sous des voûtes peintes"]},
+  {"m": "Sultanahmet Mosque", "hr": [8.5, 17], "pr": 0, "vi": 40, "w": ["The Blue Mosque, free to enter between prayers", "La Mosquée bleue, entrée libre entre les prières"]},
+  {"m": "Galata Tower", "hr": [8.5, 22.5], "pr": 30, "vi": 45, "lit": 1, "w": ["All of Istanbul from one balcony", "Tout Istanbul depuis un seul balcon"]},
+  {"m": "Topkapı Palace", "hr": [9, 17.5], "off": [2], "vi": 100, "w": ["Where the sultans lived, gardens over the sea", "La maison des sultans, jardins au-dessus de la mer"]}
+ ],
+ "DOH": [
+  {"m": "Souq Waqif", "hr": [8, 22.5], "pr": 0, "vi": 75, "lit": 1, "w": ["Spices, grilled food and falcons in old lanes", "Épices, grillades et faucons dans les vieilles ruelles"]},
+  {"m": "Corniche", "pr": 0, "vi": 45, "lit": 1, "w": ["Walk by the water, the whole skyline in front", "Balade au bord de l’eau, face aux tours"]},
+  {"m": "Museum of Islamic Arts", "hr": [9, 19], "pr": 12, "vi": 75, "w": ["Great building on the water, 1,400 years of art", "Superbe bâtiment sur l’eau, 1 400 ans d’art"]},
+  {"m": "Msheireb Museums", "hr": [9, 17], "pr": 0, "vi": 45, "w": ["Four old houses that tell how Doha was", "Quatre maisons anciennes racontent Doha d’avant"]},
+  {"m": "National Museum of Qatar", "hr": [9, 19], "pr": 12, "vi": 75, "w": ["Shaped like a desert rose, best on a hot day", "En forme de rose des sables, parfait s’il fait chaud"]},
+  {"m": "Katara Cultural Village", "pr": 0, "vi": 50, "lit": 1, "w": ["Beach, cafés and an amphitheatre by the sea", "Plage, cafés et amphithéâtre au bord de la mer"]}
+ ],
+ "DXB": [
+  {"m": "Abra across Dubai Creek", "fr": "Abra sur la Creek", "lat": 25.2655, "lon": 55.2965, "hr": [6, 23.5], "pr": 1, "vi": 30, "lit": 1, "w": ["Wooden boat across the old harbour for one dirham", "Barque en bois sur le vieux port pour un dirham"]},
+  {"m": "Al Fahidi Historical Neighbourhood", "hr": [8, 20], "pr": 0, "vi": 50, "w": ["Old Dubai: wind towers, courtyards and small cafés", "Le vieux Dubaï : tours à vent, cours et petits cafés"]},
+  {"m": "Gold and spice souks", "fr": "Souks de l’or et des épices", "lat": 25.269, "lon": 55.2985, "hr": [10, 21.5], "pr": 0, "vi": 50, "lit": 1, "w": ["Gold, saffron and perfume, free to look", "Or, safran et parfums, regarder est gratuit"]},
+  {"m": "Dubai Fountain", "hr": [18, 22.75], "pr": 0, "vi": 45, "lit": 1, "w": ["Free water show at the foot of Burj Khalifa", "Spectacle d’eau gratuit au pied du Burj Khalifa"]},
+  {"m": "Burj Khalifa", "hr": [9, 22.5], "pr": 45, "vi": 75, "lit": 1, "w": ["The tallest building in the world, ticket for the top", "La plus haute tour du monde, billet pour le sommet"]},
+  {"m": "Museum of the Future", "hr": [9.5, 19], "pr": 40, "vi": 90, "w": ["The silver ring you saw in every photo", "L’anneau argenté vu sur toutes les photos"]}
+ ],
+ "AUH": [
+  {"m": "Louvre Abu Dhabi", "hr": [10, 18.5], "off": [1], "pr": 16, "vi": 100, "w": ["Art from everywhere under a dome of light", "L’art du monde entier sous un dôme de lumière"]},
+  {"m": "Sheikh Zayed Grand Mosque", "hr": [9, 21.5], "pr": 0, "vi": 75, "lit": 1, "w": ["White marble and gold, free, book your slot online", "Marbre blanc et or, gratuit, créneau à réserver en ligne"]},
+  {"m": "Corniche Road", "pr": 0, "vi": 45, "lit": 1, "w": ["Beach walk with the towers behind you", "Balade sur la plage, les tours derrière toi"]},
+  {"m": "Qasr al-Hosn", "hr": [9, 20], "pr": 8, "vi": 50, "w": ["The oldest fort of the city, small and clear", "Le plus vieux fort de la ville, petit et clair"]},
+  {"m": "Qasr Al Watan", "hr": [10, 18.5], "pr": 16, "vi": 75, "w": ["The presidential palace, open to everyone", "Le palais présidentiel, ouvert à tous"]}
+ ],
+ "SIN": [
+  {"m": "Maxwell Food Centre", "fr": "Maxwell Food Centre", "lat": 1.2804, "lon": 103.8447, "hr": [8, 21.5], "pr": 5, "vi": 45, "lit": 1, "w": ["Famous hawker hall: chicken rice for about €5", "Hawker centre célèbre : riz au poulet à environ 5 €"]},
+  {"m": "Buddha Tooth Relic Temple", "hr": [7, 17], "pr": 0, "vi": 35, "w": ["Red and gold temple in Chinatown, free", "Temple rouge et or à Chinatown, gratuit"]},
+  {"m": "Merlion", "pr": 0, "vi": 25, "lit": 1, "w": ["The bay, the towers and the famous lion", "La baie, les tours et le fameux lion"]},
+  {"m": "Gardens by the Bay", "hr": [6, 23], "pr": 0, "vi": 75, "lit": 1, "w": ["Giant tree towers, free light show in the evening", "Arbres géants, spectacle de lumière gratuit le soir"]},
+  {"m": "Marina Bay Sands", "hr": [10, 22], "pr": 0, "vi": 40, "lit": 1, "w": ["Walk the waterfront, free light show at night", "Balade au bord de l’eau, lumières gratuites le soir"]},
+  {"m": "Fort Canning Park", "pr": 0, "vi": 45, "w": ["Green hill in the middle of the city", "Colline verte au milieu de la ville"]}
+ ],
+ "HKG": [
+  {"m": "Star Ferry", "hr": [6.5, 23], "pr": 1, "vi": 30, "lit": 1, "w": ["Cross the harbour for less than one euro", "Traverse le port pour moins d’un euro"]},
+  {"m": "Tsim Sha Tsui Promenade", "fr": "Promenade de Tsim Sha Tsui", "lat": 22.2932, "lon": 114.1722, "pr": 0, "vi": 40, "lit": 1, "w": ["The best free view of the skyline", "La plus belle vue gratuite sur les tours"]},
+  {"m": "Victoria Peak", "hr": [7.5, 22.5], "pr": 11, "vi": 75, "lit": 1, "w": ["Old tram up, the whole city at your feet", "Vieux tram, puis toute la ville à tes pieds"]},
+  {"m": "Man Mo temples in Hong Kong", "hr": [8, 17.5], "pr": 0, "vi": 25, "w": ["Small temple full of hanging incense coils", "Petit temple plein de spirales d’encens"]},
+  {"m": "Temple Street Night Market", "fr": "Marché de nuit de Temple Street", "lat": 22.3065, "lon": 114.17, "hr": [17, 23], "pr": 0, "vi": 50, "lit": 1, "w": ["Night stalls, cheap noodles and fortune tellers", "Stands de nuit, nouilles pas chères et voyantes"]},
+  {"m": "M+", "hr": [10, 18], "off": [1], "pr": 21, "vi": 80, "w": ["Asia’s big museum of modern art and design", "Le grand musée d’art moderne et de design d’Asie"]}
+ ],
+ "ICN": [
+  {"m": "Gyeongbokgung", "hr": [9, 17], "off": [2], "pr": 2, "vi": 75, "w": ["The royal palace, guards in costume, about €2", "Le palais royal, gardes en costume, environ 2 €"]},
+  {"m": "Bukchon Hanok Village", "hr": [10, 17], "pr": 0, "vi": 45, "w": ["Old wooden houses on a hill, keep quiet", "Vieilles maisons en bois sur la colline, en silence"]},
+  {"m": "Gwangjang Market", "fr": "Marché de Gwangjang", "lat": 37.5701, "lon": 126.9997, "hr": [9, 22], "pr": 5, "vi": 50, "lit": 1, "w": ["Street food hall: pancakes and kimbap for about €5", "Halle de street food : galettes et kimbap à environ 5 €"]},
+  {"m": "Cheonggye Stream", "pr": 0, "vi": 30, "lit": 1, "w": ["A stream below the street, right in the centre", "Un ruisseau sous la rue, en plein centre"]},
+  {"m": "Changdeokgung", "hr": [9, 17], "off": [1], "pr": 2, "vi": 70, "w": ["The quieter palace, with a secret garden", "Le palais le plus calme, avec un jardin secret"]},
+  {"m": "N Seoul Tower", "hr": [10, 22], "pr": 17, "vi": 60, "lit": 1, "w": ["Cable car up, the city lights below", "Téléphérique, puis les lumières de la ville"]}
+ ],
+ "HND": [
+  {"m": "Shibuya Crossing", "pr": 0, "vi": 35, "lit": 1, "w": ["The famous crossing, ramen bars all around", "Le fameux carrefour, des ramen tout autour"]},
+  {"m": "Meiji Shrine", "fr": "Sanctuaire Meiji", "lat": 35.6764, "lon": 139.6993, "pr": 0, "vi": 50, "day": 1, "w": ["A forest and a shrine inside the city, free", "Une forêt et un sanctuaire en pleine ville, gratuit"]},
+  {"m": "Sensō-ji", "fr": "Sensō-ji", "lat": 35.7148, "lon": 139.7967, "hr": [6, 22], "pr": 0, "vi": 50, "lit": 1, "w": ["Tokyo’s oldest temple and its street of snacks", "Le plus vieux temple de Tokyo et sa rue de snacks"]},
+  {"m": "Shinjuku", "mf": "Shinjuku", "pr": 0, "vi": 45, "lit": 1, "w": ["Neon streets and tiny bars", "Rues de néons et bars minuscules"]},
+  {"m": "Imperial Palace East Garden", "mf": "Palais impérial de Tokyo", "hr": [9, 16], "off": [1, 5], "pr": 0, "vi": 45, "w": ["The old castle grounds, calm and free", "Les anciens jardins du château, calmes et gratuits"]},
+  {"m": "Tokyo Skytree", "hr": [10, 21.5], "pr": 15, "vi": 60, "lit": 1, "w": ["The city from 350 metres up", "La ville depuis 350 mètres de haut"]}
+ ],
+ "BKK": [
+  {"m": "Wat Pho", "hr": [8, 18.5], "pr": 8, "vi": 50, "w": ["The giant gold reclining Buddha", "Le Bouddha couché géant, tout en or"]},
+  {"m": "Wat Arun", "hr": [8, 18], "pr": 5, "vi": 45, "w": ["Porcelain towers on the river, short boat ride", "Tours de porcelaine au bord du fleuve, petit bateau"]},
+  {"m": "Grand Palace", "hr": [8.5, 15.5], "pr": 13, "vi": 80, "w": ["Gold roofs everywhere. Cover shoulders and knees.", "Des toits d’or partout. Épaules et genoux couverts."]},
+  {"m": "Yaowarat, Chinatown street food", "fr": "Yaowarat, street food de Chinatown", "lat": 13.7401, "lon": 100.5096, "hr": [17, 23.5], "pr": 5, "vi": 60, "lit": 1, "w": ["Street food capital: full plates for about €3", "Capitale de la street food : une assiette à environ 3 €"]},
+  {"m": "Lumphini Park", "hr": [5, 21], "pr": 0, "vi": 40, "w": ["Shade, a lake and big harmless lizards", "De l’ombre, un lac et de gros lézards inoffensifs"]},
+  {"m": "Khaosan Road", "hr": [11, 24], "pr": 0, "vi": 40, "lit": 1, "w": ["The backpacker street, loud and cheap", "La rue des routards, bruyante et pas chère"]}
+ ],
+ "PVG": [
+  {"m": "The Bund and the International Settlement", "pr": 0, "vi": 45, "lit": 1, "w": ["The skyline across the river, free, best at dusk", "Les tours de l’autre côté du fleuve, gratuit, top au crépuscule"]},
+  {"m": "Yu Garden", "hr": [9, 16.5], "off": [1], "pr": 5, "vi": 60, "w": ["Ming garden with rocks, ponds and dragon walls", "Jardin Ming : rochers, bassins et murs dragons"]},
+  {"m": "Nanjing Road", "fr": "Rue de Nankin", "lat": 31.2363, "lon": 121.476, "pr": 0, "vi": 40, "lit": 1, "w": ["The big neon street, buns from small shops", "La grande rue des néons, des brioches à emporter"]},
+  {"m": "Tianzifang", "fr": "Tianzifang", "lat": 31.2105, "lon": 121.464, "hr": [10, 21.5], "pr": 0, "vi": 45, "lit": 1, "w": ["Narrow lanes full of tiny shops and snacks", "Ruelles pleines de mini boutiques et de snacks"]},
+  {"m": "Jing'an Temple", "hr": [7.5, 17], "pr": 6, "vi": 35, "w": ["Golden temple squeezed between skyscrapers", "Temple doré coincé entre les gratte‑ciel"]},
+  {"m": "Shanghai Tower", "hr": [9, 21.5], "pr": 23, "vi": 60, "lit": 1, "w": ["China’s tallest tower, above the clouds", "La plus haute tour de Chine, au-dessus des nuages"]}
+ ],
+ "PEK": [
+  {"m": "Forbidden City", "hr": [8.5, 16.5], "off": [1], "pr": 7, "vi": 120, "w": ["The emperors’ palace. Book days ahead with your passport.", "Le palais des empereurs. À réserver des jours avant."]},
+  {"m": "Jingshan Park", "fr": "Parc Jingshan", "lat": 39.9251, "lon": 116.3967, "pr": 1, "vi": 40, "day": 1, "w": ["Best view over the Forbidden City roofs", "La meilleure vue sur les toits de la Cité interdite"]},
+  {"m": "Nanluoguxiang hutong", "fr": "Hutong Nanluoguxiang", "lat": 39.937, "lon": 116.403, "hr": [9.5, 22], "pr": 0, "vi": 45, "lit": 1, "w": ["Old lanes full of snacks and small shops", "Vieilles ruelles, snacks et petites boutiques"]},
+  {"m": "Temple of Heaven", "hr": [8, 17], "pr": 4, "vi": 70, "w": ["Blue round temple, locals dance in the park", "Temple rond et bleu, les habitants dansent au parc"]},
+  {"m": "Shichahai lakes", "fr": "Lacs Shichahai", "lat": 39.9405, "lon": 116.387, "pr": 0, "vi": 45, "lit": 1, "w": ["Lakes, old courtyards and bars by the water", "Lacs, vieilles cours et bars au bord de l’eau"]},
+  {"m": "Tiananmen Square", "hr": [6, 17], "pr": 0, "vi": 30, "w": ["The huge central square. Book a free slot.", "L’immense place centrale. Créneau gratuit à réserver."]}
+ ],
+ "CAN": [
+  {"m": "Shangxiajiu dim sum street", "fr": "Rue Shangxiajiu et ses dim sum", "lat": 23.1165, "lon": 113.246, "hr": [8, 22], "pr": 8, "vi": 60, "lit": 1, "w": ["Old arcades and tea houses: dim sum for €8", "Vieilles arcades et maisons de thé : dim sum à 8 €"]},
+  {"m": "Chen Clan Ancestral Hall", "hr": [8.5, 17.5], "pr": 1, "vi": 50, "w": ["Carved wood and roofs, the finest in town", "Bois et toits sculptés, les plus beaux de la ville"]},
+  {"m": "Shamian Island", "pr": 0, "vi": 45, "lit": 1, "w": ["Quiet island with old European houses and cafés", "Île calme, vieilles maisons européennes et cafés"]},
+  {"m": "Yuexiu Park", "hr": [6, 21], "pr": 0, "vi": 45, "w": ["Hills, a lake and the five goats statue", "Collines, lac et la statue des cinq chèvres"]},
+  {"m": "Canton Tower", "hr": [9.5, 22], "pr": 19, "vi": 60, "lit": 1, "w": ["Lit in every colour at night, view on top", "Illuminée la nuit, belle vue tout en haut"]}
+ ],
+ "KUL": [
+  {"m": "Petronas Twin Towers", "pr": 0, "vi": 40, "lit": 1, "w": ["Free from the park below, best when lit", "Gratuit depuis le parc, plus beau illuminé"]},
+  {"m": "Jalan Alor food street", "fr": "Jalan Alor, rue des restaurants", "lat": 3.1457, "lon": 101.7085, "hr": [17, 23.5], "pr": 5, "vi": 60, "lit": 1, "w": ["Satay and noodles outdoors for about €3 a plate", "Satay et nouilles en terrasse, environ 3 € l’assiette"]},
+  {"m": "Petaling Street", "hr": [10, 22], "pr": 0, "vi": 45, "lit": 1, "w": ["Chinatown stalls, coffee shops and street art", "Stands de Chinatown, cafés et street art"]},
+  {"m": "Thean Hou Temple", "hr": [8, 21], "pr": 0, "vi": 40, "lit": 1, "w": ["Red lanterns and a free view of the city", "Lanternes rouges et vue gratuite sur la ville"]},
+  {"m": "Batu Caves", "hr": [7, 19], "pr": 0, "vi": 75, "w": ["272 rainbow steps up to a cave temple", "272 marches arc-en-ciel vers un temple dans la grotte"]},
+  {"m": "Sultan Abdul Samad Building", "pr": 0, "vi": 25, "lit": 1, "w": ["Moorish clock tower on the old square", "Tour de l’horloge mauresque sur la vieille place"]}
+ ],
+ "AMS": [
+  {"m": "Nine Streets and the canals", "fr": "Les Neuf Rues et les canaux", "lat": 52.3702, "lon": 4.8847, "pr": 0, "vi": 60, "lit": 1, "w": ["The prettiest canals, small shops and fries", "Les plus beaux canaux, petites boutiques et frites"]},
+  {"m": "Begijnhof", "hr": [9.5, 17], "pr": 0, "vi": 20, "w": ["Hidden garden behind a door, free", "Jardin caché derrière une porte, gratuit"]},
+  {"m": "Rijksmuseum", "hr": [9, 17], "pr": 25, "vi": 90, "w": ["Rembrandt’s Night Watch and Vermeer", "La Ronde de nuit de Rembrandt et Vermeer"]},
+  {"m": "Vondelpark", "fr": "Vondelpark", "lat": 52.358, "lon": 4.8686, "pr": 0, "vi": 40, "day": 1, "w": ["Where locals bike, picnic and do nothing", "Là où les habitants pédalent et pique-niquent"]},
+  {"m": "Anne Frank House", "hr": [9, 21.5], "pr": 17, "vi": 70, "lit": 1, "w": ["The real hiding place. Tickets sell out weeks ahead.", "La vraie cachette. Complet des semaines à l’avance."]},
+  {"m": "Van Gogh Museum", "hr": [9, 17], "pr": 25, "vi": 80, "w": ["The biggest Van Gogh collection anywhere", "La plus grande collection de Van Gogh"]}
+ ],
+ "FRA": [
+  {"m": "Römerberg", "mf": "Römerberg", "pr": 0, "vi": 35, "lit": 1, "w": ["The old square with its half timbered houses", "La vieille place et ses maisons à colombages"]},
+  {"m": "Sachsenhausen apple wine taverns", "fr": "Tavernes à cidre de Sachsenhausen", "lat": 50.1035, "lon": 8.689, "hr": [11, 23], "pr": 12, "vi": 60, "lit": 1, "w": ["Apple wine, sausages and shared wooden tables", "Cidre local, saucisses et grandes tables en bois"]},
+  {"m": "Kleinmarkthalle", "fr": "Kleinmarkthalle", "lat": 50.1128, "lon": 8.684, "hr": [8, 18], "off": [0], "pr": 8, "vi": 40, "w": ["Covered market, eat well for under €10", "Marché couvert, on mange bien pour moins de 10 €"]},
+  {"m": "Museumsufer", "pr": 0, "vi": 40, "lit": 1, "w": ["River walk with the best view of the towers", "Balade sur le fleuve, la plus belle vue des tours"]},
+  {"m": "Main Tower", "hr": [10, 19], "pr": 9, "vi": 35, "lit": 1, "w": ["Open roof on top of a real skyscraper", "Toit ouvert en haut d’un vrai gratte‑ciel"]},
+  {"m": "Kaiserdom", "mf": "Collégiale Saint-Barthélemy", "hr": [9, 20], "pr": 0, "vi": 25, "w": ["Red cathedral where emperors were crowned", "Cathédrale rouge où l’on couronnait les empereurs"]}
+ ],
+ "LHR": [
+  {"m": "Big Ben", "pr": 0, "vi": 30, "lit": 1, "w": ["Big Ben, Parliament and the river, all free", "Big Ben, le Parlement et la Tamise, gratuits"]},
+  {"m": "Borough Market", "fr": "Borough Market", "lat": 51.5055, "lon": -0.091, "hr": [10, 17], "off": [1], "pr": 10, "vi": 50, "w": ["Street food from everywhere under old railway arches", "Street food du monde entier sous de vieilles arches"]},
+  {"m": "Tower Bridge", "fr": "Tower Bridge", "lat": 51.5055, "lon": -0.0754, "pr": 0, "vi": 30, "lit": 1, "w": ["Walk across the famous bridge for free", "Traverse le fameux pont à pied, gratuit"]},
+  {"m": "British Museum", "hr": [10, 17], "pr": 0, "vi": 80, "w": ["Mummies and the Rosetta Stone, free entry", "Momies et pierre de Rosette, entrée gratuite"]},
+  {"m": "Trafalgar Square", "pr": 0, "vi": 30, "lit": 1, "w": ["Lions, fountains and a free gallery next door", "Lions, fontaines et un musée gratuit à côté"]},
+  {"m": "Buckingham Palace", "pr": 0, "vi": 25, "day": 1, "w": ["See the guards, then walk through the park", "Les gardes, puis une balade dans le parc"]}
+ ],
+ "CDG": [
+  {"m": "Montmartre and Sacré-Cœur", "fr": "Montmartre et le Sacré-Cœur", "lat": 48.8867, "lon": 2.3431, "hr": [6.5, 22.5], "pr": 0, "vi": 75, "lit": 1, "w": ["Village lanes, croissants and a free view", "Ruelles de village, croissants et vue gratuite"]},
+  {"m": "Notre Dame Cathedral", "hr": [8, 19], "pr": 0, "vi": 40, "w": ["Open again since the fire, free to enter", "Rouverte depuis l’incendie, entrée gratuite"]},
+  {"m": "Eiffel Tower", "hr": [8, 23], "pr": 0, "vi": 45, "lit": 1, "w": ["Free from the lawn, it sparkles every hour", "Gratuite depuis la pelouse, elle scintille chaque heure"]},
+  {"m": "Le Marais", "fr": "Le Marais", "lat": 48.857, "lon": 2.359, "hr": [10, 22], "pr": 0, "vi": 50, "lit": 1, "w": ["Old lanes, falafel and vintage shops", "Vieilles rues, falafels et friperies"]},
+  {"m": "The Louvre", "hr": [9, 18], "off": [2], "pr": 32, "vi": 110, "w": ["Mona Lisa and 9,000 years of art", "La Joconde et 9 000 ans d’art"]},
+  {"m": "Père-Lachaise Cemetery", "hr": [8, 17.5], "pr": 0, "vi": 50, "w": ["Jim Morrison, Oscar Wilde and quiet alleys", "Jim Morrison, Oscar Wilde et des allées calmes"]}
+ ],
+ "MAD": [
+  {"m": "La Latina tapas bars", "fr": "Bars à tapas de La Latina", "lat": 40.412, "lon": -3.709, "hr": [12, 23.5], "pr": 10, "vi": 60, "lit": 1, "w": ["Tapas bars side by side on one street", "Des bars à tapas côte à côte dans une rue"]},
+  {"m": "Plaza Mayor", "pr": 0, "vi": 25, "lit": 1, "w": ["The grand old square, calamari rolls next door", "La grande vieille place, sandwich aux calamars à côté"]},
+  {"m": "Parque del Retiro", "fr": "Parc du Retiro", "mf": "Parc du Retiro", "lat": 40.4153, "lon": -3.6845, "pr": 0, "vi": 50, "day": 1, "w": ["Rowing boats and a glass palace, free park", "Barques et palais de verre, parc gratuit"]},
+  {"m": "Museo del Prado", "hr": [10, 20], "pr": 15, "vi": 90, "w": ["Goya and Velázquez, free the last two hours", "Goya et Vélasquez, gratuit les deux dernières heures"]},
+  {"m": "Templo de Debod", "hr": [10, 20], "off": [1], "pr": 0, "vi": 35, "w": ["A real Egyptian temple, sunset spot of Madrid", "Un vrai temple égyptien, le coucher de soleil de Madrid"]},
+  {"m": "Puerta del Sol", "pr": 0, "vi": 20, "lit": 1, "w": ["The heart of the city, always alive", "Le cœur de la ville, toujours vivant"]}
+ ],
+ "LIS": [
+  {"m": "Tram 28", "fr": "Tram 28", "lat": 38.716, "lon": -9.1365, "hr": [6, 22], "pr": 3, "vi": 45, "lit": 1, "w": ["Old yellow tram through the steep old town", "Vieux tram jaune dans les ruelles en pente"]},
+  {"m": "Alfama", "pr": 0, "vi": 60, "lit": 1, "w": ["The oldest quarter: laundry, tiles and fado", "Le plus vieux quartier : linge, azulejos et fado"]},
+  {"m": "Senhora do Monte viewpoint", "fr": "Belvédère Senhora do Monte", "lat": 38.719, "lon": -9.1326, "pr": 0, "vi": 30, "lit": 1, "w": ["The best free view over the city", "La plus belle vue gratuite sur la ville"]},
+  {"m": "Praça do Comércio", "pr": 0, "vi": 25, "lit": 1, "w": ["The big yellow square open to the river", "La grande place jaune ouverte sur le fleuve"]},
+  {"m": "Time Out Market", "fr": "Time Out Market", "lat": 38.707, "lon": -9.1459, "hr": [10, 23.5], "pr": 12, "vi": 50, "lit": 1, "w": ["Forty Lisbon kitchens under one roof", "Quarante cuisines de Lisbonne sous un toit"]},
+  {"m": "Castelo de São Jorge", "hr": [9, 18], "pr": 15, "vi": 60, "w": ["Castle walls and peacocks above the roofs", "Remparts et paons au-dessus des toits"]}
+ ],
+ "KEF": [
+  {"m": "Sundhöllin hot pools", "fr": "Bains chauds Sundhöllin", "lat": 64.1429, "lon": -21.9218, "hr": [8, 21.5], "pr": 10, "vi": 75, "lit": 1, "w": ["Outdoor hot tubs with the locals, about €10", "Bains chauds en plein air avec les habitants, environ 10 €"]},
+  {"m": "Hallgrímskirkja", "hr": [10, 17], "pr": 0, "vi": 30, "w": ["The rocket shaped church, tower ticket about €10", "L’église en forme de fusée, tour à environ 10 €"]},
+  {"m": "The Sun Voyager", "pr": 0, "vi": 20, "lit": 1, "w": ["Steel ship facing the mountains", "Bateau d’acier face aux montagnes"]},
+  {"m": "Harpa", "hr": [10, 20], "pr": 0, "vi": 30, "lit": 1, "w": ["Glass concert hall by the harbour, free inside", "Salle de concert en verre sur le port, entrée libre"]},
+  {"m": "Tjörnin", "pr": 0, "vi": 30, "lit": 1, "w": ["The city lake, swans and coloured houses", "Le lac de la ville, cygnes et maisons colorées"]},
+  {"m": "Perlan", "hr": [9, 21], "pr": 38, "vi": 80, "lit": 1, "w": ["A real ice cave and a glacier show", "Une vraie grotte de glace et un spectacle"]}
+ ],
+ "HEL": [
+  {"m": "Allas Pool sauna", "fr": "Sauna Allas Pool", "lat": 60.1677, "lon": 24.96, "hr": [9, 20], "pr": 20, "vi": 80, "lit": 1, "w": ["Sauna, then a dip in the sea, in the centre", "Sauna puis plongeon dans la mer, en plein centre"]},
+  {"m": "Old Market Hall", "fr": "Vieille halle du marché", "lat": 60.1665, "lon": 24.9527, "hr": [8, 18], "off": [0], "pr": 12, "vi": 35, "w": ["Salmon soup by the harbour", "Soupe de saumon au bord du port"]},
+  {"m": "Lutheran Cathedral", "hr": [9, 18], "pr": 0, "vi": 25, "w": ["The white church on top of the steps", "L’église blanche en haut des marches"]},
+  {"m": "Suomenlinna", "pr": 4, "vi": 120, "day": 1, "w": ["Sea fortress, 15 minutes by public ferry", "Forteresse en mer, à 15 minutes en ferry public"]},
+  {"m": "Temppeliaukio Church", "hr": [10, 17], "pr": 8, "vi": 30, "w": ["A church cut into the rock", "Une église taillée dans la roche"]}
+ ],
+ "WAW": [
+  {"m": "Old Town", "pr": 0, "vi": 70, "lit": 1, "w": ["Rebuilt stone by stone, pierogi on every corner", "Reconstruite pierre par pierre, des pierogi partout"]},
+  {"m": "The Royal Castle", "hr": [10, 17], "off": [1], "pr": 12, "vi": 70, "w": ["Kings’ rooms on the old square", "Les salons des rois sur la vieille place"]},
+  {"m": "Palace of Culture and Science", "hr": [10, 19.5], "pr": 7, "vi": 40, "lit": 1, "w": ["Stalin’s tower, now the best terrace in town", "La tour de Staline, la meilleure terrasse de la ville"]},
+  {"m": "Łazienki Park", "pr": 0, "vi": 50, "day": 1, "w": ["Peacocks and a palace on the water", "Des paons et un palais sur l’eau"]},
+  {"m": "POLIN Museum of the History of Polish Jews", "hr": [10, 18], "off": [2], "pr": 11, "vi": 80, "w": ["A thousand years of Jewish life in Poland", "Mille ans de vie juive en Pologne"]}
+ ],
+ "CPH": [
+  {"m": "Nyhavn", "pr": 0, "vi": 35, "lit": 1, "w": ["The coloured houses on the harbour", "Les maisons colorées sur le port"]},
+  {"m": "Torvehallerne food market", "fr": "Halles Torvehallerne", "lat": 55.6838, "lon": 12.57, "hr": [10, 18.5], "pr": 12, "vi": 45, "w": ["Open sandwiches and coffee under glass roofs", "Smørrebrød et café sous des verrières"]},
+  {"m": "Rundetårn", "hr": [10, 18], "pr": 6, "vi": 35, "w": ["A tower you climb by a ramp, not stairs", "Une tour qu’on monte par une rampe"]},
+  {"m": "Rosenborg", "hr": [10, 16], "off": [1], "pr": 19, "vi": 60, "w": ["Small castle with the crown jewels", "Petit château avec les joyaux de la couronne"]},
+  {"m": "Kastellet", "pr": 0, "vi": 35, "day": 1, "w": ["Star shaped fort, a windmill, then the Mermaid", "Fort en étoile, un moulin, puis la Sirène"]},
+  {"m": "Amalienborg", "pr": 0, "vi": 25, "lit": 1, "w": ["The royal square, guards change at noon", "La place royale, relève de la garde à midi"]}
+ ],
+ "JFK": [
+  {"m": "Central Park", "pr": 0, "vi": 70, "day": 1, "w": ["Lakes and lawns between the skyscrapers", "Lacs et pelouses entre les gratte‑ciel"]},
+  {"m": "Staten Island Ferry", "fr": "Ferry de Staten Island", "lat": 40.7013, "lon": -74.0131, "pr": 0, "vi": 60, "lit": 1, "w": ["Free boat past the Statue of Liberty", "Bateau gratuit devant la statue de la Liberté"]},
+  {"m": "Brooklyn Bridge", "fr": "Pont de Brooklyn", "lat": 40.7061, "lon": -73.9969, "pr": 0, "vi": 45, "lit": 1, "w": ["Walk above the river with the skyline behind", "Marche au-dessus du fleuve, les tours derrière toi"]},
+  {"m": "Chelsea Market", "fr": "Chelsea Market", "lat": 40.7424, "lon": -74.0061, "hr": [8, 21], "pr": 14, "vi": 45, "lit": 1, "w": ["Tacos, noodles and doughnuts in an old factory", "Tacos, nouilles et donuts dans une vieille usine"]},
+  {"m": "Times Square", "pr": 0, "vi": 25, "lit": 1, "w": ["The giant screens, best after dark", "Les écrans géants, plus beaux la nuit"]},
+  {"m": "Metropolitan Museum of Art", "hr": [10, 17], "off": [3], "pr": 28, "vi": 100, "w": ["An Egyptian temple inside a museum", "Un temple égyptien dans un musée"]}
+ ],
+ "DUB": [
+  {"m": "Temple Bar", "pr": 0, "vi": 50, "lit": 1, "w": ["Live music in the pubs, day and night", "Musique live dans les pubs, jour et nuit"]},
+  {"m": "Trinity College", "fr": "Trinity College", "lat": 53.3438, "lon": -6.2546, "hr": [8, 20], "pr": 0, "vi": 35, "w": ["Old university squares, free to walk in", "Les cours de la vieille université, entrée libre"]},
+  {"m": "St Patrick's Cathedral", "hr": [9.5, 17], "pr": 11, "vi": 40, "w": ["Ireland’s biggest church and its green", "La plus grande église d’Irlande et son parc"]},
+  {"m": "National Gallery of Ireland", "hr": [9.25, 17.25], "pr": 0, "vi": 60, "w": ["Vermeer and Caravaggio, free", "Vermeer et Caravage, gratuit"]},
+  {"m": "Dublin Castle", "hr": [9.75, 17], "pr": 8, "vi": 50, "w": ["Seven centuries of power, one courtyard", "Sept siècles de pouvoir, une cour"]},
+  {"m": "Guinness Storehouse", "hr": [10, 18.5], "pr": 25, "vi": 80, "lit": 1, "w": ["The beer story, a pint with a view", "L’histoire de la bière, une pinte avec vue"]}
+ ],
+ "OPO": [
+  {"m": "Port wine cellars in Gaia", "fr": "Caves de porto à Gaia", "lat": 41.1375, "lon": -8.613, "hr": [10, 18.5], "pr": 17, "vi": 60, "w": ["Taste port where it ages, across the bridge", "Goûte le porto là où il vieillit, après le pont"]},
+  {"m": "Dom Luís I Bridge", "pr": 0, "vi": 30, "lit": 1, "w": ["Walk the top deck above the river", "Traverse à pied, tout en haut, au-dessus du fleuve"]},
+  {"m": "São Bento railway station", "no": 1, "w": ["", ""]}
+ ],
+ "BCN": [
+  {"m": "Sagrada Família", "hr": [9, 18], "pr": 26, "vi": 75, "w": ["Gaudí’s church, still being built. Book ahead.", "L’église de Gaudí, toujours en chantier. À réserver."]},
+  {"m": "Barceloneta beach", "fr": "Plage de la Barceloneta", "lat": 41.3784, "lon": 2.1925, "pr": 0, "vi": 50, "day": 1, "w": ["The city beach, fried fish bars behind", "La plage de la ville, fritures de poisson derrière"]},
+  {"m": "Park Güell", "hr": [9.5, 17.5], "pr": 18, "vi": 60, "w": ["Mosaic benches and a view over the sea", "Bancs en mosaïque et vue sur la mer"]}
+ ],
+ "MUC": [
+  {"m": "Neues Rathaus", "pr": 0, "vi": 35, "lit": 1, "w": ["Marienplatz, its clock and pretzels all around", "Marienplatz, son carillon et des bretzels partout"]},
+  {"m": "Viktualienmarkt", "fr": "Viktualienmarkt", "lat": 48.1351, "lon": 11.5762, "hr": [8, 18], "off": [0], "pr": 8, "vi": 40, "w": ["Open air market with a beer garden", "Marché en plein air avec un biergarten"]}
+ ],
+ "ZRH": [
+  {"m": "Lake Zurich promenade", "fr": "Promenade du lac de Zurich", "lat": 47.3661, "lon": 8.5414, "pr": 0, "vi": 45, "lit": 1, "w": ["Clear water, swans and the Alps behind", "Eau claire, cygnes et les Alpes derrière"]},
+  {"m": "Lindenhof", "pr": 0, "vi": 25, "lit": 1, "w": ["Free terrace above the river and old town", "Terrasse gratuite au-dessus de la vieille ville"]}
+ ],
+ "VIE": [
+  {"m": "Café Central", "fr": "Café Central", "lat": 48.2104, "lon": 16.3655, "hr": [8, 21], "pr": 12, "vi": 50, "lit": 1, "w": ["Vaulted Viennese café, cake where Freud sat", "Café viennois voûté, un gâteau là où Freud venait"]},
+  {"m": "Stephansdom", "hr": [9, 20], "pr": 0, "vi": 30, "w": ["The cathedral with the zigzag roof, free", "La cathédrale au toit en zigzag, gratuite"]},
+  {"m": "Naschmarkt", "fr": "Naschmarkt", "lat": 48.1985, "lon": 16.3633, "hr": [8, 20], "off": [0], "pr": 8, "vi": 40, "w": ["Food stalls from Vienna to Istanbul", "Des stands de Vienne à Istanbul"]}
+ ],
+ "FCO": [
+  {"m": "Trastevere", "fr": "Trastevere", "lat": 41.8896, "lon": 12.4696, "pr": 0, "vi": 60, "lit": 1, "w": ["Gelato, ivy walls and small trattorias", "Gelato, murs de lierre et petites trattorias"]},
+  {"m": "Trevi Fountain", "pr": 0, "vi": 25, "lit": 1, "w": ["Throw a coin, free day and night", "Jette une pièce, gratuit jour et nuit"]},
+  {"m": "Colosseum", "hr": [8.5, 16.5], "pr": 18, "vi": 80, "w": ["The arena of the gladiators. Book ahead.", "L’arène des gladiateurs. À réserver."]}
+ ],
+ "ATH": [
+  {"m": "Acropolis of Athens", "hr": [8, 17], "pr": 30, "vi": 90, "w": ["The hill of the Parthenon, go early", "La colline du Parthénon, vas-y tôt"]},
+  {"m": "Plaka", "pr": 0, "vi": 50, "lit": 1, "w": ["Old lanes under the Acropolis, souvlaki for €4", "Ruelles sous l’Acropole, souvlaki à 4 €"]},
+  {"m": "Parthenon", "no": 1, "w": ["", ""]}
+ ],
+ "BRU": [
+  {"m": "Grand-Place", "pr": 0, "vi": 35, "lit": 1, "w": ["The gold square, fries two streets away", "La place dorée, des frites deux rues plus loin"]},
+  {"m": "Manneken Pis", "pr": 0, "vi": 15, "lit": 1, "w": ["Tiny, silly, and on your way", "Minuscule, ridicule et sur ton chemin"]}
+ ],
+ "ARN": [
+  {"m": "Gamla Stan", "pr": 0, "vi": 60, "lit": 1, "w": ["The old town: narrow lanes, coffee and cinnamon buns", "La vieille ville : ruelles, café et brioches"]},
+  {"m": "Vasa Museum", "hr": [10, 17], "pr": 19, "vi": 70, "w": ["A whole warship pulled from the sea", "Un navire de guerre entier sorti de la mer"]}
+ ],
+ "RIX": [
+  {"m": "Art nouveau on Alberta Street", "fr": "Art nouveau, rue Alberta", "lat": 56.9594, "lon": 24.1085, "pr": 0, "vi": 35, "lit": 1, "w": ["A street of faces, lions and flowers in stone", "Une rue de visages, lions et fleurs en pierre"]},
+  {"m": "Riga Central Market", "hr": [7.5, 18], "pr": 6, "vi": 45, "w": ["Smoked fish and rye bread in Zeppelin halls", "Poisson fumé et pain noir dans des hangars à zeppelins"]}
+ ],
+ "DEL": [
+  {"m": "Chandni Chowk and Khari Baoli", "fr": "Chandni Chowk et Khari Baoli", "lat": 28.6562, "lon": 77.228, "hr": [10, 19], "off": [0], "pr": 0, "vi": 60, "w": ["Spice market and street food of Old Delhi", "Marché aux épices et street food du vieux Delhi"]},
+  {"m": "Jama Masjid", "hr": [7, 18], "pr": 3, "vi": 40, "w": ["The great mosque above the bazaar", "La grande mosquée au-dessus du bazar"]}
+ ],
+ "YUL": [
+  {"m": "Bagels on the Plateau", "fr": "Bagels du Plateau", "lat": 45.5226, "lon": -73.6015, "pr": 3, "vi": 40, "lit": 1, "w": ["St‑Viateur: warm bagels from the oven, all day", "St‑Viateur : bagels chauds sortis du four"]},
+  {"m": "Mount Royal Park", "pr": 0, "vi": 60, "day": 1, "w": ["The hill that gave the city its name", "La colline qui a donné son nom à la ville"]},
+  {"m": "Windsor Station", "no": 1, "w": ["", ""]}
+ ],
+ "YYZ": [
+  {"m": "Distillery District", "pr": 0, "vi": 50, "lit": 1, "w": ["Red brick lanes, coffee, no cars", "Ruelles de brique rouge, cafés, sans voitures"]},
+  {"m": "Union Station", "no": 1, "w": ["", ""]},
+  {"m": "Yonge Street map", "no": 1, "w": ["", ""]}
+ ],
+ "ORD": [
+  {"m": "Cloud Gate", "hr": [6, 23], "pr": 0, "vi": 30, "lit": 1, "w": ["The mirror bean and the whole skyline in it", "Le haricot miroir et toutes les tours dedans"]},
+  {"m": "Chicago Riverwalk", "fr": "Chicago Riverwalk", "lat": 41.8879, "lon": -87.6255, "hr": [6, 23], "pr": 0, "vi": 40, "lit": 1, "w": ["Walk between the towers at water level", "Marche entre les tours au bord de l’eau"]}
+ ],
+ "ATL": [
+  {"m": "Ponce City Market and the BeltLine", "fr": "Ponce City Market et la BeltLine", "lat": 33.7726, "lon": -84.3655, "hr": [10, 21], "pr": 0, "vi": 70, "lit": 1, "w": ["Food hall on a trail full of street art", "Halle gourmande sur un chemin plein de street art"]}
+ ],
+ "SFO": [
+  {"m": "Golden Gate Bridge", "pr": 0, "vi": 50, "day": 1, "w": ["Walk onto the red bridge for free", "Marche sur le pont rouge, gratuit"]},
+  {"m": "San Francisco cable car system", "hr": [7, 22], "pr": 8, "vi": 35, "lit": 1, "w": ["Hang on the side, down the steep streets", "Accroche-toi dehors, dans les rues en pente"]}
+ ],
+ "MIA": [
+  {"m": "South Beach and Ocean Drive", "fr": "South Beach et Ocean Drive", "lat": 25.7823, "lon": -80.1306, "pr": 0, "vi": 80, "lit": 1, "w": ["Pastel hotels, white sand, free", "Hôtels pastel, sable blanc, gratuit"]}
+ ],
+ "MEX": [
+  {"m": "Roma Norte tacos", "fr": "Tacos à Roma Norte", "lat": 19.419, "lon": -99.162, "hr": [10, 23], "pr": 5, "vi": 60, "lit": 1, "w": ["Leafy streets and tacos for one euro each", "Rues vertes et tacos à un euro"]},
+  {"m": "Plaza de la Constitución", "pr": 0, "vi": 30, "lit": 1, "w": ["The Zócalo, one of the biggest squares anywhere", "Le Zócalo, l’une des plus grandes places du monde"]}
+ ],
+ "PTY": [
+  {"m": "Casco Viejo", "pr": 0, "vi": 70, "lit": 1, "w": ["Old balconies, coffee and the towers across the bay", "Vieux balcons, café et les tours en face"]},
+  {"m": "Miraflores Visitor Center/Miraflores Locks", "hr": [8, 17], "pr": 16, "vi": 75, "w": ["Giant ships squeeze through the canal", "Des navires géants passent dans le canal"]},
+  {"m": "El Chorrillo", "no": 1, "w": ["", ""]}
+ ],
+ "BOG": [
+  {"m": "Monserrate", "hr": [6.5, 21], "pr": 7, "vi": 90, "lit": 1, "w": ["Cable car to 3,150 metres, the city below", "Téléphérique à 3 150 mètres, la ville en bas"]},
+  {"m": "Gold Museum", "hr": [9, 18], "off": [1], "pr": 2, "vi": 60, "w": ["Thousands of gold pieces for about €2", "Des milliers de pièces en or pour environ 2 €"]}
+ ],
+ "GRU": [
+  {"m": "Paulista Avenue", "pr": 0, "vi": 45, "lit": 1, "w": ["The big avenue, closed to cars on Sundays", "La grande avenue, sans voitures le dimanche"]},
+  {"m": "São Paulo Museum of Art", "hr": [10, 18], "off": [1], "pr": 13, "vi": 60, "w": ["Masterpieces floating on glass stands", "Des chefs-d’œuvre qui flottent sur du verre"]}
+ ],
+ "ADD": [
+  {"m": "Tomoca Coffee", "fr": "Tomoca Coffee", "lat": 9.0342, "lon": 38.7503, "hr": [7, 20], "pr": 2, "vi": 35, "w": ["The coffee house of Addis since 1953", "La maison du café d’Addis depuis 1953"]},
+  {"m": "National Museum of Ethiopia", "hr": [8.5, 17], "pr": 2, "vi": 50, "w": ["Lucy, 3.2 million years old", "Lucy, 3,2 millions d’années"]}
+ ],
+ "NBO": [
+  {"m": "Giraffe Centre", "fr": "Giraffe Centre", "mf": "Giraffe Centre", "lat": -1.3765, "lon": 36.7445, "hr": [9, 17], "pr": 13, "vi": 60, "w": ["Feed giraffes by hand", "Nourris les girafes à la main"]},
+  {"m": "Nairobi National Park", "mf": "Parc national de Nairobi", "hr": [6, 17], "pr": 75, "vi": 180, "w": ["Lions with the skyline behind, go with a driver", "Des lions devant les tours, avec un chauffeur"]}
+ ],
+ "JNB": [
+  {"m": "Constitution Hill", "hr": [9, 16], "pr": 7, "vi": 75, "w": ["The prison of Mandela and Gandhi, now the top court", "La prison de Mandela et Gandhi, devenue la cour suprême"]},
+  {"m": "Apartheid Museum", "hr": [9, 17], "off": [1, 2], "pr": 9, "vi": 120, "w": ["Strong and essential, take two hours", "Fort et essentiel, prévois deux heures"]}
+ ],
+ "CMN": [
+  {"m": "King Hassan II Mosque", "hr": [9, 16], "off": [5], "pr": 13, "vi": 60, "w": ["Built on the ocean, open by guided tour", "Construite sur l’océan, visite guidée"]},
+  {"m": "Old Medina", "hr": [9, 20], "pr": 0, "vi": 50, "w": ["Market lanes, mint tea and no rush", "Ruelles du marché, thé à la menthe, sans presse"]}
+ ],
+ "CAI": [
+  {"m": "Giza pyramid complex", "hr": [8, 16.5], "pr": 13, "vi": 150, "w": ["The pyramids, really. One hour by taxi.", "Les pyramides, pour de vrai. Une heure en taxi."]},
+  {"m": "Khan El Khalily", "hr": [10, 22], "pr": 0, "vi": 50, "lit": 1, "w": ["Lamps, spices and tea in the old bazaar", "Lampes, épices et thé dans le vieux bazar"]},
+  {"m": "City of the Dead", "no": 1, "w": ["", ""]}
+ ],
+ "SYD": [
+  {"m": "Sydney Opera House", "pr": 0, "vi": 35, "lit": 1, "w": ["Walk around the sails for free", "Fais le tour des voiles, gratuit"]},
+  {"m": "Bondi Beach", "pr": 0, "vi": 90, "day": 1, "w": ["Surf, sand and the coast walk", "Surf, sable et sentier côtier"]},
+  {"m": "The Rocks", "pr": 0, "vi": 40, "lit": 1, "w": ["Old pubs and lanes under the bridge", "Vieux pubs et ruelles sous le pont"]}
+ ],
+ "TPE": [
+  {"m": "Yongkang Street dumplings", "fr": "Raviolis de Yongkang Street", "lat": 25.0335, "lon": 121.5298, "hr": [10, 21], "pr": 8, "vi": 60, "lit": 1, "w": ["Soup dumplings where Din Tai Fung began", "Raviolis à la soupe, là où Din Tai Fung est né"]},
+  {"m": "Raohe Night Market", "fr": "Marché de nuit de Raohe", "lat": 25.0509, "lon": 121.5775, "hr": [17, 23.5], "pr": 5, "vi": 60, "lit": 1, "w": ["Pepper buns and street food until midnight", "Brioches au poivre et street food jusqu’à minuit"]},
+  {"m": "Longshan Temple", "mf": "Temple Longshan", "hr": [6, 22], "pr": 0, "vi": 35, "lit": 1, "w": ["Incense, prayers and carved dragons, free", "Encens, prières et dragons sculptés, gratuit"]}
+ ],
+ "TAS": [
+  {"m": "Chorsu Bazaar", "hr": [7, 18], "pr": 0, "vi": 60, "w": ["Bread, spices and fruit under a blue dome", "Pain, épices et fruits sous une coupole bleue"]},
+  {"m": "Kukeldash Madrasah", "hr": [9, 18], "pr": 2, "vi": 30, "w": ["A 16th century school next to the bazaar", "Une école du XVIe siècle à côté du bazar"]}
+ ],
+ "SGN": [
+  {"m": "Nguyen Hue coffee building", "fr": "Immeuble des cafés, Nguyen Hue", "lat": 10.7739, "lon": 106.7043, "hr": [8, 22], "pr": 3, "vi": 45, "lit": 1, "w": ["Nine floors of tiny cafés, iced coffee for €2", "Neuf étages de mini cafés, café glacé à 2 €"]},
+  {"m": "War Remnants Museum", "hr": [7.5, 17.5], "pr": 2, "vi": 75, "w": ["The war as Vietnam saw it, hard and honest", "La guerre vue du Vietnam, dure et honnête"]},
+  {"m": "Bến Thành Market", "hr": [7, 18], "pr": 0, "vi": 40, "w": ["Food stalls and everything else", "Des stands à manger et tout le reste"]}
+ ],
+ "AMM": [
+  {"m": "Amman Citadel", "hr": [8, 16], "pr": 4, "vi": 70, "w": ["Roman temple above the white city", "Temple romain au-dessus de la ville blanche"]},
+  {"m": "Rainbow Street", "pr": 0, "vi": 45, "lit": 1, "w": ["Cafés, falafel and a view of the hills", "Cafés, falafels et vue sur les collines"]},
+  {"m": "Roman Theater", "hr": [8, 16], "pr": 3, "vi": 35, "w": ["6,000 stone seats, still in use", "6 000 places en pierre, toujours utilisé"]}
+ ]
+}

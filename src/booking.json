@@ -52,5 +52,46 @@
   "MEX": [
    "palacio nacional|palais national"
   ]
+ },
+ "site": {
+  "AMS": {
+   "anne frank": "https://www.annefrank.org/en/museum/tickets/",
+   "van gogh": "https://www.vangoghmuseum.nl/en/visit",
+   "rijksmuseum": "https://www.rijksmuseum.nl/en/tickets"
+  },
+  "BCN": {
+   "sagrada": "https://sagradafamilia.org/en/tickets",
+   "g[üu]ell": "https://parkguell.barcelona/en"
+  },
+  "BER": {
+   "reichstag": "https://visite.bundestag.de/BAPWeb/pages/createBookingRequest/viewBasicInformation.jsf?lang=en"
+  },
+  "MXP": {
+   "last supper|cène|cenacolo|ultima cena": "https://cenacolovinciano.org/en/"
+  },
+  "FCO": {
+   "colosseum|colisée|colosseo": "https://ticketing.colosseo.it/en/"
+  },
+  "PEK": {
+   "forbidden city|palace museum|cité interdite": "https://en.dpm.org.cn/",
+   "national museum of china|musée national de chine": "https://en.chnmuseum.cn/"
+  },
+  "CDG": {
+   "catacomb": "https://www.catacombes.paris.fr/en",
+   "louvre": "https://www.louvre.fr/en/visit"
+  },
+  "ORY": {
+   "catacomb": "https://www.catacombes.paris.fr/en",
+   "louvre": "https://www.louvre.fr/en/visit"
+  },
+  "AUH": {
+   "zayed": "https://www.szgmc.gov.ae/en/"
+  },
+  "OPO": {
+   "lello": "https://www.livrarialello.pt/en"
+  },
+  "DUB": {
+   "kilmainham": "https://www.kilmainhamgaolmuseum.ie/"
+  }
  }
 }

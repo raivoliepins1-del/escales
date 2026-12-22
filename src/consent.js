@@ -3,10 +3,10 @@
 (function () {
   var KEY = 'escale_cookies', MONTHS6 = 182 * 864e5, choice = null, loaded = false, box = null, back = null;
   var T = {
-    fr: { h: 'Cookies partenaires', p: 'Travelpayouts et GetYourGuide utilisent des cookies pour mesurer les visites et nous verser une commission si tu réserves. Le site marche aussi sans.',
-      own: 'Ta langue et ta dernière recherche restent sur ton appareil, sans cookie partenaire.', no: 'Tout refuser', yes: 'Tout accepter', foot: 'Gérer les cookies', nowY: 'Choix actuel : accepté.', nowN: 'Choix actuel : refusé.' },
-    en: { h: 'Partner cookies', p: 'Travelpayouts and GetYourGuide use cookies to measure visits and pay us a commission if you book. The site works without them too.',
-      own: 'Your language and last search stay on your device, with no partner cookie.', no: 'Reject all', yes: 'Accept all', foot: 'Manage cookies', nowY: 'Current choice: accepted.', nowN: 'Current choice: rejected.' }
+    fr: { h: 'Cookies', p: 'Les cookies disent à nos partenaires que tu viens de LayGo. D’accord ?',
+      own: 'Travelpayouts et GetYourGuide mesurent les visites et nous versent une commission si tu réserves. Le site marche aussi sans. Ta langue et ta dernière recherche restent sur ton appareil.', no: 'Non', yes: 'OK', foot: 'Gérer les cookies', nowY: 'Choix actuel : accepté.', nowN: 'Choix actuel : refusé.' },
+    en: { h: 'Cookies', p: 'Cookies tell our partners you came from LayGo. OK?',
+      own: 'Travelpayouts and GetYourGuide measure visits and pay us a commission if you book. The site works without them too. Your language and last search stay on your device.', no: 'No', yes: 'OK', foot: 'Manage cookies', nowY: 'Current choice: accepted.', nowN: 'Current choice: rejected.' }
   };
   var tx = function () { return T[document.documentElement.lang === 'en' ? 'en' : 'fr']; };
   try { var s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && typeof s.ok === 'boolean' && Date.now() - s.t < MONTHS6) choice = s.ok; } catch (e) {}
@@ -45,7 +45,7 @@
   }
   function open(from) {
     if (!box) { box = document.createElement('section'); box.id = 'cc'; box.tabIndex = -1; document.body.insertBefore(box, document.body.firstChild); document.documentElement.classList.add('cc-on'); }
-    fill(); if (from) { back = from; box.focus(); }
+    fill(); box.classList.toggle('full', choice !== null); if (from) { back = from; box.focus(); }
   }
   window.lgConsent = { ok: function () { return choice === true; }, open: open, set: set };
 

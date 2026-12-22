@@ -1,0 +1,984 @@
+{
+ "_": "Entry rules for a short city visit, per country and passport (uk, us, ca, au). EU passports use ent/entT in data.json. s: ok, permit (online form before you go), visa, check. No entry here means: say that we do not know and link to the official page. Read on official pages on 19 and 22 December 2026.",
+ "checked": "2026-12-22",
+ "countries": {
+  "FR": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.gov.uk/guidance/eu-entryexit-system"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel-europe.europa.eu/en/etias"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel.gc.ca/destinations/france"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.smartraveller.gov.au/before-you-go/basics/visas-and-entry-requirements-europe-and-schengen-area"
+   }
+  },
+  "PT": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.gov.uk/guidance/eu-entryexit-system"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel-europe.europa.eu/en/etias"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel.gc.ca/destinations/france"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.smartraveller.gov.au/before-you-go/basics/visas-and-entry-requirements-europe-and-schengen-area"
+   }
+  },
+  "ES": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.gov.uk/guidance/eu-entryexit-system"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel-europe.europa.eu/en/etias"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel.gc.ca/destinations/france"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.smartraveller.gov.au/before-you-go/basics/visas-and-entry-requirements-europe-and-schengen-area"
+   }
+  },
+  "IS": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.gov.uk/guidance/eu-entryexit-system"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel-europe.europa.eu/en/etias"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel.gc.ca/destinations/france"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.smartraveller.gov.au/before-you-go/basics/visas-and-entry-requirements-europe-and-schengen-area"
+   }
+  },
+  "FI": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.gov.uk/guidance/eu-entryexit-system"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel-europe.europa.eu/en/etias"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel.gc.ca/destinations/france"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.smartraveller.gov.au/before-you-go/basics/visas-and-entry-requirements-europe-and-schengen-area"
+   }
+  },
+  "NL": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.gov.uk/guidance/eu-entryexit-system"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel-europe.europa.eu/en/etias"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel.gc.ca/destinations/france"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.smartraveller.gov.au/before-you-go/basics/visas-and-entry-requirements-europe-and-schengen-area"
+   }
+  },
+  "DE": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.gov.uk/guidance/eu-entryexit-system"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel-europe.europa.eu/en/etias"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel.gc.ca/destinations/france"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.smartraveller.gov.au/before-you-go/basics/visas-and-entry-requirements-europe-and-schengen-area"
+   }
+  },
+  "CH": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.gov.uk/guidance/eu-entryexit-system"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel-europe.europa.eu/en/etias"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel.gc.ca/destinations/france"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.smartraveller.gov.au/before-you-go/basics/visas-and-entry-requirements-europe-and-schengen-area"
+   }
+  },
+  "DK": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.gov.uk/guidance/eu-entryexit-system"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel-europe.europa.eu/en/etias"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel.gc.ca/destinations/france"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.smartraveller.gov.au/before-you-go/basics/visas-and-entry-requirements-europe-and-schengen-area"
+   }
+  },
+  "AT": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.gov.uk/guidance/eu-entryexit-system"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel-europe.europa.eu/en/etias"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel.gc.ca/destinations/france"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.smartraveller.gov.au/before-you-go/basics/visas-and-entry-requirements-europe-and-schengen-area"
+   }
+  },
+  "IT": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.gov.uk/guidance/eu-entryexit-system"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel-europe.europa.eu/en/etias"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel.gc.ca/destinations/france"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.smartraveller.gov.au/before-you-go/basics/visas-and-entry-requirements-europe-and-schengen-area"
+   }
+  },
+  "GR": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.gov.uk/guidance/eu-entryexit-system"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel-europe.europa.eu/en/etias"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel.gc.ca/destinations/france"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.smartraveller.gov.au/before-you-go/basics/visas-and-entry-requirements-europe-and-schengen-area"
+   }
+  },
+  "PL": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.gov.uk/guidance/eu-entryexit-system"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel-europe.europa.eu/en/etias"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel.gc.ca/destinations/france"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.smartraveller.gov.au/before-you-go/basics/visas-and-entry-requirements-europe-and-schengen-area"
+   }
+  },
+  "BE": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.gov.uk/guidance/eu-entryexit-system"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel-europe.europa.eu/en/etias"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel.gc.ca/destinations/france"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.smartraveller.gov.au/before-you-go/basics/visas-and-entry-requirements-europe-and-schengen-area"
+   }
+  },
+  "SE": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.gov.uk/guidance/eu-entryexit-system"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel-europe.europa.eu/en/etias"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel.gc.ca/destinations/france"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.smartraveller.gov.au/before-you-go/basics/visas-and-entry-requirements-europe-and-schengen-area"
+   }
+  },
+  "LV": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.gov.uk/guidance/eu-entryexit-system"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel-europe.europa.eu/en/etias"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel.gc.ca/destinations/france"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.smartraveller.gov.au/before-you-go/basics/visas-and-entry-requirements-europe-and-schengen-area"
+   }
+  },
+  "GB": {
+   "uk": {
+    "s": "ok",
+    "en": "Your own country: just your passport.",
+    "fr": "C’est ton pays : ton passeport suffit.",
+    "url": "https://www.gov.uk/uk-border-control"
+   },
+   "us": {
+    "s": "permit",
+    "en": "You need a UK ETA before you go. £20, online, valid 2 years.",
+    "fr": "Il te faut un ETA britannique avant de partir. 20 £, en ligne, valable 2 ans.",
+    "url": "https://www.gov.uk/eta/apply"
+   },
+   "ca": {
+    "s": "permit",
+    "en": "You need a UK ETA before you go. £20, online, valid 2 years.",
+    "fr": "Il te faut un ETA britannique avant de partir. 20 £, en ligne, valable 2 ans.",
+    "url": "https://www.gov.uk/eta/apply"
+   },
+   "au": {
+    "s": "permit",
+    "en": "You need a UK ETA before you go. £20, online, valid 2 years.",
+    "fr": "Il te faut un ETA britannique avant de partir. 20 £, en ligne, valable 2 ans.",
+    "url": "https://www.gov.uk/eta/apply"
+   }
+  },
+  "US": {
+   "us": {
+    "s": "ok",
+    "en": "Your own country: just your passport.",
+    "fr": "C’est ton pays : ton passeport suffit.",
+    "url": "https://www.cbp.gov/travel/us-citizens"
+   },
+   "uk": {
+    "s": "permit",
+    "en": "You need an ESTA, even just to change planes. $40.62, online.",
+    "fr": "Il te faut un ESTA, même pour une simple correspondance. 40,62 $, en ligne.",
+    "url": "https://esta.cbp.dhs.gov/"
+   },
+   "au": {
+    "s": "permit",
+    "en": "You need an ESTA, even just to change planes. $40.62, online.",
+    "fr": "Il te faut un ESTA, même pour une simple correspondance. 40,62 $, en ligne.",
+    "url": "https://esta.cbp.dhs.gov/"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa for a short tourist visit. Bring your passport.",
+    "fr": "Pas de visa pour une courte visite. Prends ton passeport.",
+    "url": "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/citizens-of-canada-and-bermuda.html"
+   }
+  },
+  "CA": {
+   "ca": {
+    "s": "ok",
+    "en": "Your own country: just your passport.",
+    "fr": "C’est ton pays : ton passeport suffit.",
+    "url": "https://travel.gc.ca/returning"
+   },
+   "uk": {
+    "s": "permit",
+    "en": "You need an eTA before you fly, even for a transit. CA$7, online.",
+    "fr": "Il te faut un eTA avant de prendre l’avion, même en transit. 7 $CA, en ligne.",
+    "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta/apply.html"
+   },
+   "au": {
+    "s": "permit",
+    "en": "You need an eTA before you fly, even for a transit. CA$7, online.",
+    "fr": "Il te faut un eTA avant de prendre l’avion, même en transit. 7 $CA, en ligne.",
+    "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta/apply.html"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa and no eTA needed. Bring your passport.",
+    "fr": "Ni visa ni eTA. Prends ton passeport.",
+    "url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta/eligibility.html"
+   }
+  },
+  "TR": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa"
+   },
+   "au": {
+    "s": "check",
+    "en": "Reported visa free since April 2026. Check the official page before you go.",
+    "fr": "Annoncé sans visa depuis avril 2026. Vérifie la page officielle avant de partir.",
+    "url": "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa"
+   }
+  },
+  "QA": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa to arrange. Free entry permit on arrival.",
+    "fr": "Pas de visa à demander. Entrée gratuite à l’arrivée.",
+    "url": "https://visitqatar.com/intl-en/plan-your-trip/visas"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa to arrange. Free entry permit on arrival.",
+    "fr": "Pas de visa à demander. Entrée gratuite à l’arrivée.",
+    "url": "https://visitqatar.com/intl-en/plan-your-trip/visas"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa to arrange. Free entry permit on arrival.",
+    "fr": "Pas de visa à demander. Entrée gratuite à l’arrivée.",
+    "url": "https://visitqatar.com/intl-en/plan-your-trip/visas"
+   },
+   "au": {
+    "s": "ok",
+    "en": "Visa on arrival at the airport.",
+    "fr": "Visa à l’arrivée, à l’aéroport.",
+    "url": "https://www.smartraveller.gov.au/destinations/middle-east/qatar"
+   }
+  },
+  "AE": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa to arrange. Free entry on arrival, up to 90 days.",
+    "fr": "Pas de visa à demander. Entrée gratuite, jusqu’à 90 jours.",
+    "url": "https://u.ae/en/information-and-services/visa-and-emirates-id"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa to arrange. Free entry on arrival, up to 90 days.",
+    "fr": "Pas de visa à demander. Entrée gratuite, jusqu’à 90 jours.",
+    "url": "https://u.ae/en/information-and-services/visa-and-emirates-id"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa to arrange. Free entry on arrival, up to 90 days.",
+    "fr": "Pas de visa à demander. Entrée gratuite, jusqu’à 90 jours.",
+    "url": "https://u.ae/en/information-and-services/visa-and-emirates-id"
+   },
+   "au": {
+    "s": "ok",
+    "en": "Tourist visa given on arrival.",
+    "fr": "Visa touristique donné à l’arrivée.",
+    "url": "https://www.smartraveller.gov.au/destinations/middle-east/united-arab-emirates"
+   }
+  },
+  "SG": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa. Fill in the free SG Arrival Card up to 3 days before.",
+    "fr": "Pas de visa. Remplis la carte SG Arrival, gratuite, dans les 3 jours avant.",
+    "url": "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/sg-arrival-card"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa. Fill in the free SG Arrival Card up to 3 days before.",
+    "fr": "Pas de visa. Remplis la carte SG Arrival, gratuite, dans les 3 jours avant.",
+    "url": "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/sg-arrival-card"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa. Fill in the free SG Arrival Card up to 3 days before.",
+    "fr": "Pas de visa. Remplis la carte SG Arrival, gratuite, dans les 3 jours avant.",
+    "url": "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/sg-arrival-card"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa. Fill in the free SG Arrival Card up to 3 days before.",
+    "fr": "Pas de visa. Remplis la carte SG Arrival, gratuite, dans les 3 jours avant.",
+    "url": "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/sg-arrival-card"
+   }
+  },
+  "HK": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed for a short visit.",
+    "fr": "Pas de visa pour une courte visite.",
+    "url": "https://www.immd.gov.hk/eng/services/visas/visit-transit/visit-visa-entry-permit.html"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed for a short visit.",
+    "fr": "Pas de visa pour une courte visite.",
+    "url": "https://www.immd.gov.hk/eng/services/visas/visit-transit/visit-visa-entry-permit.html"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed for a short visit.",
+    "fr": "Pas de visa pour une courte visite.",
+    "url": "https://www.immd.gov.hk/eng/services/visas/visit-transit/visit-visa-entry-permit.html"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed for a short visit.",
+    "fr": "Pas de visa pour une courte visite.",
+    "url": "https://www.immd.gov.hk/eng/services/visas/visit-transit/visit-visa-entry-permit.html"
+   }
+  },
+  "KR": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa and no K‑ETA until the end of 2027. Fill in the free arrival card.",
+    "fr": "Ni visa ni K‑ETA jusqu’à fin 2027. Remplis la carte d’arrivée gratuite.",
+    "url": "https://www.k-eta.go.kr/"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa and no K‑ETA until the end of 2027. Fill in the free arrival card.",
+    "fr": "Ni visa ni K‑ETA jusqu’à fin 2027. Remplis la carte d’arrivée gratuite.",
+    "url": "https://www.k-eta.go.kr/"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa and no K‑ETA until the end of 2027. Fill in the free arrival card.",
+    "fr": "Ni visa ni K‑ETA jusqu’à fin 2027. Remplis la carte d’arrivée gratuite.",
+    "url": "https://www.k-eta.go.kr/"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa and no K‑ETA until the end of 2027. Fill in the free arrival card.",
+    "fr": "Ni visa ni K‑ETA jusqu’à fin 2027. Remplis la carte d’arrivée gratuite.",
+    "url": "https://www.k-eta.go.kr/"
+   }
+  },
+  "JP": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://www.japan.travel/en/plan/visa-info/"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://www.japan.travel/en/plan/visa-info/"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://www.japan.travel/en/plan/visa-info/"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://www.japan.travel/en/plan/visa-info/"
+   }
+  },
+  "TH": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa. Fill in the TDAC arrival card online up to 3 days before.",
+    "fr": "Pas de visa. Remplis la carte TDAC en ligne dans les 3 jours avant.",
+    "url": "https://tdac.immigration.go.th/"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa. Fill in the TDAC arrival card online up to 3 days before.",
+    "fr": "Pas de visa. Remplis la carte TDAC en ligne dans les 3 jours avant.",
+    "url": "https://tdac.immigration.go.th/"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa. Fill in the TDAC arrival card online up to 3 days before.",
+    "fr": "Pas de visa. Remplis la carte TDAC en ligne dans les 3 jours avant.",
+    "url": "https://tdac.immigration.go.th/"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa. Fill in the TDAC arrival card online up to 3 days before.",
+    "fr": "Pas de visa. Remplis la carte TDAC en ligne dans les 3 jours avant.",
+    "url": "https://tdac.immigration.go.th/"
+   }
+  },
+  "MY": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa. Fill in the free MDAC arrival card up to 3 days before.",
+    "fr": "Pas de visa. Remplis la carte MDAC, gratuite, dans les 3 jours avant.",
+    "url": "https://imigresen-online.imi.gov.my/mdac/main"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa. Fill in the free MDAC arrival card up to 3 days before.",
+    "fr": "Pas de visa. Remplis la carte MDAC, gratuite, dans les 3 jours avant.",
+    "url": "https://imigresen-online.imi.gov.my/mdac/main"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa. Fill in the free MDAC arrival card up to 3 days before.",
+    "fr": "Pas de visa. Remplis la carte MDAC, gratuite, dans les 3 jours avant.",
+    "url": "https://imigresen-online.imi.gov.my/mdac/main"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa. Fill in the free MDAC arrival card up to 3 days before.",
+    "fr": "Pas de visa. Remplis la carte MDAC, gratuite, dans les 3 jours avant.",
+    "url": "https://imigresen-online.imi.gov.my/mdac/main"
+   }
+  },
+  "CN": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed for up to 30 days, until the end of 2028.",
+    "fr": "Pas de visa jusqu’à 30 jours, jusqu’à fin 2028.",
+    "url": "https://en.nia.gov.cn/n147418/n147463/c183390/content.html"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed for up to 30 days, until the end of 2028.",
+    "fr": "Pas de visa jusqu’à 30 jours, jusqu’à fin 2028.",
+    "url": "https://en.nia.gov.cn/n147418/n147463/c183390/content.html"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed for up to 30 days, until the end of 2028.",
+    "fr": "Pas de visa jusqu’à 30 jours, jusqu’à fin 2028.",
+    "url": "https://en.nia.gov.cn/n147418/n147463/c183390/content.html"
+   },
+   "us": {
+    "s": "permit",
+    "en": "Free 10 day transit permit at the airport, if you fly on to a third country.",
+    "fr": "Permis de transit gratuit de 10 jours à l’aéroport, si tu continues vers un pays tiers.",
+    "url": "https://en.nia.gov.cn/n147418/n147463/c183412/content.html"
+   }
+  },
+  "TW": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days. Fill in the arrival card online.",
+    "fr": "Pas de visa jusqu’à 90 jours. Remplis la carte d’arrivée en ligne.",
+    "url": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days. Fill in the arrival card online.",
+    "fr": "Pas de visa jusqu’à 90 jours. Remplis la carte d’arrivée en ligne.",
+    "url": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days. Fill in the arrival card online.",
+    "fr": "Pas de visa jusqu’à 90 jours. Remplis la carte d’arrivée en ligne.",
+    "url": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days. Fill in the arrival card online.",
+    "fr": "Pas de visa jusqu’à 90 jours. Remplis la carte d’arrivée en ligne.",
+    "url": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html"
+   }
+  },
+  "IN": {
+   "uk": {
+    "s": "visa",
+    "en": "You need an e‑Visa. Apply online at least 4 days before.",
+    "fr": "Il te faut un e‑Visa. Fais la demande en ligne au moins 4 jours avant.",
+    "url": "https://indianvisaonline.gov.in/evisa/tvoa.html"
+   },
+   "us": {
+    "s": "visa",
+    "en": "You need an e‑Visa. Apply online at least 4 days before.",
+    "fr": "Il te faut un e‑Visa. Fais la demande en ligne au moins 4 jours avant.",
+    "url": "https://indianvisaonline.gov.in/evisa/tvoa.html"
+   },
+   "ca": {
+    "s": "visa",
+    "en": "You need an e‑Visa. Apply online at least 4 days before.",
+    "fr": "Il te faut un e‑Visa. Fais la demande en ligne au moins 4 jours avant.",
+    "url": "https://indianvisaonline.gov.in/evisa/tvoa.html"
+   },
+   "au": {
+    "s": "visa",
+    "en": "You need an e‑Visa. Apply online at least 4 days before.",
+    "fr": "Il te faut un e‑Visa. Fais la demande en ligne au moins 4 jours avant.",
+    "url": "https://indianvisaonline.gov.in/evisa/tvoa.html"
+   }
+  },
+  "VN": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed for up to 45 days.",
+    "fr": "Pas de visa jusqu’à 45 jours.",
+    "url": "https://www.gov.uk/foreign-travel-advice/vietnam/entry-requirements"
+   },
+   "us": {
+    "s": "visa",
+    "en": "You need an e‑Visa before you go.",
+    "fr": "Il te faut un e‑Visa avant de partir.",
+    "url": "https://evisa.gov.vn/"
+   },
+   "ca": {
+    "s": "visa",
+    "en": "You need an e‑Visa before you go.",
+    "fr": "Il te faut un e‑Visa avant de partir.",
+    "url": "https://evisa.gov.vn/"
+   },
+   "au": {
+    "s": "visa",
+    "en": "You need an e‑Visa before you go.",
+    "fr": "Il te faut un e‑Visa avant de partir.",
+    "url": "https://evisa.gov.vn/"
+   }
+  },
+  "ET": {
+   "uk": {
+    "s": "visa",
+    "en": "You need an e‑Visa. From $62, about 3 days.",
+    "fr": "Il te faut un e‑Visa. Dès 62 $, environ 3 jours.",
+    "url": "https://www.evisa.gov.et/"
+   },
+   "us": {
+    "s": "visa",
+    "en": "You need an e‑Visa. From $62, about 3 days.",
+    "fr": "Il te faut un e‑Visa. Dès 62 $, environ 3 jours.",
+    "url": "https://www.evisa.gov.et/"
+   },
+   "ca": {
+    "s": "visa",
+    "en": "You need an e‑Visa. From $62, about 3 days.",
+    "fr": "Il te faut un e‑Visa. Dès 62 $, environ 3 jours.",
+    "url": "https://www.evisa.gov.et/"
+   },
+   "au": {
+    "s": "visa",
+    "en": "You need an e‑Visa. From $62, about 3 days.",
+    "fr": "Il te faut un e‑Visa. Dès 62 $, environ 3 jours.",
+    "url": "https://www.evisa.gov.et/"
+   }
+  },
+  "EG": {
+   "uk": {
+    "s": "visa",
+    "en": "Visa on arrival, $30 in cash, or online before you go.",
+    "fr": "Visa à l’arrivée, 30 $ en espèces, ou en ligne avant de partir.",
+    "url": "https://www.visa2egypt.gov.eg/eVisa/FAQ"
+   },
+   "us": {
+    "s": "visa",
+    "en": "Visa on arrival, $30 in cash, or online before you go.",
+    "fr": "Visa à l’arrivée, 30 $ en espèces, ou en ligne avant de partir.",
+    "url": "https://www.visa2egypt.gov.eg/eVisa/FAQ"
+   },
+   "ca": {
+    "s": "visa",
+    "en": "Visa on arrival, $30 in cash, or online before you go.",
+    "fr": "Visa à l’arrivée, 30 $ en espèces, ou en ligne avant de partir.",
+    "url": "https://www.visa2egypt.gov.eg/eVisa/FAQ"
+   }
+  },
+  "MA": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://www.gov.uk/foreign-travel-advice/morocco/entry-requirements"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://www.gov.uk/foreign-travel-advice/morocco/entry-requirements"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://www.gov.uk/foreign-travel-advice/morocco/entry-requirements"
+   }
+  },
+  "KE": {
+   "uk": {
+    "s": "permit",
+    "en": "You need a Kenyan eTA before you go.",
+    "fr": "Il te faut un eTA kényan avant de partir.",
+    "url": "https://etakenya.go.ke/"
+   },
+   "us": {
+    "s": "permit",
+    "en": "You need a Kenyan eTA before you go.",
+    "fr": "Il te faut un eTA kényan avant de partir.",
+    "url": "https://etakenya.go.ke/"
+   },
+   "ca": {
+    "s": "permit",
+    "en": "You need a Kenyan eTA before you go.",
+    "fr": "Il te faut un eTA kényan avant de partir.",
+    "url": "https://etakenya.go.ke/"
+   },
+   "au": {
+    "s": "permit",
+    "en": "You need a Kenyan eTA before you go.",
+    "fr": "Il te faut un eTA kényan avant de partir.",
+    "url": "https://etakenya.go.ke/"
+   }
+  },
+  "BR": {
+   "us": {
+    "s": "visa",
+    "en": "You need an e‑Visa before you go.",
+    "fr": "Il te faut un e‑Visa avant de partir.",
+    "url": "https://www.gov.br/mre/pt-br/consulado-miami/information-about-visas-in-english/electronic-visitor-visa-e-visa"
+   },
+   "ca": {
+    "s": "visa",
+    "en": "You need an e‑Visa before you go.",
+    "fr": "Il te faut un e‑Visa avant de partir.",
+    "url": "https://www.gov.br/mre/pt-br/consulado-miami/information-about-visas-in-english/electronic-visitor-visa-e-visa"
+   },
+   "au": {
+    "s": "visa",
+    "en": "You need an e‑Visa before you go.",
+    "fr": "Il te faut un e‑Visa avant de partir.",
+    "url": "https://www.gov.br/mre/pt-br/consulado-miami/information-about-visas-in-english/electronic-visitor-visa-e-visa"
+   }
+  },
+  "AU": {
+   "au": {
+    "s": "ok",
+    "en": "Your own country: just your passport.",
+    "fr": "C’est ton pays : ton passeport suffit.",
+    "url": "https://www.abf.gov.au/"
+   },
+   "uk": {
+    "s": "permit",
+    "en": "You need a free eVisitor before you go, even for a short visit.",
+    "fr": "Il te faut un eVisitor, gratuit, avant de partir.",
+    "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/evisitor-651"
+   },
+   "us": {
+    "s": "permit",
+    "en": "You need an ETA in the Australian ETA app before you go.",
+    "fr": "Il te faut un ETA, dans l’app Australian ETA, avant de partir.",
+    "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601"
+   },
+   "ca": {
+    "s": "permit",
+    "en": "You need an ETA in the Australian ETA app before you go.",
+    "fr": "Il te faut un ETA, dans l’app Australian ETA, avant de partir.",
+    "url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601"
+   }
+  },
+  "IE": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa and no permit. Bring your passport.",
+    "fr": "Ni visa ni autorisation. Prends ton passeport.",
+    "url": "https://www.irishimmigration.ie/"
+   }
+  }
+ }
+}

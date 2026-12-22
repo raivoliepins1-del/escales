@@ -2,15 +2,15 @@
    A button in the corner opens it. Claude writes the answers on the server (/api/chat), and its tools run here,
    on the page's own search, engine and day plan, so the chat and the page always show the same trips and prices. */
 const CHT = {
-  fr: { open: 'Besoin d’aide ?', openA: 'Ouvrir l’assistant LayGo', title: 'Assistant LayGo', sub: 'IA · vols réels', close: 'Fermer l’assistant', fresh: 'Nouvelle discussion', ph: 'Où vas-tu, et quand ?', send: 'Envoyer', stop: 'Arrêter',
+  fr: { open: 'Une question ?', openA: 'Ouvrir l’assistant LayGo', title: 'Assistant LayGo', sub: 'IA · vols réels', close: 'Fermer l’assistant', fresh: 'Nouvelle discussion', ph: 'Où vas-tu, et quand ?', send: 'Envoyer', stop: 'Arrêter',
     hi: 'Salut ! Dis‑moi où tu vas et quand, je cherche les meilleures escales et je prépare ta visite.', hi2: 'Je suis une IA : je peux me tromper, vérifie les infos importantes.',
-    s0: ['Paris → Tokyo, le moins cher', 'Une escale pour bien manger', 'C’est quoi une escale LayGo ?'], s1: ['Laquelle choisir ?', 'La moins chère de jour', 'Avec deux villes ?'], s2: c => [`Que faire ${aV(c)} ?`, 'Fais‑moi un programme tranquille', 'Ça vaut le coup ?'],
+    s0: ['C’est quoi une escale LayGo ?', 'Paris → Tokyo, le moins cher', 'J’ai déjà une longue escale'], s1: ['Laquelle choisir ?', 'La moins chère de jour', 'Avec deux villes ?'], s2: c => [`Que faire ${aV(c)} ?`, 'Fais‑moi un programme tranquille', 'Ça vaut le coup ?'],
     think: 'Je réfléchis…', write: 'Je t’écris…', tools: { search_layovers: i => `Je cherche les vols ${i}…`, two_layovers: () => 'Je regarde les trajets à deux escales…', city_guide: i => `J’ouvre le guide : ${i}…`, make_plan: () => 'Je prépare ton programme…' },
     town: h => `${h} en ville`, dep: d => `départ ${d}`, plan: c => `Ton programme ${aV(c)}`, go: 'Voir l’escale', goP: 'Ouvrir le programme', leave: 'Retour vers l’aéroport', two: 'les deux villes', night: 'nuit sur place',
     err: 'Je n’ai pas pu répondre. Réessaie dans un instant.', day: 'Tu as atteint la limite de messages pour aujourd’hui. Reviens demain !', busy: 'Beaucoup de demandes en ce moment. Réessaie dans une minute.', long: 'Cette discussion est devenue longue. Commence‑en une nouvelle pour continuer.', no: 'Je ne peux pas t’aider sur ce sujet. Parlons plutôt de ton escale !', retry: 'Réessayer', you: 'Toi', gone: 'Je relance la recherche pour ce trajet…' },
-  en: { open: 'Need help?', openA: 'Open the LayGo assistant', title: 'LayGo assistant', sub: 'AI · real flights', close: 'Close the assistant', fresh: 'New chat', ph: 'Where are you going, and when?', send: 'Send', stop: 'Stop',
+  en: { open: 'Ask us', openA: 'Open the LayGo assistant', title: 'LayGo assistant', sub: 'AI · real flights', close: 'Close the assistant', fresh: 'New chat', ph: 'Where are you going, and when?', send: 'Send', stop: 'Stop',
     hi: 'Hi! Tell me where you’re going and when. I’ll find the best layovers and plan your visit.', hi2: 'I’m an AI and can make mistakes, so check anything important.',
-    s0: ['Paris → Tokyo, the cheapest', 'A layover with great food', 'What is a LayGo layover?'], s1: ['Which one should I pick?', 'The cheapest in daytime', 'What about two cities?'], s2: c => [`What can I do in ${c}?`, 'Make me a relaxed plan', 'Is it worth it?'],
+    s0: ['What is a LayGo layover?', 'London → Bangkok, the cheapest', 'I already have a long layover'], s1: ['Which one should I pick?', 'The cheapest in daytime', 'What about two cities?'], s2: c => [`What can I do in ${c}?`, 'Make me a relaxed plan', 'Is it worth it?'],
     think: 'Thinking…', write: 'Writing…', tools: { search_layovers: i => `Searching flights ${i}…`, two_layovers: () => 'Looking at trips with two layovers…', city_guide: i => `Opening the guide: ${i}…`, make_plan: () => 'Building your plan…' },
     town: h => `${h} in town`, dep: d => `leaves ${d}`, plan: c => `Your plan in ${c}`, go: 'See this layover', goP: 'Open the plan', leave: 'Head back to the airport', two: 'both cities', night: 'night in the city',
     err: 'I couldn’t answer. Please try again in a moment.', day: 'You have reached today’s message limit. Come back tomorrow!', busy: 'Lots of questions right now. Please try again in a minute.', long: 'This chat has become long. Start a new one to continue.', no: 'I can’t help with that one. Let’s talk about your layover instead!', retry: 'Try again', you: 'You', gone: 'Searching this trip again…' }
@@ -219,6 +219,8 @@ async function chRun() {
 }
 function chSend(txt) {
   txt = String(txt || '').trim().slice(0, 1000); if (!txt || CH.busy) return; const L_ = CH.msgs[CH.msgs.length - 1]; if (L_ && L_.role === 'user') CH.msgs.pop();
+  /* the two questions everybody asks have a fixed answer, at once and without the AI */
+  const fix = { [CX().s0[0]]: CL().whatA, [CX().s0[2]]: CL().ownTell }[txt]; if (fix) { CH.log.push({ me: true, txt }, { txt: fix }); CH.pin = true; chDraw(); return; }
   CH.msgs.push({ role: 'user', content: [{ type: 'text', text: chPage().slice(0, 2500) }, { type: 'text', text: txt }] }); CH.log.push({ me: true, txt }); chRun();
 }
 const chFit = () => { chT.style.height = 'auto'; chT.style.height = Math.min(120, chT.scrollHeight) + 'px'; };

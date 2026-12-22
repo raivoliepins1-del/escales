@@ -27,7 +27,7 @@ const twBag = (r, i) => i && bagGap(i, cheapest(r.direct)) ? ' · ' + esc(FRX().
 const twFit = r => { const min = $('#min').value * 60, via = $('#via').value || null; return r.trips.filter(t => ($('#short').checked || t.stays.every(s => s.explore >= min)) && (!via || t.stays.some(s => s.hub === via))); };
 async function twFetch(r) {
   const O = r.O, D = r.D, ds = r.ds;
-  if (!mcp) { const x = await fetch(`/api/flights?from=${O.c}&to=${D.c}&date=${ds}&stops=2`); if (!x.ok) throw new Error(String(x.status)); return (await x.json()).conn || []; }
+  if (!mcp) { const x = await fetch(`/api/flights?from=${O.c}&to=${D.c}&date=${ds}&stops=2&cur=${CURQ}`); if (!x.ok) throw new Error(String(x.status)); return (await x.json()).conn || []; }
   const q = { flyFrom: O.cityEN, flyTo: D.cityEN, departureDate: dmy(ds), adults: 1, currency: 'EUR', locale: lang, max_sector_stopovers: 2, allow_diff_airport_connection: false, stopover_from: 5, stopover_to: 24 };
   const all = await Promise.allSettled([[0, 9], [9, 14], [14, 23]].map(([a, b]) => kiwiRetry({ ...q, allow_self_transfer: true, sort: 'price', dtime_from: a, dtime_to: b })).concat(kiwiRetry({ ...q, allow_self_transfer: false, sort: 'duration' })));
   const ok = all.filter(x => x.status === 'fulfilled'); if (!ok.length) throw all[0].reason; return ok.flatMap(x => x.value.list);

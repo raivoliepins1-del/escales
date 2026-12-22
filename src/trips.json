@@ -1,0 +1,161 @@
+{
+ "_": "Real answers of laygo.fr for one adult, one way, one layover long enough to visit. at = the day the price was seen, m = minutes awake in the city, p = price, dir = direct flight, 0 when there is none. Check again every month with tools/trips.mjs.",
+ "trips": [
+  {
+   "o": "LHR",
+   "d": "BKK",
+   "dt": "2027-01-31",
+   "hub": "PVG",
+   "m": 725,
+   "p": 438,
+   "dir": 791,
+   "n": 0,
+   "cur": "EUR",
+   "at": "2026-12-22"
+  },
+  {
+   "o": "LHR",
+   "d": "SYD",
+   "dt": "2027-03-07",
+   "hub": "PEK",
+   "m": 520,
+   "p": 522,
+   "dir": 939,
+   "n": 0,
+   "cur": "EUR",
+   "at": "2026-12-22"
+  },
+  {
+   "o": "LHR",
+   "d": "DPS",
+   "dt": "2027-02-05",
+   "hub": "AUH",
+   "m": 740,
+   "p": 730,
+   "dir": 0,
+   "n": 0,
+   "cur": "EUR",
+   "at": "2026-12-22"
+  },
+  {
+   "o": "LHR",
+   "d": "HND",
+   "dt": "2027-02-10",
+   "hub": "PVG",
+   "m": 255,
+   "p": 548,
+   "dir": 1259,
+   "n": 0,
+   "cur": "EUR",
+   "at": "2026-12-22"
+  },
+  {
+   "o": "LHR",
+   "d": "JFK",
+   "dt": "2027-02-03",
+   "hub": "LIS",
+   "m": 250,
+   "p": 391,
+   "dir": 489,
+   "n": 0,
+   "cur": "EUR",
+   "at": "2026-12-22"
+  },
+  {
+   "o": "LHR",
+   "d": "DEL",
+   "dt": "2027-02-16",
+   "hub": "AUH",
+   "m": 935,
+   "p": 442,
+   "dir": 481,
+   "n": 0,
+   "cur": "EUR",
+   "at": "2026-12-22"
+  },
+  {
+   "o": "MAN",
+   "d": "BKK",
+   "dt": "2027-02-05",
+   "hub": "PVG",
+   "m": 690,
+   "p": 545,
+   "dir": 0,
+   "n": 0,
+   "cur": "EUR",
+   "at": "2026-12-22"
+  },
+  {
+   "o": "MAN",
+   "d": "HND",
+   "dt": "2027-02-10",
+   "hub": "DOH",
+   "m": 595,
+   "p": 634,
+   "dir": 0,
+   "n": 0,
+   "cur": "EUR",
+   "at": "2026-12-22"
+  },
+  {
+   "o": "EDI",
+   "d": "BKK",
+   "dt": "2027-02-09",
+   "hub": "DXB",
+   "m": 650,
+   "p": 764,
+   "dir": 0,
+   "n": 0,
+   "cur": "EUR",
+   "at": "2026-12-22"
+  },
+  {
+   "o": "DUB",
+   "d": "BKK",
+   "dt": "2027-02-09",
+   "hub": "PEK",
+   "m": 595,
+   "p": 332,
+   "dir": 0,
+   "n": 0,
+   "cur": "EUR",
+   "at": "2026-12-22"
+  },
+  {
+   "o": "CDG",
+   "d": "HND",
+   "dt": "2027-02-20",
+   "hub": "WAW",
+   "m": 640,
+   "p": 648,
+   "dir": 1277,
+   "n": 0,
+   "cur": "EUR",
+   "at": "2026-12-22"
+  },
+  {
+   "o": "CDG",
+   "d": "BKK",
+   "dt": "2027-02-05",
+   "hub": "PEK",
+   "m": 650,
+   "p": 551,
+   "dir": 1043,
+   "n": 0,
+   "cur": "EUR",
+   "at": "2026-12-22"
+  },
+  {
+   "o": "CDG",
+   "d": "SGN",
+   "dt": "2027-02-11",
+   "hub": "DOH",
+   "m": 310,
+   "p": 600,
+   "dir": 856,
+   "n": 0,
+   "cur": "EUR",
+   "at": "2026-12-22"
+  }
+ ]
+}

@@ -126,6 +126,8 @@ export default async (req: Request, ctx: Context) => {
   if (!IATA.test(from) || !IATA.test(to) || from === to || !DAY.test(date)) return Response.json({ error: "bad_request" }, { status: 400 })
   const day = Date.parse(date + "T00:00:00Z"), now = Date.now()
   if (!(day > now - 86400000 && day < now + 355 * 86400000)) return Response.json({ error: "bad_date" }, { status: 400 })
+  // prices in the money of the place you leave from: pounds for a trip that starts in the UK
+  const cur = ["EUR", "GBP", "USD", "CAD", "AUD"].includes((u.searchParams.get("cur") || "").toUpperCase()) ? u.searchParams.get("cur")!.toUpperCase() : "EUR"
   const no = await over("flights", ctx?.ip, 600, 40); if (no) return stop(no)
   const cache = { "Cache-Control": "public, max-age=0, must-revalidate", "Netlify-CDN-Cache-Control": "public, durable, s-maxage=900" }
 
@@ -133,18 +135,30 @@ export default async (req: Request, ctx: Context) => {
     const O = (DATA as any[]).find((a) => a.c === from), D = (DATA as any[]).find((a) => a.c === to)
     if (!O || !D) return Response.json({ error: "bad_request" }, { status: 400 })
     const [d, m, y] = [date.slice(8, 10), date.slice(5, 7), date.slice(0, 4)]
-    const base = { flyFrom: kiwiName(O), flyTo: kiwiName(D), departureDate: `${d}/${m}/${y}`, adults: 1, currency: "EUR", locale: "en" }
+    const base = { flyFrom: kiwiName(O), flyTo: kiwiName(D), departureDate: `${d}/${m}/${y}`, adults: 1, currency: cur, locale: "en" }
     const oq = u.searchParams.get("o"), rq = u.searchParams.get("r")
     if (oq || rq) {
       const ret = u.searchParams.get("ret") || "", o = leg(oq || ""), r = leg(rq || "")
       if (!DAY.test(ret) || ret < date || !o || !r) return Response.json({ error: "bad_request" }, { status: 400 })
       try {
         const p = await pair(base, ret.split("-").reverse().join("/"), o, r)
-        return Response.json({ ...p, currency: "EUR", provider: "kiwi", at: now }, { headers: p.exact ? cache : { ...cache, "Netlify-CDN-Cache-Control": "public, s-maxage=60" } })
+        return Response.json({ ...p, currency: cur, provider: "kiwi", at: now }, { headers: p.exact ? cache : { ...cache, "Netlify-CDN-Cache-Control": "public, s-maxage=60" } })
       } catch (e: any) {
         console.log("kiwi pair failed", from, to, date, ret, e?.message)
         return Response.json({ error: "upstream", message: "Kiwi.com search failed" }, { status: e?.name === "TimeoutError" ? 504 : 502 })
       }
+    }
+    // ?days=1: the lowest price with a layover long enough to visit a city, three days before and after. One search per day.
+    if (u.searchParams.get("days") === "1") {
+      const list = [-3, -2, -1, 0, 1, 2, 3].map((n) => new Date(day + n * 86400000)).filter((x) => x.getTime() > now - 86400000).map((x) => x.toISOString().slice(0, 10))
+      const all = await Promise.allSettled(list.map((x, i) => kiwi({ ...base, departureDate: x.split("-").reverse().join("/"), max_sector_stopovers: 1, allow_self_transfer: false, allow_diff_airport_connection: false, stopover_from: min, stopover_to: 24, sort: "price" }, 20 + i)))
+      const hub = (t: any) => (DATA as any[]).find((a) => a.car && a.c === t?.outbound?.segments?.[0]?.to)
+      const days = all.map((r, i) => {
+        const best = r.status === "fulfilled" ? r.value.filter((t) => t?.outbound?.segments?.length === 2 && hub(t)).sort((a, b) => a.price - b.price)[0] : null
+        return { date: list[i], ok: r.status === "fulfilled", price: best ? Math.round(best.price) : null, hub: best ? hub(best).c : null }
+      })
+      const good = days.every((x) => x.ok)
+      return Response.json({ days, currency: cur, provider: "kiwi", at: now }, { headers: { ...cache, "Netlify-CDN-Cache-Control": good ? "public, durable, s-maxage=3600" : "public, s-maxage=60" } })
     }
     // ?stops=2: trips with two layovers, asked for separately so the first results stay quick.
     // One search only returns 15 trips, mostly with one stop, so the day is split in three to see more of them.
@@ -161,7 +175,7 @@ export default async (req: Request, ctx: Context) => {
       const seen = new Set<string>()
       const trips = good.flatMap((r) => r.value).filter((t) => t?.outbound?.segments?.length === 3 && !seen.has(t.id) && seen.add(t.id))
       // when part of the search failed, keep the answer only for a minute so the next visitor gets the full one
-      return Response.json({ conn: ownNames(trips, O, D), currency: "EUR", provider: "kiwi", mode: "live", at: now }, { headers: good.length === all.length ? cache : { ...cache, "Netlify-CDN-Cache-Control": "public, s-maxage=60" } })
+      return Response.json({ conn: ownNames(trips, O, D), currency: cur, provider: "kiwi", mode: "live", at: now }, { headers: good.length === all.length ? cache : { ...cache, "Netlify-CDN-Cache-Control": "public, s-maxage=60" } })
     }
     const conn = { ...base, max_sector_stopovers: 1, allow_self_transfer: false, allow_diff_airport_connection: false, stopover_from: min, stopover_to: 24 }
     try {
@@ -175,7 +189,7 @@ export default async (req: Request, ctx: Context) => {
       ])
       // no direct flight that day: the fastest trips with one stop, for who would rather not have a layover on this leg
       const fast = c.length || directFailed ? [] : await kiwi({ ...base, max_sector_stopovers: 1, allow_self_transfer: false, allow_diff_airport_connection: false, sort: "duration" }, 5).then((l) => l.slice(0, 6)).catch(() => [])
-      return Response.json({ conn: ownNames([...a, ...b, ...v], O, D), direct: ownNames(c, O, D), fast: ownNames(fast, O, D), directFailed, currency: "EUR", provider: "kiwi", mode: "live", at: now }, { headers: directFailed ? { ...cache, "Netlify-CDN-Cache-Control": "public, s-maxage=60" } : cache })
+      return Response.json({ conn: ownNames([...a, ...b, ...v], O, D), direct: ownNames(c, O, D), fast: ownNames(fast, O, D), directFailed, currency: cur, provider: "kiwi", mode: "live", at: now }, { headers: directFailed ? { ...cache, "Netlify-CDN-Cache-Control": "public, s-maxage=60" } : cache })
     } catch (e: any) {
       console.log("kiwi failed", from, to, date, e?.message)
       return Response.json({ error: "upstream", message: "Kiwi.com search failed" }, { status: e?.name === "TimeoutError" ? 504 : 502 })

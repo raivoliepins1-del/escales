@@ -38,23 +38,23 @@ main#res{padding-top:36px;padding-bottom:64px}
  <div class="hbg" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><div id="hscene"></div></div>
  <div class="wrap hnav">
   <a class="brand" href="#" id="home"><!--@logo--></a>
-  <nav class="tr" aria-label="Menu"><button type="button" class="navr" id="navHow"><span class="nl" data-t="navHow">Comment ça marche</span><span class="ns" data-t="navHowS">Le concept</span></button><a class="navr" id="navGl" href="/escales/" data-gl><span class="nl" data-t="navGl">Guides d’escale</span><span class="ns" data-t="navGlS">Guides</span></a><a class="navr" id="navApp" href="#app"><span class="nl" data-t="navApp">L’app</span><span class="ns" data-t="navAppS">App</span></a><a class="navr" id="navR" href="#droits"><span class="nl" data-t="navRights">Tes droits</span><span class="ns" data-t="navRightsS">Droits</span></a><div class="lang" role="group" aria-label="Langue / Language" data-l="fr"><i aria-hidden="true"></i><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></nav>
+  <nav class="tr" aria-label="Menu"><button type="button" class="navr" id="navHow" data-t="navHow">Comment ça marche</button><div class="lang" role="group" aria-label="Langue / Language" data-l="fr"><i aria-hidden="true"></i><button type="button" data-lang="fr" aria-pressed="true">FR</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div></nav>
  </div>
  <div class="wrap hcenter">
-  <h1 class="hero"><span class="h-a" data-t="heroA">Va jusqu’à ta destination,</span> <em class="h-b" data-t="heroB">mais explore plus.</em></h1>
-  <p class="pitch" data-t="heroS">LayGo trouve des vols avec une longue escale dans une belle ville : même destination, souvent moins cher, et des heures pour la visiter.</p>
+  <h1 class="hero"><em class="h-b" data-t="heroA">Ajoute une ville</em> <span class="h-a" data-t="heroB">à ton vol.</span></h1>
+  <p class="pitch" data-t="heroS">On trouve des vols avec une longue escale et on prépare tes heures en ville. Tu réserves sur Kiwi.com.</p>
   <div class="stage">
    <form id="f" class="glass" autocomplete="off" novalidate>
     <div class="frow">
      <div class="ff" id="fromW"><label><span data-t="from">Départ</span><input id="from" list="aps" required placeholder="Ville ou aéroport" data-tp="fromPh"></label><button type="button" class="swap" id="swap" data-ta="swap" aria-label="Inverser départ et arrivée"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg></button></div>
      <div class="ff" id="toW"><label><span data-t="to">Arrivée</span><input id="to" list="aps" required placeholder="Où vas-tu ?" data-tp="toPh"></label></div>
      <div class="dW" id="dW"><label class="wide" id="dL"><span data-t="outDate">Aller</span><input id="date" type="date" required></label><label class="wide" id="rL"><span data-t="retDate">Retour (facultatif)</span><input id="ret" type="date"></label></div>
-     <button class="go" id="go"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16l20-6-20-6 3 6zM5 10h9"/></svg><span data-t="go">Trouver mon escale</span></button>
+     <button class="go" id="go"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16l20-6-20-6 3 6zM5 10h9"/></svg><span data-t="go">Trouver ma ville en plus</span></button>
      <button type="button" class="morebtn" id="moreF" aria-expanded="false" aria-controls="filters"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span data-t="moreF">Plus de filtres</span></button>
     </div>
     <div class="likes" id="likes" role="group"></div>
     <div class="filters" id="filters" hidden>
-     <div class="frow2"><label class="wide"><span data-t="pass">Passeport</span><select id="pass"><option value="eu" data-t="passEU">UE / Schengen</option><option value="other" data-t="passOther">Autre passeport</option></select></label></div>
+     <div class="frow2"><label class="wide"><span data-t="pass">Passeport</span><select id="pass"><option value="eu" data-t="passEU">UE / Schengen</option><option value="uk" data-t="passUK">Royaume‑Uni</option><option value="us" data-t="passUS">États‑Unis</option><option value="ca" data-t="passCA">Canada</option><option value="au" data-t="passAU">Australie</option><option value="other" data-t="passOther">Autre passeport</option></select></label></div>
      <div class="opts">
     <label><span data-t="atLeast">Au moins</span> <input id="min" type="range" min="3" max="10" step="0.5" value="3"><output id="minO">3 h</output> <span data-t="inTownS">en ville</span></label>
     <label><input id="serene" type="checkbox"> <span data-t="serene">Mode serein (30 min de marge en plus)</span></label>
@@ -66,11 +66,8 @@ main#res{padding-top:36px;padding-bottom:64px}
     </div>
    </form>
   </div>
-  <ul class="vals" aria-label="LayGo">
-   <li data-t="v1">🏙️ Une ville en plus sur ta route</li>
-   <li data-t="v2">💶 Souvent moins cher que le direct</li>
-   <li data-t="v3">⏱️ Toujours à l’heure pour ton vol</li>
-  </ul>
+  <button type="button" class="cl-exb" data-demo="0" data-t="exGo">Voir cet exemple</button>
+  <details class="cl-own" id="ownBox"><summary><b data-t="ownA">Tu as déjà une longue escale ?</b><span data-t="ownB">Reçois un plan pour tes heures</span></summary><form id="ownForm" autocomplete="off" novalidate></form></details>
   <div class="hcap" id="hcap"><span class="hcx" aria-hidden="true"></span><button type="button" class="hv-pause" id="hvPause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pz" d="M8 5v14M16 5v14"/><path class="pl" d="M8 5l11 7-11 7z"/></svg></button></div>
   <div class="chips" id="chips"></div>
   <div class="demo" data-t="demo">Prototype · horaires et prix simulés</div>
@@ -124,7 +121,6 @@ main#res{padding-top:36px;padding-bottom:64px}
     </g>
    </svg>
  </div>
- <script>/* phones show the route above the form: placed before the first paint, so the form never jumps */if(innerWidth<=760)document.querySelector('.herov .pitch').after(document.getElementById('hmap'))</script>
  <button type="button" class="down" id="down" data-ta="downAria" aria-label="Découvrir comment LayGo fonctionne"><span>Découvrir</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
 </header>
 
@@ -170,14 +166,19 @@ main{padding:30px 0 60px}
 </style>
 
 <main class="wrap" id="res" tabindex="-1" data-ta="resAria" aria-label="Résultats"></main>
+<section class="wrap" id="myPlans" hidden></section>
+<section class="wrap cl-ex" id="example" aria-labelledby="exH">
+ <h2 id="exH" data-t="exH">Un vrai trajet, avant et après</h2>
+ <div class="cl-ba" id="exCard"></div>
+ <div class="cl-deals" id="deals"></div>
+</section>
 <section class="wrap hiw" id="how" aria-labelledby="howH">
- <h2 id="howH" data-t="howH">Trouver un vol avec longue escale</h2>
- <p class="lead" data-t="howLead">LayGo fait les calculs que personne ne fait, pour que ta correspondance devienne une visite.</p>
+ <h2 id="howH" data-t="howH">Comment ça marche</h2>
  <ol class="steps">
-  <li><img class="st-ph" src="/brand/avion.webp" srcset="/brand/avion-s.webp 480w, /brand/avion.webp 720w" sizes="(max-width:640px) 155px, 280px" alt="" width="720" height="540" loading="lazy" decoding="async"><b data-t="s1t">Tu cherches ton vol</b><span data-t="s1">Départ, arrivée, date. LayGo compare les vrais vols avec escale.</span></li>
-  <li><img class="st-ph" src="/brand/baskets.webp" srcset="/brand/baskets-s.webp 480w, /brand/baskets.webp 720w" sizes="(max-width:640px) 155px, 280px" alt="" width="720" height="540" loading="lazy" decoding="async"><b data-t="s2t">Ton vrai temps en ville</b><span data-t="s2">Frontière, trajet, marge de sécurité, heures de jour : tout est déduit.</span></li>
-  <li><img class="st-ph" src="/brand/rue.webp" srcset="/brand/rue-s.webp 480w, /brand/rue.webp 720w" sizes="(max-width:640px) 155px, 280px" alt="" width="720" height="540" loading="lazy" decoding="async"><b data-t="s3t">L’IA prépare ta balade</b><span data-t="s3">Des lieux réels selon tes goûts, calés sur ton horloge.</span></li>
-  <li><img class="st-ph" src="/brand/sieges.webp" srcset="/brand/sieges-s.webp 480w, /brand/sieges.webp 720w" sizes="(max-width:640px) 155px, 280px" alt="" width="720" height="540" loading="lazy" decoding="async"><b data-t="s4t">Tu repars à l’heure</b><span data-t="s4">Un signal te dit quand rentrer, avec une marge calculée pour ton vol.</span></li>
+  <li><img class="st-ph" src="/brand/avion.webp" srcset="/brand/avion-s.webp 480w, /brand/avion.webp 720w" sizes="(max-width:640px) 155px, 280px" alt="" width="720" height="540" loading="lazy" decoding="async"><b data-t="s1t">Indique ton trajet.</b><span data-t="s1">D’où tu pars, où tu vas, quand.</span></li>
+  <li><img class="st-ph" src="/brand/baskets.webp" srcset="/brand/baskets-s.webp 480w, /brand/baskets.webp 720w" sizes="(max-width:640px) 155px, 280px" alt="" width="720" height="540" loading="lazy" decoding="async"><b data-t="s2t">Choisis une ville sur la route.</b><span data-t="s2">Le prix, les heures sur place et le visa sont affichés.</span></li>
+  <li><img class="st-ph" src="/brand/rue.webp" srcset="/brand/rue-s.webp 480w, /brand/rue.webp 720w" sizes="(max-width:640px) 155px, 280px" alt="" width="720" height="540" loading="lazy" decoding="async"><b data-t="s3t">Suis ton plan.</b><span data-t="s3">Lieux, repas et transports, heure par heure.</span></li>
+  <li><img class="st-ph" src="/brand/sieges.webp" srcset="/brand/sieges-s.webp 480w, /brand/sieges.webp 720w" sizes="(max-width:640px) 155px, 280px" alt="" width="720" height="540" loading="lazy" decoding="async"><b data-t="s4t">Reviens à temps pour ton vol.</b><span data-t="s4">L’heure de retour à l’aéroport est déjà calculée.</span></li>
  </ol>
  <button type="button" class="howmore" id="howMore" data-t="howMore">Tout comprendre en 2 minutes →</button>
 <div class="story" id="story">
@@ -394,39 +395,16 @@ details pre{white-space:pre-wrap;font-size:13px;line-height:1.5;margin:10px 0 0;
 </style>
 <section class="wrap app" id="app" aria-labelledby="appH">
  <div class="ap-top">
-  <div class="ap-t"><h2 id="appH"><span data-t="apA">Profite de la ville.</span> <b data-t="apB">On surveille l’heure.</b></h2>
-   <p class="lead" data-t="apLead">L’app LayGo t’accompagne pendant ton escale.</p>
-   <ul><li data-t="apL1"></li><li data-t="apL2"></li><li data-t="apL3"></li></ul>
+  <div class="ap-t"><h2 id="appH"><span data-t="apA">Ton plan,</span> <b data-t="apB">dans ta poche.</b></h2>
+   <p class="lead" data-t="apLead">L’app iPhone gratuite garde ton plan hors ligne et te dit quand repartir vers l’aéroport.</p>
    <p class="ap-cta" data-app="store"></p>
-   <p class="ap-cta ap-beta"><a href="https://testflight.apple.com/join/d86PkkTq" target="_blank" rel="noopener" data-t="apBeta">Essayer la bêta (TestFlight)</a></p></div>
+   <p class="ap-cta ap-beta" hidden><a href="https://testflight.apple.com/join/d86PkkTq" target="_blank" rel="noopener" data-t="apBeta">Essayer la version bêta (TestFlight)</a></p></div>
   <div class="ap-ph"><figure><img data-shot="search" width="640" height="1391" loading="lazy" decoding="async" alt="" data-talt="apS1"></figure><figure><img data-shot="day" width="640" height="1391" loading="lazy" decoding="async" alt="" data-talt="apS2"></figure></div>
  </div>
- <div class="ap-plus">
-  <div class="ap-c"><h3><!--@logo--><em>Plus+</em></h3>
-   <p class="ap-cs" data-t="apSum">L’app est gratuite. Plus+ te guide étape par étape le jour de l’escale.</p>
-   <details class="ap-d"><summary data-t="apCmp">Comparer gratuit et Plus+</summary><table><thead><tr><th scope="col"><span class="vh" data-t="apWhat">Fonction</span></th><th scope="col" data-t="apFree">Gratuit</th><th scope="col">Plus+</th></tr></thead><tbody><tr><th scope="row"><span data-t="apR1"></span></th><td><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh" data-t="apYes">Inclus</span></td><td><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh" data-t="apYes">Inclus</span></td></tr><tr><th scope="row"><span data-t="apR2"></span></th><td><span aria-hidden="true">–</span><span class="vh" data-t="apNo">Non inclus</span></td><td><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh" data-t="apYes">Inclus</span></td></tr><tr><th scope="row"><span data-t="apR3"></span></th><td><span aria-hidden="true">–</span><span class="vh" data-t="apNo">Non inclus</span></td><td><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh" data-t="apYes">Inclus</span></td></tr><tr><th scope="row"><span data-t="apR4"></span></th><td><span aria-hidden="true">–</span><span class="vh" data-t="apNo">Non inclus</span></td><td><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh" data-t="apYes">Inclus</span></td></tr><tr><th scope="row"><span data-t="apR5"></span></th><td><span aria-hidden="true">–</span><span class="vh" data-t="apNo">Non inclus</span></td><td><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh" data-t="apYes">Inclus</span></td></tr><tr><th scope="row"><span data-t="apR6"></span><small data-t="apSoon">{NMAP} villes</small></th><td><span aria-hidden="true">–</span><span class="vh" data-t="apNo">Non inclus</span></td><td><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="vh" data-t="apYes">Inclus</span></td></tr></tbody></table></details></div>
-  <div class="ap-pr">
-   <div class="ap-o hot"><span data-t="apY">Tous tes voyages</span><strong data-t="apYp">19,99 € par an</strong><p data-t="apYs"></p><p class="ap-cta" data-app="year"></p></div>
-   <div class="ap-o"><span data-t="apP">Un voyage</span><strong data-t="apPp">4,99 €</strong><p data-t="apPs"></p><p class="ap-cta" data-app="pass"></p></div>
-   <p class="ap-n"><span data-t="apNote"></span> <a href="/conditions#fr" data-t="lgC">Conditions d’utilisation</a></p></div>
- </div>
-</section>
-<section class="wrap camp" aria-labelledby="campH">
- <div class="camp-t"><h2 id="campH"><span data-t="campA">Un billet.</span> <b data-t="campB">Une ville</b> <em data-t="campC">en plus.</em></h2>
- <button type="button" class="go" id="campGo" data-t="go">Trouver mon escale</button></div>
- <div class="camp-p" aria-hidden="true"><figure><img src="/brand/velo-mer.webp" alt="" width="800" height="1000" loading="lazy" decoding="async"><!--@logo--><em data-t="campQ">On sort ?</em></figure></div>
 </section>
 <footer>
  <div class="wrap">
-  <details class="hwd"><summary data-t="howT">Comment LayGo calcule ton temps en ville</summary>
-  <div class="how">
-   <div><b data-t="how1t">1. On part de la correspondance</b><span data-t="how1">Durée entre l’arrivée du premier vol et le départ du second, sur un même billet : si le premier vol a du retard, la compagnie te replace.</span></div>
-   <div><b data-t="how2t">2. On retire tout ce qui n’est pas la ville</b><span data-t="how2">Sortie de l’avion et contrôle aux frontières (20 min en Schengen, 30 à 60 min ailleurs), trajet entre l’aéroport et le centre à l’aller et au retour, puis la marge avant le vol suivant (1 h 15 en Schengen, 1 h 40 à l’international, 2 h 10 vers les États-Unis).</span></div>
-   <div><b data-t="how3t">3. On garde les heures qui comptent</b><span data-t="how3">Seules les heures entre 7 h et 23 h comptent comme temps à explorer. On indique aussi les heures de jour (lever et coucher du soleil calculés pour la date) et les formalités pour sortir de l’aéroport. Le classement est expliqué au‑dessus des résultats.</span></div>
-  </div>
-  </details>
-  <details><summary data-t="seePrompt">Voir le prompt du guide IA</summary><pre id="tpl"></pre><button class="cp" id="cpT" type="button" data-t="copyPrompt">Copier le prompt</button></details>
-  <nav class="legal" id="legal"><a href="/escales/" data-gl data-t="navGl">Guides d’escale</a><a href="/partenaires" data-pt data-t="ptT">Bien préparer ton escale</a><a href="/a-propos" data-ab data-t="abT">À propos</a><a href="#bon-a-savoir" id="ftInfo" data-good data-t="goodT">Bon à savoir</a><a href="/mentions-legales#fr" data-t="lgM">Mentions légales</a><a href="/conditions#fr" data-t="lgC">Conditions d’utilisation</a><a href="/privacy#fr" data-t="lgP">Confidentialité</a><a href="/support#fr" data-t="lgS">Aide</a></nav>
+  <nav class="legal" id="legal"><a href="/escales/" id="navGl" data-gl data-t="navGl">Guides d’escale</a><a id="navApp" href="#app" data-t="navApp">L’app</a><a id="navR" href="#droits" data-t="navRights">Tes droits</a><a href="/partenaires" data-pt data-t="ptT">Bien préparer ton escale</a><a href="/a-propos" data-ab data-t="abT">À propos</a><a href="#bon-a-savoir" id="ftInfo" data-good data-t="goodT">Bon à savoir</a><a href="/support#fr" data-t="lgS">Aide</a><a href="/conditions#fr" data-t="lgC">Conditions d’utilisation</a><a href="/privacy#fr" data-t="lgP">Confidentialité</a><a href="/mentions-legales#fr" data-t="lgM">Mentions légales</a></nav>
  </div>
 </footer>
 <style>

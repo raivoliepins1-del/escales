@@ -112,6 +112,8 @@ const storyStatic = () => { const box = $('#story'); if (!box) return; const v =
 storyStatic(); { const b = $('#story'); if (b) b._redraw = storyStatic; }
 /* Hero film: the value in four beats, a real layover city each loop; after a search it replays the person's own best result. */
 let HERO = null;
+/* before a search the film shows a real trip, London to Bangkok on 31 January 2027, as seen on 22 December 2026 */
+const HERO0 = { code: 'PVG', town: 725, wi: 438, wo: 791, gate: 0, gap: 0, times: ['09:00', '11:30', '14:00', '17:00'], alts: ['DEL', 'PEK', 'DOH', 'AUH', 'IST', 'HEL'] };
 const HV = {
   fr: { i1: 'Choisis où tu voles', i2: 'et découvre ce que tu peux explorer entre les deux.', i2h: 'Voici ce que tu peux explorer entre les deux.', same: '✓ Même arrivée', scan: n => [n ? `LayGo compare ${n} villes sur ta route` : 'LayGo passe en revue chaque ville sur la route', 'De longues escales dans de vraies villes, comparées en temps, prix et lumière du jour.'],
     gate: h => `Escale classique · ${h} à la porte`, cnt: (h, c) => `${h} à ${c}`, less: m => `${m} de moins`, more: 'une ville en plus',
@@ -150,14 +152,14 @@ const HV = {
   const small = innerWidth <= 760, circ = ph => small ? (ph ? ph.u : '') : bigOf(ph);
   const nameOf = h => lang === 'en' ? h.cityEN : (h.city || h.cityEN);
   function dress() {
-    const s = HV[lang], code = HERO ? HERO.code : HUBS[hi % HUBS.length]; H = Escale.get(code);
-    V = HERO ? { wo: HERO.wo, wi: HERO.wi, town: HERO.town, gate: HERO.gate, save: HERO.wo - HERO.wi, gap: HERO.gap } : { wo: 780, wi: 640, town: 480, gate: 160, save: 140 };
-    TM = HERO && HERO.times ? HERO.times : TIMES;
+    const s = HV[lang], X = HERO || HERO0, code = X.code; H = Escale.get(code);
+    V = { wo: X.wo, wi: X.wi, town: X.town, gate: X.gate, save: X.wo - X.wi, gap: X.gap };
+    TM = X.times || TIMES;
     const city = lang === 'en' ? H.cityEN : (H.city || H.cityEN), ph = PHOTOS[H.cityEN];
     E.img.setAttribute('href', circ(ph)); { const m = document.getElementById('hmap'); if (m) m.style.cssText = cityCss(H.c); }
     E.city.textContent = city;
     /* the lottery: the other cities on this person's route, or a mix of hubs before a search */
-    let alts = (HERO && HERO.alts ? HERO.alts : []).filter(c => c !== code);
+    let alts = (X.alts || []).filter(c => c !== code);
     if (alts.length < 5) { const pool = POOL.filter(c => c !== code && !alts.includes(c)); for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; } alts = alts.concat(pool); }
     LOT = alts.slice(0, small ? 6 : DUR.length).map(c => Escale.get(c)).filter(h => h && PHOTOS[h.cityEN]).map(h => ({ name: nameOf(h), u: PHOTOS[h.cityEN].u }));
     LOT.forEach(x => { const im = new Image(); im.src = x.u; }); lotI = -1;
@@ -166,8 +168,8 @@ const HV = {
     const i2 = HERO || (fromN && toN) ? s.i2h : s.i2;
     if (innerWidth <= 760) { const w = i2.split(' '), m = Math.ceil(w.length / 2); E.i2.innerHTML = `<tspan x="800" dy="0">${esc(w.slice(0, m).join(' '))}</tspan><tspan x="800" dy="44">${esc(w.slice(m).join(' '))}</tspan>`; }
     else E.i2.textContent = i2;
-    E.from.textContent = cityOf($('#from') && $('#from').value) || 'Paris';
-    E.to.textContent = cityOf($('#to') && $('#to').value) || 'Tokyo';
+    E.from.textContent = cityOf($('#from') && $('#from').value) || cn(A('LHR'));
+    E.to.textContent = cityOf($('#to') && $('#to').value) || cn(A('BKK'));
     E.pWo.textContent = stMoney(V.wo); E.pWi.textContent = stMoney(V.wi);
     E.finA.textContent = (V.save > 0 ? '−' : '+') + stMoney(Math.abs(V.save)); E.finB.textContent = V.save > 0 ? s.more : s.more2;
     const lk = (typeof liked === 'function' ? liked() : []).filter(k => s.chip[k]);
@@ -185,10 +187,10 @@ const HV = {
         const names = keys.map(k => { if (!GCAT[k]) return null; const x = pool.find(y => !used.has(y.n) && GCAT[k].test(y.n)); if (!x) return null; used.add(x.n); return short(x.n); });
         setChips(names);
       });
-      if (!HERO) guideLoad(HUBS[(hi + 1) % HUBS.length]);
+      
     }, 0);
     const cp = s.caps(city, lang === 'en' ? H.stEN : H.st, hm, stMoney, V);
-    box._caps = [null, cp[0], s.scan(HERO && HERO.alts ? HERO.alts.length + 1 : 0), cp[1], cp[2], cp[3]];
+    box._caps = [null, cp[0], s.scan((X.alts || []).length + 1), cp[1], cp[2], cp[3]];
     step = -1;
   }
   const CAM = { d: [[0, 0, 1600, 440], [420, 28, 760, 334]], p: [[120, 0, 1360, 440], [330, 20, 940, 420]] };

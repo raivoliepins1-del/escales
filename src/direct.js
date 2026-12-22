@@ -77,8 +77,8 @@ function drDock(p) {
   const sum = p[0].it.price + p[1].it.price, say = a => { $('#dockS').textContent = nb(a.filter(Boolean).join(' · ')); };
   const btn = (b, url, q, text) => { b.href = tagBook(url, q); b.rel = bookRel; b.textContent = text; b.hidden = false; };
   const two = () => { btn(go, p[0].it.book, bookLegs(p[0].it, p[0].x.O), X.out(eur(p[0].it.price))); btn(go2, p[1].it.book, bookLegs(p[1].it, p[1].x.O), X.ret(eur(p[1].it.price))); }, small = t_ => `<small>${esc(t_)}</small>`;
-  if (mcp || CUR !== 'EUR' || (api && api.provider === 'duffel')) { two(); box.innerHTML = small(X.sep + ' ' + PTT[lang].tag + '.'); return; }
-  const key = pairKey = `from=${trips.out.O.c}&to=${trips.out.D.c}&date=${trips.out.ds}&ret=${trips.ret.ds}&o=${drSpec(p[0])}&r=${drSpec(p[1])}`;
+  if (mcp || (api && api.provider === 'duffel')) { two(); box.innerHTML = small(X.sep + ' ' + PTT[lang].tag + '.'); return; }
+  const key = pairKey = `from=${trips.out.O.c}&to=${trips.out.D.c}&date=${trips.out.ds}&ret=${trips.ret.ds}&o=${drSpec(p[0])}&r=${drSpec(p[1])}&cur=${CUR}`;
   if (!PAIR[key]) pairLoad(key); const P = PAIR[key];
   if (P.st === 'load') { say([X.load(eur(sum))]); return; }
   const e = P.exact, price = e ? Math.round(e.price) : 0, bg = e && e.baggage;

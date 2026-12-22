@@ -57,31 +57,6 @@ function rSelect(id) {
 let rWasVert = rVert();
 addEventListener('resize', () => { const v = rVert(); if (v !== rWasVert) { rWasVert = v; if (trips.out && view === 'list') show(); } });
 
-/* ---------- the hero takes the colours, the photo and the mood of the chosen destination ---------- */
-const HSC = {
-  HND: ['#ff5f93', '#7b61ff', '#ffd1e0', ['🌸', '🌸', '🏮', '🍣']], KIX: ['#ff5f93', '#ff8a5c', '#ffd1e0', ['🌸', '🏯', '🌸', '🍜']], JFK: ['#ffb62e', '#2f7bff', '#ff6a3d', ['🗽', '🚕', '🌆', '🥯']], YUL: ['#ff5340', '#3f7dff', '#ffc46b', ['🍁', '🍁', '❄️', '🥞']], BKK: ['#ffb020', '#13b8a6', '#ff5f7e', ['🌺', '🛕', '🍜', '🌺']], GIG: ['#18c37d', '#ffd02e', '#2a9dff', ['🌴', '🎶', '☀️', '🥥']],
-  CDG: ['#6f8bff', '#ff8fb1', '#ffe0a8', ['🥐', '🎨', '🌷', '☕']], LHR: ['#e5484d', '#3b5bdb', '#b6c3ff', ['☕', '🎡', '☂️', '🚌']], IST: ['#ff7a45', '#12b5cb', '#ffd08a', ['🕌', '🌷', '☕', '🧿']], DXB: ['#ffb454', '#8a5cff', '#ffe3b0', ['🌴', '🏙️', '✨', '☀️']], SIN: ['#12c48b', '#8a5cff', '#ff7aa8', ['🌿', '🦁', '🌺', '🍜']], SYD: ['#22a7ff', '#ffc14d', '#8fe3ff', ['🌊', '🐨', '☀️', '🏄']], RIX: ['#b3364c', '#e9b949', '#6fb7a5', ['🌲', '⛪', '🌾', '❄️']]
-};
-const HSR = { JP: 'HND', US: 'JFK', CA: 'YUL', TH: 'BKK', BR: 'GIG', FR: 'CDG', GB: 'LHR', TR: 'IST', AE: 'DXB', QA: 'DXB', SG: 'SIN', AU: 'SYD', NZ: 'SYD', LV: 'RIX' };
-function heroLook(a) {
-  if (HSC[a.c]) return HSC[a.c]; if (HSR[a.cc]) return HSC[HSR[a.cc]];
-  const x = [...a.c].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 360, 7), g = hubLk(a), e = LKK.filter(k => g(k) >= 2).map(k => LKE[k]);
-  return [`hsl(${x} 90% 62%)`, `hsl(${(x + 70) % 360} 85% 60%)`, `hsl(${(x + 160) % 360} 80% 70%)`, (e.length ? e : ['✨']).concat('✨', '☁️').slice(0, 4)];
-}
-let hsOn = null;
-/* from = the element that was clicked: the colour grows out of it */
-function heroScene(code_, from) {
-  const box = document.getElementById('hscene'), hero = $('.herov'), a = code_ && A(code_); if (!box || !hero || !a) return;
-  setTimeout(heroRoute, 0); if (hsOn === a.c) return; hsOn = a.c;
-  const em = heroLook(a)[3], [c1, c2, c3] = cityTints(a.c), hr = hero.getBoundingClientRect(), fr = from && from.getBoundingClientRect ? from.getBoundingClientRect() : null;
-  const x = fr ? (fr.left + fr.width / 2 - hr.left) / hr.width * 100 : 78, y = fr ? (fr.top + fr.height / 2 - hr.top) / hr.height * 100 : 55;
-  hero.style.setProperty('--h1', c1); hero.style.setProperty('--h2', c2); hero.style.setProperty('--h3', c3); hero.classList.add('lit');
-  const ph = PHOTOS[a.cityEN], el = document.createElement('div'); el.className = 'hs'; el.style.setProperty('--x', x.toFixed(1) + '%'); el.style.setProperty('--y', y.toFixed(1) + '%');
-  const name = cn(a), put = [[5, 62, 52, 0], [11, 28, 32, 2.2], [3, 40, 24, 4.1], [13, 82, 30, 1.2], [21, 34, 24, 3.1], [77, 36, 26, 5], [87, 80, 32, .7], [89, 27, 48, 2.7], [94, 58, 38, 4.6], [96, 40, 22, 3.6]];
-  el.innerHTML = `${ph ? `<img src="${esc(ph.u.replace(/\/(\d+)px-/, '/960px-'))}" data-fb="${esc(ph.u)}" alt="">` : ''}<u></u><span class="hs-w"></span><span class="hs-w w2"></span><strong style="--n:${Math.max(5, name.length)}">${esc(name)}</strong>${put.map(([l, tp, s, d], i) => `<em style="left:${l}%;top:${tp}%;font-size:${s}px;--d:${d}s;--b:${s < 28 ? 1.4 : 0}px">${em[i % em.length]}</em>`).join('')}`;
-  const old = [...box.children]; box.appendChild(el); setTimeout(() => old.forEach(o => o.remove()), 1500);
-  if (!calm()) { hero.classList.add('hs-play'); clearTimeout(heroScene.t); heroScene.t = setTimeout(() => hero.classList.remove('hs-play'), 2000); }
-}
 /* the film shows cities that really sit on this route; read once the fields are filled in */
 let hsRt = '';
 function heroRoute() {
@@ -90,11 +65,10 @@ function heroRoute() {
   if (!o || !d || o === d || !hb || !hb._route || hsRt === o + d) return; hsRt = o + d;
   try { const r = Escale.search(o, d, $('#date').value || addD(today(), 30), opts()); hb._route([...new Set(r.items.slice().sort((p, q) => q.score - p.score).map(i => i.hub))].slice(0, 6)); } catch (e) { hb._route([]); }
 }
-const heroSync = from => { const c = code($('#to').value); if (c) heroScene(c, from); };
-$('#chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) heroScene(b.dataset.d, b); }, true);
-$('#to').addEventListener('change', () => heroSync($('#to'))); $('#to').addEventListener('blur', () => setTimeout(() => heroSync($('#to')), 180));
-$('#swap').addEventListener('click', () => setTimeout(() => heroSync($('#swap')), 0));
-setTimeout(() => heroSync(null), 500);
+const heroSync = () => { if (code($('#to').value)) heroRoute(); };
+$('#to').addEventListener('change', heroSync); $('#to').addEventListener('blur', () => setTimeout(heroSync, 180));
+$('#swap').addEventListener('click', () => setTimeout(heroSync, 0));
+setTimeout(heroSync, 500);
 
 /* ---------- details in pop ups: one small dialog for everything that does not need to be on the page ---------- */
 const PX = {

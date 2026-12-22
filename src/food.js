@@ -13,7 +13,8 @@ const FD = {
     note3: { low: 'Cheap meals, more walking, fewer paid sights, and the cheapest good ride from the airport.', mid: 'Mid-range meals, a mix of free and paid sights, and public transport.', high: 'Nicer restaurants, big museums and sights, taxis between stops, and the fastest ride from the airport.' }, how: 'How LayGo chooses: local cooking first, with places from the Wikivoyage guide, close to your route and in your budget.', loc: 'Local classic', try: 'Taste it here', note: 'Prices per person for a normal meal without alcohol, estimated by LayGo from the guide. Check prices and opening hours before you go.', km: k => k < .15 ? 'right in the centre' : `${k < 1 ? Math.round(k * 10) * 100 + ' m' : k + ' km'} from the centre`, mine: 'Your personal itinerary', mineS: 'It replaces the basic plan.', back: 'Back to the basic plan', open: 'Edit my itinerary →', free: 'Free', entry: p => `Entry ${p}` }
 };
 /* these prices are always in euros, whatever the flight currency */
-const eu = n => new Intl.NumberFormat(LOC(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+/* our own estimates are in euros; shown in pounds, rounded, next to a search in pounds */
+const eu = n => { const uk = CUR === 'GBP', v = uk ? n * .87 : n; return new Intl.NumberFormat(LOC(), { style: 'currency', currency: uk ? 'GBP' : 'EUR', maximumFractionDigits: 0 }).format(uk && v > 20 ? Math.round(v / 5) * 5 : v); };
 const FDL = () => FD[lang], FLV = { low: 1, mid: 2, high: 3 }, FSY = ['', '€', '€€', '€€€'], fWant = () => FLV[wp.budget] || 1;
 const fLvT = l => { const f = FDL().lv[l]; return l === 2 ? f(eu(15), eu(35)) : f(eu(l === 1 ? 15 : 35)); };
 const fEur = x => x.e ? FDL().about(eu(x.e[0]), eu(x.e[1])) : '';

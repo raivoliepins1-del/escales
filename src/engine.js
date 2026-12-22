@@ -108,7 +108,7 @@ const Escale = (() => {
     const lay = (l2.dep - l1.arr) / 60000;
     const exit = (O.sch && h.sch) ? 20 : (h.ex || 40), tr = h.tr || 45;
     const buf = ((h.sch && D.sch) ? 75 : D.cc === 'US' ? 130 : 100) + serene;
-    const ent = eu ? (h.ent || 'check') : 'check';
+    const ent = opt.ents ? opt.ents[h.c] || 'check' : eu ? (h.ent || 'check') : 'check';
     const city = Math.max(0, lay - exit - 2 * tr - buf);
     const s0 = l1.arr + (exit + tr) * 60000, s1 = s0 + city * 60000;
     const day = city > 0 ? Math.round(daylight(s0, s1, h.lat, h.lon)) : 0;
@@ -274,6 +274,6 @@ const Escale = (() => {
     }
     return out;
   }
-  return { init, get, search, scan, fromReal, fromReal2, km, parts, localDate, addDays, list: () => AP };
+  return { init, get, search, scan, fromReal, fromReal2, km, parts, localDate, addDays, sun, list: () => AP };
 })();
 if (typeof module !== 'undefined') module.exports = Escale;
