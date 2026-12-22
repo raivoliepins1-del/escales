@@ -171,7 +171,7 @@ html[lang=fr] .cl-pb button{font-size:14px;padding:6px 2px;letter-spacing:-.02em
 @media(min-width:761px){.cl-det .phd.phd{aspect-ratio:auto;height:340px;width:auto}}
 /* nothing under 14 px, nothing to tap under 44 px */
 .hnav .brand{min-height:44px;display:flex;align-items:center}.lang button{min-height:44px!important}.ff .swap{width:44px!important;height:44px!important}
-#res .ui b{font-size:16px}#res .ui small,#res .up small,#res .uh span,#res .uh small,.livenote,#res .pcred,#res .pcred summary{font-size:14px!important}#res small sup,#det sup{font-size:.72em!important}
+#res .ui b{font-size:16px}#res .ui small,#res .up small,#res .uh span,#res .uh small,.livenote,#res .pcred,#res .pcred summary{font-size:14px!important}#res small sup,#det sup{font-size:max(14px,.72em)!important}
 #res .dr-b{min-height:50px;font-size:15px!important;display:inline-flex;flex-direction:column;align-items:center;justify-content:center}#res .dr-b small,#res .pt-t,#det .pt-t{font-size:14px!important}
 #res .pcred summary,#res .ux>summary,#det .fd-altf>summary{min-height:44px;display:flex;align-items:center}.cl-ask button{min-height:44px;font-size:16px}
 #det .phc{font-size:14px!important;min-height:44px;display:flex;align-items:center;top:0!important;padding:0 2px}
@@ -194,3 +194,12 @@ html[lang=fr] .cl-pb button{font-size:14px;padding:6px 2px;letter-spacing:-.02em
 :is(#det,.own) :is(.gp-pace button,.tb-b,.gp-ai){min-height:44px}
 :is(#det,.own) :is(.pt-l,.tz-all,.gd-src){display:inline-flex;align-items:center;min-height:44px}
 :is(#det,.own) .gp-x{flex:none;min-width:44px!important;min-height:44px!important}
+/* nothing under 14 px and no small tap in the airport list, the calendar, the filters and the chat. The demo switch is for us, not for travellers */
+#srcBox{display:none!important}
+.sgh{font-size:14px;letter-spacing:.02em}.sgt small{font-size:14px!important}.sgc{font-size:14px}
+.cst small{font-size:14px!important}.cwk span{font-size:14px}.cnb{width:44px!important;height:44px!important}
+#filters label span,#filters output{font-size:15px}#filters .opts label{min-height:44px;display:inline-flex;align-items:center;gap:8px}#filters .seg button{min-height:44px}#filters #min{height:44px}#filters .opts input[type=checkbox]{flex:none;width:22px;height:22px}#filters #via{height:44px!important}
+.ch-n{font-size:14px!important}.ch-h small{font-size:14px!important}
+.if-l .pt-t,.gd-cred,.gd-cred a{font-size:14px!important}
+.howfilm .hv-pause::after{content:"";position:absolute;inset:-8px}
+.sug,.cal{background:light-dark(#fff,#1c1c1f);-webkit-backdrop-filter:none;backdrop-filter:none}
