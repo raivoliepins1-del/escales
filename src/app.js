@@ -505,7 +505,7 @@ function render() {
   const r = last, O = r.O, D = r.D, min = $('#min').value * 60, short = $('#short').checked;
   if (!r.items.length) {
     const w = CL(), far = Escale.km(O, D) >= 2500, own = (r.only || []).some(Boolean);
-    $('#res').innerHTML = tripTabs() + `${apNote(r)}<div class="empty none cl-no"><b>${esc(own ? L.noAp : far ? w.noCity(cn(D)) : w.tooShort)}</b><button type="button" class="cl-go" data-demo="0">${esc(w.exGo)}</button></div>${r.live ? '<div class="cl-days" id="clDays" hidden></div>' : ''}${usualHtml(r, '')}`;
+    $('#res').innerHTML = tripTabs() + `${apNote(r)}<div class="empty none cl-no"><b>${esc(own ? L.noAp : far ? w.noCity(cn(D)) : w.tooShort)}</b><button type="button" class="cl-go" data-demo="0">${esc(w.exGo)}</button></div><div data-twph="top">${twLine(r, 'top')}</div>${r.live ? '<div class="cl-days" id="clDays" hidden></div>' : ''}${usualHtml(r, '')}`;
     if (far) { try { daysFill(r); } catch (e) { } } return;
   }
   const ok = i => i.explore >= min && (night ? true : !i.overnight);
@@ -571,17 +571,17 @@ function render() {
        <button type="button" class="cl-go" data-det="${id}">${esc((nightOnly(it) ? w.seeN : w.see)(c))}</button></div></article>`;
   };
   const w_ = CL(), lead = shown.slice(0, state.allc ? 99 : 4), rest_ = shown.length - lead.length, dc = dBest && cheapGood && cheapGood.price > dBest.price ? w_.dirCheap(eur(cheapGood.price - dBest.price), hTxt(cheapGood.explore), cn(A(cheapGood.hub))) : '';
-  const T2 = r.two && Array.isArray(r.two.items) && r.two.items.length ? Math.min(...r.two.items.map(x => x.price)) : null;
   const goodShort = !list.length || !good.length, shortTrip = Escale.km(O, D) < 2500;
   $('#res').innerHTML = tripTabs() + `
    <div class="head${anim ? ' anim' : ''}"><h2>${hubList.length ? esc(w_.cities(hubList.length, cn(D))) : esc(cn(O) + ' → ' + cn(D))}</h2></div>
    ${passAsked() || !list.length ? '' : passHtml()}
    ${apNote(r)}
    ${dc ? `<p class="cl-dir">${esc(dc)}</p>` : ''}
+   <div data-twph="top">${twLine(r, 'top')}</div>
    ${goodShort && !state.hub ? `<div class="empty none cl-no"><b>${esc(shortTrip ? w_.tooShort : w_.noCity(cn(D)))}</b><button type="button" class="cl-go" data-demo="0">${esc(w_.exGo)}</button></div>` : ''}
    ${list.length ? `<div class="cl-list${anim ? ' anim' : ''}">${lead.map(circ).join('')}</div>` : state.hub ? `<div class="empty none">${esc(L.emptyList(nb(hm(min)), !!state.hub))}</div>` : ''}
    ${rest_ > 0 ? `<button class="more cl-mo" data-callc>${esc(w_.moreC(rest_))}</button>` : list.length > state.shown ? `<button class="more cl-mo" data-more>${state.hub ? L.more(list.length - state.shown) : L.moreCities(list.length - state.shown)}</button>` : ''}
-   ${list.length ? `<div class="cl-row"><button type="button" class="cl-tw" data-two="2">${esc(T2 ? w_.twoP(eur(T2)) : w_.twoN)}</button><button class="cl-tw" data-share>${esc(L.share)}</button></div>` : ''}
+   ${list.length ? `<div class="cl-row"><span data-twph="low">${twLine(r, 'low')}</span><button class="cl-tw" data-share>${esc(L.share)}</button></div>` : ''}
    ${list.length ? `<details class="cl-f"${state.flt ? ' open' : ''} data-flt><summary>${esc(w_.filter)}</summary>${refHtml()}<div class="hubs" role="group" aria-label="${esc(L.hubsAria)}" ${via ? 'hidden' : ''}><button data-hub="" aria-pressed="${!state.hub}">${L.all}</button>${hubList.map(([h, m]) => `<button data-hub="${h}" aria-pressed="${state.hub === h}">${esc(cn(A(h)))}<small>${esc(hTxt(m))}</small></button>`).join('')}</div></details>` : ''}
    ${r.live ? `<div class="cl-days" id="clDays" hidden></div>` : ''}
    ${usual}

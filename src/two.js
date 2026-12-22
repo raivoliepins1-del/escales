@@ -42,13 +42,17 @@ async function twLoad(r) {
   } catch (e) { T.st = 'err'; }
   twPaint(r);
 }
-const twPaint = r => { if (view !== 'list' || trips[cur] !== r) return; const p = document.querySelector('#res .twph'); if (p) p.innerHTML = twSwitch(r); };
-function twSwitch(r) {
-  const T = r.two, x = TW(); if (!T) return '';
-  const dm = r.direct && r.direct.length ? Math.min(...r.direct.map(y => y.price)) : null, vs = p => p && dm ? ` · ${p < dm ? `<em>${esc(x.less0(eur(dm - p)))}</em>` : esc(p > dm ? x.more0(eur(p - dm)) : x.same0)}` : '';
-  const p1 = twOne(r), F = T.st === 'ok' ? twFit(T.r) : [], p2 = F.length ? Math.min(...F.map(t => t.price)) : null;
-  const s2 = T.st === 'load' ? esc(x.load) : T.st === 'none' ? esc(x.none)  : T.st === 'err' ? esc(x.err) : p2 === null ? esc(x.noFit(hm($('#min').value * 60))) : `${esc(x.from(eur(p2)))}${vs(p2)}${twBag(r, cheapest(F))}`;
-  return `<div class="tw" role="group" aria-label="${esc(x.aria)}"><button type="button" data-two="1" aria-pressed="${!T.on}"><b>${esc(x.one)}</b><small>${p1 ? esc(x.from(eur(p1))) + vs(p1) + twBag(r, twOneIt(r)) : '–'}</small></button><button type="button" data-two="2" aria-pressed="${!!T.on}"${p2 !== null || T.on || T.st === 'err' ? '' : ' disabled'}><b>${esc(x.two)}</b><small aria-live="polite">${s2}</small></button></div>`;
+const twPaint = r => { if (view === 'list' && trips[cur] === r) document.querySelectorAll('#res [data-twph]').forEach(e => { e.innerHTML = twLine(r, e.dataset.twph); }); };
+/* "From £325 with 2 cities": above the cities when it is the lowest price of the page, under them when it is not.
+   What that price leaves out stands right next to it. */
+function twLine(r, at) {
+  const T = r.two, w = CL(); if (!T) return '';
+  if (T.st === 'load') return at === 'low' ? `<span class="cl-tl" role="status">${esc(w.twoL)}</span>` : '';
+  if (T.st === 'err') return at === 'low' ? `<button type="button" class="cl-tw" data-two="2">${esc(w.twoN)}</button>` : '';
+  const F = T.st === 'ok' ? twFit(T.r) : []; if (!F.length) return '';
+  const c = cheapest(F), p1 = twOne(r), top = p1 === null || c.price < p1; if (top !== (at === 'top')) return '';
+  const less = [c.sep ? w.sepS : '', c.bag && !c.bag.checkedBag ? w.noBag : ''].filter(Boolean).join('. ');
+  return `<button type="button" class="${top ? 'cl-two' : 'cl-tw'}" data-two="2">${top ? `<b>${esc(w.twoP(eur(c.price)))}</b>${less ? `<small>${esc(less)}</small>` : ''}` : esc(w.twoP(eur(c.price)))}</button>`;
 }
 function twSet(on) {
   const r = trips[cur], T = r && r.two; if (!T) return; if (on && T.st === 'err') { twLoad(r); return; } if (T.on === on || (on && T.st !== 'ok')) return;
