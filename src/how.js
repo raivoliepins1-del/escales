@@ -16,7 +16,7 @@ const HOW = {
   }
 };
 /* the hour to leave the centre in each example (example.json and exemple.json) */
-const HOWT = { PVG: '19:30', WAW: '19:55' };
+const HOWT = { PVG: '19:30', WAW: '20:45' };
 function howHtml() {
   const X = HOW[lang], x = exTrip(), H = A(x.hub), c = cn(H), o = cn(A(x.o)), d = cn(A(x.d)), ph = PHOTOS[H.cityEN], say = [X.s[0][1](o, d, moneyIn(x.dir, x.cur)), X.s[1][1](hTxt(x.m), c, moneyIn(x.p, x.cur)), X.s[2][1](c, HOWT[x.hub] || '')];
   return `<div class="howp" role="document">

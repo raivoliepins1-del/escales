@@ -190,7 +190,7 @@ Object.assign(T.fr, {
   ckTr: (h, c) => `${h} jusqu’au centre de ${c}.`, ckBack: (a, b, ap, d) => `Quitte le centre à ${a} au plus tard : retour à ${ap} vers ${b}, vol à ${d}.`,
   ckHotel: 'Escale de nuit : prévois un hôtel.',
   eTool: () => 'Les prix des vols n’ont pas chargé cette fois. C’est souvent passager : réessaie dans quelques secondes.', eOther: 'Les prix des vols n’ont pas chargé. Réessaie dans quelques secondes.', eMany: 'Beaucoup de recherches en peu de temps. Attends une minute, puis réessaie.', eDayW: 'Tu as atteint la limite d’itinéraires pour aujourd’hui. Le plan prêt reste là, et tu peux revenir demain.', eDay: 'Tu as atteint la limite de recherches pour aujourd’hui. Reviens demain !', lgC: 'Conditions d’utilisation', eDown: 'Le service de vols ne répond pas pour l’instant. Réessaie dans un moment.',
-  jump: { f: 'Vol', r: 'Trajet', p: 'Plan', s: 'À voir', e: 'Manger', t: 'Infos' }, howMore: 'Tout comprendre en 2 minutes →', apSum: 'L’app est gratuite. Plus+ te guide étape par étape le jour de l’escale.', apCmp: 'Comparer gratuit et Plus+', fRef: 'Affiner', fAdj: 'Ajuster le rythme et le budget', fHrs: 'Vérifie les horaires d’ouverture avant d’y aller.',
+  jump: { f: 'Vol', r: 'Trajet', p: 'Plan', s: 'À voir', e: 'Manger', t: 'Infos' }, howMore: 'Voir comment ça marche', apSum: 'L’app est gratuite. Plus+ te guide étape par étape le jour de l’escale.', apCmp: 'Comparer gratuit et Plus+', fRef: 'Affiner', fAdj: 'Ajuster le rythme et le budget', fHrs: 'Vérifie les horaires d’ouverture avant d’y aller.',
   liveB: 'Ouvrir LayGo Live', liveS: 'Ton plan du jour J, avec compte à rebours',
 });
 Object.assign(T.en, {
@@ -204,7 +204,7 @@ Object.assign(T.en, {
   ckTr: (h, c) => `${h} to central ${c}.`, ckBack: (a, b, ap, d) => `Leave the centre by ${a}: back at ${ap} around ${b}, flight at ${d}.`,
   ckHotel: 'Overnight layover: plan a hotel.',
   eTool: () => 'Flight prices didn’t load this time. It’s usually brief: try again in a few seconds.', eOther: 'Flight prices didn’t load. Try again in a few seconds.', eMany: 'Lots of searches in a short time. Wait a minute, then try again.', eDayW: 'You have reached today’s itinerary limit. The ready plan is still here, and you can come back tomorrow.', eDay: 'You have reached today’s search limit. Come back tomorrow!', lgC: 'Terms of use', eDown: 'The flight service isn’t answering right now. Try again in a moment.',
-  jump: { f: 'Flight', r: 'Ride', p: 'Plan', s: 'Sights', e: 'Food', t: 'Tips' }, howMore: 'The full story in 2 minutes →', apSum: 'The app is free. Plus+ guides you step by step on the day.', apCmp: 'Compare free and Plus+', fRef: 'Refine', fAdj: 'Adjust the pace and budget', fHrs: 'Check the opening hours before you go.',
+  jump: { f: 'Flight', r: 'Ride', p: 'Plan', s: 'Sights', e: 'Food', t: 'Tips' }, howMore: 'See how it works', apSum: 'The app is free. Plus+ guides you step by step on the day.', apCmp: 'Compare free and Plus+', fRef: 'Refine', fAdj: 'Adjust the pace and budget', fHrs: 'Check the opening hours before you go.',
   liveB: 'Open LayGo Live', liveS: 'Your plan on the day, with a countdown',
 });
 let L = T[lang];
