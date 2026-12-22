@@ -1,5 +1,5 @@
 {
- "_": "Entry rules for a short city visit, per country and passport (uk, us, ca, au). EU passports use ent/entT in data.json. s: ok, permit (online form before you go), visa, check. No entry here means: say that we do not know and link to the official page. Read on official pages on 19 and 22 December 2026.",
+ "_": "Entry rules for a short city visit, per country and passport (uk, us, ca, au). EU passports use ent/entT in data.json. s: ok, permit (online form before you go), visa, check (the usual rule, not read on an official page yet). No entry here means: say that we do not know and link to the official page. Read on official pages on 19 and 22 December 2026.",
  "checked": "2026-12-22",
  "countries": {
   "FR": {
@@ -878,6 +878,12 @@
     "en": "Visa on arrival, $30 in cash, or online before you go.",
     "fr": "Visa à l’arrivée, 30 $ en espèces, ou en ligne avant de partir.",
     "url": "https://www.visa2egypt.gov.eg/eVisa/FAQ"
+   },
+   "au": {
+    "s": "visa",
+    "en": "Visa on arrival, paid in US dollars, or online before you go.",
+    "fr": "Visa à l’arrivée, payé en dollars, ou en ligne avant de partir.",
+    "url": "https://www.visa2egypt.gov.eg/eVisa/FAQ"
    }
   },
   "MA": {
@@ -898,6 +904,12 @@
     "en": "No visa needed for up to 90 days.",
     "fr": "Pas de visa jusqu’à 90 jours.",
     "url": "https://www.gov.uk/foreign-travel-advice/morocco/entry-requirements"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://www.smartraveller.gov.au/destinations/africa/morocco"
    }
   },
   "KE": {
@@ -944,6 +956,12 @@
     "en": "You need an e‑Visa before you go.",
     "fr": "Il te faut un e‑Visa avant de partir.",
     "url": "https://www.gov.br/mre/pt-br/consulado-miami/information-about-visas-in-english/electronic-visitor-visa-e-visa"
+   },
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://www.gov.uk/foreign-travel-advice/brazil/entry-requirements"
    }
   },
   "AU": {
@@ -978,6 +996,466 @@
     "en": "No visa and no permit. Bring your passport.",
     "fr": "Ni visa ni autorisation. Prends ton passeport.",
     "url": "https://www.irishimmigration.ie/"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed for a short visit.",
+    "fr": "Pas de visa pour une courte visite.",
+    "url": "https://www.irishimmigration.ie/coming-to-visit-ireland/visit-ireland-travel-path/"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed for a short visit.",
+    "fr": "Pas de visa pour une courte visite.",
+    "url": "https://www.irishimmigration.ie/coming-to-visit-ireland/visit-ireland-travel-path/"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed for a short visit.",
+    "fr": "Pas de visa pour une courte visite.",
+    "url": "https://www.irishimmigration.ie/coming-to-visit-ireland/visit-ireland-travel-path/"
+   }
+  },
+  "AR": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://www.gov.uk/foreign-travel-advice/argentina/entry-requirements"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://travel.state.gov/en/international-travel/travel-advisories/argentina.html"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://www.smartraveller.gov.au/destinations/americas/argentina"
+   },
+   "ca": {
+    "s": "check",
+    "en": "Usually no visa for up to 90 days. Check the official page before you go.",
+    "fr": "En général pas de visa jusqu’à 90 jours. Vérifie la page officielle avant de partir.",
+    "url": "https://travel.gc.ca/destinations/argentina"
+   }
+  },
+  "CL": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://www.gov.uk/foreign-travel-advice/chile/entry-requirements"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://travel.state.gov/en/international-travel/travel-advisories/chile.html"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://travel.gc.ca/destinations/chile"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://www.smartraveller.gov.au/destinations/americas/chile"
+   }
+  },
+  "CO": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://www.gov.uk/foreign-travel-advice/colombia/entry-requirements"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://travel.state.gov/en/international-travel/travel-advisories/colombia.html"
+   },
+   "ca": {
+    "s": "check",
+    "en": "Usually no visa for up to 90 days. Check the official page before you go.",
+    "fr": "En général pas de visa jusqu’à 90 jours. Vérifie la page officielle avant de partir.",
+    "url": "https://travel.gc.ca/destinations/colombia"
+   },
+   "au": {
+    "s": "check",
+    "en": "Usually no visa for up to 90 days. Check the official page before you go.",
+    "fr": "En général pas de visa jusqu’à 90 jours. Vérifie la page officielle avant de partir.",
+    "url": "https://www.smartraveller.gov.au/destinations/americas/colombia"
+   }
+  },
+  "CZ": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.gov.uk/guidance/eu-entryexit-system"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel-europe.europa.eu/en/etias"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel.gc.ca/destinations/france"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.smartraveller.gov.au/before-you-go/basics/visas-and-entry-requirements-europe-and-schengen-area"
+   }
+  },
+  "HU": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.gov.uk/guidance/eu-entryexit-system"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel-europe.europa.eu/en/etias"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel.gc.ca/destinations/france"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.smartraveller.gov.au/before-you-go/basics/visas-and-entry-requirements-europe-and-schengen-area"
+   }
+  },
+  "ID": {
+   "uk": {
+    "s": "visa",
+    "en": "Visa on arrival, 500,000 rupiah, about €25. Bali also asks a 150,000 rupiah fee.",
+    "fr": "Visa à l’arrivée, 500 000 roupies, environ 25 €. Bali demande aussi 150 000 roupies.",
+    "url": "https://www.gov.uk/foreign-travel-advice/indonesia/entry-requirements"
+   },
+   "us": {
+    "s": "visa",
+    "en": "Visa on arrival, 500,000 rupiah, about €25. Bali also asks a 150,000 rupiah fee.",
+    "fr": "Visa à l’arrivée, 500 000 roupies, environ 25 €. Bali demande aussi 150 000 roupies.",
+    "url": "https://evisa.imigrasi.go.id/front/info/evoa"
+   },
+   "ca": {
+    "s": "visa",
+    "en": "Visa on arrival, 500,000 rupiah, about €25. Bali also asks a 150,000 rupiah fee.",
+    "fr": "Visa à l’arrivée, 500 000 roupies, environ 25 €. Bali demande aussi 150 000 roupies.",
+    "url": "https://evisa.imigrasi.go.id/front/info/evoa"
+   },
+   "au": {
+    "s": "visa",
+    "en": "Visa on arrival, 500,000 rupiah, about €25. Bali also asks a 150,000 rupiah fee.",
+    "fr": "Visa à l’arrivée, 500 000 roupies, environ 25 €. Bali demande aussi 150 000 roupies.",
+    "url": "https://www.smartraveller.gov.au/destinations/asia/indonesia"
+   }
+  },
+  "JO": {
+   "uk": {
+    "s": "visa",
+    "en": "Visa on arrival at the airport, 40 dinars, about €50.",
+    "fr": "Visa à l’arrivée à l’aéroport, 40 dinars, environ 50 €.",
+    "url": "https://www.gov.uk/foreign-travel-advice/jordan/entry-requirements"
+   },
+   "us": {
+    "s": "visa",
+    "en": "Visa on arrival at the airport, 40 dinars, about €50.",
+    "fr": "Visa à l’arrivée à l’aéroport, 40 dinars, environ 50 €.",
+    "url": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Jordan.html"
+   },
+   "ca": {
+    "s": "visa",
+    "en": "Visa on arrival at the airport, 40 dinars, about €50.",
+    "fr": "Visa à l’arrivée à l’aéroport, 40 dinars, environ 50 €.",
+    "url": "https://travel.gc.ca/destinations/jordan"
+   },
+   "au": {
+    "s": "visa",
+    "en": "Visa on arrival at the airport, 40 dinars, about €50.",
+    "fr": "Visa à l’arrivée à l’aéroport, 40 dinars, environ 50 €.",
+    "url": "https://www.smartraveller.gov.au/destinations/middle-east/jordan"
+   }
+  },
+  "MU": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed for up to 60 days. Fill in the free travel form before you land.",
+    "fr": "Pas de visa jusqu’à 60 jours. Remplis le formulaire gratuit avant d’atterrir.",
+    "url": "https://www.gov.uk/foreign-travel-advice/mauritius/entry-requirements"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed for up to 60 days. Fill in the free travel form before you land.",
+    "fr": "Pas de visa jusqu’à 60 jours. Remplis le formulaire gratuit avant d’atterrir.",
+    "url": "https://travel.state.gov/en/international-travel/travel-advisories/mauritius.html"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed for up to 60 days. Fill in the free travel form before you land.",
+    "fr": "Pas de visa jusqu’à 60 jours. Remplis le formulaire gratuit avant d’atterrir.",
+    "url": "https://travel.gc.ca/destinations/mauritius"
+   },
+   "au": {
+    "s": "check",
+    "en": "Usually no visa for up to 60 days. Check the official page before you go.",
+    "fr": "En général pas de visa jusqu’à 60 jours. Vérifie la page officielle avant de partir.",
+    "url": "https://passport.govmu.org/passport/?page_id=587"
+   }
+  },
+  "MV": {
+   "uk": {
+    "s": "ok",
+    "en": "Visa on arrival, up to 30 days. Fill in the free IMUGA form in the 96 hours before you land.",
+    "fr": "Visa à l’arrivée, jusqu’à 30 jours. Remplis le formulaire gratuit IMUGA dans les 96 heures avant d’atterrir.",
+    "url": "https://www.gov.uk/foreign-travel-advice/maldives/entry-requirements"
+   },
+   "us": {
+    "s": "ok",
+    "en": "Visa on arrival, up to 30 days. Fill in the free IMUGA form in the 96 hours before you land.",
+    "fr": "Visa à l’arrivée, jusqu’à 30 jours. Remplis le formulaire gratuit IMUGA dans les 96 heures avant d’atterrir.",
+    "url": "https://2026.mdvmission.gov.mv/uk/articles/visa-and-passport-information-17"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "Visa on arrival, up to 30 days. Fill in the free IMUGA form in the 96 hours before you land.",
+    "fr": "Visa à l’arrivée, jusqu’à 30 jours. Remplis le formulaire gratuit IMUGA dans les 96 heures avant d’atterrir.",
+    "url": "https://2026.mdvmission.gov.mv/uk/articles/visa-and-passport-information-17"
+   },
+   "au": {
+    "s": "ok",
+    "en": "Visa on arrival, up to 30 days. Fill in the free IMUGA form in the 96 hours before you land.",
+    "fr": "Visa à l’arrivée, jusqu’à 30 jours. Remplis le formulaire gratuit IMUGA dans les 96 heures avant d’atterrir.",
+    "url": "https://2026.mdvmission.gov.mv/uk/articles/visa-and-passport-information-17"
+   }
+  },
+  "MX": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed for up to 180 days.",
+    "fr": "Pas de visa jusqu’à 180 jours.",
+    "url": "https://www.gov.uk/foreign-travel-advice/mexico/entry-requirements"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed for up to 180 days.",
+    "fr": "Pas de visa jusqu’à 180 jours.",
+    "url": "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Mexico.html"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed for up to 180 days.",
+    "fr": "Pas de visa jusqu’à 180 jours.",
+    "url": "https://travel.gc.ca/destinations/mexico"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed for up to 180 days.",
+    "fr": "Pas de visa jusqu’à 180 jours.",
+    "url": "https://www.smartraveller.gov.au/destinations/americas/mexico"
+   }
+  },
+  "NO": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.gov.uk/guidance/eu-entryexit-system"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel-europe.europa.eu/en/etias"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://travel.gc.ca/destinations/france"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed. First visit: they take your photo and fingerprints at the border.",
+    "fr": "Pas de visa. À ta première visite, la frontière prend ta photo et tes empreintes.",
+    "url": "https://www.smartraveller.gov.au/before-you-go/basics/visas-and-entry-requirements-europe-and-schengen-area"
+   }
+  },
+  "NZ": {
+   "uk": {
+    "s": "permit",
+    "en": "You need an NZeTA before you go. About NZ$120 with the visitor levy.",
+    "fr": "Il te faut un NZeTA avant de partir. Environ 120 $ NZ avec la taxe visiteur.",
+    "url": "https://immigration.govt.nz/visit/what-you-need-to-visit-new-zealand/visa-waiver-countries-and-territories/"
+   },
+   "us": {
+    "s": "permit",
+    "en": "You need an NZeTA before you go. About NZ$120 with the visitor levy.",
+    "fr": "Il te faut un NZeTA avant de partir. Environ 120 $ NZ avec la taxe visiteur.",
+    "url": "https://immigration.govt.nz/visit/what-you-need-to-visit-new-zealand/visa-waiver-countries-and-territories/"
+   },
+   "ca": {
+    "s": "permit",
+    "en": "You need an NZeTA before you go. About NZ$120 with the visitor levy.",
+    "fr": "Il te faut un NZeTA avant de partir. Environ 120 $ NZ avec la taxe visiteur.",
+    "url": "https://immigration.govt.nz/visit/what-you-need-to-visit-new-zealand/visa-waiver-countries-and-territories/"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed with an Australian passport.",
+    "fr": "Pas de visa avec un passeport australien.",
+    "url": "https://immigration.govt.nz/visit/what-you-need-to-visit-new-zealand/visa-waiver-countries-and-territories/"
+   }
+  },
+  "PA": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days. They may ask for an onward ticket and proof of money.",
+    "fr": "Pas de visa jusqu’à 90 jours. On peut te demander un billet de sortie et une preuve de moyens.",
+    "url": "https://www.gov.uk/foreign-travel-advice/panama/entry-requirements"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed for up to 180 days. They may ask for an onward ticket and proof of money.",
+    "fr": "Pas de visa jusqu’à 180 jours. On peut te demander un billet de sortie et une preuve de moyens.",
+    "url": "https://travel.state.gov/content/passports/en/country/panama.html"
+   },
+   "ca": {
+    "s": "check",
+    "en": "Usually no visa for up to 90 days. Check the official page before you go.",
+    "fr": "En général pas de visa jusqu’à 90 jours. Vérifie la page officielle avant de partir.",
+    "url": "https://travel.gc.ca/destinations/panama"
+   },
+   "au": {
+    "s": "check",
+    "en": "Usually no visa for up to 90 days. Check the official page before you go.",
+    "fr": "En général pas de visa jusqu’à 90 jours. Vérifie la page officielle avant de partir.",
+    "url": "https://www.smartraveller.gov.au/destinations/americas/panama"
+   }
+  },
+  "PE": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://www.gov.uk/foreign-travel-advice/peru/entry-requirements"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://travel.state.gov/en/international-travel/travel-advisories/peru.html"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://www.smartraveller.gov.au/destinations/americas/peru"
+   },
+   "ca": {
+    "s": "check",
+    "en": "Usually no visa for up to 90 days. Check the official page before you go.",
+    "fr": "En général pas de visa jusqu’à 90 jours. Vérifie la page officielle avant de partir.",
+    "url": "https://travel.gc.ca/destinations/peru"
+   }
+  },
+  "RE": {
+   "uk": {
+    "s": "check",
+    "en": "Usually no visa for up to 90 days. Check the official page before you go.",
+    "fr": "En général pas de visa jusqu’à 90 jours. Vérifie la page officielle avant de partir.",
+    "url": "https://france-visas.gouv.fr/"
+   },
+   "us": {
+    "s": "check",
+    "en": "Usually no visa for up to 90 days. Check the official page before you go.",
+    "fr": "En général pas de visa jusqu’à 90 jours. Vérifie la page officielle avant de partir.",
+    "url": "https://france-visas.gouv.fr/"
+   },
+   "ca": {
+    "s": "check",
+    "en": "Usually no visa for up to 90 days. Check the official page before you go.",
+    "fr": "En général pas de visa jusqu’à 90 jours. Vérifie la page officielle avant de partir.",
+    "url": "https://france-visas.gouv.fr/"
+   },
+   "au": {
+    "s": "check",
+    "en": "Usually no visa for up to 90 days. Check the official page before you go.",
+    "fr": "En général pas de visa jusqu’à 90 jours. Vérifie la page officielle avant de partir.",
+    "url": "https://france-visas.gouv.fr/"
+   }
+  },
+  "UZ": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed for up to 30 days.",
+    "fr": "Pas de visa jusqu’à 30 jours.",
+    "url": "https://www.gov.uk/foreign-travel-advice/uzbekistan/entry-requirements"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed for up to 30 days.",
+    "fr": "Pas de visa jusqu’à 30 jours.",
+    "url": "https://travel.state.gov/en/international-travel/travel-advisories/uzbekistan.html"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed for up to 30 days.",
+    "fr": "Pas de visa jusqu’à 30 jours.",
+    "url": "https://travel.gc.ca/destinations/uzbekistan"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed for up to 30 days.",
+    "fr": "Pas de visa jusqu’à 30 jours.",
+    "url": "https://smartraveller.gov.au/Countries/asia/central/pages/uzbekistan.aspx"
+   }
+  },
+  "ZA": {
+   "uk": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://dirco.gov.za/uk/?p=1541"
+   },
+   "us": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://dirco.gov.za/uk/?p=1541"
+   },
+   "ca": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://dirco.gov.za/uk/?p=1541"
+   },
+   "au": {
+    "s": "ok",
+    "en": "No visa needed for up to 90 days.",
+    "fr": "Pas de visa jusqu’à 90 jours.",
+    "url": "https://dirco.gov.za/uk/?p=1541"
    }
   }
  }
