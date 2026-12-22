@@ -201,7 +201,7 @@ const gHours = (s, sun = [7.5, 17.5]) => {
 };
 const gClosed = s => /closed to (the )?public|not open to (the )?public|headquarters of .{0,30}government|fermée? au public|siège du gouvernement/i.test(s.d || '');
 /* what a day is worth: the best sights count most, every minute on the way costs, and so does waiting around */
-const gWorth = P => P.steps.reduce((n, x, i) => n - (x.mv || 0) * .45 + (x.type === 'sight' ? (gPinL(P.city).includes(x.s.n) ? 60 : 0) + ([0, 60, 34, 27, 22, 18, 15][x.s.r] || (x.s.r ? 12 : 9)) + Math.min(12, gLike(x.s) * 4) - (x.s.r === 1 ? i * 2 : 0) : 0), 0) - P.back * .45 - P.idle * .08;
+const gWorth = P => P.steps.reduce((n, x, i) => n - (x.mv || 0) * .45 + (x.type === 'sight' ? (gPinL(P.city).includes(x.s.n) ? 60 : 0) + ([0, 60, 34, 27, 22, 18, 15][x.s.r] || (x.s.r ? 12 : 9)) + Math.min(30, gLike(x.s) * 12) - (x.s.r === 1 ? i * 2 : 0) : 0), 0) - P.back * .45 - P.idle * .08;
 /* the shortest round from the centre past these places and back */
 const gRound = (C, L) => {
   const D = (a, b) => Escale.km({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] }), at = i => i < 0 || i >= T.length ? C : [T[i].s.lat, T[i].s.lon], T = [], rest = L.slice();
@@ -280,7 +280,7 @@ function gPlanRun(d, it, H, pad, hours, how = {}) {
       else if (gIndoor(s) && (lh(arrive) >= 22 || lh(arrive) < 7)) return;
       const leave = arrive + v * M;
       if (leave + back * M > end) return;
-      const sc = (PN.includes(s.n) ? 40 : 0) + (s.r ? (s.r === 1 ? 22 : 12 - s.r) : 0) + (S.length - i) - mv * (how.way || .125) + (how.seq && how.seq.includes(i) ? 900 - 90 * how.seq.indexOf(i) : 0) + gLike(s) * 4 + gPurse(s) - (gKind(s) && kinds[gKind(s)] ? 6 * kinds[gKind(s)] : 0); if (sc > bs) { bs = sc; best = { s, k, mv, v, v0, arrive, leave, i }; }
+      const sc = (PN.includes(s.n) ? 40 : 0) + (s.r ? (s.r === 1 ? 22 : 12 - s.r) : 0) + (S.length - i) - mv * (how.way || .125) + (how.seq && how.seq.includes(i) ? 900 - 90 * how.seq.indexOf(i) : 0) + gLike(s) * 10 + gPurse(s) - (gKind(s) && kinds[gKind(s)] ? 6 * kinds[gKind(s)] : 0); if (sc > bs) { bs = sc; best = { s, k, mv, v, v0, arrive, leave, i }; }
     });
     if (best) {
       used.add(best.i); out.push({ type: 'sight', ...best }); tm = best.leave; pos = [best.s.lat, best.s.lon]; nS++; run++; dayS++;
