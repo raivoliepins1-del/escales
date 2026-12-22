@@ -7,7 +7,9 @@
   {"m": "Grand Bazaar", "hr": [9, 19], "off": [0], "pr": 0, "vi": 50, "w": ["Thousands of small shops under painted vaults", "Des milliers de petites boutiques sous des voûtes peintes"]},
   {"m": "Sultanahmet Mosque", "hr": [8.5, 17], "pr": 0, "vi": 40, "w": ["The Blue Mosque, free to enter between prayers", "La Mosquée bleue, entrée libre entre les prières"]},
   {"m": "Galata Tower", "hr": [8.5, 22.5], "pr": 30, "vi": 45, "lit": 1, "w": ["All of Istanbul from one balcony", "Tout Istanbul depuis un seul balcon"]},
-  {"m": "Topkapı Palace", "hr": [9, 17.5], "off": [2], "vi": 100, "w": ["Where the sultans lived, gardens over the sea", "La maison des sultans, jardins au-dessus de la mer"]}
+  {"m": "Topkapı Palace", "hr": [9, 17.5], "off": [2], "vi": 100, "w": ["Where the sultans lived, gardens over the sea", "La maison des sultans, jardins au-dessus de la mer"]},
+  {"m": "Basilica Cistern", "mf": "Citerne Basilique", "hr": [9, 22], "pr": 35, "vi": 45, "lit": 1, "w": ["336 columns in the water under the city", "336 colonnes dans l’eau, sous la ville"]},
+  {"m": "Fatih Mosque", "mf": "Mosquée Fatih", "hr": [8.5, 17], "pr": 0, "vi": 35, "w": ["The Conqueror’s mosque, with locals instead of queues", "La mosquée du Conquérant, sans file ni foule"]}
  ],
  "DOH": [
   {"m": "Souq Waqif", "hr": [8, 22.5], "pr": 0, "vi": 75, "lit": 1, "w": ["Spices, grilled food and falcons in old lanes", "Épices, grillades et faucons dans les vieilles ruelles"]},
@@ -47,7 +49,8 @@
   {"m": "Victoria Peak", "hr": [7.5, 22.5], "pr": 11, "vi": 75, "lit": 1, "w": ["Old tram up, the whole city at your feet", "Vieux tram, puis toute la ville à tes pieds"]},
   {"m": "Man Mo temples in Hong Kong", "hr": [8, 17.5], "pr": 0, "vi": 25, "w": ["Small temple full of hanging incense coils", "Petit temple plein de spirales d’encens"]},
   {"m": "Temple Street Night Market", "fr": "Marché de nuit de Temple Street", "lat": 22.3065, "lon": 114.17, "hr": [17, 23], "pr": 0, "vi": 50, "lit": 1, "w": ["Night stalls, cheap noodles and fortune tellers", "Stands de nuit, nouilles pas chères et voyantes"]},
-  {"m": "M+", "hr": [10, 18], "off": [1], "pr": 21, "vi": 80, "w": ["Asia’s big museum of modern art and design", "Le grand musée d’art moderne et de design d’Asie"]}
+  {"m": "M+", "hr": [10, 18], "off": [1], "pr": 21, "vi": 80, "w": ["Asia’s big museum of modern art and design", "Le grand musée d’art moderne et de design d’Asie"]},
+  {"m": "Government House", "mf": "Government House", "no": 1}
  ],
  "ICN": [
   {"m": "Gyeongbokgung", "hr": [9, 17], "off": [2], "pr": 2, "vi": 75, "w": ["The royal palace, guards in costume, about €2", "Le palais royal, gardes en costume, environ 2 €"]},
@@ -55,7 +58,9 @@
   {"m": "Gwangjang Market", "fr": "Marché de Gwangjang", "lat": 37.5701, "lon": 126.9997, "hr": [9, 22], "pr": 5, "vi": 50, "lit": 1, "w": ["Street food hall: pancakes and kimbap for about €5", "Halle de street food : galettes et kimbap à environ 5 €"]},
   {"m": "Cheonggye Stream", "pr": 0, "vi": 30, "lit": 1, "w": ["A stream below the street, right in the centre", "Un ruisseau sous la rue, en plein centre"]},
   {"m": "Changdeokgung", "hr": [9, 17], "off": [1], "pr": 2, "vi": 70, "w": ["The quieter palace, with a secret garden", "Le palais le plus calme, avec un jardin secret"]},
-  {"m": "N Seoul Tower", "hr": [10, 22], "pr": 17, "vi": 60, "lit": 1, "w": ["Cable car up, the city lights below", "Téléphérique, puis les lumières de la ville"]}
+  {"m": "N Seoul Tower", "hr": [10, 22], "pr": 17, "vi": 60, "lit": 1, "w": ["Cable car up, the city lights below", "Téléphérique, puis les lumières de la ville"]},
+  {"m": "Deoksugung", "mf": "Deoksugung", "hr": [9, 21], "off": [1], "pr": 1, "vi": 50, "w": ["A royal palace between glass towers, about €1", "Un palais royal entre les tours de verre, environ 1 €"]},
+  {"m": "Namdaemun Gate", "mf": "Porte Namdaemun", "pr": 0, "vi": 25, "lit": 1, "w": ["The old south gate, next to a huge street market", "L’ancienne porte du sud, à côté d’un immense marché"]}
  ],
  "HND": [
   {"m": "Shibuya Crossing", "pr": 0, "vi": 35, "lit": 1, "w": ["The famous crossing, ramen bars all around", "Le fameux carrefour, des ramen tout autour"]},
@@ -98,7 +103,8 @@
   {"m": "Chen Clan Ancestral Hall", "hr": [8.5, 17.5], "pr": 1, "vi": 50, "w": ["Carved wood and roofs, the finest in town", "Bois et toits sculptés, les plus beaux de la ville"]},
   {"m": "Shamian Island", "pr": 0, "vi": 45, "lit": 1, "w": ["Quiet island with old European houses and cafés", "Île calme, vieilles maisons européennes et cafés"]},
   {"m": "Yuexiu Park", "hr": [6, 21], "pr": 0, "vi": 45, "w": ["Hills, a lake and the five goats statue", "Collines, lac et la statue des cinq chèvres"]},
-  {"m": "Canton Tower", "hr": [9.5, 22], "pr": 19, "vi": 60, "lit": 1, "w": ["Lit in every colour at night, view on top", "Illuminée la nuit, belle vue tout en haut"]}
+  {"m": "Canton Tower", "hr": [9.5, 22], "pr": 19, "vi": 60, "lit": 1, "w": ["Lit in every colour at night, view on top", "Illuminée la nuit, belle vue tout en haut"]},
+  {"m": "Sun Yat-Sen Memorial Hall", "mf": "Mémorial de Sun Yat-sen", "hr": [8.5, 18], "pr": 1, "vi": 40, "w": ["Blue roofed hall from 1931, about €1", "Grande salle au toit bleu de 1931, environ 1 €"]}
  ],
  "KUL": [
   {"m": "Petronas Twin Towers", "pr": 0, "vi": 40, "lit": 1, "w": ["Free from the park below, best when lit", "Gratuit depuis le parc, plus beau illuminé"]},
@@ -116,7 +122,8 @@
   {"m": "Anne Frank House", "hr": [9, 21.5], "pr": 17, "vi": 70, "lit": 1, "w": ["The real hiding place. Tickets sell out weeks ahead.", "La vraie cachette. Complet des semaines à l’avance."]},
   {"m": "Van Gogh Museum", "hr": [9, 17], "pr": 25, "vi": 80, "w": ["The biggest Van Gogh collection anywhere", "La plus grande collection de Van Gogh"]},
   {"m": "Amsterdam Centraal railway station", "no": 1},
-  {"m": "Oude Kerk", "hr": [10, 18], "pr": 14, "vi": 35, "w": ["The oldest building in Amsterdam, art inside", "Le plus vieux bâtiment d’Amsterdam, de l’art dedans"]}
+  {"m": "Oude Kerk", "hr": [10, 18], "pr": 14, "vi": 35, "w": ["The oldest building in Amsterdam, art inside", "Le plus vieux bâtiment d’Amsterdam, de l’art dedans"]},
+  {"mf": "Synagogue portugaise", "hr": [10, 17], "off": [6], "pr": 20, "vi": 45, "w": ["Huge synagogue from 1675, still lit by candles", "Immense synagogue de 1675, encore éclairée à la bougie"]}
  ],
  "FRA": [
   {"m": "Römerberg", "mf": "Römerberg", "pr": 0, "vi": 35, "lit": 1, "w": ["The old square with its half timbered houses", "La vieille place et ses maisons à colombages"]},
@@ -221,7 +228,9 @@
   {"m": "Barceloneta beach", "fr": "Plage de la Barceloneta", "lat": 41.3784, "lon": 2.1925, "pr": 0, "vi": 50, "day": 1, "w": ["The city beach, fried fish bars behind", "La plage de la ville, fritures de poisson derrière"]},
   {"m": "Park Güell", "hr": [9.5, 17.5], "pr": 18, "vi": 60, "w": ["Mosaic benches and a view over the sea", "Bancs en mosaïque et vue sur la mer"]},
   {"m": "Casa Batlló", "pr": 0, "vi": 15, "lit": 1, "w": ["Gaudí’s dragon house, the front costs nothing", "La maison dragon de Gaudí, la façade est gratuite"]},
-  {"m": "Camp Nou", "hr": [10, 18], "pr": 28, "vi": 60, "w": ["Barça’s museum and a stadium being reborn", "Le musée du Barça et un stade qui renaît"]}
+  {"m": "Camp Nou", "hr": [10, 18], "pr": 28, "vi": 60, "w": ["Barça’s museum and a stadium being reborn", "Le musée du Barça et un stade qui renaît"]},
+  {"m": "Cathedral of Santa Eulàlia", "mf": "Cathédrale Sainte-Croix et Sainte-Eulalie", "hr": [9.5, 18.5], "pr": 16, "vi": 45, "w": ["Gothic cathedral with 13 geese in its cloister", "Cathédrale gothique, avec 13 oies dans son cloître"]},
+  {"m": "Barcelona Pavilion", "mf": "Pavillon allemand de Barcelone", "hr": [10, 18], "pr": 9, "vi": 35, "w": ["Mies van der Rohe’s glass and marble icon", "L’icône de verre et de marbre de Mies van der Rohe"]}
  ],
  "MUC": [
   {"m": "Neues Rathaus", "pr": 0, "vi": 35, "lit": 1, "w": ["Marienplatz, its clock and pretzels all around", "Marienplatz, son carillon et des bretzels partout"]},
@@ -243,7 +252,8 @@
   {"m": "Stephansdom", "hr": [9, 20], "pr": 0, "vi": 30, "w": ["The cathedral with the zigzag roof, free", "La cathédrale au toit en zigzag, gratuite"]},
   {"m": "Naschmarkt", "fr": "Naschmarkt", "lat": 48.1985, "lon": 16.3633, "hr": [8, 20], "off": [0], "pr": 8, "vi": 40, "w": ["Food stalls from Vienna to Istanbul", "Des stands de Vienne à Istanbul"]},
   {"m": "Kunsthistorisches Museum", "hr": [10, 18], "off": [1], "pr": 23, "vi": 75, "w": ["A room full of Bruegel, a staircase for emperors", "Une salle entière de Bruegel, un escalier impérial"]},
-  {"m": "Kaisergruft", "hr": [10, 18], "pr": 9, "vi": 35, "w": ["The Habsburgs in very dramatic coffins", "Les Habsbourg, dans des cercueils très théâtraux"]}
+  {"m": "Kaisergruft", "hr": [10, 18], "pr": 9, "vi": 35, "w": ["The Habsburgs in very dramatic coffins", "Les Habsbourg, dans des cercueils très théâtraux"]},
+  {"m": "Wiener Secession", "mf": "Wiener Secession", "hr": [10, 18], "off": [1], "pr": 12, "vi": 45, "w": ["Klimt’s Beethoven Frieze under a golden dome", "La Frise Beethoven de Klimt, sous un dôme doré"]}
  ],
  "FCO": [
   {"m": "Trastevere", "fr": "Trastevere", "lat": 41.8896, "lon": 12.4696, "pr": 0, "vi": 60, "lit": 1, "w": ["Gelato, ivy walls and small trattorias", "Gelato, murs de lierre et petites trattorias"]},
@@ -275,7 +285,10 @@
   {"m": "Royal Palace", "hr": [10, 16], "pr": 19, "vi": 60, "w": ["600 rooms, guard change around noon", "600 pièces, relève de la garde vers midi"]},
   {"m": "Parliament House", "pr": 0, "vi": 10, "lit": 1, "w": ["Parliament on its own little island", "Le parlement sur sa petite île"]},
   {"m": "Swedish Parliament", "no": 1},
-  {"m": "Skansen", "mf": "Skansen", "hr": [10, 16], "pr": 17, "vi": 90, "day": 1, "w": ["Open air museum with bears and old farms", "Musée en plein air, avec des ours et de vieilles fermes"]}
+  {"m": "Skansen", "mf": "Skansen", "hr": [10, 16], "pr": 17, "vi": 90, "day": 1, "w": ["Open air museum with bears and old farms", "Musée en plein air, avec des ours et de vieilles fermes"]},
+  {"m": "Riddarholmen Church", "mf": "Église de Riddarholmen", "no": 1},
+  {"m": "Stockholm City Hall", "mf": "Hôtel de ville", "hr": [9, 16], "pr": 14, "vi": 50, "day": 1, "w": ["Where the Nobel dinner happens, free waterside garden", "La salle du dîner Nobel, jardin gratuit au bord de l’eau"]},
+  {"mf": "Le Cimetière des Bois", "pr": 0, "vi": 60, "day": 1, "w": ["A quiet pine forest cemetery listed by Unesco", "Une forêt de pins paisible, classée par l’Unesco"]}
  ],
  "RIX": [
   {"m": "Art nouveau on Alberta Street", "fr": "Art nouveau, rue Alberta", "lat": 56.9594, "lon": 24.1085, "pr": 0, "vi": 35, "lit": 1, "w": ["A street of faces, lions and flowers in stone", "Une rue de visages, lions et fleurs en pierre"]},
@@ -288,7 +301,8 @@
   {"m": "Chandni Chowk and Khari Baoli", "fr": "Chandni Chowk et Khari Baoli", "lat": 28.6562, "lon": 77.228, "hr": [10, 19], "off": [0], "pr": 0, "vi": 60, "w": ["Spice market and street food of Old Delhi", "Marché aux épices et street food du vieux Delhi"]},
   {"m": "Jama Masjid", "hr": [7, 18], "pr": 3, "vi": 40, "w": ["The great mosque above the bazaar", "La grande mosquée au-dessus du bazar"]},
   {"m": "Red Fort", "hr": [9.5, 16.5], "off": [1], "pr": 6, "vi": 60, "w": ["Red walls two kilometres long", "Deux kilomètres de murs rouges"]},
-  {"m": "Samvidhan Sadan", "no": 1}
+  {"m": "Samvidhan Sadan", "no": 1},
+  {"m": "Jantar Mantar", "mf": "Jantar Mantar", "hr": [6, 18], "pr": 4, "vi": 40, "day": 1, "w": ["Giant stone instruments built to read the stars", "Des instruments de pierre géants pour lire les étoiles"]}
  ],
  "YUL": [
   {"m": "Bagels on the Plateau", "fr": "Bagels du Plateau", "lat": 45.5226, "lon": -73.6015, "pr": 3, "vi": 40, "lit": 1, "w": ["St‑Viateur: warm bagels from the oven, all day", "St‑Viateur : bagels chauds sortis du four"]},
@@ -297,7 +311,8 @@
   {"m": "Old Montreal", "pr": 0, "vi": 60, "lit": 1, "w": ["Stone streets down to the old port", "Des rues de pierre jusqu’au vieux port"]},
   {"m": "Notre-Dame Basilica", "hr": [9, 16.5], "pr": 10, "vi": 35, "w": ["Blue and gold inside, thousands of stars", "Bleu et or à l’intérieur, des milliers d’étoiles"]},
   {"m": "Habitat 67", "pr": 0, "vi": 20, "w": ["Stacked concrete boxes from Expo 67", "Des cubes de béton empilés pour l’Expo 67"]},
-  {"mf": "Biosphère", "hr": [9, 17], "off": [1], "pr": 15, "vi": 60, "w": ["Steel ball from Expo 67, on an island", "Une boule d’acier de l’Expo 67, sur une île"]}
+  {"mf": "Biosphère", "hr": [9, 17], "off": [1], "pr": 15, "vi": 60, "w": ["Steel ball from Expo 67, on an island", "Une boule d’acier de l’Expo 67, sur une île"]},
+  {"m": "St. Joseph's Oratory", "mf": "Oratoire Saint-Joseph", "hr": [7, 20.5], "pr": 0, "vi": 50, "w": ["Canada’s largest church, with a wide view", "La plus grande église du Canada, avec une large vue"]}
  ],
  "YYZ": [
   {"m": "Distillery District", "pr": 0, "vi": 50, "lit": 1, "w": ["Red brick lanes, coffee, no cars", "Ruelles de brique rouge, cafés, sans voitures"]},
@@ -307,7 +322,8 @@
   {"m": "Hockey Hall of Fame", "hr": [10, 17], "pr": 17, "vi": 60, "w": ["Touch the Stanley Cup", "Touche la coupe Stanley"]},
   {"m": "Sankofa Square", "pr": 0, "vi": 15, "lit": 1, "w": ["Screens and street shows, a small Times Square", "Écrans et spectacles, un petit Times Square"]},
   {"m": "Toronto-Dominion Centre", "pr": 0, "vi": 10, "w": ["Black towers by Mies van der Rohe", "Les tours noires de Mies van der Rohe"]},
-  {"m": "Casa Loma", "mf": "Casa Loma", "hr": [9.5, 17], "pr": 27, "vi": 75, "w": ["A real castle in the middle of Toronto", "Un vrai château au milieu de Toronto"]}
+  {"m": "Casa Loma", "mf": "Casa Loma", "hr": [9.5, 17], "pr": 27, "vi": 75, "w": ["A real castle in the middle of Toronto", "Un vrai château au milieu de Toronto"]},
+  {"mf": "Îles de Toronto", "hr": [9, 20], "pr": 6, "vi": 100, "day": 1, "w": ["A short ferry ride, then the best skyline view", "Un court trajet en ferry, puis la plus belle vue"]}
  ],
  "ORD": [
   {"m": "Cloud Gate", "hr": [6, 23], "pr": 0, "vi": 30, "lit": 1, "w": ["The mirror bean and the whole skyline in it", "Le haricot miroir et toutes les tours dedans"]},
@@ -341,7 +357,8 @@
   {"m": "Espanola Way", "pr": 0, "vi": 30, "lit": 1, "w": ["Little street of fairy lights and tapas", "Petite rue de guirlandes et de tapas"], "mf": "+", "fr": "Española Way"},
   {"m": "Vizcaya Museum and Gardens", "hr": [9.5, 16.5], "off": [2], "pr": 23, "vi": 75, "w": ["Italian villa and gardens on the bay", "Villa italienne et jardins sur la baie"]},
   {"m": "Brickell Key", "pr": 0, "vi": 35, "lit": 1, "w": ["Easy walk around a tiny island, skyline view", "Le tour d’une petite île, vue sur les tours"]},
-  {"m": "Miami Circle", "pr": 0, "vi": 15, "w": ["Stone circle from long before Miami", "Cercle de pierre, bien plus vieux que Miami"]}
+  {"m": "Miami Circle", "pr": 0, "vi": 15, "w": ["Stone circle from long before Miami", "Cercle de pierre, bien plus vieux que Miami"]},
+  {"m": "Casa Casuarina", "mf": "Casa Casuarina", "pr": 0, "vi": 15, "w": ["Gianni Versace’s old villa, seen from the street", "L’ancienne villa de Gianni Versace, vue de la rue"]}
  ],
  "MEX": [
   {"m": "Roma Norte tacos", "fr": "Tacos à Roma Norte", "lat": 19.419, "lon": -99.162, "hr": [10, 23], "pr": 5, "vi": 60, "lit": 1, "w": ["Leafy streets and tacos for one euro each", "Rues vertes et tacos à un euro"]},
@@ -441,7 +458,8 @@
   {"m": "Bến Thành Market", "hr": [7, 18], "pr": 0, "vi": 40, "w": ["Food stalls and everything else", "Des stands à manger et tout le reste"]},
   {"m": "Independence Palace", "hr": [8, 15.5], "pr": 2, "vi": 60, "w": ["Time stopped here in April 1975", "Le temps s’est arrêté en avril 1975"]},
   {"m": "Chợ Lớn", "pr": 0, "vi": 60, "w": ["Chinatown temples, incense and cheerful chaos", "Temples, encens et joyeux chaos"], "mf": "Cholon"},
-  {"m": "Bitexco Financial Tower", "hr": [9.5, 21.5], "pr": 9, "vi": 40, "lit": 1, "w": ["Skydeck on floor 49, city lights", "Terrasse au 49e étage, la ville illuminée"]}
+  {"m": "Bitexco Financial Tower", "hr": [9.5, 21.5], "pr": 9, "vi": 40, "lit": 1, "w": ["Skydeck on floor 49, city lights", "Terrasse au 49e étage, la ville illuminée"]},
+  {"m": "Saigon Opera House", "mf": "Théâtre municipal de Hô Chi Minh-Ville", "pr": 0, "vi": 20, "lit": 1, "w": ["French opera house from 1900, best lit up at night", "Un opéra français de 1900, superbe éclairé le soir"]}
  ],
  "AMM": [
   {"m": "Amman Citadel", "hr": [8, 16], "pr": 4, "vi": 70, "w": ["Roman temple above the white city", "Temple romain au-dessus de la ville blanche"]},
