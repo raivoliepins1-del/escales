@@ -41,8 +41,8 @@ Object.assign(GL.en, { must: 'Must see', from: p => `from ${p}`, fc: 'Free cance
   tzLayH: 'Ready-made layover tours', tzLayS: 'Airport pickup and drop-off included, timed around your connection.', tzToursH: h => `Guided tours that fit your ${h}`, tzToursH2: 'Or join a guided tour in town', tzToursS: 'Well rated and short enough for your time in town.',
   tzTr: p => `Rather skip public transport? Private airport transfer from ${p}`, gygS: c => `More ${c} activities on GetYourGuide`, gygAll: 'See all on GetYourGuide ↗', tzLoad: 'Finding tours that fit your layover…',
   tzFine: 'Prices per person, checked today with our partners; the final price shows on their site. LayGo may earn a commission, at no extra cost to you.' });
-Object.assign(GL.fr, { mealAt: { breakfast: n => `Petit déjeuner : ${n}`, lunch: n => `Déjeuner : ${n}`, dinner: n => `Dîner : ${n}`, coffee: n => `Pause : ${n}` }, mealNear: { breakfast: n => `Petit déjeuner près de ${n}`, free: n => `Temps libre autour de ${n}`, night: () => 'Nuit de repos à ton hôtel', lunch: n => `Déjeuner dans le coin de ${n}`, dinner: n => `Dîner dans le coin de ${n}`, coffee: n => `Café près de ${n}` }, skip: 'Retirer', restore: n => `Remettre ${n} ${n > 1 ? 'étapes retirées' : 'étape retirée'}`, paceA: 'Rythme', live: 'LayGo Live' });
-Object.assign(GL.en, { mealAt: { breakfast: n => `Breakfast: ${n}`, lunch: n => `Lunch: ${n}`, dinner: n => `Dinner: ${n}`, coffee: n => `Break: ${n}` }, mealNear: { breakfast: n => `Breakfast near ${n}`, free: n => `Free time around ${n}`, night: () => 'A night’s rest at your hotel', lunch: n => `Lunch near ${n}`, dinner: n => `Dinner near ${n}`, coffee: n => `Coffee near ${n}` }, skip: 'Skip', restore: n => `Bring back ${n} skipped ${n === 1 ? 'stop' : 'stops'}`, paceA: 'Pace', live: 'LayGo Live' });
+Object.assign(GL.fr, { mealAt: { breakfast: n => `Petit déjeuner : ${n}`, lunch: n => `Déjeuner : ${n}`, dinner: n => `Dîner : ${n}`, coffee: n => `Pause : ${n}` }, mealNear: { breakfast: n => `Petit déjeuner près de ${n}`, free: n => `Flâne autour de ${n}`, night: () => 'Nuit de repos à ton hôtel', lunch: n => `Déjeuner dans le coin de ${n}`, dinner: n => `Dîner dans le coin de ${n}`, coffee: n => `Café près de ${n}` }, skip: 'Retirer', restore: n => `Remettre ${n} ${n > 1 ? 'étapes retirées' : 'étape retirée'}`, paceA: 'Rythme', live: 'LayGo Live' });
+Object.assign(GL.en, { mealAt: { breakfast: n => `Breakfast: ${n}`, lunch: n => `Lunch: ${n}`, dinner: n => `Dinner: ${n}`, coffee: n => `Break: ${n}` }, mealNear: { breakfast: n => `Breakfast near ${n}`, free: n => `Wander around ${n}`, night: () => 'A night’s rest at your hotel', lunch: n => `Lunch near ${n}`, dinner: n => `Dinner near ${n}`, coffee: n => `Coffee near ${n}` }, skip: 'Skip', restore: n => `Bring back ${n} skipped ${n === 1 ? 'stop' : 'stops'}`, paceA: 'Pace', live: 'LayGo Live' });
 /* how much a plan holds, by pace: the number of stops follows the hours in town, so a long day stays full even when relaxed.
    k = visit length, per = minutes of town per stop, then the length of each meal */
 const GPACE = {
@@ -213,11 +213,13 @@ function gPlan(d, it, H) {
 function gPlanRun(d, it, H, pad, hours) {
   const C = CEN[H.cityEN] || [H.lat, H.lon], km_ = (a, b) => Escale.km({ lat: a[0], lon: a[1] }, { lat: b[0], lon: b[1] });
   const PC = GPACE[wp.pace] || GPACE.normal, SK = gSkipL(H.c), PN = gPinL(H.c), M = 60000, r5 = ms => Math.ceil(ms / 3e5) * 3e5;
-  const max = Math.min(PC.cap, wp.budget === 'low' && wp.pace !== 'brisk' ? 5 : 99, Math.max(PC.min, Math.round(it.city / PC.per))), musMax = PC.mus + (it.city >= 540 ? 1 : 0), kinds = {}, big_ = s => gVisit(s) >= 75 && !s.lit && !s.day;
+  const max = Math.min(PC.cap, wp.budget === 'low' && wp.pace !== 'brisk' ? (it.city >= 600 ? 6 : 5) : 99, Math.max(PC.min, Math.round(it.city / PC.per))), musMax = PC.mus + (it.city >= 540 ? 1 : 0), kinds = {}, big_ = s => gVisit(s) >= 75 && !s.lit && !s.day;
   const S0 = d.sights.filter(s => s.lat != null && s.km != null && (s.km <= 9 || (s.r && s.km <= 16)) && s.kind !== 'do' && !s.no && !SK.includes(s.n) && !gClosed(s));
   const top = Math.max(10, max + 3), S = S0.slice(0, top).concat(S0.slice(top).filter((s, n, l) => PN.includes(s.n) || (liked().length && gLike(s) > 0 && l.filter(q => gLike(q) > 0).indexOf(s) < 4)));
   const end = it.s1, out = [], used = new Set(), ate = {}, lh = ms => { const [h, m] = t(H.tz, ms).split(':').map(Number); return h + m / 60; };
   const light = ms => { const s = Escale.sun ? Escale.sun(ms, H.lat, H.lon) : null; if (!s) return [10, 14]; const a = lh(s.rise), b = lh(s.set); return [a, b < a ? 24 : b]; }, wd = ms => new Date(Escale.localDate(H.tz, ms) + 'T12:00:00Z').getUTCDay();
+  /* someone who heads back between 18:30 and 21:00 eats early instead of walking around hungry */
+  const lastH = lh(end), din = lastH > 18.4 && lastH < 21 && end - it.s0 < 20 * 36e5 ? Math.max(17, Math.min(18.25, lastH - 2.25)) : 18.25;
   let tm = it.s0, pos = C, nS = 0, mus = 0, bank = 0, run = 0, idle = 0, lastEat = it.s0, dayS = 0;
   const near = () => { for (let i = out.length - 1; i >= 0; i--) if (out[i].type === 'sight') return out[i].s.n; return null; };
   const home = () => gMove(km_(pos, C)) * M, left = () => (end - home() - tm) / M;
@@ -235,7 +237,7 @@ function gPlanRun(d, it, H, pad, hours) {
     const h = lh(tm), el = (tm - it.s0) / M, since = (tm - lastEat) / M, fit = k => PC.meal[k] && !ate[k] && left() > (k === 'lunch' || k === 'dinner' ? 68 : PC.meal[k] + 20);
     if (fit('breakfast') && h >= 5.5 && h < 9.25 && !dayS && it.city > 300) return 'breakfast';
     if (fit('lunch') && h >= 11.5 && h < 14.75 && el >= 45) return 'lunch';
-    if (fit('dinner') && h >= 18.25 && h < 21.75 && el >= 45) return 'dinner';
+    if (fit('dinner') && h >= din && h < 21.75 && el >= 45) return 'dinner';
     if (fit('coffee') && since >= 170 && ((h >= 9.5 && h < 11) || (h >= 14.75 && h < 17.5))) return 'coffee';
     return null;
   };
@@ -272,13 +274,15 @@ function gPlanRun(d, it, H, pad, hours) {
     const h = lh(tm), next = [];
     if (hours && h >= 20.5 && night()) continue;
     if (hours && nS < max && h < 9) next.push(Math.max(8.75, Math.min(9, light(tm)[0])));
-    [['lunch', 12], ['dinner', 18.5]].forEach(([k, x]) => { if (PC.meal[k] && !ate[k] && h < x) next.push(x); });
+    [['lunch', 12], ['dinner', din + .25]].forEach(([k, x]) => { if (PC.meal[k] && !ate[k] && h < x) next.push(x); });
     const n = next.length ? Math.min(...next) : null, until = n ? r5(tm + (n - h) * 36e5) : 0;
     if (!n || until <= tm || end - home() - until < 45 * M) break;
     idle += (until - tm) / M; const b = tm; rest(until); if (tm === b) tm = until;
   }
   const back = gMove(km_(pos, C)), lastT = end - back * M, spare = (lastT - tm) / M; idle += Math.max(0, spare);
   if (spare >= 25) rest(Math.floor(lastT / 3e5) * 3e5);
+  /* two breaks in a row are one break */
+  for (let i = out.length - 1; i > 0; i--) { const a = out[i - 1], b = out[i]; if (a.type === 'meal' && b.type === 'meal' && a.kind === 'free' && b.kind === 'free') { a.leave = b.leave; a.dur = Math.round((b.leave - a.arrive) / M); out.splice(i, 1); } }
   return { steps: out, home: tm + back * M, back, C, idle, pts: out.filter(x => x.type === 'sight').map(x => [x.s.lat, x.s.lon]) };
 }
 function gPlanHtml(d, it, id, H, P, hero, T) {
@@ -323,9 +327,9 @@ function tbFill(d) {
   const it = GM.it, H = A(it.hub), P = it.city >= 60 ? gPlan(d, it, H) : null;
   const seen = new Set(), list = [...(P ? P.steps.filter(x => x.type === 'sight').map(x => ({ s: x.s, at: x.arrive })) : []), ...d.sights.map(s => ({ s }))].filter(x => x.s.img && !seen.has(x.s.n) && seen.add(x.s.n)).slice(0, innerWidth <= 640 ? 4 : 5).sort((a, b) => (a.at || 9e15) - (b.at || 9e15));
   if (list.length < 2) return;
-  go.innerHTML = `<span class="tb-gh"><b>${esc(PXL().goH(hm(it.city), cn(H)))}</b><small>${t(H.tz, it.s0)} → ${t(H.tz, it.s1)}</small></span><span class="tb-gr">${list.map(({ s, at }) => `<button type="button" class="tb-gc" aria-pressed="false"><img src="${esc(gim(s.img))}" data-fb="${esc(s.img)}" alt="" decoding="async" referrerpolicy="no-referrer"><b>${esc(s.n)}</b>${at ? `<small>${t(H.tz, at)}</small>` : ''}${s.d ? `<em>${esc(gCap(s.d))}</em>` : ''}</button>`).join('')}</span>`;
+  go.innerHTML = `<span class="tb-gh"><b>${esc(PXL().goH(hTxt(it.explore || it.city), cn(H)))}</b><small>${t(H.tz, it.s0)} → ${t(H.tz, it.s1)}</small></span><span class="tb-gr">${list.map(({ s, at }) => `<button type="button" class="tb-gc" aria-pressed="false"><img src="${esc(gim(s.img))}" data-fb="${esc(s.img)}" alt="" decoding="async" referrerpolicy="no-referrer"><b>${esc(s.n)}</b>${at ? `<small>${t(H.tz, at)}</small>` : ''}${s.d ? `<em>${esc(gCap(s.d))}</em>` : ''}</button>`).join('')}</span>`;
   go.querySelectorAll('img').forEach(i => gErr(i, () => { const c = i.closest('.tb-gc'); if (c) c.remove(); }));
-  sc.classList.add('has'); sc.setAttribute('aria-label', `${PXL().goH(hm(it.city), cn(H))}: ${list.map(x => x.s.n).join(', ')}`);
+  sc.classList.add('has'); sc.setAttribute('aria-label', `${PXL().goH(hTxt(it.explore || it.city), cn(H))}: ${list.map(x => x.s.n).join(', ')}`);
   /* a click opens one sight, a click on the open one goes to the next */
   const cards = () => [...go.querySelectorAll('.tb-gc')], show = c => { cards().forEach(y => { y.classList.toggle('sel', y === c); y.setAttribute('aria-pressed', y === c); }); go.classList.toggle('one', !!c); };
   go.addEventListener('click', e => { const c = e.target.closest('.tb-gc'); if (!c || !sc.classList.contains('on')) return; e.stopPropagation(); const l = cards(), n = c.classList.contains('sel') ? l[(l.indexOf(c) + 1) % l.length] : c; show(n); if (document.activeElement === c && n !== c) n.focus({ preventScroll: true }); });

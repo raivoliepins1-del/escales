@@ -461,7 +461,7 @@ function show() { if (!trips.out || busy) return; if (view === 'walk' && walk) r
 
 function tripTabs() {
   if (!trips.ret) return '';
-  return `<div class="trip" role="group" aria-label="${esc(L.tripAria)}">${['out', 'ret'].map(k => { const x = twAct(trips[k]), dr = trips[k].st.dir, s = !dr && x.st.sel !== null ? x.items[x.st.sel] : null; return `<button data-trip="${k}" aria-pressed="${cur === k}"><small>${k === 'out' ? L.outL : L.retL} · ${esc(dfmt({ day: 'numeric', month: 'long' }, x.ds))}</small><b>${esc(cn(x.O))} → ${esc(cn(x.D))}</b><em>${dr ? esc(drSay(dr)) : s ? esc(L.chosen(cn(A(s.hub)), nb(hm(s.explore)))) : L.toChoose}</em></button>`; }).join('')}</div>`;
+  return `<div class="trip" role="group" aria-label="${esc(L.tripAria)}">${['out', 'ret'].map(k => { const x = twAct(trips[k]), dr = trips[k].st.dir, s = !dr && x.st.sel !== null ? x.items[x.st.sel] : null; return `<button data-trip="${k}" aria-pressed="${cur === k}"><small>${k === 'out' ? L.outL : L.retL} · ${esc(dfmt({ day: 'numeric', month: 'long' }, x.ds))}</small><b>${esc(cn(x.O))} → ${esc(cn(x.D))}</b><em>${dr ? esc(drSay(dr)) : s ? esc(L.chosen(cn(A(s.hub)), nb(hTxt(s.explore)))) : L.toChoose}</em></button>`; }).join('')}</div>`;
 }
 /* airline logos (public airline logo CDN, wordmarks); the code comes from the flight number, else from the airline's name */
 const ALC = { 'Aegean': 'A3', 'Aer Lingus': 'EI', 'Aeroméxico': 'AM', 'Air Canada': 'AC', 'Air France': 'AF', 'Air India': 'AI', 'American Airlines': 'AA', 'Austrian': 'OS', 'Avianca': 'AV', 'British Airways': 'BA', 'Brussels Airlines': 'SN', 'Cathay Pacific': 'CX', 'China Eastern': 'MU', 'Copa Airlines': 'CM', 'Delta': 'DL', 'EVA Air': 'BR', 'EgyptAir': 'MS', 'Emirates': 'EK', 'Ethiopian Airlines': 'ET', 'Etihad': 'EY', 'Finnair': 'AY', 'ITA Airways': 'AZ', 'Iberia': 'IB', 'Icelandair': 'FI', 'Japan Airlines': 'JL', 'KLM': 'KL', 'Kenya Airways': 'KQ', 'Korean Air': 'KE', 'LATAM': 'LA', 'LOT': 'LO', 'Lufthansa': 'LH', 'Malaysia Airlines': 'MH', 'Qantas': 'QF', 'Qatar Airways': 'QR', 'Royal Air Maroc': 'AT', 'SAS': 'SK', 'Singapore Airlines': 'SQ', 'South African Airways': 'SA', 'Swiss': 'LX', 'TAP Air Portugal': 'TP', 'Thai Airways': 'TG', 'Turkish Airlines': 'TK', 'United': 'UA', 'Vueling': 'VY', 'airBaltic': 'BT', 'Air China': 'CA', 'ANA': 'NH', 'China Southern': 'CZ', 'Hainan Airlines': 'HU', 'easyJet': 'U2', 'Ryanair': 'FR', 'Wizz Air': 'W6', 'Norwegian': 'DY', 'Transavia': 'HV', 'Pegasus': 'PC', 'flydubai': 'FZ', 'Saudia': 'SV', 'Oman Air': 'WY', 'Gulf Air': 'GF', 'Air Europa': 'UX', 'Asiana Airlines': 'OZ', 'Vietnam Airlines': 'VN', 'Philippine Airlines': 'PR', 'Garuda Indonesia': 'GA', 'IndiGo': '6E', 'Air Astana': 'KC', 'Air Arabia': 'G9', 'Eurowings': 'EW', 'Condor': 'DE', 'Air Serbia': 'JU', 'Uzbekistan Airways': 'HY', 'Royal Jordanian': 'RJ' };
@@ -478,15 +478,14 @@ function detHtml(det, alts) {
   const w = CL(), H = A(det.hub), c = cn(H), title = det.trip ? det.trip.stays.map(s => cn(A(s.hub))).join(' + ') : stayYour(det);
   const soon = Math.abs(det.s0 - Date.now()) < 36 * 36e5;
   const go = trips[cur].ex ? `<button type="button" class="bb-go" data-cnow>${esc(w.exNow)}</button>` : trips.ret ? `<button type="button" class="bb-go" data-city="${state.det}">${esc((cur === 'out' ? w.chOut : w.chBack)(det.trip ? title : c))}</button>` : det.book ? `<a class="bb-go" data-cleave href="${esc(tagBook(det.book, bookLegs(det, trips[cur].O)))}" target="_blank" rel="${bookRel}">${esc(w.buy)}</a>` : `<button type="button" class="bb-go" data-ckeep>${esc(w.keep)}</button>`;
-  return `<div class="modal${mEnter ? ' enter' : ''}" role="dialog" aria-modal="true" aria-label="${esc(c)}"><button class="mbg" data-det="-1" tabindex="-1" aria-label="${esc(L.closeDet)}"></button><div class="mpanel detail cl-det" id="det" style="${cityCss(H.c)}"><div class="dhead"><div class="dh-t"><b>${esc(title)}</b></div><button class="x xx" data-det="-1" aria-label="${esc(L.closeDet)}">✕</button></div>
+  return `<div class="modal${mEnter ? ' enter' : ''}" role="dialog" aria-modal="true" aria-label="${esc(c)}"><button class="mbg" data-det="-1" tabindex="-1" aria-label="${esc(L.closeDet)}"></button><div class="mpanel detail cl-det" id="det" style="${cityCss(H.c)}"><div class="dhead"><div class="dh-t"><b>${esc(cn(trips[cur].O))} → ${esc(cn(trips[cur].D))}</b></div><button class="x xx" data-det="-1" aria-label="${esc(L.closeDet)}">✕</button></div>
    ${phead(det)}
    ${trips[cur].ex ? `<p class="cl-dir">${esc(w.exNote(dayL(Escale.localDate('Europe/Paris', trips[cur].at))))}</p>` : ''}
    ${det.trip ? twFull(det) : ''}
    <section class="gd" id="guidePh" aria-label="${esc(w.yourDay)}"></section>
    ${tmHtml(det)}
    <h3 class="cl-h">${esc(w.flightsH)}</h3>${card(det, alts)}
-   ${ckHtml(det)}
-   <details class="cl-rest" data-rest${FOPEN.has('rest') ? ' open' : ''}><summary><b>${esc(w.restH(c))}</b><span>${esc(w.restS)}</span></summary><section class="gd" id="guideMore"></section></details>
+   <details class="cl-rest" data-rest${FOPEN.has('rest') ? ' open' : ''}><summary><b>${esc(w.restH(c))}</b><span>${esc(w.restS)}</span></summary>${ckHtml(det)}<section class="gd" id="guideMore"></section></details>
    <div class="bbar"><div class="bb-t"><b>${eur(det.price)}</b><small>${esc(trips.ret ? w.oneWay : w.whole)}</small></div><div class="bb-a">${soon ? `<button type="button" class="bb-live" data-live="${state.det}">${esc(w.startDay)}</button>` : ''}${go}</div></div></div></div>`;
 }
 function detMount(det) {
@@ -647,30 +646,17 @@ const TBI = {
   safe: '<path d="M12 3 5 6v5.500c0 4.500 3 7.800 7 9.500 4-1.700 7-5 7-9.500V6z"/><path d="m9 12 2.200 2.200L15.500 10"/>'
 };
 function card(it, alts = []) {
-  const r = last, O = it.O || r.O, D = it.D || r.D, H = A(it.hub), [l1, l2] = it.legs, tot = l2.arr - l1.dep, id = r.items.indexOf(rawIt(it)), ST = L.segT;
-  const tz = H.tz, rng = (a, b) => `${t(tz, a)} → ${t(tz, b)}`, C = L.calc;
+  const r = last, O = it.O || r.O, D = it.D || r.D, H = A(it.hub), [l1, l2] = it.legs, id = r.items.indexOf(rawIt(it)), tz = H.tz, w = CL();
   /* in a trip with two layovers the flights are in the big bar above, so this one shows the stay alone */
   const T0 = it.trip ? l1.arr : l1.dep, T1 = it.trip ? l2.dep : l2.arr, len = T1 - T0;
   const track = it.trip ? barStay(it, len, r.pass) : barFly(l1, O, H, l1.dur * 6e4 / len, r.ds) + barStay(it, len, r.pass) + barFly(l2, H, D, l2.dur * 6e4 / len, r.ds);
-  const dayTxt = it.days.map(([a, b]) => rng(a, b)).join(L.and);
-  const tipExp = TP(L.tExpH, `${C[0]}\t${hm(it.lay)}`, `${C[1]}\t− ${hm(it.exit)}`, `${C[2]}\t− ${hm(it.tr * 2)}`, `${C[3]}\t− ${hm(it.buf)}`, `= ${C[4]}\t${hm(it.city)}`, it.explore < it.city ? [`${C[5]}\t${hm(it.explore)}`, L.tExpNight] : '', L.tLocal(cn(H)));
-  const tipDay = TP(L.tDayH, dayTxt ? L.tDay(dayTxt) : L.tNoDayT);
-  const fd = r.fastest, tipDur = it.trip ? TP(L.tDurH, ...it.trip.legs.flatMap((l, i) => [`${l.a} → ${l.b}\t${hm(l.dur)}`, it.trip.stays[i] ? `${L.tLay(cn(A(it.trip.stays[i].hub)))}\t${hm(it.trip.stays[i].lay)}` : '']), `= ${L.tTot}\t${hm(it.dur)}`) : TP(L.tDurH, `${ST.f1}\t${hm(l1.dur)}`, `${L.tLay(cn(H))}\t${hm(it.lay)}`, `${ST.f2}\t${hm(l2.dur)}`, `= ${L.tTot}\t${hm(it.dur)}`, it.extra > 0 ? [`${L.tFastest} (${fd.hub ? L.kFastVia(cn(A(fd.hub))) : L.kFastDirect})\t${hm(fd.dur)}`, `= ${L.tMore}\t${hm(it.extra)}`] : '');
-  const dref = cheapest(r.direct), dmin = dref ? dref.price : null, delta = dmin && !it.trip ? it.price - dmin : null;
-  const ent = entOf(H, r.pass).s === 'ok', stp = stopText(it, H);
-  const badges = [`<span class="badge ${ent ? 'ok' : 'warn'}">${ent ? '✓ ' : '! '}${esc(entryText(it, H, r.pass))}</span>`,
-    stp ? `<span class="badge star">★ ${esc(stp)}</span>` : '',
-    tkBadge(it),
-    it.overnight ? `<span class="badge warn">${L.bHotel}</span>` : '',
-    it.explore ? `<span class="badge tip" tabindex="0" data-tip="${tipDay}">${it.day >= Math.min(it.city, it.explore) * .7 ? L.bDayT : L.bEve}</span>` : ''].join('');
-  const open = state.open === id;
+  const dref = cheapest(r.direct), delta = dref && !it.trip ? it.price - dref.price : null, xt = Math.max(0, it.extra || 0);
+  const time = xt < 45 ? w.sameT(hTxt(it.explore), cn(H)) : nightOnly(it) ? w.laterN(hTxt(xt), cn(H)) : w.later(hTxt(xt), hTxt(it.explore), cn(H));
   return `<article class="card${state.sel === id ? ' sel' : ''}">
-   <div class="c1"><div><h3 class="city">${esc(cn(H))}<span class="pill${it.explore < 180 ? ' low' : ''}" tabindex="0" data-tip="${TP(L.tVerdictH, L.tVerdict.map(x => '• ' + x))}">${esc(L.verdict[it.vk])}</span></h3><div class="tag">${esc(lang === 'en' ? H.tagEN : H.tag)}</div>
-     <div class="big"><span class="tip" tabindex="0" data-tip="${tipExp}">${L.toExplore(hm(it.explore))}</span></div><div class="why">${why(it, H, delta)}</div></div>
-    ${it.trip ? '' : `<div class="price">${it.real && !r.test ? `<span>${L.bookNote}</span>` : ''}<strong class="tip" tabindex="0" data-tip="${TP(L.tPriceH, L.tPrice(!!r.live, r.live ? t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at) : '', prov()))}">${eur(it.price)}</strong>${delta !== null ? `<span class="tip${delta < 0 ? ' cheap' : ''}" tabindex="0" data-tip="${TP(L.tDeltaH, `${L.kDirect}\t${eur(dmin)}`, `${L.tThis}\t${eur(it.price)}`, `= ${delta < 0 ? L.tLess : L.tMoreP}\t${eur(Math.abs(delta))}`)}">${delta < 0 ? L.lessDirect(eur(-delta)) : L.moreDirect(eur(delta))}</span>${fairSay(it, dref).map(s => `<span>${esc(s)}</span>`).join('')}` : ''}${it.real ? `<span class="pbag">${esc(bagSay(it.bag))}</span>` : ''}<span class="tip" tabindex="0" data-tip="${tipDur}">${L.journey(hm(it.dur))}${it.extra > 0 ? L.moreFast(hm(it.extra)) : ''}</span></div>`}</div>
+   ${it.trip ? '' : `<div class="cl-fp"><p class="cl-pr"><b>${eur(it.price)}</b>${delta === null ? '' : `<span class="${delta < 0 ? 'save' : ''}">${esc(delta < 0 ? w.less(eur(-delta), 'direct') : delta > 0 ? w.more(eur(delta), 'direct') : w.same('direct'))}</span>`}</p>${delta !== null ? fairSay(it, dref).map(s => `<p class="cl-ti">${esc(s)}</p>`).join('') : ''}${it.real ? `<p class="cl-ti">${esc(bagSay(it.bag))}</p>` : ''}<p class="cl-ti">${esc(time)}</p></div>`}
    ${it.trip ? '' : timesHtml(it, alts)}
-   <div class="tl"><div class="track xb" role="group" aria-label="${esc(nb(L.tlAria(hm(l1.dur), it.city ? L.inTown(hm(it.city)) : L.atAirport(hm(it.lay)), hm(l2.dur))))}">${track}</div>
-    ${it.trip ? `<div class="ticks"><div><b>${t(tz, l1.arr)}${plus(tz, l1.arr, r.ds)}</b> ${esc(l1.b)}<small>${esc(PXL().landed(cn(H)))}</small></div><div class="m"><b>${t(tz, it.s0)} → ${t(tz, it.s1)}</b><small>${esc(it.city ? L.inTown(hm(it.city)) : L.atAirport(hm(it.lay)))}</small></div><div class="r"><b>${t(tz, l2.dep)}${plus(tz, l2.dep, r.ds)}</b> ${esc(l2.a)}<small>${esc(BXL().dep)}</small></div></div>` : `<div class="ticks"><div><b>${t(O.tz, l1.dep)}</b> ${esc(l1.a)}<small>${esc(PXL().local(cn(O)))}</small></div><div class="m"><b>${t(tz, l1.arr)}${plus(tz, l1.arr, r.ds)} → ${t(tz, l2.dep)}${plus(tz, l2.dep, r.ds)}</b> ${esc(l1.b)}<small>${esc(PXL().landed(cn(H)))} · ${esc(tzSay(tzGap(tz, O.tz, l1.arr), cn(O)))}</small></div><div class="r"><b>${t(D.tz, l2.arr)}${plus(D.tz, l2.arr, r.ds)}</b> ${esc(l2.b)}<small>${esc(PXL().local(cn(D)))}</small></div></div>`}${barHint()}</div>
+   <div class="tl"><div class="track xb" role="group" aria-label="${esc(nb(L.tlAria(hm(l1.dur), it.city ? L.inTown(hTxt(it.explore || it.city)) : L.atAirport(hm(it.lay)), hm(l2.dur))))}">${track}</div>
+    ${it.trip ? `<div class="ticks"><div><b>${t(tz, l1.arr)}${plus(tz, l1.arr, r.ds)}</b> ${esc(l1.b)}<small>${esc(PXL().landed(cn(H)))}</small></div><div class="m"><b>${t(tz, it.s0)} → ${t(tz, it.s1)}</b><small>${esc(it.city ? L.inTown(hTxt(it.explore || it.city)) : L.atAirport(hm(it.lay)))}</small></div><div class="r"><b>${t(tz, l2.dep)}${plus(tz, l2.dep, r.ds)}</b> ${esc(l2.a)}<small>${esc(BXL().dep)}</small></div></div>` : `<div class="ticks"><div><b>${t(O.tz, l1.dep)}</b> ${esc(l1.a)}<small>${esc(PXL().local(cn(O)))}</small></div><div class="m"><b>${t(tz, l1.arr)}${plus(tz, l1.arr, r.ds)} → ${t(tz, l2.dep)}${plus(tz, l2.dep, r.ds)}</b> ${esc(l1.b)}<small>${esc(PXL().landed(cn(H)))} · ${esc(tzSay(tzGap(tz, O.tz, l1.arr), cn(O)))}</small></div><div class="r"><b>${t(D.tz, l2.arr)}${plus(D.tz, l2.arr, r.ds)}</b> ${esc(l2.b)}<small>${esc(PXL().local(cn(D)))}</small></div></div>`}${barHint()}</div>
    ${qkHtml(it, alts)}
    <div class="acts"${trips && trips.ret ? '' : ' hidden'}>${trips && trips.ret ? `<button class="pick" data-pick="${id}">${state.sel === id ? L.picked : L.pick}</button>${state.sel === id && it.city >= 60 ? `<button data-walk>${L.walkPlan}</button>` : ''}` : ''}</div>
   </article>`;
@@ -681,7 +667,7 @@ function picks() { return ['out', 'ret'].filter(k => trips[k] && (trips[k].st.di
 const stays = () => picks().filter(p => !p.dir);
 function dock() {
   const p = picks(), on = p.length > 0 && view !== 'walk'; $('#dock').classList.toggle('on', on); if (!on) return;
-  $('#dockT').textContent = nb(p.map(({ k, it, dir }) => `${trips.ret ? (k === 'out' ? L.dOut : L.dRet) : L.dEsc}${dir ? drSay(it) : `${cn(A(it.hub))}, ${hm(it.explore)}`}`).join(' · '));
+  $('#dockT').textContent = nb(p.map(({ k, it, dir }) => `${trips.ret ? (k === 'out' ? L.dOut : L.dRet) : L.dEsc}${dir ? drSay(it) : stayIn(it)}`).join(' · '));
   const tot = p.reduce((n, { it }) => n + it.price, 0), need = trips.ret && p.length < 2;
   $('#dockS').textContent = nb(need ? L.dSoFar(eur(tot), p[0].k === 'out' ? 'ret' : 'out') : `${eur(tot)} ${trips.ret ? L.dRT : ''} · ${p.length > 1 && !p.some(q => q.dir) ? L.bonus2 : cn(trips.out.O) + ' → ' + cn(trips.out.D)}`);
   $('#nextT').hidden = !need; $('#nextT').textContent = p[0] && p[0].k === 'out' ? L.nextRet : L.nextOut;

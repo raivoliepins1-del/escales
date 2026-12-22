@@ -13,7 +13,7 @@ const CLW = {
     tooShort: 'This trip is too short for a layover. LayGo is best on long trips, like London to Bangkok.', tooShortB: 'See London to Bangkok', noCity: d => `No good layover to ${d} on this date. Try another day, or see how it works on a long trip.`,
     passQ: 'Which passport do you have?', passS: 'We ask once, to show the visa rules of each city.', pass: { eu: 'EU', uk: 'UK', us: 'US', ca: 'Canada', au: 'Australia', other: 'Other' }, passL: { eu: 'EU passport', uk: 'UK passport', us: 'US passport', ca: 'Canadian passport', au: 'Australian passport', other: 'Your passport' }, passCh: 'Change',
     visaNo: 'We do not know your visa rules yet. Check the official page.', visaT: { ok: 'No visa needed', permit: 'Online form or permit needed', visa: 'Visa needed', check: 'Check your visa' }, off: 'Official page ↗',
-    wH: 'Five things people worry about', wVisa: (p, s) => `${p}: ${s}`, wBag1: d => `Your big bag usually goes straight to ${d}. Ask at check in.`, wBagS: c => `Separate tickets: pick up your big bag in ${c} and check it in again.`, wBagUS: 'In the US you pick up your big bag, then drop it again after customs.', wBack: (a, h) => `Leave the centre by ${a}. You are at the airport ${h} before take off.`,
+    wH: 'Five things people worry about', sBag: 'Your big bag travels on without you', sBagS: 'You pick up your big bag on the way', sBack: a => `Leave the centre by ${a}`, sLate: 'First flight late? The airline rebooks you', sLateS: 'First flight late? You are not protected', sLateO: 'First flight late? Check your booking', sCost: p => `About ${p} for the day`, sCost0: 'The cost of the day', wVisa: (p, s) => `${p}: ${s}`, wBag1: d => `Your big bag usually goes straight to ${d}. Ask at check in.`, wBagS: c => `Separate tickets: pick up your big bag in ${c} and check it in again.`, wBagUS: 'In the US you pick up your big bag, then drop it again after customs.', wBack: (a, h) => `Leave the centre by ${a}. You are at the airport ${h} before take off.`,
     wOne: 'One booking: if the airline makes you miss the second flight, it must rebook you.', wSep: 'Separate tickets: if the first flight is late, the second one is not protected.', wOwn: 'One booking for both flights? Then the airline must rebook you if it makes you miss the second one.', wCost: x => x, wBagO: 'Your big bag usually goes straight to your last stop. Ask at check in.',
     cost: (a, l) => `About ${a} for the day: ${l}.`, cF: p => `${p} food`, cR: p => `${p} to town and back`, cT: p => `${p} tickets`, cB: p => `${p} hostel bed`, cBfree: 'bed offered by the airline, ask', cP: 'plus tickets marked “Paid entry”',
     free: 'Free', about: p => `About ${p}`, paid: 'Paid entry', often: 'Usually free', sleep: 'Sleep', sleepB: p => `A hostel bed costs about ${p}. Book it before you fly.`, sleepF: a => `${a} often offers a free hotel for a night like this. Ask before you pay for a bed.`,
@@ -35,7 +35,7 @@ const CLW = {
     tooShort: 'Ce trajet est trop court pour une escale. LayGo est fait pour les longs trajets, comme Paris → Tokyo.', tooShortB: 'Voir Paris → Tokyo', noCity: d => `Pas de bonne escale vers ${d} à cette date. Essaie un autre jour, ou vois comment ça marche sur un long trajet.`,
     passQ: 'Tu as quel passeport ?', passS: 'On demande une seule fois, pour afficher les règles de visa de chaque ville.', pass: { eu: 'UE', uk: 'Royaume‑Uni', us: 'États‑Unis', ca: 'Canada', au: 'Australie', other: 'Autre' }, passL: { eu: 'Passeport UE', uk: 'Passeport britannique', us: 'Passeport américain', ca: 'Passeport canadien', au: 'Passeport australien', other: 'Ton passeport' }, passCh: 'Changer',
     visaNo: 'On ne connaît pas encore tes règles de visa. Vérifie la page officielle.', visaT: { ok: 'Pas de visa', permit: 'Formulaire en ligne ou permis à prévoir', visa: 'Visa à prévoir', check: 'Vérifie ton visa' }, off: 'Page officielle ↗',
-    wH: 'Les cinq questions que tout le monde se pose', wVisa: (p, s) => `${p} : ${s}`, wBag1: d => `Ta valise va en général directement à ${d}. Demande à l’enregistrement.`, wBagS: c => `Billets séparés : récupère ta valise à ${c} et enregistre‑la de nouveau.`, wBagUS: 'Aux États‑Unis, tu récupères ta valise puis tu la redéposes après la douane.', wBack: (a, h) => `Quitte le centre à ${a} au plus tard. Tu es à l’aéroport ${h} avant le décollage.`,
+    wH: 'Les cinq questions que tout le monde se pose', sBag: 'Ta valise continue sans toi', sBagS: 'Tu récupères ta valise en route', sBack: a => `Quitte le centre à ${a} au plus tard`, sLate: 'Premier vol en retard ? La compagnie te replace', sLateS: 'Premier vol en retard ? Tu n’es pas protégé', sLateO: 'Premier vol en retard ? Vérifie ta réservation', sCost: p => `Environ ${p} pour la journée`, sCost0: 'Le coût de la journée', wVisa: (p, s) => `${p} : ${s}`, wBag1: d => `Ta valise va en général directement à ${d}. Demande à l’enregistrement.`, wBagS: c => `Billets séparés : récupère ta valise à ${c} et enregistre‑la de nouveau.`, wBagUS: 'Aux États‑Unis, tu récupères ta valise puis tu la redéposes après la douane.', wBack: (a, h) => `Quitte le centre à ${a} au plus tard. Tu es à l’aéroport ${h} avant le décollage.`,
     wOne: 'Une seule réservation : si la compagnie te fait rater le deuxième vol, elle doit te replacer.', wSep: 'Billets séparés : si le premier vol a du retard, le deuxième n’est pas protégé.', wOwn: 'Une seule réservation pour les deux vols ? Alors la compagnie doit te replacer si elle te fait rater le deuxième.', wCost: x => x, wBagO: 'Ta valise va en général directement à ta dernière étape. Demande à l’enregistrement.',
     cost: (a, l) => `Environ ${a} pour la journée : ${l}.`, cF: p => `${p} de repas`, cR: p => `${p} d’aller‑retour au centre`, cT: p => `${p} d’entrées`, cB: p => `${p} de lit en auberge`, cBfree: 'lit offert par la compagnie, demande', cP: 'plus les visites marquées « Entrée payante »',
     free: 'Gratuit', about: p => `Environ ${p}`, paid: 'Entrée payante', often: 'Souvent gratuit', sleep: 'Dormir', sleepB: p => `Un lit en auberge coûte environ ${p}. Réserve avant de partir.`, sleepF: a => `${a} offre souvent l’hôtel pour une nuit comme celle‑ci. Demande avant de payer un lit.`,
@@ -83,7 +83,8 @@ const freeBed = it => { const l = it.legs || []; if (l.length < 2) return ''; co
 const prTag = s => { const w = CL(); return s.pr === 0 ? w.free : s.pr > 0 ? w.about(eu(s.pr)) : gTicket(s) ? w.paid : gVisit(s) === 40 || s.day || s.lit ? w.free : w.often; };
 function dayCost(P, it) {
   const o = tmOpts(it), k = it.mode || tmKey(it), v = o && o.list.find(x => x.k === k), ride = v ? Math.round(v.p * 2) : 0;
-  const food = Math.round(P.steps.filter(x => x.type === 'meal' && x.place && x.place.e).reduce((n, x) => n + (x.place.e[0] + x.place.e[1]) / 2, 0));
+  const lvl = Math.min(1.8, Math.max(.4, (HOSTEL[it.hub] || 25) / 25)), snack = { breakfast: 5, lunch: 10, dinner: 13, coffee: 4 };
+  const food = Math.round(P.steps.filter(x => x.type === 'meal' && snack[x.kind]).reduce((n, x) => n + (x.place && x.place.e ? (x.place.e[0] + x.place.e[1]) / 2 : snack[x.kind] * lvl), 0));
   const S_ = P.steps.filter(x => x.type === 'sight'), tick = S_.reduce((n, x) => n + (x.s.pr || 0), 0), paid = S_.some(x => x.s.pr == null && gTicket(x.s));
   const nights = P.steps.filter(x => x.type === 'meal' && x.kind === 'night').length || (it.overnight ? 1 : 0), fb = nights ? freeBed(it) : '', bed = nights && !fb ? nights * (HOSTEL[it.hub] || 25) : 0;
   return { ride, food, tick, bed, fb, paid, tot: ride + food + tick + bed };
@@ -96,14 +97,16 @@ function dayCostTxt(P, it) {
 function worryHtml(it, P) {
   const H = A(it.hub), w = CL(), r = last, tz = H.tz, e = entOf(H, r && r.pass), l2 = it.legs[1], D = it.own ? null : A(it.dest) || (r && r.D), sep = !!(it.trip && it.trip.sep), mix_ = !it.own && !it.trip && ticket(it).k === 'mix';
   const cost = P && P.steps.length ? dayCostTxt(P, it) : '', bag = sep || mix_ ? w.wBagS(cn(H)) : H.cc === 'US' ? w.wBagUS : D ? w.wBag1(cn(D)) : w.wBagO;
+  const pn = w.passL[(r && PASS.includes(r.pass) && r.pass) || passNow()], ct = P && P.steps.length ? dayCost(P, it).tot : 0;
+  /* a short answer on each line, the full sentence one tap away */
   const li = [
-    [e.s === 'ok' ? 'ok' : 'warn', '🛂', `${esc(w.wVisa(w.passL[(r && PASS.includes(r.pass) && r.pass) || passNow()], e.t))} ${entLink(e)}`],
-    [sep || mix_ ? 'warn' : 'ok', '🧳', esc(bag)],
-    ['key', '⏱️', `<b>${esc(w.wBack(t(tz, it.s1), hm(Math.max(0, (l2.dep - it.s1) / 6e4 - it.tr))))}</b>`],
-    [sep || mix_ ? 'warn' : 'ok', '🎫', esc(it.own ? w.wOwn : sep || mix_ ? w.wSep : w.wOne)],
-    ['ok', '💶', cost ? esc(cost) : `<span class="cl-dots" aria-hidden="true">…</span>`]
+    [e.s === 'ok' ? 'ok' : 'warn', '🛂', w.wVisa(pn, w.visaT[e.s].replace(/^./, x => x.toLowerCase())), `${esc(e.t)} ${entLink(e)}`],
+    [sep || mix_ ? 'warn' : 'ok', '🧳', sep || mix_ || H.cc === 'US' ? w.sBagS : w.sBag, esc(bag)],
+    ['key', '⏱️', w.sBack(t(tz, it.s1)), esc(w.wBack(t(tz, it.s1), hm(Math.max(0, (l2.dep - it.s1) / 6e4 - it.tr))))],
+    [sep || mix_ ? 'warn' : 'ok', '🎫', it.own ? w.sLateO : sep || mix_ ? w.sLateS : w.sLate, esc(it.own ? w.wOwn : sep || mix_ ? w.wSep : w.wOne)],
+    ['ok', '💶', ct ? w.sCost(eu(ct)) : w.sCost0, cost ? esc(cost) : '…']
   ];
-  return `<section class="cl-w" aria-label="${esc(w.wH)}"><ul>${li.map(([k, i, x]) => `<li class="${k}"><span aria-hidden="true">${i}</span><p>${x}</p></li>`).join('')}</ul></section>`;
+  return `<section class="cl-w" aria-label="${esc(w.wH)}">${li.map(([k, i, s, x]) => `<details class="${k}"><summary><i aria-hidden="true">${i}</i><b>${esc(s)}</b></summary><p>${x}</p></details>`).join('')}</section>`;
 }
 /* ---------- book before you fly: the official ticket first, a tour second ---------- */
 function bookFirst(P, H, T) {
