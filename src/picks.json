@@ -342,7 +342,7 @@
   {"m": "Plaka", "pr": 0, "vi": 50, "lit": 1, "w": ["Old lanes under the Acropolis, souvlaki for €4", "Ruelles sous l’Acropole, souvlaki à 4 €"]},
   {"m": "Parthenon", "no": 1, "w": ["", ""]},
   {"m": "Temple of Olympian Zeus", "hr": [8, 15.5], "pr": 20, "vi": 25, "w": ["Fifteen giant columns left out of 104", "Il reste quinze colonnes géantes sur 104"]},
-  {"m": "Theatre of Dionysus", "hr": [8, 17], "pr": 30, "vi": 20, "w": ["The place where theatre was born", "L’endroit où le théâtre est né"]},
+  {"m": "Theatre of Dionysus", "no": 1, "hr": [8, 17], "pr": 30, "vi": 20, "w": ["The place where theatre was born", "L’endroit où le théâtre est né"]},
   {"m": "Odeon of Herodes Atticus", "pr": 0, "vi": 10, "w": ["Roman theatre under the Acropolis, seen from above", "Théâtre romain sous l’Acropole, vu d’en haut"], "mf": "Odéon d'Hérode Atticus"},
   {"m": "Ancient Agora", "mf": "Agora", "hr": [8, 15.5], "pr": 20, "vi": 60, "w": ["Socrates argued here, next to a near perfect temple", "Socrate y débattait, à côté d’un temple presque intact"]},
   {"m": "Pnyx", "mf": "Pnyx", "hr": [8, 17], "pr": 0, "vi": 35, "day": 1, "w": ["Where Athens voted: free hill facing the Acropolis", "Là où Athènes votait : colline gratuite face à l’Acropole"]},
@@ -976,7 +976,7 @@
   {"m": "Saadian Tombs", "hr": [9, 17], "pr": 9, "vi": 35, "w": ["A hall of twelve columns, hidden for centuries", "Une salle aux douze colonnes, cachée des siècles"]},
   {"m": "El Badi Palace", "hr": [9, 17], "pr": 9, "vi": 40, "w": ["Palace in ruins, storks on the walls", "Palais en ruine, cigognes sur les murs"]},
   {"m": "Yves Saint Laurent Museum in Marrakesh", "hr": [10, 18], "off": [3], "pr": 14, "vi": 45, "w": ["His couture, next door to the blue garden", "Sa haute couture, à côté du jardin bleu"]},
-  {"m": "Almoravid Koubba", "mf": "La qoubba almoravide", "hr": [9, 17], "vi": 20, "w": ["Small carved dome from the 12th century", "Petite coupole sculptée du XIIe siècle"]}
+  {"m": "Almoravid Koubba", "no": 1, "mf": "La qoubba almoravide", "hr": [9, 17], "vi": 20, "w": ["Small carved dome from the 12th century", "Petite coupole sculptée du XIIe siècle"]}
  ],
  "RUN": [
   {"m": "Barachois", "fr": "Barachois", "lat": -20.8735, "lon": 55.4478, "pr": 0, "vi": 40, "lit": 1, "w": ["Seafront, old cannons, food trucks, sunset", "Front de mer, vieux canons, camions bars, couchant"]},
