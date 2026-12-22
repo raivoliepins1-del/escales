@@ -58,15 +58,22 @@ def run():
         new, rank = [], 0
         for p in PICKS.get(code, []):
             hit = None
+            if 'm' not in p and lg == 'en':   # a place of the French guide only
+                continue
             if lg == 'en':
                 hit = next((s for s in S if s['n'] == p['m']), None)
             else:
                 hit = next((s for s in S if s['n'] == p.get('mf')), None)
-                e = en.get(p['m'])
-                if not hit and e and e.get('lat') is not None:
+                e = en.get(p.get('m'))
+                if hit and e and e.get('lat') is not None and (hit.get('lat') is None or km(hit, e) > .3):   # moved, or no point on the map
+                    hit.update({k: e[k] for k in ('lat', 'lon', 'km') if k in e})
+                if not hit and p.get('mf') == '+' and e:   # missing in the French guide: taken from the English one
+                    hit = {'n': p.get('fr', p['m']), 'd': '', 'kind': 'see', 'mine': 1, **{k: e[k] for k in ('lat', 'lon', 'km', 'img', 'file') if k in e}}
+                    new.append(hit)
+                if not hit and e and e.get('lat') is not None and 'mf' not in p:
                     near = sorted((s for s in S if s.get('lat') is not None and 'r' not in s), key=lambda s: km(s, e))
                     hit = near[0] if near and km(near[0], e) < .4 else None
-            if not hit and 'lat' in p:
+            if not hit and p.get('mf') != '+' and 'lat' in p:
                 hit = {'n': p['m'] if lg == 'en' else p.get('fr', p['m']), 'd': '', 'lat': p['lat'], 'lon': p['lon'], 'kind': 'see', 'mine': 1}
                 ref = [s for s in S if s.get('lat') is not None and s.get('km') is not None]
                 if ref:
@@ -76,12 +83,12 @@ def run():
                     hit['img'] = p['img']
                 new.append(hit)
             if not hit:
-                lost.append(f"{code}.{lg}: {p['m']}")
+                lost.append(f"{code}.{lg}: {p.get('m') or p.get('mf')}")
                 continue
             if p.get('no'):
                 hit['no'] = 1
                 continue
-            e = en.get(p['m'])
+            e = en.get(p.get('m'))
             if hit.get('lat') is None and e:   # some French sights have no point on the map
                 hit.update({k: e[k] for k in ('lat', 'lon', 'km') if k in e})
             rank += 1
