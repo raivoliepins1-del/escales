@@ -156,7 +156,8 @@
   {"m": "Tower Bridge", "fr": "Tower Bridge", "lat": 51.5055, "lon": -0.0754, "pr": 0, "vi": 30, "lit": 1, "w": ["Walk across the famous bridge for free", "Traverse le fameux pont à pied, gratuit"]},
   {"m": "British Museum", "hr": [10, 17], "pr": 0, "vi": 80, "w": ["Mummies and the Rosetta Stone, free entry", "Momies et pierre de Rosette, entrée gratuite"]},
   {"m": "Trafalgar Square", "pr": 0, "vi": 30, "lit": 1, "w": ["Lions, fountains and a free gallery next door", "Lions, fontaines et un musée gratuit à côté"]},
-  {"m": "Buckingham Palace", "pr": 0, "vi": 25, "day": 1, "w": ["See the guards, then walk through the park", "Les gardes, puis une balade dans le parc"]}
+  {"m": "Buckingham Palace", "pr": 0, "vi": 25, "day": 1, "w": ["See the guards, then walk through the park", "Les gardes, puis une balade dans le parc"]},
+  {"m": "Tower of London", "mf": "Tour de Londres", "hr": [9, 16], "pr": 41, "vi": 100, "w": ["Ravens, the Crown Jewels and nine centuries of prison", "Corbeaux, joyaux de la Couronne et neuf siècles de prison"]}
  ],
  "CDG": [
   {"m": "Montmartre and Sacré-Cœur", "fr": "Montmartre et le Sacré-Cœur", "lat": 48.8867, "lon": 2.3431, "hr": [6.5, 22.5], "pr": 0, "vi": 75, "lit": 1, "w": ["Village lanes, croissants and a free view", "Ruelles de village, croissants et vue gratuite"]},

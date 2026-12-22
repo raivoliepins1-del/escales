@@ -570,7 +570,7 @@ function render() {
        <p class="cl-tg"><em class="v-${e.s}">${esc(w.visaT[e.s])}</em>${it.real && !it.trip && it.legs[0].a !== r.O.c ? `<em>${esc(w.fromA(APL[it.legs[0].a] || (A(it.legs[0].a) ? cn(A(it.legs[0].a)) : it.legs[0].a)))}</em>` : ''}${tk_.k === 'mix' ? `<em class="warn">${esc(w.sepS)}</em>` : ''}${it.real && it.bag && !it.bag.checkedBag ? `<em>${esc(w.noBag)}</em>` : ''}</p>
        <button type="button" class="cl-go" data-det="${id}">${esc((nightOnly(it) ? w.seeN : w.see)(c))}</button></div></article>`;
   };
-  const w_ = CL(), lead = shown.slice(0, state.allc ? 99 : 4), rest_ = shown.length - lead.length, dc = dBest && cheapGood && cheapGood.price > dBest.price ? w_.dirCheap(eur(cheapGood.price - dBest.price), hTxt(cheapGood.explore), cn(A(cheapGood.hub))) : '';
+  const w_ = CL(), lead = shown.slice(0, state.allc ? 99 : 4), rest_ = shown.length - lead.length, dcI = cheapGood && (shown.find(i => i.hub === cheapGood.hub) || cheapGood), dc = dBest && dcI && cheapGood.price > dBest.price ? w_.dirCheap(eur(dcI.price - dBest.price), hTxt(dcI.explore), cn(A(dcI.hub))) : '';   // the same trip as the card under it
   const goodShort = !list.length || !good.length, shortTrip = Escale.km(O, D) < 2500;
   $('#res').innerHTML = tripTabs() + `
    <div class="head${anim ? ' anim' : ''}"><h2>${hubList.length ? esc(w_.cities(hubList.length, cn(D))) : esc(cn(O) + ' → ' + cn(D))}</h2></div>

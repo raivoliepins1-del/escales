@@ -40,11 +40,11 @@ const fLocal = (z, want, base) => { const g = Math.log2(fMid(z.x) / (base * [0, 
 function fPick(d, kind, pos, taken, hub) {
   const want = fWant(), pin = ((wp.eat || {})[hub] || {})[kind], km_ = x => Escale.km({ lat: pos[0], lon: pos[1] }, { lat: x.lat, lon: x.lon });
   const all = (d.eats || []).filter(x => fOpen(x) && fFor(x, kind) && !taken.includes(x)).map(x => ({ x, k: km_(x) })), by = w => (a, b) => fCost(a, w) - fCost(b, w);
-  const near = all.filter(z => z.k <= 1.3), far = all.filter(z => z.k <= 2.2), ok = l => want !== 1 || (l.x.l || 2) < 3;
-  /* local cooking first: in your budget nearby, then a longer walk, then a cheaper local place. Anything else only when the city has nothing local to offer there */
+  const near = all.filter(z => z.k <= 1.3), far = all.filter(z => z.k <= 2.2), wide = all.filter(z => z.k <= 3), ok = l => want !== 1 || (l.x.l || 2) < 3;
+  /* local cooking first: in your budget nearby, then a longer walk, then a cheaper local place, then a short ride, then a local place one step dearer when a meal there stays under about 24 €. Anything else only when the city has nothing local to offer there */
   const home = z => z.x.loc !== 0, lv = z => z.x.l || 2, best = (L_, f) => L_.filter(ok).filter(f).sort(by(want))[0];
   const base = kind === 'lunch' || kind === 'dinner' ? fBase(d) : 0, cheap = base ? all.filter(z => z.k <= 3.5 && z.x.e) : [], fits = cheap.filter(z => (z.x.l || 2) <= Math.max(2, want)), loc = base ? (fits.length ? fits : cheap).sort((a, b) => fLocal(a, want, base) - fLocal(b, want, base))[0] : null;
-  const top = all.find(z => z.x.n === pin && z.k <= 5) || loc || best(near, z => home(z) && lv(z) === want) || best(far, z => home(z) && lv(z) === want) || best(far, z => home(z) && lv(z) < want) || best(near, z => lv(z) === want) || best(near, () => true) || best(far, () => true) || null;
+  const top = all.find(z => z.x.n === pin && z.k <= 5) || loc || best(near, z => home(z) && lv(z) === want) || best(far, z => home(z) && lv(z) === want) || best(far, z => home(z) && lv(z) < want) || best(wide, z => home(z) && lv(z) <= want) || best(far, z => home(z) && lv(z) === 2 && z.x.e && fMid(z.x) <= 24) || best(near, z => lv(z) === want) || best(near, () => true) || best(far, () => true) || null;
   if (!top) return null;
   /* one place for each price level, to compare */
   const alts = [1, 2, 3].map(l => (top.x.l || 2) === l ? top : all.filter(z => z.k <= 2.5 && (z.x.l || 2) === l).sort(by(l))[0]).filter(Boolean);
