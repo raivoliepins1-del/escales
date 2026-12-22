@@ -65,6 +65,9 @@ SEO = {
     'en': ('/en', 'LayGo: layover planner for flights with a long stopover',
            'LayGo is a layover planner. It finds flights with a long layover, works out your real time in the city and plans your visit. %d cities, live prices.')}
 SEO = {l: (p, t, d % N_CITY) for l, (p, t, d) in SEO.items()}
+# what a friend reads under a shared link: the promise, not the words for Google
+SHARE = {'fr': ('LayGo : ajoute une ville à ton vol', 'On trouve des vols avec une longue escale et on prépare tes heures en ville. Tu réserves sur Kiwi.com.'),
+         'en': ('LayGo: add a city to your flight', 'We find flights with a long layover and plan your hours in the city. You book on Kiwi.com.')}
 def meta(l):
     path, title, desc = SEO[l]; e = lambda s: escape(s, quote=True)
     ld = {'@context': 'https://schema.org', '@graph': [
@@ -74,7 +77,7 @@ def meta(l):
     return (f'<title>{e(title)}</title>\n<meta name="description" content="{e(desc)}">\n<link rel="canonical" href="{SITE}{path}">\n'
             f'<link rel="alternate" hreflang="fr" href="{SITE}/"><link rel="alternate" hreflang="en" href="{SITE}/en"><link rel="alternate" hreflang="x-default" href="{SITE}/en">\n'
             f'<meta property="og:type" content="website"><meta property="og:site_name" content="LayGo"><meta property="og:locale" content="{"fr_FR" if l == "fr" else "en_GB"}">\n'
-            f'<meta property="og:url" content="{SITE}{path}"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">\n'
+            f'<meta property="og:url" content="{SITE}{path}"><meta property="og:title" content="{e(SHARE[l][0])}"><meta property="og:description" content="{e(SHARE[l][1])}">\n'
             f'<meta property="og:image" content="{SITE}/share-{l}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="{e("Add a city to your flight." if l == "en" else "Ajoute une ville à ton vol.")}"><meta name="twitter:card" content="summary_large_image">\n'
             '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False).replace('</', '<\\/') + '</script>')
 src = read('app.js'); cut = src.index('\n en: {')

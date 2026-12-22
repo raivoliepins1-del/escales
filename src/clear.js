@@ -71,6 +71,15 @@ function entOf(H, pass) {
 }
 const entMap = pass => Object.fromEntries(DATA.map(a => { const s = pass === 'eu' ? a.ent || 'check' : (e => e ? { ok: 'ok', permit: 'doc', visa: 'doc', check: 'check' }[e.s] : 'check')((ENTRY[a.cc] || {})[pass]); return [a.c, s]; }));
 const entLink = e => `<a class="cl-of" href="${esc(e.u || IATA)}" target="_blank" rel="noopener noreferrer">${esc(CL().off)}</a>`;
+/* until it is asked: the passport most people have where this phone is, never "EU" on a phone in London */
+function passGuess() {
+  try {
+    const z = Intl.DateTimeFormat().resolvedOptions().timeZone || '', l = navigator.language || '';
+    if (z === 'Europe/London') return 'uk'; if (/^Australia\//.test(z)) return 'au';
+    if (/^America\/(Toronto|Montreal|Vancouver|Edmonton|Winnipeg|Halifax|Regina|St_Johns|Moncton)$/.test(z)) return 'ca'; if (/^(America|Pacific\/Honolulu)/.test(z) && /^en-US/i.test(l)) return 'us';
+  } catch (e) { }
+  return 'eu';
+}
 /* asked once, before the first results */
 const passAsked = () => !!S.passSet;
 const passHtml = () => `<div class="cl-pass" role="group" aria-label="${esc(CL().passQ)}"><div><b>${esc(CL().passQ)}</b><span>${esc(CL().passS)}</span></div><div class="cl-pb">${PASS.map(p => `<button type="button" data-cpass="${p}">${esc(CL().pass[p])}</button>`).join('')}</div></div>`;

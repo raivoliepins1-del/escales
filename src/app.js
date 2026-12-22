@@ -427,7 +427,7 @@ function mk(o, d, ds) { const r = Escale.search(o, d, ds, opts()); r.ds = ds; r.
 
 $('#from').value = ''; $('#to').value = ''; $('#date').value = '';
 $('#date').min = today(); $('#ret').min = today();
-$('#pass').value = S.pass || 'eu'; $('#min').value = S.min || 3; $('#serene').checked = !!S.serene;
+$('#pass').value = S.pass || passGuess(); $('#min').value = S.min || 3; $('#serene').checked = !!S.serene;
 const syncMin = () => $('#minO').textContent = hm($('#min').value * 60);
 
 const needHint = (msg, el) => { let h = $('#need'); if (!h) { h = document.createElement('p'); h.id = 'need'; h.className = 'need'; h.setAttribute('role', 'alert'); $('#f').append(h); } h.textContent = msg; h.hidden = false; clearTimeout(needHint.t); needHint.t = setTimeout(() => { h.hidden = true; }, 4000); if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); if (el.id === 'dateB') { needHint.go = true; setTimeout(() => el.click(), 0); } else el.focus(); } };
