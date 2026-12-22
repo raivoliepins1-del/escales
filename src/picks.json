@@ -7,7 +7,7 @@
   {"m": "Grand Bazaar", "hr": [9, 19], "off": [0], "pr": 0, "vi": 50, "w": ["Thousands of small shops under painted vaults", "Des milliers de petites boutiques sous des voûtes peintes"]},
   {"m": "Sultanahmet Mosque", "hr": [8.5, 17], "pr": 0, "vi": 40, "w": ["The Blue Mosque, free to enter between prayers", "La Mosquée bleue, entrée libre entre les prières"]},
   {"m": "Galata Tower", "hr": [8.5, 22.5], "pr": 30, "vi": 45, "lit": 1, "w": ["All of Istanbul from one balcony", "Tout Istanbul depuis un seul balcon"]},
-  {"m": "Topkapı Palace", "hr": [9, 17.5], "off": [2], "vi": 100, "w": ["Where the sultans lived, gardens over the sea", "La maison des sultans, jardins au-dessus de la mer"]},
+  {"m": "Topkapı Palace", "hr": [9, 17.5], "off": [2], "pr": 60, "vi": 100, "w": ["Where the sultans lived, gardens over the sea", "La maison des sultans, jardins au-dessus de la mer"]},
   {"m": "Basilica Cistern", "mf": "Citerne Basilique", "hr": [9, 22], "pr": 35, "vi": 45, "lit": 1, "w": ["336 columns in the water under the city", "336 colonnes dans l’eau, sous la ville"]},
   {"m": "Fatih Mosque", "mf": "Mosquée Fatih", "hr": [8.5, 17], "pr": 0, "vi": 35, "w": ["The Conqueror’s mosque, with locals instead of queues", "La mosquée du Conquérant, sans file ni foule"]}
  ],
@@ -268,7 +268,7 @@
   {"m": "Plaka", "pr": 0, "vi": 50, "lit": 1, "w": ["Old lanes under the Acropolis, souvlaki for €4", "Ruelles sous l’Acropole, souvlaki à 4 €"]},
   {"m": "Parthenon", "no": 1, "w": ["", ""]},
   {"m": "Temple of Olympian Zeus", "hr": [8, 15.5], "pr": 20, "vi": 25, "w": ["Fifteen giant columns left out of 104", "Il reste quinze colonnes géantes sur 104"]},
-  {"m": "Theatre of Dionysus", "hr": [8, 15.5], "vi": 20, "w": ["The place where theatre was born", "L’endroit où le théâtre est né"]},
+  {"m": "Theatre of Dionysus", "hr": [8, 17], "pr": 30, "vi": 20, "w": ["The place where theatre was born", "L’endroit où le théâtre est né"]},
   {"m": "Odeon of Herodes Atticus", "pr": 0, "vi": 10, "w": ["Roman theatre under the Acropolis, seen from above", "Théâtre romain sous l’Acropole, vu d’en haut"], "mf": "Odéon d'Hérode Atticus"}
  ],
  "BRU": [
