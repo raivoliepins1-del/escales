@@ -110,7 +110,7 @@ const gWalk = () => ({ low: 2.2, high: 1.2 })[wp.budget] || 1.5, gTaxi = k => wp
 const gMove = k => k <= gWalk() ? Math.max(5, Math.round(k / 4.5 * 60)) : gTaxi(k) ? Math.round(6 + k * 2.6) : Math.round(10 + k * 3.2);
 const gGo = (m, k) => GL[lang][k <= gWalk() ? 'walk' : gTaxi(k) ? 'taxi' : 'transit'](hm(m));
 /* sights that usually sell tickets: the guides give no prices, so this goes by the kind of place */
-const gTicket = s => s.pr != null ? s.pr > 0 : gVisit(s) >= 75 || /tower|tour(?!\p{L})|torre|observ|deck|zoo|aquarium|cable car|téléphérique|opera|opéra/iu.test(gNm(s));
+const gTicket = s => s.pr != null ? s.pr > 0 : gVisit(s) >= 75 || gHigh(s) || /tower|tour(?!\p{L})|torre|observ|deck|zoo|aquarium|cable car|téléphérique|opera|opéra/iu.test(gNm(s));
 /* on a small budget what is free comes first, and a dear ticket goes last */
 const gPurse = s => gTicket(s) ? ({ low: s.pr != null && s.pr <= 8 ? -1 : s.r && s.r < 3 ? -3 : -7, high: 2 })[wp.budget] || 0 : wp.budget === 'low' && s.pr === 0 ? 2 : 0;
 /* sight photos go through Netlify's image cache, so Wikimedia sees one request per photo, not one per visitor */
@@ -195,7 +195,7 @@ const gHours = (s, sun = [7.5, 17.5]) => {
   if (s.hr) return [Math.max(s.hr[0], s.hr[0] < 7 ? up : 0), Math.max(s.hr[0], s.hr[1] - v)];
   if (s.day || /park|parc(?!\p{L})|garden|jardin|cemetery|cimetière|beach|plage|zoo/iu.test(nm)) return [up, Math.max(up, sun[1] - Math.min(v, .75))];
   if (s.lit) return [up, 22.5];
-  if (gIndoor(s) || /museum|musée|church|église|cathedral|cathédrale|basilica|basilique|temple|mosque|mosquée|shrine|sanctuaire|synagogue|chapel|chapelle|hall(?!\p{L})|abbey|abbaye|madrasa|médersa|castle|château|palace|palais/iu.test(nm)) return [9, 17 - v];
+  if (gIndoor(s) || /museum|musée|church|église|cathedral|cathédrale|basilica|basilique|temple|mosque|mosquée|shrine|sanctuaire|synagogue|chapel|chapelle|hall(?!\p{L})|abbey|abbaye|madrasa|médersa|castle|château|palace|palais|memorial(?! bridge)|mémorial|warehouse|mausol|library|bibliothèque|archives?(?!\p{L})/iu.test(nm)) return [9, 17 - v];
   if (/tower|tour(?!\p{L})|torre|observ|deck|view|vue|belv/iu.test(nm)) return [10, 20];
   return [up, gVisit(s) === 40 ? 22.5 : 21];
 };
@@ -217,6 +217,8 @@ function gPlanRun(d, it, H, pad, hours) {
   const PC = GPACE[wp.pace] || GPACE.normal, SK = gSkipL(H.c), PN = gPinL(H.c), M = 60000, r5 = ms => Math.ceil(ms / 3e5) * 3e5;
   const max = Math.min(PC.cap, wp.budget === 'low' && wp.pace !== 'brisk' ? (it.city >= 600 ? 6 : 5) : 99, Math.max(PC.min, Math.round(it.city / PC.per))), musMax = PC.mus + (it.city >= 540 ? 1 : 0), kinds = {}, big_ = s => gVisit(s) >= 75 && !s.lit && !s.day;
   const S0 = d.sights.filter(s => s.lat != null && s.km != null && (s.km <= 9 || (s.r && s.km <= 16)) && s.kind !== 'do' && !s.no && !SK.includes(s.n) && !gClosed(s));
+  /* where the stops were chosen by hand, a small budget never gets a ticket whose price we do not know */
+  const byHand = S0.some(s => s.r), blind = s => byHand && wp.budget === 'low' && !s.r && s.pr == null && gTicket(s) && !PN.includes(s.n) && !gLike(s);
   const top = Math.max(10, max + 3), S = S0.slice(0, top).concat(S0.slice(top).filter((s, n, l) => PN.includes(s.n) || (liked().length && gLike(s) > 0 && l.filter(q => gLike(q) > 0).indexOf(s) < 4)));
   const end = it.s1, out = [], used = new Set(), ate = {}, lh = ms => { const [h, m] = t(H.tz, ms).split(':').map(Number); return h + m / 60; };
   const light = ms => { const s = Escale.sun ? Escale.sun(ms, H.lat, H.lon) : null; if (!s) return [10, 14]; const a = lh(s.rise), b = lh(s.set); return [a, b < a ? 24 : b]; }, wd = ms => new Date(Escale.localDate(H.tz, ms) + 'T12:00:00Z').getUTCDay();
@@ -255,7 +257,7 @@ function gPlanRun(d, it, H, pad, hours) {
     const due = mealDue(); if (due) { eat(due); continue; }
     let best = null, bs = -1e9;
     if (nS < max) S.forEach((s, i) => {
-      if (used.has(i) || (big_(s) && mus >= musMax) || (gHigh(s) && out.some(o => o.type === 'sight' && gHigh(o.s)))) return;
+      if (used.has(i) || blind(s) || (big_(s) && mus >= musMax) || (gHigh(s) && out.some(o => o.type === 'sight' && gHigh(o.s)))) return;
       const k = km_(pos, [s.lat, s.lon]), mv = gMove(k), v0 = Math.max(20, Math.round(gVisit(s) * PC.k / 5) * 5), v = v0 + Math.min(pad, Math.round(v0 * .25 / 5) * 5), back = gMove(km_([s.lat, s.lon], C));
       let arrive = r5(tm + mv * M);
       if (s.off && s.off.includes(wd(arrive))) return;
