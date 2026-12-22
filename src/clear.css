@@ -34,7 +34,7 @@
 .cl-f{border:1.5px solid var(--line);border-radius:14px;margin:0 0 14px}.cl-f>summary{min-height:48px;display:flex;align-items:center;padding:0 14px;font-weight:800;font-size:16px;cursor:pointer;list-style:none}.cl-f>summary::-webkit-details-marker,.cl-rest>summary::-webkit-details-marker{display:none}.cl-f>summary::after,.cl-rest>summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-3px,-3px);flex:none}.cl-f[open]>summary::after,.cl-rest[open]>summary::after{transform:rotate(225deg)}
 .cl-f>div,.cl-f>section{padding:0 14px 14px}
 .cl-no{border-radius:18px;background:var(--panel);padding:20px 18px;display:grid;gap:14px;margin:12px 0 18px;font-size:17px;line-height:1.5;max-width:640px}.cl-no p{margin:0}
-.cl-ask{border:0;background:none;padding:0 4px;min-height:48px;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+body .cl-ask{margin:14px 0 0}body .cl-ask button{color:inherit;font-family:inherit;border:0;background:none;box-shadow:none;padding:0 4px;min-height:48px;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 /* real prices around the day */
 .cl-days{margin:10px 0 18px}.cl-days h3{font-size:18px;margin:0 0 8px}
 .cl-dr{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}.cl-dr::-webkit-scrollbar{display:none}
@@ -123,7 +123,7 @@ body .pop.pop{padding-top:40px}body footer .legal a{font-size:16px;min-height:44
 body #chB#chB{width:auto;height:auto;min-height:48px;padding:0 18px 0 12px;border-radius:999px;font-size:16px}body #chB#chB span{display:inline}body #chB#chB svg.f-btn{width:32px;height:27px;margin:0}
 body.searched #chB#chB,body.ownon #chB#chB{display:none}
 /* on a phone it would sit on top of prices, so there it is a line in the page and in the footer */
-.cl-askh{display:none;margin:6px 0 0;text-align:center}body footer .legal .ft-ask{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;font-size:16px;min-height:44px;display:inline-flex;align-items:center;cursor:pointer}@media(max-width:760px){body #chB#chB{display:none}.cl-askh{display:block}}
+body .cl-askh{display:none;margin:18px 0 0}body footer .legal .ft-ask{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;font-size:16px;min-height:44px;display:inline-flex;align-items:center;cursor:pointer}@media(max-width:760px){body #chB#chB{display:none}body .cl-askh{display:block}}
 /* the first screen belongs to the form: the chat button comes in once the visitor scrolls */
 body:not(.scrolled) #chB#chB{opacity:0;pointer-events:none}
 .pop.pop ul{justify-content:flex-start!important}.pop.pop .pop-a{display:inline-flex;min-height:44px;align-items:center;font-size:16px}.pop.pop{text-align:left}

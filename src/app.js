@@ -505,7 +505,7 @@ function render() {
   const r = last, O = r.O, D = r.D, min = $('#min').value * 60, short = $('#short').checked;
   if (!r.items.length) {
     const w = CL(), far = Escale.km(O, D) >= 2500, own = (r.only || []).some(Boolean);
-    $('#res').innerHTML = tripTabs() + `${apNote(r)}<div class="empty none cl-no"><b>${esc(own ? L.noAp : far ? w.noCity(cn(D)) : w.tooShort)}</b><button type="button" class="cl-go" data-demo="0">${esc(w.exGo)}</button></div><div data-twph="top">${twLine(r, 'top')}</div>${r.live ? '<div class="cl-days" id="clDays" hidden></div>' : ''}${usualHtml(r, '')}`;
+    $('#res').innerHTML = tripTabs() + `${apNote(r)}<div class="empty none cl-no"><b>${esc(own ? L.noAp : far ? w.noCity(cn(D)) : w.tooShort)}</b><button type="button" class="cl-go" data-demo="0">${esc(w.exGo)}</button></div><div data-twph="top">${twLine(r, 'top')}</div>${r.live && far ? '<div class="cl-days" id="clDays" hidden></div>' : ''}${usualHtml(r, '')}`;
     if (far) { try { daysFill(r); } catch (e) { } } return;
   }
   const ok = i => i.explore >= min && (night ? true : !i.overnight);
@@ -583,7 +583,7 @@ function render() {
    ${rest_ > 0 ? `<button class="more cl-mo" data-callc>${esc(w_.moreC(rest_))}</button>` : list.length > state.shown ? `<button class="more cl-mo" data-more>${state.hub ? L.more(list.length - state.shown) : L.moreCities(list.length - state.shown)}</button>` : ''}
    ${list.length ? `<div class="cl-row"><span data-twph="low">${twLine(r, 'low')}</span><button class="cl-tw" data-share>${esc(L.share)}</button></div>` : ''}
    ${list.length ? `<details class="cl-f"${state.flt ? ' open' : ''} data-flt><summary>${esc(w_.filter)}</summary>${refHtml()}<div class="hubs" role="group" aria-label="${esc(L.hubsAria)}" ${via ? 'hidden' : ''}><button data-hub="" aria-pressed="${!state.hub}">${L.all}</button>${hubList.map(([h, m]) => `<button data-hub="${h}" aria-pressed="${state.hub === h}">${esc(cn(A(h)))}<small>${esc(hTxt(m))}</small></button>`).join('')}</div></details>` : ''}
-   ${r.live ? `<div class="cl-days" id="clDays" hidden></div>` : ''}
+   ${r.live && !(goodShort && shortTrip) ? `<div class="cl-days" id="clDays" hidden></div>` : ''}
    ${usual}
    ${list.length ? credits(lead) : ''}
    ${r.live ? `<p class="livenote">${r.test ? `<b>${esc(L.eTest(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at)))}</b>` : esc(CL().seen(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at)))}</p>` : ''}
