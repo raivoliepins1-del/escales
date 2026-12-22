@@ -94,7 +94,7 @@ function wxHtml(w) {
   if (w === undefined) return `<div class="wx ld"><span class="wxi"></span><div><b>${esc(x.wxLoad)}</b></div></div>`;
   if (!w) return `<div class="wx off"><div><small>${esc(x.wxNo)}</small></div></div>`;
   const sub = [w.typ ? x.wxT(w.yr) : x.wxF, w.p != null ? x.rainP(w.p) : w.rh != null ? x.rainH(w.rh) : ''].filter(Boolean).join(' · ');
-  return `<div class="wx k-${w.k}"><span class="wxi"><svg viewBox="0 0 24 24" aria-hidden="true">${WXI[w.k]}</svg></span><div><span class="wxh">${esc(x.wxH)}</span><b>${w.lo === w.hi ? w.lo : `${w.lo}–${w.hi}`} °C · ${esc(x.k[w.k])}</b><small>${esc(sub)} · <a href="https://open-meteo.com/" target="_blank" rel="noopener">${esc(x.src)}</a></small></div></div>`;
+  return `<div class="wx k-${w.k}"><span class="wxi"><svg viewBox="0 0 24 24" aria-hidden="true">${WXI[w.k]}</svg></span><div><span class="wxh">${esc(x.wxH)}</span><b>${(w.lo === w.hi ? `${w.lo}` : w.lo < 0 ? `${w.lo} ${lang === 'en' ? 'to' : 'à'} ${w.hi}` : `${w.lo}–${w.hi}`).replace(/-/g, '−')} °C · ${esc(x.k[w.k])}</b><small>${esc(sub)} · <a href="https://open-meteo.com/" target="_blank" rel="noopener">${esc(x.src)}</a></small></div></div>`;
 }
 const WXV = {};
 function wxFill(box, it) {

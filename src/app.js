@@ -490,7 +490,7 @@ function detHtml(det, alts) {
    ${tmHtml(det)}
    <h3 class="cl-h">${esc(w.flightsH)}</h3>${card(det, alts)}
    <details class="cl-rest" data-rest${FOPEN.has('rest') ? ' open' : ''}><summary><b>${esc(w.restH(c))}</b><span>${esc(w.restS)}</span></summary>${ckHtml(det)}<section class="gd" id="guideMore"></section></details>
-   <div class="bbar"><div class="bb-t"><b>${eur(det.price)}</b><small>${esc(trips.ret ? w.oneWay : w.whole)}</small></div><div class="bb-a">${soon ? `<button type="button" class="bb-live" data-live="${state.det}">${esc(w.startDay)}</button>` : ''}${go}</div></div></div></div>`;
+   <div class="bbar"><div class="bb-t"><b>${eur(det.price)}</b><small>${esc(!trips.ret ? w.whole : bagK(det.bag || (det.trip && det.trip.bag)) === 'all' ? w.oneWayB : w.oneWay)}</small></div><div class="bb-a">${soon ? `<button type="button" class="bb-live" data-live="${state.det}">${esc(w.startDay)}</button>` : ''}${go}</div></div></div></div>`;
 }
 function detMount(det) {
   document.body.classList.toggle('mopen', !!det); if (det) cityOn(det.hub); else cityOff(); const wasEnter = mEnter; mEnter = false;
@@ -560,7 +560,7 @@ function render() {
   const circ = (it, ci) => {
     const id = r.items.indexOf(it), H = A(it.hub), w = CL(), c = cn(H), delta = base ? it.price - base.price : null, xt = Math.max(0, it.extra || 0), ph = PHOTOS[H.cityEN], tk_ = ticket(it), e = entOf(H, r.pass);
     const diff = delta === null ? '' : delta < 0 ? w.less(eur(-delta), base.k) : delta > 0 ? w.more(eur(delta), base.k) : w.same(base.k);
-    const time = xt < 45 ? w.sameT(hTxt(it.explore), c) : nightOnly(it) ? w.laterN(hTxt(xt), c) : w.later(hTxt(xt), hTxt(it.explore), c);
+    const time = xt < 45 ? w.sameT(hTxt(it.explore), c) : nightOnly(it) ? w.laterN(hTxt(xt), c) : it.explore > xt ? w.laterM(hTxt(xt), hTxt(it.explore), c) : w.later(hTxt(xt), hTxt(it.explore), c);
     return `<article class="cl-c${ci ? '' : ' one'}" style="--i:${ci};${cityCss(H.c)}" data-hubc="${esc(H.c)}">
       ${ph ? `<button type="button" class="cl-im" data-det="${id}" tabindex="-1" aria-hidden="true"><img src="${esc(ph.u)}" alt="" loading="${ci ? 'lazy' : 'eager'}" decoding="async"></button>` : ''}
       <div class="cl-in"><div class="cl-top"><div class="cl-tt"><h3>${esc(stayIn(it))}</h3><p class="cl-st" data-cst="${esc(H.c)}" data-id="${id}"></p></div>
@@ -655,9 +655,9 @@ function card(it, alts = []) {
   const T0 = it.trip ? l1.arr : l1.dep, T1 = it.trip ? l2.dep : l2.arr, len = T1 - T0;
   const track = it.trip ? barStay(it, len, r.pass) : barFly(l1, O, H, l1.dur * 6e4 / len, r.ds) + barStay(it, len, r.pass) + barFly(l2, H, D, l2.dur * 6e4 / len, r.ds);
   const dref = cheapest(r.direct), delta = dref && !it.trip ? it.price - dref.price : null, xt = Math.max(0, it.extra || 0);
-  const time = xt < 45 ? w.sameT(hTxt(it.explore), cn(H)) : nightOnly(it) ? w.laterN(hTxt(xt), cn(H)) : w.later(hTxt(xt), hTxt(it.explore), cn(H));
+  const time = xt < 45 ? w.sameT(hTxt(it.explore), cn(H)) : nightOnly(it) ? w.laterN(hTxt(xt), cn(H)) : it.explore > xt ? w.laterM(hTxt(xt), hTxt(it.explore), cn(H)) : w.later(hTxt(xt), hTxt(it.explore), cn(H));
   return `<article class="card${state.sel === id ? ' sel' : ''}">
-   ${it.trip ? '' : `<div class="cl-fp"><p class="cl-pr"><b>${eur(it.price)}</b>${delta === null ? '' : `<span class="${delta < 0 ? 'save' : ''}">${esc(delta < 0 ? w.less(eur(-delta), 'direct') : delta > 0 ? w.more(eur(delta), 'direct') : w.same('direct'))}</span>`}</p>${delta !== null ? fairSay(it, dref).map(s => `<p class="cl-ti">${esc(s)}</p>`).join('') : ''}${it.real ? `<p class="cl-ti">${esc(bagSay(it.bag))}</p>` : ''}<p class="cl-ti">${esc(time)}</p></div>`}
+   ${it.trip ? '' : `<div class="cl-fp"><p class="cl-pr"><b>${eur(it.price)}</b>${delta === null ? '' : `<span class="${delta < 0 ? 'save' : ''}">${esc(delta < 0 ? w.less(eur(-delta), 'direct') : delta > 0 ? w.more(eur(delta), 'direct') : w.same('direct'))}</span>`}</p>${delta !== null ? fairSay({ ...it, dur: 0 }, dref).map(s => `<p class="cl-ti">${esc(s)}</p>`).join('') : ''}${it.real ? `<p class="cl-ti">${esc(bagSay(it.bag))}</p>` : ''}<p class="cl-ti">${esc(time)}</p></div>`}
    ${it.trip ? '' : timesHtml(it, alts)}
    <div class="tl"><div class="track xb" role="group" aria-label="${esc(nb(L.tlAria(hm(l1.dur), it.city ? L.inTown(hTxt(it.explore || it.city)) : L.atAirport(hm(it.lay)), hm(l2.dur))))}">${track}</div>
     ${it.trip ? `<div class="ticks"><div><b>${t(tz, l1.arr)}${plus(tz, l1.arr, r.ds)}</b> ${esc(l1.b)}<small>${esc(PXL().landed(cn(H)))}</small></div><div class="m"><b>${t(tz, it.s0)} → ${t(tz, it.s1)}</b><small>${esc(it.city ? L.inTown(hTxt(it.explore || it.city)) : L.atAirport(hm(it.lay)))}</small></div><div class="r"><b>${t(tz, l2.dep)}${plus(tz, l2.dep, r.ds)}</b> ${esc(l2.a)}<small>${esc(BXL().dep)}</small></div></div>` : `<div class="ticks"><div><b>${t(O.tz, l1.dep)}</b> ${esc(l1.a)}<small>${esc(PXL().local(cn(O)))}</small></div><div class="m"><b>${t(tz, l1.arr)}${plus(tz, l1.arr, r.ds)} → ${t(tz, l2.dep)}${plus(tz, l2.dep, r.ds)}</b> ${esc(l1.b)}<small>${esc(PXL().landed(cn(H)))} · ${esc(tzSay(tzGap(tz, O.tz, l1.arr), cn(O)))}</small></div><div class="r"><b>${t(D.tz, l2.arr)}${plus(D.tz, l2.arr, r.ds)}</b> ${esc(l2.b)}<small>${esc(PXL().local(cn(D)))}</small></div></div>`}${barHint()}</div>
@@ -1004,7 +1004,7 @@ try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) { const a = $(
 /*@guide*/
 $('#via').value = VIA0 || S.via || '';
 if (VIA0) { $('#filters').hidden = false; $('#moreF').setAttribute('aria-expanded', 'true'); $('#moreF span').textContent = L.lessF; try { const u = new URL(location.href); u.searchParams.delete('via'); history.replaceState(history.state, '', u.href); } catch (e) { } }
-const QP = (() => { try { const q = new URLSearchParams(location.search), o = (q.get('o') || '').toUpperCase(), d = (q.get('d') || '').toUpperCase(); if (!A(o) || !A(d) || o === d) return null; $('#from').value = label(A(o), q.has('oa')); $('#to').value = label(A(d), q.has('da')); const dt = q.get('dt'); if (dt && /^\d{4}-\d{2}-\d{2}$/.test(dt) && dt >= today()) $('#date').value = dt; const rt = q.get('rt'); if (rt && /^\d{4}-\d{2}-\d{2}$/.test(rt) && rt >= $('#date').value) $('#ret').value = rt; try { syncDates(); } catch (e) { } try { const u = new URL(location.href); u.search = ''; history.replaceState(history.state, '', u.href); } catch (e) { } return !!$('#date').value; } catch (e) { return null; } })();
+const QP = (() => { try { const q = new URLSearchParams(location.search), city = k => { const c = (q.get(k) || '').toUpperCase(); return A(c) ? c : Object.keys(APX).find(m => APX[m].includes(c)) || c; }, o = city('o'), d = city('d'); if (!A(o) || !A(d) || o === d) return null; $('#from').value = label(A(o), q.has('oa')); $('#to').value = label(A(d), q.has('da')); const dt = q.get('dt'); if (dt && /^\d{4}-\d{2}-\d{2}$/.test(dt) && dt >= today()) $('#date').value = dt; const rt = q.get('rt'); if (rt && /^\d{4}-\d{2}-\d{2}$/.test(rt) && rt >= $('#date').value) $('#ret').value = rt; try { syncDates(); } catch (e) { } try { const u = new URL(location.href); u.search = ''; history.replaceState(history.state, '', u.href); } catch (e) { } return !!$('#date').value; } catch (e) { return null; } })();
 (async () => {
   if (window.claude && window.claude.use) {
     try { mcp = await window.claude.use('mcp'); } catch (e) { mcp = null; }

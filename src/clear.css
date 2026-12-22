@@ -3,7 +3,7 @@
 .cl-go:hover{filter:brightness(1.06)}
 .cl-h{display:block;font-size:26px;line-height:1.12;font-weight:800;margin:0 0 6px;letter-spacing:-.01em}
 .cl-mut{color:var(--mute);font-size:15px;margin:8px 0}
-.cl-ld{max-width:620px;margin:26px auto;text-align:center;font-size:18px;line-height:1.45}.cl-ld small{display:block;color:var(--mute);font-size:15px;margin-top:6px}
+.cl-ld{max-width:620px;margin:26px auto;font-size:18px;line-height:1.4;align-items:flex-start;padding:24px}.cl-ld i{margin-top:4px}.cl-ld b,.cl-ld span{display:block}.cl-ld span{margin-top:8px;color:var(--mute);font-size:16px}.cl-ld small{display:block;color:var(--mute);font-size:15px;margin-top:6px}
 /* passport question */
 .cl-pass{border:2px solid var(--ink);border-radius:18px;padding:16px;margin:14px 0 18px;display:grid;gap:12px;background:var(--bg)}
 .cl-pass b{display:block;font-size:18px;line-height:1.25}.cl-pass span{color:var(--mute);font-size:15px}
