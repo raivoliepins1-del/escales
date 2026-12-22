@@ -212,6 +212,8 @@ const LOC = () => lang === 'en' ? 'en-GB' : 'fr-FR';
 const cn = a => lang === 'en' ? a.cityEN : a.city;
 /* cities with several airports: the main one stands for all of them, as in the iPhone app; each can also be picked alone */
 const APN = { CDG: 'Paris Charles de Gaulle', HND: 'Tokyo Haneda', JFK: 'New York JFK', IAD: 'Washington Dulles' };
+/* the short names people use for the other airports of a big city: nobody has to know what LGW means */
+const APL = { LGW: 'Gatwick', LTN: 'Luton', STN: 'Stansted', LCY: 'London City', SEN: 'Southend', NRT: 'Narita', EWR: 'Newark', LGA: 'LaGuardia', LIN: 'Linate', BGY: 'Bergamo', SAW: 'Sabiha Gökçen', GMP: 'Gimpo', SHA: 'Hongqiao', PKX: 'Daxing', YTZ: 'Billy Bishop', AEP: 'Aeroparque', VCP: 'Viracopos', SHJ: 'Sharjah', DCA: 'Reagan', BWI: 'Baltimore', BVA: 'Beauvais' };
 /* "Washington DC", "Washington, D.C.": the same city as "Washington" */
 const noDC = v => String(v || '').replace(/^(\s*washington)(?:[\s,]+d\.?\s*c?\.?(?=\s*(,|\(|$))|\s*,\s*$)/i, '$1');
 const apMain = a => Escale.list().filter(b => b.cc === a.cc && (a.cityEN === b.cityEN || a.cityEN.startsWith(b.cityEN + ' '))).sort((x, y) => x.cityEN.length - y.cityEN.length)[0] || a;
@@ -220,7 +222,7 @@ const apSame = a => { const m = apMain(a); return Escale.list().filter(b => b.cc
 const APX = { HND: ['NRT'], JFK: ['EWR', 'LGA'], LHR: ['LGW', 'LTN', 'SEN'], MXP: ['LIN', 'BGY'], IST: ['SAW'], ICN: ['GMP'], PVG: ['SHA'], PEK: ['PKX'], YYZ: ['YTZ'], EZE: ['AEP'], GRU: ['VCP'], DXB: ['SHJ'], IAD: ['DCA', 'BWI'] };
 const apMany = a => apSame(a).length > 1 || !!APX[a.c];
 const apAll = a => apMain(a) === a && apMany(a);
-const apSign = c => { const a = A(c); return a ? `${apAll(a) && APN[c] || cn(a)} (${c})` : c; };
+const apSign = c => { const a = A(c); return a ? `${apAll(a) && APN[c] || cn(a)} (${c})` : APL[c] ? `${APL[c]} (${c})` : c; };
 const label = (a, only) => apAll(a) && !only ? `${cn(a)}, ${L.allAp}` : apSign(a.c);
 /* the one airport a field asks for, or null for the whole city */
 const apOnly = v => { const c = code(v), a = c && A(c); return a && apMany(a) && (!apAll(a) || v.includes(`(${c})`)) ? c : null; };
@@ -237,7 +239,8 @@ const hm = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60;
 const FT = {};
 const t = (tz, ms) => { const k = lang + tz; return (FT[k] || (FT[k] = new Intl.DateTimeFormat(LOC(), { timeZone: tz, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }))).format(new Date(ms)); };
 const plus = (tz, ms, ds) => { const d = Escale.localDate(tz, ms); const n = Math.round((Date.parse(d) - Date.parse(ds)) / 86400000); return n > 0 ? `<sup>+${n}</sup>` : ''; };
-let CUR = 'EUR', CURQ = 'EUR'; const NF = {};
+const HOMECUR = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone === 'Europe/London' ? 'GBP' : 'EUR'; } catch (e) { return 'EUR'; } })();   // before any search: pounds on a phone in the UK
+let CUR = HOMECUR, CURQ = 'EUR'; const NF = {};
 /* Partner link: every Kiwi.com booking button opens through our /api/go, which builds a Kiwi.com link for that flight and sends the click
    through Travelpayouts. q = { f, t, d, r }: first departure and final arrival airport, local departure date, local return date (only when
    one booking covers both ways). Plain links: nothing is stored on this site, so they do not depend on the cookie choice. */
@@ -253,7 +256,7 @@ const bookLegs = (it, O) => { const l = it.trip ? it.trip.legs : it.legs, a = l[
 const bookPair = v => { const S = v.outbound.segments; return { f: S[0].from, t: S[S.length - 1].to, d: String(S[0].departureTime).slice(0, 10), r: String(v.inbound.segments[0].departureTime).slice(0, 10) }; };
 const bookRel = 'sponsored noopener';
 const eur = n => { const k = lang + CUR; let f = NF[k]; if (!f) { try { f = new Intl.NumberFormat(LOC(), { style: 'currency', currency: CUR, minimumFractionDigits: 0, maximumFractionDigits: 0 }); } catch (e) { f = new Intl.NumberFormat(LOC(), { maximumFractionDigits: 0 }); } NF[k] = f; } return f.format(n); };
-const syncCur = () => { CUR = (trips && trips.out && trips.out.cur) || 'EUR'; };
+const syncCur = () => { CUR = trips && trips.out ? trips.out.cur || 'EUR' : HOMECUR; };
 const dfmt = (o, d) => new Intl.DateTimeFormat(LOC(), Object.assign({ timeZone: 'UTC' }, o)).format(new Date(d + 'T00:00:00Z'));
 const TP = (...ls) => esc(ls.flat().filter(x => x !== null && x !== undefined && x !== false && x !== '').join('\n'));
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -563,7 +566,7 @@ function render() {
        <div class="cl-pr"><b>${eur(it.price)}</b>${diff ? `<span class="${delta < 0 ? 'save' : ''}">${esc(diff)}</span>` : ''}</div></div>
        <p class="cl-dc" data-cdc="${id}"></p>
        <p class="cl-ti">${esc(time)}</p>
-       <p class="cl-tg"><em class="v-${e.s}">${esc(w.visaT[e.s])}</em>${tk_.k === 'mix' ? `<em class="warn">${esc(w.sepS)}</em>` : ''}${it.real && it.bag && !it.bag.checkedBag ? `<em>${esc(w.noBag)}</em>` : ''}</p>
+       <p class="cl-tg"><em class="v-${e.s}">${esc(w.visaT[e.s])}</em>${it.real && !it.trip && it.legs[0].a !== r.O.c ? `<em>${esc(w.fromA(APL[it.legs[0].a] || (A(it.legs[0].a) ? cn(A(it.legs[0].a)) : it.legs[0].a)))}</em>` : ''}${tk_.k === 'mix' ? `<em class="warn">${esc(w.sepS)}</em>` : ''}${it.real && it.bag && !it.bag.checkedBag ? `<em>${esc(w.noBag)}</em>` : ''}</p>
        <button type="button" class="cl-go" data-det="${id}">${esc((nightOnly(it) ? w.seeN : w.see)(c))}</button></div></article>`;
   };
   const w_ = CL(), lead = shown.slice(0, state.allc ? 99 : 4), rest_ = shown.length - lead.length, dc = dBest && cheapGood && cheapGood.price > dBest.price ? w_.dirCheap(eur(cheapGood.price - dBest.price), hTxt(cheapGood.explore), cn(A(cheapGood.hub))) : '';
@@ -571,7 +574,7 @@ function render() {
   const goodShort = !list.length || !good.length, shortTrip = Escale.km(O, D) < 2500;
   $('#res').innerHTML = tripTabs() + `
    <div class="head${anim ? ' anim' : ''}"><h2>${hubList.length ? esc(w_.cities(hubList.length, cn(D))) : esc(cn(O) + ' → ' + cn(D))}</h2></div>
-   ${passAsked() ? '' : passHtml()}
+   ${passAsked() || !list.length ? '' : passHtml()}
    ${apNote(r)}
    ${dc ? `<p class="cl-dir">${esc(dc)}</p>` : ''}
    ${goodShort && !state.hub ? `<div class="empty none cl-no"><b>${esc(shortTrip ? w_.tooShort : w_.noCity(cn(D)))}</b><button type="button" class="cl-go" data-demo="0">${esc(w_.exGo)}</button></div>` : ''}
