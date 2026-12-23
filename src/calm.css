@@ -98,6 +98,3 @@ body:has(.sug:not([hidden])) #chB,body:has(.cal:not([hidden])) #chB,body.mopen:n
 /* the soft colours behind the first screen hang from the window, not from the height of the content, so late content never moves them */
 .hbg .b1{top:8svh}.hbg .b2{top:34svh}.hbg .b3{top:calc(100svh - 280px);bottom:auto}
 @media(max-width:640px){.herov #chips{min-height:38px}}
-/* the beta of the iPhone app */
-.ap-cta.ap-beta{margin-top:12px}.ap-cta.ap-beta>a{background:none;color:var(--ink)}
-@media(hover:hover){.ap-cta.ap-beta>a:hover{background:var(--ink);color:var(--bg)}}

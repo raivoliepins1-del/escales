@@ -223,7 +223,7 @@ Write to [CONTACT EMAIL]. Tell us your phone or browser and what happened.
 
 **My pass or subscription is missing.** In LayGo, open LayGo Plus and tap Restore. Use the Apple Account you paid with.
 
-**No alerts.** On your iPhone, open Settings, Notifications, LayGo and allow them.
+**No alerts.** Alerts come with LayGo Plus. If you have it, open Settings, Notifications, LayGo on your iPhone and allow them.
 
 **Delete my account.** In LayGo, open the You tab and tap Delete my account.
 
@@ -257,7 +257,7 @@ LayGo is published by [LEGAL NAME], [ADDRESS OR P.O. BOX].
 
 **Mon pass ou mon abonnement a disparu.** Dans LayGo, ouvre LayGo Plus et touche Restaurer. Utilise le compte Apple avec lequel tu as payé.
 
-**Pas d’alertes.** Sur ton iPhone, ouvre Réglages, Notifications, LayGo et autorise-les.
+**Pas d’alertes.** Les alertes font partie de LayGo Plus. Si tu l’as, ouvre Réglages, Notifications, LayGo sur ton iPhone et autorise-les.
 
 **Supprimer mon compte.** Dans LayGo, ouvre l’onglet Toi et touche Supprimer mon compte.
 
