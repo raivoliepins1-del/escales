@@ -2,6 +2,11 @@
   publish = "public"
   command = "python3 src/build.py"
 
+# the versions the live site was built with
+[build.environment]
+  PYTHON_VERSION = "3.13"
+  NODE_VERSION = "24"
+
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"

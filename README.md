@@ -3,7 +3,7 @@
 Your layover isn't a wait any more. It's a city. LayGo finds flights whose connection leaves you real time to explore the layover city, then an AI guide plans a walk that gets you back to the airport on time.
 
 Intuit Lab, Master 1 UX/UI design sprint.
-Live site: https://laygo-app.netlify.app
+Live site: https://laygo.fr
 
 ## How it works
 
@@ -39,12 +39,22 @@ Never edit `public/index.html`: it is rebuilt from `src/` on every deploy.
 ```bash
 git clone https://github.com/raivoliepins1-del/escales.git
 cd escales
-python3 src/build.py            # builds public/index.html
-open public/index.html          # quick look (demo mode, no live features)
-npm install && npx netlify dev  # full version with /api functions (needs the Netlify CLI logged in)
+npm install
+python3 src/build.py            # builds the site into public/ (Python 3.12 or newer)
+python3 -m http.server 4173 --directory public   # then open http://localhost:4173 (no live flights or chat)
 ```
 
-Workflow: make a branch, push, open a pull request. Netlify builds a preview link for every pull request. Merge to `main` and the live site updates.
+On your computer the page shows the free font Onest and no brand photos, and the build prints two warnings. That is normal: those files are not in this public repo. Netlify adds them (`src/private_files.py`).
+
+## Change the site
+
+1. Make a branch. Never work on `main`.
+2. Edit the files in `src/`, build, and look at the result.
+3. Push the branch and open a pull request. Netlify builds a preview of it.
+4. Raivo looks at the preview and merges. The merge publishes to https://laygo.fr a few minutes later.
+
+Each merge costs Netlify credits, previews do not: put several small changes in one pull request.
+Never commit the NV Anthem font files, the brand photos, `legal.json` or any key. If a build fails, the live site stays as it was.
 
 ## Settings on Netlify
 

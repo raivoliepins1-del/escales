@@ -18,6 +18,13 @@ brand = os.environ.get('LAYGO_BRAND') or os.path.expanduser('~/Downloads/laygo/b
 dest = os.path.join(here, '..', 'public', 'brand')
 if os.path.isdir(brand):
     shutil.rmtree(dest, ignore_errors=True); shutil.copytree(brand, dest)
+    import hashlib
+    _have = {f: hashlib.sha256(open(os.path.join(dest, f), 'rb').read()).hexdigest() for f in sorted(os.listdir(dest)) if not f.startswith('.')}
+    if _have != json.loads(read('brand_files.json')):   # a build from GitHub takes these files from the live site and checks them against this list
+        json.dump(_have, open(os.path.join(here, 'brand_files.json'), 'w'), indent=1)
+        print('NOTE: the brand files changed. Publish once from this Mac before the next publish from GitHub, and commit src/brand_files.json.')
+elif os.environ.get('NETLIFY'):
+    import private_files; private_files.brand(dest, here)
 elif not os.path.isdir(dest): print('WARNING: brand files not found, the page will have no brand photos. Do not publish this build.')
 # NV Anthem Grotesk: Envato's licence allows the untouched web font files on the site (not in the app, not in Git).
 # Without the files, the free font Onest stands in.
@@ -143,7 +150,14 @@ print('built index.html and en.html,', len(html), 'chars,', len(GUIDES) * 2, 'gu
 # Mentions légales, privacy and support: the publisher's details stay in laygo/legal.json, outside this public repo
 import subprocess, sys
 pub = os.path.join(here, '..', 'public')
+_app = os.path.expanduser('~/Downloads/laygo/ios/AppStore/privacy.md')   # the app's privacy text; src/app-privacy.md is the copy a build from GitHub uses
+if os.path.exists(_app) and open(_app, encoding='utf-8').read() != read('app-privacy.md'): shutil.copy(_app, os.path.join(here, 'app-privacy.md'))
 if os.path.exists(os.path.expanduser('~/Downloads/laygo/legal.json')):
     subprocess.run([sys.executable, os.path.join(here, '..', 'tools', 'legal_pages.py'), '--out', pub], check=True)
+elif os.environ.get('NETLIFY'):
+    import private_files, tempfile
+    with tempfile.TemporaryDirectory() as _t:   # outside public/, deleted straight after
+        _d = os.path.join(_t, 'legal.json'); json.dump(private_files.legal(), open(_d, 'w'))
+        subprocess.run([sys.executable, os.path.join(here, '..', 'tools', 'legal_pages.py'), '--details', _d, '--app', os.path.join(here, 'app-privacy.md'), '--out', pub], check=True)
 elif not all(os.path.exists(os.path.join(pub, n + '.html')) for n in ('mentions-legales', 'conditions', 'privacy', 'support')):
     print('WARNING: legal pages missing. Do not publish this build.')
