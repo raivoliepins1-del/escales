@@ -150,15 +150,15 @@ function cardFill(L_, r) {
 }
 /* ---------- real prices three days before and after (our own function), never an estimate ----------
    Kiwi.com takes a limited number of questions from all our visitors together, so these are asked for only when
-   people scroll near them, once per search. The day itself is the cheapest trip already on the page. */
-const DAYS = {}; let dayEye = null;
+   people scroll near them, once per search. They follow the filters, so each price is the one the page shows for that day. */
+const DAYS = {}; let dayEye = null, dayT = 0, dayKey = '';
 function daysFill(r) {
-  if (dayEye) { dayEye.disconnect(); dayEye = null; }
+  clearTimeout(dayT); if (dayEye) { dayEye.disconnect(); dayEye = null; }
   const el = document.getElementById('clDays'); if (!el || !api || !api.days) return;
-  const k = [r.O.c, r.D.c, r.ds, r.qmin, CUR].join(), w = CL(), head = `<h3>${esc(w.days)}</h3>`;
+  const only = r.only || [], via = $('#via').value, w = CL(), k = `from=${r.O.c}&to=${r.D.c}&date=${r.ds}&min=${r.qmin}&cur=${CUR}&h=${$('#min').value}${night ? '&n=1' : ''}${$('#serene').checked ? '&s=1' : ''}${only[0] ? '&oa=' + only[0] : ''}${only[1] ? '&da=' + only[1] : ''}${via ? '&via=' + via : ''}`, head = `<h3>${esc(w.days)}</h3>`; dayKey = k;
   const draw = j => {
-    const box = document.getElementById('clDays'); if (last !== r || !box) return;
-    const own = cheapest(r.items), L_ = [...((j && j.days) || []).filter(x => x.ok && x.date !== r.ds), { date: r.ds, price: own ? own.price : null, hub: own ? own.hub : null }].sort((a, b) => a.date < b.date ? -1 : 1);
+    const box = document.getElementById('clDays'); if (last !== r || dayKey !== k || !box) return;
+    const own = twOneIt(r), L_ = [...((j && j.days) || []).filter(x => x.ok && x.date !== r.ds), { date: r.ds, price: own ? own.price : null, hub: own ? own.hub : null }].sort((a, b) => a.date < b.date ? -1 : 1);
     if (L_.length < 2) { box.hidden = true; return; }
     box.hidden = false; box.innerHTML = head + `<div class="cl-dr">${L_.map(x => `<button type="button" data-cday="${esc(x.date)}" aria-pressed="${x.date === r.ds}"><small>${esc(dfmt({ weekday: 'short', day: 'numeric', month: 'short' }, x.date))}</small><b>${x.price ? eur(x.price) : '–'}</b><i>${esc(x.hub ? cn(A(x.hub)) : w.dayNo)}</i></button>`).join('')}</div>`;
     const s = box.querySelector('.cl-dr'), on = s.querySelector('[aria-pressed=true]'); s.scrollLeft = on.offsetLeft - s.offsetLeft - (s.clientWidth - on.offsetWidth) / 2;   // the chosen day in the middle
@@ -166,11 +166,11 @@ function daysFill(r) {
   if (DAYS[k] && DAYS[k].days) { draw(DAYS[k]); return; }
   el.hidden = false; el.innerHTML = head + `<p class="cl-mut cl-dw">${esc(w.dayLoad)}</p>`;
   const go = () => {
-    if (!DAYS[k]) DAYS[k] = fetch(`/api/flights?days=1&from=${r.O.c}&to=${r.D.c}&date=${r.ds}&min=${r.qmin}&cur=${CUR}`).then(x => x.ok ? x.json() : null).catch(() => null).then(j => { if (j && j.days && j.days.some(x => x.ok)) DAYS[k] = j; else delete DAYS[k]; return j; });
+    if (!DAYS[k]) DAYS[k] = fetch('/api/flights?days=1&' + k).then(x => x.ok ? x.json() : null).catch(() => null).then(j => { if (j && j.days && j.days.some(x => x.ok)) DAYS[k] = j; else delete DAYS[k]; return j; });
     DAYS[k].then(draw);
   };
   if (DAYS[k]) { go(); return; }
-  dayEye = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting)) { dayEye.disconnect(); dayEye = null; go(); } }, { rootMargin: '500px 0px' }); dayEye.observe(el);
+  dayEye = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting)) { dayEye.disconnect(); dayEye = null; dayT = setTimeout(go, 500); } }, { rootMargin: '500px 0px' }); dayEye.observe(el);
 }
 /* the money of the country you leave from */
 /* "Old town and the Royal Castle": the second name does not start with a capital article */

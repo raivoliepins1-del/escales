@@ -1,5 +1,6 @@
 import type { Config, Context } from "@netlify/functions"
 import { over, stop } from "../lib/limit.ts"
+import { inTown } from "../lib/town.ts"
 import DATA from "../../src/data.json"
 
 // Real flights for the public site. Kiwi.com's public flight search (the same one Claude uses as a
@@ -150,15 +151,22 @@ export default async (req: Request, ctx: Context) => {
         return Response.json({ error: "upstream", message: "Kiwi.com search failed" }, { status: e?.name === "TimeoutError" ? 504 : 502 })
       }
     }
-    // ?days=1: the lowest price with a layover long enough to visit a city, three days before and after (the page knows the day itself).
-    // One question covers three days: Kiwi.com sends the 15 cheapest trips, so the first one of a day is the cheapest of that day.
+    // ?days=1: the cheapest trip the page would show on each of the three days before and after (it knows the day itself).
+    // h: hours in town people ask for, n: nights too, s: 30 minutes more to get back, oa and da: only this airport.
+    // One question covers three days: Kiwi.com sends the 15 cheapest trips, so the first good one of a day is the cheapest of that day.
     if (u.searchParams.get("days") === "1") {
+      const hours = Math.min(10, Math.max(3, parseFloat(u.searchParams.get("h") || "") || 3)), nights = u.searchParams.get("n") === "1", serene = u.searchParams.get("s") === "1" ? 30 : 0, oa = u.searchParams.get("oa") || "", da = u.searchParams.get("da") || ""
       const until = Date.now() + 12000, iso = (n: number) => new Date(day + n * 86400000).toISOString().slice(0, 10), dmy = (x: string) => x.split("-").reverse().join("/")
       const sides = [[-3, -2, -1], [1, 2, 3]].map((l) => l.filter((n) => day + n * 86400000 > now - 86400000).map(iso)).filter((l) => l.length)
-      const ask = (l: string[], id: number) => () => kiwi({ ...base, departureDate: dmy(l[0]), departureDateTo: dmy(l[l.length - 1]), max_sector_stopovers: 1, allow_self_transfer: false, allow_diff_airport_connection: false, stopover_from: min, stopover_to: 24, sort: "price" }, id, until, 900)
-      const hub = (t: any) => (DATA as any[]).find((a) => a.car && a.c === t?.outbound?.segments?.[0]?.to)
+      const ask = (l: string[], id: number) => () => kiwi({ ...base, departureDate: dmy(l[0]), departureDateTo: dmy(l[l.length - 1]), max_sector_stopovers: 1, allow_self_transfer: false, allow_diff_airport_connection: false, stopover_from: min, stopover_to: 24, ...(via ? { stopover_airports: via } : {}), sort: "price" }, id, until, 900)
       const best = new Map<string, any>(), known = new Set<string>()
-      const keep = (trips: any[]) => { for (const t of trips) { const s = t?.outbound?.segments, x = String(s?.[0]?.departureTime || "").slice(0, 10); if (s?.length === 2 && hub(t) && !(best.get(x)?.price <= t.price)) best.set(x, t) } }
+      const keep = (trips: any[]) => {
+        for (const t of trips) {
+          const s = t?.outbound?.segments, x = String(s?.[0]?.departureTime || "").slice(0, 10)
+          if (s?.length !== 2 || (oa && s[0].from !== oa) || (da && s[1].to !== da) || best.get(x)?.price <= t.price) continue
+          const w = inTown((DATA as any[]).find((a) => a.c === s[0].to), O, D, s, serene); if (w && w.min >= hours * 60 && (nights || !w.night)) best.set(x, t)
+        }
+      }
       const crowded: string[] = [];
       (await paced(sides.map((l, i) => ask(l, 20 + i)))).forEach((r, i) => {
         if (r.status !== "fulfilled") return
@@ -167,7 +175,7 @@ export default async (req: Request, ctx: Context) => {
       });
       // a day pushed out of the list by cheaper ones gets a question of its own
       (await paced(crowded.map((x, i) => ask([x], 24 + i)))).forEach((r, i) => { if (r.status === "fulfilled") { keep(r.value); known.add(crowded[i]) } })
-      const days = sides.flat().map((x) => ({ date: x, ok: known.has(x), price: best.has(x) ? Math.round(best.get(x).price) : null, hub: best.has(x) ? hub(best.get(x)).c : null }))
+      const days = sides.flat().map((x) => ({ date: x, ok: known.has(x), price: best.has(x) ? Math.round(best.get(x).price) : null, hub: best.has(x) ? best.get(x).outbound.segments[0].to : null }))
       return Response.json({ days, currency: cur, provider: "kiwi", at: now }, { headers: days.every((x) => x.ok) ? { ...cache, "Netlify-CDN-Cache-Control": "public, durable, s-maxage=3600" } : brief })
     }
     // ?stops=2: trips with two layovers, asked for separately so the first results stay quick.
