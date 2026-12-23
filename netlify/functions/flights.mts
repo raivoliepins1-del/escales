@@ -159,12 +159,13 @@ export default async (req: Request, ctx: Context) => {
       const until = Date.now() + 12000, iso = (n: number) => new Date(day + n * 86400000).toISOString().slice(0, 10), dmy = (x: string) => x.split("-").reverse().join("/")
       const sides = [[-3, -2, -1], [1, 2, 3]].map((l) => l.filter((n) => day + n * 86400000 > now - 86400000).map(iso)).filter((l) => l.length)
       const ask = (l: string[], id: number) => () => kiwi({ ...base, departureDate: dmy(l[0]), departureDateTo: dmy(l[l.length - 1]), max_sector_stopovers: 1, allow_self_transfer: false, allow_diff_airport_connection: false, stopover_from: min, stopover_to: 24, ...(via ? { stopover_airports: via } : {}), sort: "price" }, id, until, 900)
-      const best = new Map<string, any>(), known = new Set<string>()
+      const best = new Map<string, any>(), known = new Set<string>(), sleeps = new Set<string>(), full = new Set<string>()
       const keep = (trips: any[]) => {
         for (const t of trips) {
           const s = t?.outbound?.segments, x = String(s?.[0]?.departureTime || "").slice(0, 10)
           if (s?.length !== 2 || (oa && s[0].from !== oa) || (da && s[1].to !== da) || best.get(x)?.price <= t.price) continue
-          const w = inTown((DATA as any[]).find((a) => a.c === s[0].to), O, D, s, serene); if (w && w.min >= hours * 60 && (nights || !w.night)) best.set(x, t)
+          const w = inTown((DATA as any[]).find((a) => a.c === s[0].to), O, D, s, serene); if (!w || w.min < hours * 60) continue
+          if (nights || !w.night) best.set(x, t); else sleeps.add(x)
         }
       }
       const crowded: string[] = [];
@@ -174,8 +175,8 @@ export default async (req: Request, ctx: Context) => {
         for (const x of sides[i]) { if (best.has(x) || r.value.length < 12) known.add(x); else crowded.push(x) }
       });
       // a day pushed out of the list by cheaper ones gets a question of its own
-      (await paced(crowded.map((x, i) => ask([x], 24 + i)))).forEach((r, i) => { if (r.status === "fulfilled") { keep(r.value); known.add(crowded[i]) } })
-      const days = sides.flat().map((x) => ({ date: x, ok: known.has(x), price: best.has(x) ? Math.round(best.get(x).price) : null, hub: best.has(x) ? best.get(x).outbound.segments[0].to : null }))
+      (await paced(crowded.map((x, i) => ask([x], 24 + i)))).forEach((r, i) => { if (r.status === "fulfilled") { keep(r.value); known.add(crowded[i]); if (r.value.length >= 12) full.add(crowded[i]) } })
+      const days = sides.flat().map((x) => ({ date: x, ok: known.has(x), price: best.has(x) ? Math.round(best.get(x).price) : null, hub: best.has(x) ? best.get(x).outbound.segments[0].to : null, ...(best.has(x) ? {} : { night: sleeps.has(x), more: full.has(x) }) }))   // night: only with a night in the city, more: there may be a dearer one, the list was full
       return Response.json({ days, currency: cur, provider: "kiwi", at: now }, { headers: days.every((x) => x.ok) ? { ...cache, "Netlify-CDN-Cache-Control": "public, durable, s-maxage=3600" } : brief })
     }
     // ?stops=2: trips with two layovers, asked for separately so the first results stay quick.

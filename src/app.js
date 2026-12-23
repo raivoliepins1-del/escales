@@ -327,6 +327,7 @@ function applyStatic() {
 
 let animNext = false, prevR = null;
 let state = null, last = null, night = false, trips = {}, cur = 'out';
+const nightSet = on => { night = on; document.querySelectorAll('#nightSeg button').forEach(x => x.setAttribute('aria-pressed', (x.dataset.night === '1') === on)); };
 let src = 'demo', mcp = null, api = null, reqId = 0, busy = false;
 const prov = () => mcp ? 'Kiwi.com' : api && api.provider === 'duffel' ? (api.mode === 'test' ? 'Duffel (test)' : 'Duffel') : 'Kiwi.com';
 const liveOK = () => !!(mcp || (api && api.flights));
@@ -584,7 +585,8 @@ function render() {
    ${apNote(r)}
    ${dc ? `<p class="cl-dir">${esc(dc)}</p>` : ''}
    <div data-twph="top">${twLine(r, 'top')}</div>
-   ${goodShort && !state.hub ? `<div class="empty none cl-no"><b>${esc(shortTrip ? w_.tooShort : w_.noCity(cn(D)))}</b><button type="button" class="cl-go" data-demo="0">${esc(w_.exGo)}</button></div>` : ''}
+   ${nightBack(r)}
+   ${goodShort && !state.hub && !nightTip(r) ? `<div class="empty none cl-no"><b>${esc(shortTrip ? w_.tooShort : w_.noCity(cn(D)))}</b><button type="button" class="cl-go" data-demo="0">${esc(w_.exGo)}</button></div>` : ''}
    ${list.length ? `<div class="cl-list${anim ? ' anim' : ''}">${lead.map(circ).join('')}</div>` : state.hub ? `<div class="empty none">${esc(L.emptyList(nb(hm(min)), !!state.hub))}</div>` : ''}
    ${rest_ > 0 ? `<button class="more cl-mo" data-callc>${esc(w_.moreC(rest_))}</button>` : list.length > state.shown ? `<button class="more cl-mo" data-more>${state.hub ? L.more(list.length - state.shown) : L.moreCities(list.length - state.shown)}</button>` : ''}
    ${list.length ? `<div class="cl-row"><span data-twph="low">${twLine(r, 'low')}</span><button class="cl-tw" data-share>${esc(L.share)}</button></div>` : ''}
@@ -950,7 +952,7 @@ $('#swap').addEventListener('click', () => { const a = $('#from').value; $('#fro
 $('#legal').addEventListener('click', e => { const l = e.target.closest('a:not([data-good])'); if (l && !/^#/.test(l.getAttribute('href') || '')) l.hash = lang; });   // "Your rights" and "The app" stay on this page
 $('#min').addEventListener('input', () => { syncMin(); if (last && !busy && view === 'list') { state.shown = 8; render(); } });
 $('#short').addEventListener('change', () => last && !busy && view === 'list' && render());
-$('#nightSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; night = b.dataset.night === '1'; document.querySelectorAll('#nightSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); if (last && !busy && view === 'list') { state.shown = 8; render(); } });
+$('#nightSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; nightSet(b.dataset.night === '1'); if (last && !busy && view === 'list') { state.shown = 8; render(); } });
 $('#srcSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.dataset.src === src) return; src = b.dataset.src; if (src === 'demo') save({ src: 'demo' }); syncSrc(); run(); });
 $('#min').addEventListener('change', () => { if (src === 'live' && liveOK() && last && last.live && qmin() !== last.qmin) run(); });
 $('#pass').addEventListener('change', () => { setPass($('#pass').value); if (last) show(); });   // a choice, not the preselected value: the chat may then rely on it
@@ -981,6 +983,7 @@ $('#res').addEventListener('click', e => {
     saveW(); renderWalk(); return;
   }
   if (b.dataset.two) { twSet(b.dataset.two === '2'); return; }
+  if (b.dataset.nightgo) { const on = b.dataset.nightgo === '1'; nightSet(on); if (on) state.sort = 'price'; state.shown = 8; animNext = true; render(); toRes(); return; }
   if (b.dataset.day) { const k = cur, x = trips[k]; $(k === 'out' ? '#date' : '#ret').value = b.dataset.day; trips[k] = mk(x.O.c, x.D.c, b.dataset.day); if (k === 'out' && trips.ret && trips.ret.ds < b.dataset.day) { delete trips.ret; $('#ret').value = ''; } dock(); render(); return; }
   if ('walk' in b.dataset) { openWalk(); return; }
   if (b.dataset.gplan) { trips[cur].st.dir = null; state.sel = +b.dataset.gplan; state.det = null; dock(); openWalk(); if (walk && !walk.plan && !walk.busy) genWalk(); return; }

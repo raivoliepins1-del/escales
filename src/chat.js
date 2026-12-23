@@ -57,11 +57,11 @@ const CHX = {
     if (isSub()) { location.hash = lang; route(); }
     view = 'list'; $('#from').value = label(A(o)); $('#to').value = label(A(d)); $('#date').value = i.date; $('#ret').value = i.return_date || ''; $('#via').value = A(v) ? v : '';
     $('#min').value = Math.min(10, Math.max(3, +i.min_hours || 3)); syncMin(); try { syncDates(); } catch (e) { }
-    night = false; document.querySelectorAll('#nightSeg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.night === '0')); cur = 'out';
+    nightSet(false); cur = 'out';
     if (liveOK() && src !== 'live') { src = 'live'; syncSrc(); }
     const old = trips.out; run(); await chWait(() => !busy, 60000);
     if (!trips.out || trips.out === old || trips.out.O.c !== o || trips.out.D.c !== d) chFail('The flight search is not answering right now. Suggest trying again in a moment.');
-    if (trips.out.items.length && !trips.out.items.some(x => x.explore >= $('#min').value * 60 && !x.overnight) && trips.out.items.some(x => x.overnight)) { night = true; document.querySelectorAll('#nightSeg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.night === '1')); render(); }
+    if (trips.out.items.length && !trips.out.items.some(x => x.explore >= $('#min').value * 60 && !x.overnight) && trips.out.items.some(x => x.overnight)) { nightSet(true); render(); }
     return { outbound: chSum(trips.out, 'out'), ...(trips.ret ? { return: chSum(trips.ret, 'ret'), note: 'Outbound and return are separate one way prices.' } : {}) };
   },
   async two_layovers(i) {

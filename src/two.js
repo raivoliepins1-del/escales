@@ -45,14 +45,15 @@ async function twLoad(r) {
 const twPaint = r => { if (view === 'list' && trips[cur] === r) document.querySelectorAll('#res [data-twph]').forEach(e => { e.innerHTML = twLine(r, e.dataset.twph); }); };
 /* "From £325 with 2 cities": above the cities when it is the lowest price of the page, under them when it is not.
    What that price leaves out stands right next to it. */
+/* What can beat the day trips on the page: 2 cities, or a night on the way. The cheapest one stands at the top, the other one is a
+   link under the list. With no day trip at all, both stand at the top. */
 function twLine(r, at) {
-  const T = r.two, w = CL(); if (!T) return '';
-  if (T.st === 'load') return at === 'low' ? `<span class="cl-tl" role="status">${esc(w.twoL)}</span>` : '';
-  if (T.st === 'err') return at === 'low' ? `<button type="button" class="cl-tw" data-two="2">${esc(w.twoN)}</button>` : '';
-  const F = T.st === 'ok' ? twFit(T.r) : []; if (!F.length) return '';
-  const c = cheapest(F), p1 = twOne(r), top = p1 === null || c.price < p1; if (top !== (at === 'top')) return '';
-  const less = [c.sep ? w.sepS : '', c.bag && !c.bag.checkedBag ? w.noBag : ''].filter(Boolean).join('. ');
-  return `<button type="button" class="${top ? 'cl-two' : 'cl-tw'}" data-two="2">${top ? `<b>${esc(w.twoP(eur(c.price)))}</b>${less ? `<small>${esc(less)}</small>` : ''}` : esc(w.twoP(eur(c.price)))}</button>`;
+  const T = r.two, w = CL(), p1 = twOne(r), F = T && T.st === 'ok' ? twFit(T.r) : [], n = nightTip(r), L_ = [];
+  if (F.length) { const c = cheapest(F); L_.push({ p: c.price, go: 'data-two="2"', t: w.twoP(eur(c.price)), s: [c.sep ? w.sepS : '', c.bag && !c.bag.checkedBag ? w.noBag : ''].filter(Boolean).join('. ') }); }
+  if (n) L_.push({ p: withBed(n), go: 'data-nightgo="1"', t: w.nightP(eur(n.price), cn(A(n.hub))), s: w.nightS(hTxt(n.explore), bedOf(n) ? eu(bedOf(n)) : '') });
+  L_.sort((a, b) => a.p - b.p); const up = p1 === null ? L_ : L_.filter(x => x.p < p1).slice(0, 1);
+  if (at === 'top') return up.map(x => `<button type="button" class="cl-two" ${x.go}><b>${esc(x.t)}</b>${x.s ? `<small>${esc(x.s)}</small>` : ''}</button>`).join('');
+  return L_.filter(x => !up.includes(x)).map(x => `<button type="button" class="cl-tw" ${x.go}>${esc(x.t)}</button>`).join('') + (!T ? '' : T.st === 'load' ? `<span class="cl-tl" role="status">${esc(w.twoL)}</span>` : T.st === 'err' ? `<button type="button" class="cl-tw" data-two="2">${esc(w.twoN)}</button>` : '');
 }
 function twSet(on) {
   const r = trips[cur], T = r && r.two; if (!T) return; if (on && T.st === 'err') { twLoad(r); return; } if (T.on === on || (on && T.st !== 'ok')) return;
