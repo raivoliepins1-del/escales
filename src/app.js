@@ -356,17 +356,22 @@ async function kiwiRetry(input) {
     throw e;
   }
 }
-async function apiTrip(o, d, ds, only) {
-  const q = qmin(), via = $('#via').value;
+async function apiTrip(o, d, ds, only, again) {
+  const q = qmin(), via = $('#via').value, id = reqId;
   let res, j = null;
   try { res = await fetch(`/api/flights?from=${o}&to=${d}&date=${ds}&min=${q}&cur=${CURQ}${via ? '&via=' + via : ''}`); } catch (e) { throw { code: 'server_unavailable', retryable: true }; }
   try { j = await res.json(); } catch (e) { j = null; }
   if (res.status === 429) throw { code: j && j.error === 'daily_limit' ? 'daily_limit' : 'rate_limited' };
   if (res.status === 503 && j && j.error === 'not_configured') throw { code: 'not_configured' };
+  /* Kiwi.com is busy for a moment: we try once more by ourselves before we ask people to do it */
+  if ((res.status === 502 || res.status === 504) && !again) {
+    const s = $('#res .cl-ld span'); if (s && id === reqId) s.textContent = CL().loadB;
+    await new Promise(r => setTimeout(r, 2500)); if (id === reqId) return apiTrip(o, d, ds, only, true);
+  }
   if (res.status === 504) throw { code: 'server_unavailable' };
   if (!res.ok || !j) throw { code: 'tool_error', message: (j && (j.message || j.error)) || String(res.status) };
   const r = Escale.fromReal(o, d, apKeep(j.conn, only) || [], apKeep(j.direct, only) || [], { ...opts(), quick: apKeep(j.fast, only) || [] });
-  r.directFailed = !!j.directFailed; r.ds = ds; r.only = only; r.pass = $('#pass').value; r.strip = []; r.qmin = q; r.at = j.at || Date.now(); r.cur = j.currency || 'EUR'; r.test = j.mode === 'test';
+  r.directFailed = !!j.directFailed; r.partial = !!j.partial; r.ds = ds; r.only = only; r.pass = $('#pass').value; r.strip = []; r.qmin = q; r.at = j.at || Date.now(); r.cur = j.currency || 'EUR'; r.test = j.mode === 'test';
   r.st = { sort: sort0(), hub: null, sel: null, shown: 8, open: null };
   return r;
 }
@@ -410,7 +415,7 @@ async function runLive(o, d, ds, rs, only) {
     if (id !== reqId) return;
     trips = { out }; if (ret) trips.ret = ret; if (!trips[cur]) cur = 'out'; syncCur();
     save({ src: 'live' });
-    view = 'list'; dock(); render(); twLoad(out, rs); if (ret) twLoad(ret, '');
+    view = 'list'; dock(); render();
     const n = out.items.filter(i => i.explore >= $('#min').value * 60 && !i.overnight).length;
     $('#live').textContent = L.live(cn(out.O), cn(out.D), n);
   } catch (e) {
@@ -501,6 +506,7 @@ function render() {
   hideTip(); syncCur();
   { const lk = document.getElementById('likes'), f = $('#f'); if (lk && f && !f.contains(lk)) f.appendChild(lk); }
   if (trips[cur].two && trips[cur].two.on) { renderTwo(trips[cur]); return; }
+  if (!trips[cur].two) twLoad(trips[cur]);   // two cities: searched once, when this leg is first on screen
   last = trips[cur]; state = last.st; const strip = last.strip;
   const r = last, O = r.O, D = r.D, min = $('#min').value * 60, short = $('#short').checked;
   if (!r.items.length) {
@@ -586,7 +592,7 @@ function render() {
    ${r.live && !(goodShort && shortTrip) ? `<div class="cl-days" id="clDays" hidden></div>` : ''}
    ${usual}
    ${list.length ? credits(lead) : ''}
-   ${r.live ? `<p class="livenote">${r.test ? `<b>${esc(L.eTest(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at)))}</b>` : esc(CL().seen(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at)))}</p>` : ''}
+   ${r.live ? `<p class="livenote">${r.test ? `<b>${esc(L.eTest(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at)))}</b>` : esc(CL().seen(t(Intl.DateTimeFormat().resolvedOptions().timeZone, r.at)) + (r.partial ? ' ' + CL().part : ''))}</p>` : ''}
    ${passAsked() ? passLine() : ''}
    <p class="cl-ask"><button type="button" data-cask>${esc(w_.askUs)}</button></p>
    ${det ? detHtml(det, ALT[det.hub] || []) : ''}`;

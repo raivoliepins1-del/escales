@@ -23,7 +23,7 @@ const CLW = {
     buy: 'Buy the ticket on Kiwi.com', leaveT: 'You pay on Kiwi.com', leaveS: 'Kiwi.com sells the ticket. LayGo keeps your plan, so save it first.', keep: 'Keep this plan', kept: 'Saved. The flight is not booked yet.', send: 'Send it to me', cal: 'Add to calendar', goK: 'Go to Kiwi.com ↗', sendT: (c, d) => `My LayGo plan: ${c}, ${d}`, copied: 'Copied. Paste it anywhere.', whole: 'for the whole trip', oneWay: 'one way, before bags', oneWayB: 'one way, bags included',
     plans: 'Your plans', planOnly: 'Plan only', booked: 'Booked', markB: 'I bought the ticket', openP: 'Open', delP: 'Remove', startDay: 'Start my day',
     outBack: (a, b) => `Out: ${a}. Back: ${b}.`, choose: 'choose a city', dirS: 'direct flight', chOut: c => `Choose ${c} on the way out`, chBack: c => `Choose ${c} on the way back`,
-    load: (a, b) => `Looking for flights from ${a} to ${b} that stop long enough to visit a city.`, load2: 'It takes about 10 seconds.', seen: tm => `Prices seen on Kiwi.com at ${tm}. They can change.`,
+    load: (a, b) => `Looking for flights from ${a} to ${b} that stop long enough to visit a city.`, load2: 'It takes about 10 seconds.', loadB: 'Kiwi.com is busy right now. We are trying once more, please wait a few seconds.', part: 'Kiwi.com was busy, so cheaper trips may be missing. Search again in a minute.', seen: tm => `Prices seen on Kiwi.com at ${tm}. They can change.`,
     ownA: 'Already have a long layover?', ownB: 'Get a plan for your hours', ownC: 'City', ownL: 'You land', ownT: 'You take off', ownGo: 'Plan my hours', ownE: 'Fill in the city, the landing and the take off.', ownS: 'That leaves too little time in the city. Stay at the airport this time, or check the dates.', ownX: 'Close', ownP: 'Choose a city',
     exLab: d => `A real trip, seen on ${d}`, exGo: 'See this example trip', exDir: 'Direct', exLay: 'With LayGo', deals: 'Cheapest extra cities from', dealsS: d => `Prices seen on ${d}. Tap one to see today’s price.`, from: p => `from ${p}`, on: 'on', find: 'Find my extra city', askUs: 'Ask us', days: 'Prices around this day', dayNo: 'No layover', dayLoad: 'Loading real prices…', noFrom: (a, b) => `${a} is not on LayGo yet. The nearest airport here is ${b}.`, exOne: d => `You see ${d}.`, exTwo: (h, c, d) => `You get ${h} in ${c}, then you see ${d}.`, exSeen: (d, at) => `One way, ${d}. Both prices were seen on ${at}.`, dealR: (o, d, t_) => `${o} → ${d}, ${t_}`, dealD: p => `direct ${p}`, dealN: 'no direct flight', exNow: 'See today’s price', exNote: d => `This is an example. Prices are from ${d}.`, ownTell: 'Good, you do not need a new ticket. Tell me the city, when you land and when you take off, and I plan your hours. You can also fill in “Already have a long layover?” on the first screen: the plan appears right away.', whatQ: 'What is a LayGo layover?', whatA: 'You fly to your destination with a long stop on the way. You leave the airport, visit that city for a few hours or a night, then take your next flight. LayGo finds these flights, plans your hours in the city and tells you when to go back. You buy the ticket on Kiwi.com.'
   },
@@ -47,7 +47,7 @@ const CLW = {
     buy: 'Voir le billet sur Kiwi.com', leaveT: 'Tu paies sur Kiwi.com', leaveS: 'Kiwi.com vend le billet. LayGo garde ton plan, alors enregistre‑le d’abord.', keep: 'Garder ce plan', kept: 'Gardé. Le vol n’est pas encore réservé.', send: 'Me l’envoyer', cal: 'Ajouter au calendrier', goK: 'Aller sur Kiwi.com ↗', sendT: (c, d) => `Mon plan LayGo : ${c}, ${d}`, copied: 'Copié. Colle‑le où tu veux.', whole: 'pour tout le trajet', oneWay: 'aller simple, sans les bagages', oneWayB: 'aller simple, bagages compris',
     plans: 'Tes plans', planOnly: 'Plan seulement', booked: 'Réservé', markB: 'J’ai acheté le billet', openP: 'Ouvrir', delP: 'Retirer', startDay: 'Commencer ma journée',
     outBack: (a, b) => `Aller : ${a}. Retour : ${b}.`, choose: 'choisis une ville', dirS: 'vol direct', chOut: c => `Choisir ${c} à l’aller`, chBack: c => `Choisir ${c} au retour`,
-    load: (a, b) => `On cherche les vols ${a} → ${b} qui s’arrêtent assez longtemps pour visiter une ville.`, load2: 'Environ 10 secondes.', seen: tm => `Prix vus sur Kiwi.com à ${tm}. Ils peuvent changer.`,
+    load: (a, b) => `On cherche les vols ${a} → ${b} qui s’arrêtent assez longtemps pour visiter une ville.`, load2: 'Environ 10 secondes.', loadB: 'Kiwi.com est très demandé en ce moment. On réessaie, encore quelques secondes.', part: 'Kiwi.com était très demandé : des trajets moins chers peuvent manquer. Relance la recherche dans une minute.', seen: tm => `Prix vus sur Kiwi.com à ${tm}. Ils peuvent changer.`,
     ownA: 'Tu as déjà une longue escale ?', ownB: 'Reçois un plan pour tes heures', ownC: 'Ville', ownL: 'Tu atterris', ownT: 'Tu redécolles', ownGo: 'Préparer mes heures', ownE: 'Indique la ville, l’atterrissage et le décollage.', ownS: 'Il reste trop peu de temps en ville. Reste à l’aéroport cette fois, ou vérifie les dates.', ownX: 'Fermer', ownP: 'Choisis une ville',
     exLab: d => `Un vrai trajet, vu le ${d}`, exGo: 'Voir cet exemple', exDir: 'Direct', exLay: 'Avec LayGo', deals: 'Les villes en plus les moins chères depuis', dealsS: d => `Prix vus le ${d}. Touche un trajet pour voir le prix du jour.`, from: p => `dès ${p}`, on: 'le', find: 'Trouver ma ville en plus', askUs: 'Une question ?', days: 'Les prix autour de ce jour', dayNo: 'Pas d’escale', dayLoad: 'Chargement des vrais prix…', noFrom: (a, b) => `${a} n’est pas encore sur LayGo. L’aéroport le plus proche ici : ${b}.`, exOne: d => `Tu vois ${d}.`, exTwo: (h, c, d) => `Tu as ${h} à ${c}, puis tu vois ${d}.`, exSeen: (d, at) => `Aller simple, le ${d}. Les deux prix ont été vus le ${at}.`, dealR: (o, d, t_) => `${o} → ${d}, le ${t_}`, dealD: p => `direct ${p}`, dealN: 'pas de vol direct', exNow: 'Voir le prix du jour', exNote: d => `C’est un exemple. Prix vus le ${d}.`, ownTell: 'Parfait, pas besoin d’un nouveau billet. Dis‑moi la ville, l’heure d’atterrissage et l’heure de décollage, et je prépare tes heures. Tu peux aussi remplir « Tu as déjà une longue escale ? » sur le premier écran : le plan s’affiche tout de suite.', whatQ: 'C’est quoi une escale LayGo ?', whatA: 'Tu voles vers ta destination avec un long arrêt en route. Tu sors de l’aéroport, tu visites cette ville quelques heures ou une nuit, puis tu prends ton vol suivant. LayGo trouve ces vols, prépare tes heures en ville et te dit quand repartir. Tu achètes le billet sur Kiwi.com.'
   }
@@ -148,18 +148,29 @@ function cardFill(L_, r) {
     });
   });
 }
-/* ---------- real prices three days before and after (our own function), never an estimate ---------- */
-const DAYS = {};
+/* ---------- real prices three days before and after (our own function), never an estimate ----------
+   Kiwi.com takes a limited number of questions from all our visitors together, so these are asked for only when
+   people scroll near them, once per search. The day itself is the cheapest trip already on the page. */
+const DAYS = {}; let dayEye = null;
 function daysFill(r) {
+  if (dayEye) { dayEye.disconnect(); dayEye = null; }
   const el = document.getElementById('clDays'); if (!el || !api || !api.days) return;
-  const k = [r.O.c, r.D.c, r.ds, r.qmin, CUR].join(), w = CL(), v = DAYS[k];
+  const k = [r.O.c, r.D.c, r.ds, r.qmin, CUR].join(), w = CL(), head = `<h3>${esc(w.days)}</h3>`;
   const draw = j => {
-    if (last !== r || !document.getElementById('clDays')) return; const L_ = (j.days || []).filter(x => x.ok); if (L_.length < 2) { el.hidden = true; return; }
-    el.hidden = false; el.innerHTML = `<h3>${esc(w.days)}</h3><div class="cl-dr">${L_.map(x => `<button type="button" data-cday="${esc(x.date)}" aria-pressed="${x.date === r.ds}"><small>${esc(dfmt({ weekday: 'short', day: 'numeric', month: 'short' }, x.date))}</small><b>${x.price ? eur(x.price) : '–'}</b><i>${esc(x.hub ? cn(A(x.hub)) : w.dayNo)}</i></button>`).join('')}</div>`;
+    const box = document.getElementById('clDays'); if (last !== r || !box) return;
+    const own = cheapest(r.items), L_ = [...((j && j.days) || []).filter(x => x.ok && x.date !== r.ds), { date: r.ds, price: own ? own.price : null, hub: own ? own.hub : null }].sort((a, b) => a.date < b.date ? -1 : 1);
+    if (L_.length < 2) { box.hidden = true; return; }
+    box.hidden = false; box.innerHTML = head + `<div class="cl-dr">${L_.map(x => `<button type="button" data-cday="${esc(x.date)}" aria-pressed="${x.date === r.ds}"><small>${esc(dfmt({ weekday: 'short', day: 'numeric', month: 'short' }, x.date))}</small><b>${x.price ? eur(x.price) : '–'}</b><i>${esc(x.hub ? cn(A(x.hub)) : w.dayNo)}</i></button>`).join('')}</div>`;
+    const s = box.querySelector('.cl-dr'), on = s.querySelector('[aria-pressed=true]'); s.scrollLeft = on.offsetLeft - s.offsetLeft - (s.clientWidth - on.offsetWidth) / 2;   // the chosen day in the middle
   };
-  if (v) { draw(v); return; }
-  el.hidden = false; el.innerHTML = `<p class="cl-mut">${esc(w.dayLoad)}</p>`;
-  fetch(`/api/flights?days=1&from=${r.O.c}&to=${r.D.c}&date=${r.ds}&min=${r.qmin}&cur=${CUR}`).then(x => x.ok ? x.json() : null).then(j => { if (j && j.days) { DAYS[k] = j; draw(j); } else el.hidden = true; }).catch(() => { el.hidden = true; });
+  if (DAYS[k] && DAYS[k].days) { draw(DAYS[k]); return; }
+  el.hidden = false; el.innerHTML = head + `<p class="cl-mut cl-dw">${esc(w.dayLoad)}</p>`;
+  const go = () => {
+    if (!DAYS[k]) DAYS[k] = fetch(`/api/flights?days=1&from=${r.O.c}&to=${r.D.c}&date=${r.ds}&min=${r.qmin}&cur=${CUR}`).then(x => x.ok ? x.json() : null).catch(() => null).then(j => { if (j && j.days && j.days.some(x => x.ok)) DAYS[k] = j; else delete DAYS[k]; return j; });
+    DAYS[k].then(draw);
+  };
+  if (DAYS[k]) { go(); return; }
+  dayEye = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting)) { dayEye.disconnect(); dayEye = null; go(); } }, { rootMargin: '500px 0px' }); dayEye.observe(el);
 }
 /* the money of the country you leave from */
 /* "Old town and the Royal Castle": the second name does not start with a capital article */

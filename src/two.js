@@ -32,7 +32,7 @@ async function twFetch(r) {
   const all = await Promise.allSettled([[0, 9], [9, 14], [14, 23]].map(([a, b]) => kiwiRetry({ ...q, allow_self_transfer: true, sort: 'price', dtime_from: a, dtime_to: b })).concat(kiwiRetry({ ...q, allow_self_transfer: false, sort: 'duration' })));
   const ok = all.filter(x => x.status === 'fulfilled'); if (!ok.length) throw all[0].reason; return ok.flatMap(x => x.value.list);
 }
-/* runs once the first results are on screen; only the switch changes when it is done */
+/* runs when the results of a leg are first drawn; only the switch changes when it is done */
 async function twLoad(r) {
   if (!r || !r.live || r.test) return; const T = r.two = { st: 'load', on: false, r: null }; twPaint(r);
   try {

@@ -66,6 +66,7 @@ const CHX = {
   },
   async two_layovers(i) {
     const k = i.direction === 'return' ? 'ret' : 'out', r = trips[k]; if (!r) chFail('Search a trip first with search_layovers.');
+    if (!r.two) twLoad(r);
     if (!r.two) chFail('Two layovers need a live search. Use search_layovers first.');
     if (r.two.st === 'err') twLoad(r);
     await chWait(() => r.two.st !== 'load', 60000);
@@ -173,7 +174,7 @@ async function chGo(id, plan) {
   let want = stay;
   if (!now()) {
     $('#from').value = label(A(X.o)); $('#to').value = label(A(X.d)); $('#date').value = X.ds; $('#ret').value = X.rs || ''; $('#via').value = ''; run(); toRes(); await chWait(() => !busy, 60000);
-    const b = trips[X.k]; if (b && raw.stays && b.two) await chWait(() => b.two.st !== 'load', 60000);
+    const b = trips[X.k]; if (b && raw.stays && !b.two) twLoad(b); if (b && raw.stays && b.two) await chWait(() => b.two.st !== 'load', 60000);
     const r = b && (raw.stays ? b.two && b.two.r : b); want = r && r.items.filter(i => i.hub === stay.hub).sort((p, q) => Math.abs(p.s0 - stay.s0) - Math.abs(q.s0 - stay.s0))[0]; if (!want) return;
   }
   const b = trips[X.k], two = !!raw.stays; if (document.querySelector('.modal')) state.det = null;

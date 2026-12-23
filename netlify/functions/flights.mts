@@ -16,13 +16,24 @@ const minutes = (a: string, b: string) => (Date.parse(b + "Z") - Date.parse(a + 
 const KIWI = "https://mcp.kiwi.com"
 // Kiwi.com filters anonymous clients: a request without a real User-Agent mostly gets "Something went wrong".
 const KIWI_HEADERS = { "Content-Type": "application/json", Accept: "application/json, text/event-stream", "User-Agent": "LayGo/1.0 (+https://laygo-app.netlify.app)" }
-async function kiwi(args: Record<string, unknown>, id: number): Promise<any[]> {
-  try { return await kiwiOnce(args, id) } catch (e: any) {
-    if (e?.name === "TimeoutError") throw e
-    console.log("kiwi retry", id, e?.message)
-    await new Promise((r) => setTimeout(r, 400))
-    return kiwiOnce(args, id + 10)
+// Its public search answers about thirty questions in a row, for all our visitors together, then says "Something went
+// wrong" until it has rested. So we ask little, wait a bit longer before each new try, and stop before the visitor gives up.
+async function kiwi(args: Record<string, unknown>, id: number, until = Date.now() + 6500, step = 600): Promise<any[]> {
+  for (let i = 0; ; i++) {
+    try { return await kiwiOnce(args, id + 10 * i) } catch (e: any) {
+      const wait = step * (i + 1) * (0.8 + Math.random() * 0.4)
+      if (e?.name === "TimeoutError" || i >= 4 || Date.now() + wait > until) throw e
+      console.log("kiwi retry", id, i + 1, e?.message)
+      await new Promise((r) => setTimeout(r, wait))
+    }
   }
+}
+// two questions at a time: what loads in the background must not use up what the next visitor needs
+async function paced(jobs: (() => Promise<any[]>)[]): Promise<PromiseSettledResult<any[]>[]> {
+  const out: PromiseSettledResult<any[]>[] = []; let next = 0
+  const run = async () => { while (next < jobs.length) { const i = next++; out[i] = (await Promise.allSettled([jobs[i]()]))[0] } }
+  await Promise.all([run(), run()])
+  return out
 }
 async function kiwiOnce(args: Record<string, unknown>, id: number): Promise<any[]> {
   const res = await fetch(KIWI, {
@@ -71,16 +82,6 @@ function leg(v: string): Leg | null {
 }
 const digits = (t: any) => String(t || "").replace(/\D/g, "").slice(0, 12)
 const sameLeg = (b: any, l: Leg) => Array.isArray(b?.segments) && b.segments.length === l.length && l.every((f, i) => String(b.segments[i].flightNumber || "").replace(/\s/g, "").toUpperCase() === f.fn && digits(b.segments[i].departureTime) === f.dep)
-// "Something went wrong" means Kiwi.com is busy, not that the pair is not sold: wait a little longer each time, then give up with an error
-async function kiwiPatient(args: Record<string, unknown>, id: number, until: number): Promise<any[]> {
-  for (let i = 0; ; i++) {
-    try { return await kiwiOnce(args, id + i) } catch (e: any) {
-      const wait = 900 * (i + 1)
-      if (i >= 4 || Date.now() + wait > until) throw e
-      await new Promise((r) => setTimeout(r, wait))
-    }
-  }
-}
 async function pair(base: Record<string, unknown>, ret: string, o: Leg, r: Leg): Promise<{ exact: any; near: any[] }> {
   const until = Date.now() + 20000, hour = (t: string) => +t.slice(8, 10), next = (t: string) => Math.min(23, hour(t) + 1)
   const hubs = [...new Set([...o, ...r].filter((f) => f !== o[o.length - 1] && f !== r[r.length - 1]).map((f) => f.to))]
@@ -91,11 +92,11 @@ async function pair(base: Record<string, unknown>, ret: string, o: Leg, r: Leg):
   }
   const back = { ret_dtime_from: hour(r[0].dep), ret_dtime_to: next(r[0].dep), ret_atime_from: hour(r[r.length - 1].arr), ret_atime_to: next(r[r.length - 1].arr) }
   const cheap = (l: any[]) => l.sort((a, b) => a.price - b.price)
-  const exact = cheap((await kiwiPatient({ ...q, ...back }, 1, until)).filter((t) => sameLeg(t?.outbound, o) && sameLeg(t?.inbound, r)))[0] || null
+  const exact = cheap((await kiwi({ ...q, ...back }, 1, until, 900)).filter((t) => sameLeg(t?.outbound, o) && sameLeg(t?.inbound, r)))[0] || null
   if (exact) return { exact, near: [] }
   // not sold together: the same outbound with other returns of the same kind
   const seen = new Set<string>(), via = (l: any) => l.segments.slice(0, -1).map((s: any) => s.to).join()
-  const near = cheap((await kiwiPatient(q, 11, until).catch(() => [])).filter((t) => sameLeg(t?.outbound, o) && t?.inbound?.segments?.length === r.length && via(t.inbound) === r.slice(0, -1).map((f) => f.to).join()))
+  const near = cheap((await kiwi(q, 11, until, 900).catch(() => [])).filter((t) => sameLeg(t?.outbound, o) && t?.inbound?.segments?.length === r.length && via(t.inbound) === r.slice(0, -1).map((f) => f.to).join()))
     .filter((t) => { const k = t.inbound.segments.map((s: any) => s.flightNumber + s.departureTime).join(); return !seen.has(k) && !!seen.add(k) }).slice(0, 3)
   return { exact: null, near }
 }
@@ -130,6 +131,7 @@ export default async (req: Request, ctx: Context) => {
   const cur = ["EUR", "GBP", "USD", "CAD", "AUD"].includes((u.searchParams.get("cur") || "").toUpperCase()) ? u.searchParams.get("cur")!.toUpperCase() : "EUR"
   const no = await over("flights", ctx?.ip, 600, 40); if (no) return stop(no)
   const cache = { "Cache-Control": "public, max-age=0, must-revalidate", "Netlify-CDN-Cache-Control": "public, durable, s-maxage=900" }
+  const brief = { ...cache, "Netlify-CDN-Cache-Control": "public, s-maxage=60" }   // part of the search failed: the next visitor gets the full answer
 
   if (!useDuffel) {
     const O = (DATA as any[]).find((a) => a.c === from), D = (DATA as any[]).find((a) => a.c === to)
@@ -142,58 +144,70 @@ export default async (req: Request, ctx: Context) => {
       if (!DAY.test(ret) || ret < date || !o || !r) return Response.json({ error: "bad_request" }, { status: 400 })
       try {
         const p = await pair(base, ret.split("-").reverse().join("/"), o, r)
-        return Response.json({ ...p, currency: cur, provider: "kiwi", at: now }, { headers: p.exact ? cache : { ...cache, "Netlify-CDN-Cache-Control": "public, s-maxage=60" } })
+        return Response.json({ ...p, currency: cur, provider: "kiwi", at: now }, { headers: p.exact ? cache : brief })
       } catch (e: any) {
         console.log("kiwi pair failed", from, to, date, ret, e?.message)
         return Response.json({ error: "upstream", message: "Kiwi.com search failed" }, { status: e?.name === "TimeoutError" ? 504 : 502 })
       }
     }
-    // ?days=1: the lowest price with a layover long enough to visit a city, three days before and after. One search per day.
+    // ?days=1: the lowest price with a layover long enough to visit a city, three days before and after (the page knows the day itself).
+    // One question covers three days: Kiwi.com sends the 15 cheapest trips, so the first one of a day is the cheapest of that day.
     if (u.searchParams.get("days") === "1") {
-      const list = [-3, -2, -1, 0, 1, 2, 3].map((n) => new Date(day + n * 86400000)).filter((x) => x.getTime() > now - 86400000).map((x) => x.toISOString().slice(0, 10))
-      const all = await Promise.allSettled(list.map((x, i) => kiwi({ ...base, departureDate: x.split("-").reverse().join("/"), max_sector_stopovers: 1, allow_self_transfer: false, allow_diff_airport_connection: false, stopover_from: min, stopover_to: 24, sort: "price" }, 20 + i)))
+      const until = Date.now() + 12000, iso = (n: number) => new Date(day + n * 86400000).toISOString().slice(0, 10), dmy = (x: string) => x.split("-").reverse().join("/")
+      const sides = [[-3, -2, -1], [1, 2, 3]].map((l) => l.filter((n) => day + n * 86400000 > now - 86400000).map(iso)).filter((l) => l.length)
+      const ask = (l: string[], id: number) => () => kiwi({ ...base, departureDate: dmy(l[0]), departureDateTo: dmy(l[l.length - 1]), max_sector_stopovers: 1, allow_self_transfer: false, allow_diff_airport_connection: false, stopover_from: min, stopover_to: 24, sort: "price" }, id, until, 900)
       const hub = (t: any) => (DATA as any[]).find((a) => a.car && a.c === t?.outbound?.segments?.[0]?.to)
-      const days = all.map((r, i) => {
-        const best = r.status === "fulfilled" ? r.value.filter((t) => t?.outbound?.segments?.length === 2 && hub(t)).sort((a, b) => a.price - b.price)[0] : null
-        return { date: list[i], ok: r.status === "fulfilled", price: best ? Math.round(best.price) : null, hub: best ? hub(best).c : null }
-      })
-      const good = days.every((x) => x.ok)
-      return Response.json({ days, currency: cur, provider: "kiwi", at: now }, { headers: { ...cache, "Netlify-CDN-Cache-Control": good ? "public, durable, s-maxage=3600" : "public, s-maxage=60" } })
+      const best = new Map<string, any>(), known = new Set<string>()
+      const keep = (trips: any[]) => { for (const t of trips) { const s = t?.outbound?.segments, x = String(s?.[0]?.departureTime || "").slice(0, 10); if (s?.length === 2 && hub(t) && !(best.get(x)?.price <= t.price)) best.set(x, t) } }
+      const crowded: string[] = [];
+      (await paced(sides.map((l, i) => ask(l, 20 + i)))).forEach((r, i) => {
+        if (r.status !== "fulfilled") return
+        keep(r.value)
+        for (const x of sides[i]) { if (best.has(x) || r.value.length < 12) known.add(x); else crowded.push(x) }
+      });
+      // a day pushed out of the list by cheaper ones gets a question of its own
+      (await paced(crowded.map((x, i) => ask([x], 24 + i)))).forEach((r, i) => { if (r.status === "fulfilled") { keep(r.value); known.add(crowded[i]) } })
+      const days = sides.flat().map((x) => ({ date: x, ok: known.has(x), price: best.has(x) ? Math.round(best.get(x).price) : null, hub: best.has(x) ? hub(best.get(x)).c : null }))
+      return Response.json({ days, currency: cur, provider: "kiwi", at: now }, { headers: days.every((x) => x.ok) ? { ...cache, "Netlify-CDN-Cache-Control": "public, durable, s-maxage=3600" } : brief })
     }
     // ?stops=2: trips with two layovers, asked for separately so the first results stay quick.
     // One search only returns 15 trips, mostly with one stop, so the day is split in three to see more of them.
     if (u.searchParams.get("stops") === "2") {
       const two = { ...base, max_sector_stopovers: 2, allow_diff_airport_connection: false, stopover_from: 5, stopover_to: 24 }
-      const all = await Promise.allSettled([
-        kiwi({ ...two, allow_self_transfer: true, sort: "price", dtime_from: 0, dtime_to: 9 }, 1),
-        kiwi({ ...two, allow_self_transfer: true, sort: "price", dtime_from: 9, dtime_to: 14 }, 2),
-        kiwi({ ...two, allow_self_transfer: true, sort: "price", dtime_from: 14, dtime_to: 23 }, 3),
-        kiwi({ ...two, allow_self_transfer: false, sort: "duration" }, 4),
+      const until = Date.now() + 12000
+      const all = await paced([
+        () => kiwi({ ...two, allow_self_transfer: true, sort: "price", dtime_from: 0, dtime_to: 9 }, 1, until, 900),
+        () => kiwi({ ...two, allow_self_transfer: true, sort: "price", dtime_from: 9, dtime_to: 14 }, 2, until, 900),
+        () => kiwi({ ...two, allow_self_transfer: true, sort: "price", dtime_from: 14, dtime_to: 23 }, 3, until, 900),
+        () => kiwi({ ...two, allow_self_transfer: false, sort: "duration" }, 4, until, 900),
       ])
       const good = all.filter((r) => r.status === "fulfilled") as PromiseFulfilledResult<any[]>[]
       if (!good.length) return Response.json({ error: "upstream", message: "Kiwi.com search failed" }, { status: 502 })
       const seen = new Set<string>()
       const trips = good.flatMap((r) => r.value).filter((t) => t?.outbound?.segments?.length === 3 && !seen.has(t.id) && seen.add(t.id))
       // when part of the search failed, keep the answer only for a minute so the next visitor gets the full one
-      return Response.json({ conn: ownNames(trips, O, D), currency: cur, provider: "kiwi", mode: "live", at: now }, { headers: good.length === all.length ? cache : { ...cache, "Netlify-CDN-Cache-Control": "public, s-maxage=60" } })
+      return Response.json({ conn: ownNames(trips, O, D), currency: cur, provider: "kiwi", mode: "live", at: now }, { headers: good.length === all.length ? cache : brief })
     }
     const conn = { ...base, max_sector_stopovers: 1, allow_self_transfer: false, allow_diff_airport_connection: false, stopover_from: min, stopover_to: 24 }
-    try {
-      // ?via=IST: one search returns about 15 trips, so a chosen layover city gets a search of its own
-      let directFailed = false
-      const [a, b, c, v] = await Promise.all([
-        kiwi({ ...conn, sort: "price" }, 1),
-        kiwi({ ...conn, sort: "quality" }, 2),
-        kiwi({ ...base, max_sector_stopovers: 0, sort: "price" }, 3).catch(() => { directFailed = true; return [] }),
-        via ? kiwi({ ...conn, stopover_airports: via, sort: "price" }, 4).then((l) => l.filter((t) => t?.outbound?.segments?.length === 2)).catch(() => []) : [],
-      ])
-      // no direct flight that day: the fastest trips with one stop, for who would rather not have a layover on this leg
-      const fast = c.length || directFailed ? [] : await kiwi({ ...base, max_sector_stopovers: 1, allow_self_transfer: false, allow_diff_airport_connection: false, sort: "duration" }, 5).then((l) => l.slice(0, 6)).catch(() => [])
-      return Response.json({ conn: ownNames([...a, ...b, ...v], O, D), direct: ownNames(c, O, D), fast: ownNames(fast, O, D), directFailed, currency: cur, provider: "kiwi", mode: "live", at: now }, { headers: directFailed ? { ...cache, "Netlify-CDN-Cache-Control": "public, s-maxage=60" } : cache })
-    } catch (e: any) {
-      console.log("kiwi failed", from, to, date, e?.message)
-      return Response.json({ error: "upstream", message: "Kiwi.com search failed" }, { status: e?.name === "TimeoutError" ? 504 : 502 })
+    // ?via=IST: one search returns about 15 trips, so a chosen layover city gets a search of its own
+    const until = Date.now() + 6500
+    const [a, b, c, v] = await Promise.allSettled([
+      kiwi({ ...conn, sort: "price" }, 1, until),
+      kiwi({ ...conn, sort: "quality" }, 2, until - 4500),   // more cities to choose from: gives way first when Kiwi.com is busy
+      kiwi({ ...base, max_sector_stopovers: 0, sort: "price" }, 3, until),
+      via ? kiwi({ ...conn, stopover_airports: via, sort: "price" }, 4, until) : Promise.resolve([] as any[]),
+    ])
+    const list = (r: PromiseSettledResult<any[]>) => r.status === "fulfilled" ? r.value : []
+    if (a.status === "rejected" && b.status === "rejected") {
+      console.log("kiwi failed", from, to, date, a.reason?.message)
+      return Response.json({ error: "upstream", message: "Kiwi.com search failed" }, { status: a.reason?.name === "TimeoutError" ? 504 : 502 })
     }
+    // no direct flight that day: the fastest trips with one stop, for who would rather not have a layover on this leg
+    const directFailed = c.status === "rejected", noDirect = !directFailed && !c.value.length
+    const [f] = await Promise.allSettled([noDirect ? kiwi({ ...base, max_sector_stopovers: 1, allow_self_transfer: false, allow_diff_airport_connection: false, sort: "duration" }, 5, Date.now() + 3000) : Promise.resolve([] as any[])])
+    const partial = a.status === "rejected" || v.status === "rejected"   // the page says that cheaper trips may be missing
+    const whole = !partial && !directFailed && b.status === "fulfilled" && f.status === "fulfilled"
+    return Response.json({ conn: ownNames([...list(a), ...list(b), ...list(v).filter((t) => t?.outbound?.segments?.length === 2)], O, D), direct: ownNames(list(c), O, D), fast: ownNames(list(f).slice(0, 6), O, D), directFailed, partial, currency: cur, provider: "kiwi", mode: "live", at: now }, { headers: whole ? cache : brief })
   }
 
   if (u.searchParams.get("stops") === "2") return Response.json({ conn: [], currency: "EUR", provider: "duffel", mode: "live", at: now }, { headers: cache })
