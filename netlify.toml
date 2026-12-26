@@ -37,6 +37,32 @@
   to = "/conditions"
   status = 301
 
+# addresses people and browsers try by themselves (seen as 404 in the logs of December 2026)
+[[redirects]]
+  from = "/fr"
+  to = "/"
+  status = 301
+[[redirects]]
+  from = "/contact"
+  to = "/support"
+  status = 301
+[[redirects]]
+  from = "/confidentialite"
+  to = "/privacy"
+  status = 301
+[[redirects]]
+  from = "/en/privacy"
+  to = "/privacy"
+  status = 301
+[[redirects]]
+  from = "/apple-touch-icon.png"
+  to = "/img/icon-180.png"
+  status = 200
+[[redirects]]
+  from = "/apple-touch-icon-precomposed.png"
+  to = "/img/icon-180.png"
+  status = 200
+
 # One address for visitors and Google. Only the pages move: the iPhone app still uses /api and /guides on the old address.
 [[redirects]]
   from = "https://laygo-app.netlify.app/"

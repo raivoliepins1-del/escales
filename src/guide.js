@@ -236,7 +236,7 @@ function gPlanRun(d, it, H, pad, hours, how = {}) {
   const S0 = d.sights.filter(s => s.lat != null && s.km != null && (s.km <= 9 || (s.r && s.km <= 16)) && s.kind !== 'do' && !s.no && !SK.includes(s.n) && !gClosed(s));
   /* where the stops were chosen by hand, a small budget never gets a ticket whose price we do not know, nor one above 15 € unless it is one of the two best sights */
   const byHand = S0.some(s => s.r), blind = s => byHand && wp.budget === 'low' && !PN.includes(s.n) && !gLike(s) && ((!s.r && s.pr == null && gTicket(s)) || (s.pr > 15 && !(s.r < 3)));
-  const top = Math.max(10, max + 3), S = S0.slice(0, top).concat(S0.slice(top).filter((s, n, l) => PN.includes(s.n) || (liked().length && gLike(s) > 0 && l.filter(q => gLike(q) > 0).indexOf(s) < 4)));
+  const top = Math.max(10, (hours && it.overnight ? 2 * max : max) + 3), S = S0.slice(0, top).concat(S0.slice(top).filter((s, n, l) => PN.includes(s.n) || (liked().length && gLike(s) > 0 && l.filter(q => gLike(q) > 0).indexOf(s) < 4)));
   const end = it.s1, out = [], used = new Set(), ate = {}, lh = ms => { const [h, m] = t(H.tz, ms).split(':').map(Number); return h + m / 60; };
   const light = ms => { const s = Escale.sun ? Escale.sun(ms, H.lat, H.lon) : null; if (!s) return [10, 14]; const a = lh(s.rise), b = lh(s.set); return [a, b < a ? 24 : b]; }, wd = ms => new Date(Escale.localDate(H.tz, ms) + 'T12:00:00Z').getUTCDay();
   /* someone who heads back between 18:30 and 21:00 eats early instead of walking around hungry */
@@ -268,7 +268,7 @@ function gPlanRun(d, it, H, pad, hours, how = {}) {
     const night = () => {
       const morning = r5(tm + ((7.5 - h0 + 24) % 24) * 36e5);
       if (end - morning < 60 * M) return false;
-      const first = !out.length && morning - tm < 270 * M; rest(morning, 'night'); if (first && out.length) out[0].early = 1; Object.keys(ate).forEach(k => delete ate[k]); lastEat = tm; pos = C; dayS = 0; return true;
+      const first = !out.length && morning - tm < 270 * M; rest(morning, 'night'); if (first && out.length) out[0].early = 1; Object.keys(ate).forEach(k => delete ate[k]); lastEat = tm; pos = C; dayS = nS = mus = bank = 0; return true;   /* the second day has its own number of stops */
     };
     if (sleep) { if (night()) continue; break; }
     const due = mealDue(); if (due) { eat(due); continue; }
@@ -288,16 +288,23 @@ function gPlanRun(d, it, H, pad, hours, how = {}) {
       used.add(best.i); out.push({ type: 'sight', ...best }); tm = best.leave; pos = [best.s.lat, best.s.lon]; nS++; run++; dayS++;
       if (big_(best.s)) mus++; { const kk = gKind(best.s); if (kk) kinds[kk] = (kinds[kk] || 0) + 1; }
       bank += pad - (best.v - best.v0);
-      if (bank >= 30 && run >= 2 && !mealDue() && left() > bank + 60) { rest(r5(tm) + Math.min(90, Math.round(bank / 5) * 5) * M); bank = 0; }
+      if (bank >= 30 && run >= 2 && lh(tm) < 22 && lh(tm) > 5 && !mealDue() && left() > bank + 60) { rest(r5(tm) + Math.min(90, Math.round(bank / 5) * 5) * M); bank = 0; }
       continue;
     }
     /* nothing to visit right now: wait for opening time or for the next meal, if there is one before the end */
     const h = lh(tm), next = [];
     if (hours && h >= 20.5 && night()) continue;
-    if (hours && nS < max && h < 9) next.push(Math.max(8.75, Math.min(9, light(tm)[0])));
+    if (hours && nS < max && h > 5) next.push(...[Math.max(8.75, Math.min(9, light(tm)[0])), 10, 11].filter(x => h < x - .1));   /* museums open at 9, 10 or 11 */
     [['lunch', 12], ['dinner', din + .25]].forEach(([k, x]) => { if (PC.meal[k] && !ate[k] && h < x) next.push(x); });
+    /* landed in the evening: dinner after a first look around */
+    if (PC.meal.dinner && !ate.dinner && h >= din && h < 21 && tm - it.s0 < 45 * M) next.push(h + (45 * M - (tm - it.s0)) / 36e5 + .02);
     const n = next.length ? Math.min(...next) : null, until = n ? r5(tm + (n - h) * 36e5) : 0;
-    if (!n || until <= tm || end - home() - until < 45 * M) break;
+    if (!n || until <= tm || end - home() - until < 45 * M) {
+      /* an evening with nothing left to see, and a morning in town after it: to bed at 22:15, up at 7:30, then the second day */
+      const bed = tm + (22.25 - h) * 36e5;
+      if (hours && h >= 17 && h < 20.5 && end - bed > 11 * 36e5) { rest(r5(bed)); if (tm < bed) tm = r5(bed); continue; }
+      break;
+    }
     idle += (until - tm) / M; const b = tm; rest(until); if (tm === b) tm = until;
   }
   const back = gMove(km_(pos, C)), lastT = end - back * M, spare = (lastT - tm) / M; idle += Math.max(0, spare);

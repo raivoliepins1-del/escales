@@ -207,3 +207,7 @@ html[lang=fr] .cl-pb button{font-size:14px;padding:6px 2px;letter-spacing:-.02em
 body.p-rights .hcenter,body.p-rights #example{display:none!important}
 /* the app is not in the EU store yet: a sentence there, not something that looks like a button */
 .ap-cta>span{display:block;min-height:0;padding:0;border:0;text-align:left}
+/* the same typeface with room below the line (build.py), or the text fields cut g, p and y */
+input,textarea,select{font-family:"NV Anthem Field","NV Anthem Grotesk",Onest,system-ui,sans-serif!important}
+/* a one stop trip among the other trips: its name on two lines rather than cut */
+@media(max-width:640px){.usual .urow:not(.dr) .ui b,.usual .urow:not(.dr) .ui small{white-space:normal}.usual .urow:not(.dr) .up small{display:block;max-width:150px}}
