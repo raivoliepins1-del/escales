@@ -5,13 +5,13 @@ const HOW = {
   fr: {
     k: 'Comment ça marche', h: 'Ajoute une ville à ton vol.',
     s: [['avion', (o, d, p) => `Le vol direct ${o} → ${d} coûte ${p}. Tu vois ${d}.`], ['', (h, c, p) => `Nous, on trouve un vol avec ${h} à ${c}. Il coûte ${p}.`], ['rue', (c, tm) => `On prépare tes heures à ${c} et on te dit quand repartir : ici, à ${tm}.`]],
-    seen: d => `Un vrai trajet, prix vus le ${d}.`, film: 'Le même trajet en 20 secondes', pay: 'Chercher et préparer est gratuit. Tu achètes le billet sur Kiwi.com, qui peut nous verser une commission. Ton prix reste le même.',
+    seen: d => `Un vrai trajet, prix vus le ${d}.`, film: 'Le même trajet en 20 secondes', pay: 'Chercher et préparer est gratuit. Tu achètes le billet sur un site partenaire, qui peut nous verser une commission. Ton prix reste le même.',
     try: 'Trouver ma ville en plus', ex: 'Voir cet exemple', help: 'D’autres questions ? Lis l’aide', close: 'Fermer'
   },
   en: {
     k: 'How it works', h: 'Add a city to your flight.',
     s: [['avion', (o, d, p) => `The direct flight from ${o} to ${d} costs ${p}. You see ${d}.`], ['', (h, c, p) => `We find a flight with ${h} in ${c}. It costs ${p}.`], ['rue', (c, tm) => `We plan your hours in ${c} and tell you when to go back: here, at ${tm}.`]],
-    seen: d => `A real trip, prices seen on ${d}.`, film: 'The same trip in 20 seconds', pay: 'Searching and planning are free. You buy the ticket on Kiwi.com, which may pay us a commission. Your price stays the same.',
+    seen: d => `A real trip, prices seen on ${d}.`, film: 'The same trip in 20 seconds', pay: 'Searching and planning are free. You buy the ticket on a partner site, which may pay us a commission. Your price stays the same.',
     try: 'Find my extra city', ex: 'See this example trip', help: 'More questions? Read the help page', close: 'Close'
   }
 };

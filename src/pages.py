@@ -24,8 +24,8 @@ def row(*c): return f'<tr><th scope="row">{c[0]}</th>{"".join(f"<td>{v}</td>" fo
 def para(L): return ''.join(f'<p>{p}</p>' for p in L)
 def sec(h, body, i=''): return f'<section class="wrap txt"{f" id={i}" if i else ""}><h2>{h}</h2>{body}</section>'
 def faqs(l, Q): return sec({'fr': 'Vos questions', 'en': 'Your questions'}[l], ''.join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in Q)).replace('class="wrap txt"', 'class="wrap faq"')
-PLAN = {'fr': ('Ajoute une ville à ton vol', 'On trouve des vols avec une longue escale et on prépare tes heures en ville. Tu réserves sur Kiwi.com.', 'Trouver ma ville en plus'),
-        'en': ('Add a city to your flight', 'We find flights with a long layover and plan your hours in the city. You book on Kiwi.com.', 'Find my extra city')}
+PLAN = {'fr': ('Ajoute une ville à ton vol', 'On trouve des vols avec une longue escale et on prépare tes heures en ville. Tu réserves sur un site partenaire.', 'Trouver ma ville en plus'),
+        'en': ('Add a city to your flight', 'We find flights with a long layover and plan your hours in the city. You book on a partner site.', 'Find my extra city')}
 def more(l, key):   # the other topic pages, as plain links
     return f'<p class="more">{" &nbsp; ".join(f"<a href={p[l]}>{NAV[k][l]}</a>" for k, p in GP.items() if k != key)}</p>'
 def write(l, key, title, desc, h, lead, body, Q, kit, items=None):

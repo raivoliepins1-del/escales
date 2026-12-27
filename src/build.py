@@ -75,8 +75,8 @@ SEO = {
            'LayGo is a layover planner. It finds flights with a long layover, works out your real time in the city and plans your visit. %d cities, live prices.')}
 SEO = {l: (p, t, d % N_CITY) for l, (p, t, d) in SEO.items()}
 # what a friend reads under a shared link: the promise, not the words for Google
-SHARE = {'fr': ('LayGo : ajoute une ville à ton vol', 'On trouve des vols avec une longue escale et on prépare tes heures en ville. Tu réserves sur Kiwi.com.'),
-         'en': ('LayGo: add a city to your flight', 'We find flights with a long layover and plan your hours in the city. You book on Kiwi.com.')}
+SHARE = {'fr': ('LayGo : ajoute une ville à ton vol', 'On trouve des vols avec une longue escale et on prépare tes heures en ville. Tu réserves sur un site partenaire.'),
+         'en': ('LayGo: add a city to your flight', 'We find flights with a long layover and plan your hours in the city. You book on a partner site.')}
 def meta(l):
     path, title, desc = SEO[l]; e = lambda s: escape(s, quote=True)
     ld = {'@context': 'https://schema.org', '@graph': [
