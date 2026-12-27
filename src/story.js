@@ -20,7 +20,7 @@ const ST = {
   }
 };
 let ST_CUR = 'EUR';
-const stMoney = n => new Intl.NumberFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', { style: 'currency', currency: ST_CUR, maximumFractionDigits: 0 }).format(n);
+const stMoney = n => money(n, ST_CUR);
 const stH = m => m < 1 ? (lang === 'en' ? '0h' : '0 h') : hm(m);
 function storyText() {
   const s = ST[lang];

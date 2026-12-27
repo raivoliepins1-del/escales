@@ -255,7 +255,9 @@ const tagBook = (u, q) => {
 const bookLegs = (it, O) => { const l = it.trip ? it.trip.legs : it.legs, a = l[0]; return { f: a.a, t: l[l.length - 1].b, d: Escale.localDate((A(a.a) || O).tz, a.dep) }; };
 const bookPair = v => { const S = v.outbound.segments; return { f: S[0].from, t: S[S.length - 1].to, d: String(S[0].departureTime).slice(0, 10), r: String(v.inbound.segments[0].departureTime).slice(0, 10) }; };
 const bookRel = 'sponsored noopener';
-const eur = n => { const k = lang + CUR; let f = NF[k]; if (!f) { try { f = new Intl.NumberFormat(LOC(), { style: 'currency', currency: CUR, minimumFractionDigits: 0, maximumFractionDigits: 0 }); } catch (e) { f = new Intl.NumberFormat(LOC(), { maximumFractionDigits: 0 }); } NF[k] = f; } return f.format(n); };
+/* whole amounts with the short sign: in French the plain format writes "329 £GB" for pounds */
+const money = (n, cur) => { const k = LOC() + cur, o = { style: 'currency', currency: cur, minimumFractionDigits: 0, maximumFractionDigits: 0 }; let f = NF[k]; if (!f) { try { f = new Intl.NumberFormat(LOC(), { ...o, currencyDisplay: 'narrowSymbol' }); } catch (e) { f = new Intl.NumberFormat(LOC(), o); } NF[k] = f; } return f.format(n); };
+const eur = n => money(n, CUR);
 const syncCur = () => { CUR = trips && trips.out ? trips.out.cur || 'EUR' : HOMECUR; };
 const dfmt = (o, d) => new Intl.DateTimeFormat(LOC(), Object.assign({ timeZone: 'UTC' }, o)).format(new Date(d + 'T00:00:00Z'));
 const TP = (...ls) => esc(ls.flat().filter(x => x !== null && x !== undefined && x !== false && x !== '').join('\n'));
@@ -424,7 +426,7 @@ async function runLive(o, d, ds, rs, only) {
     if (x.demo) { mcp = null; $('#srcBox').hidden = true; src = 'demo'; syncSrc(); }
     if (['server_not_connected', 'needs_reauth', 'not_in_manifest', 'blocked_by_policy'].includes(e && e.code)) save({ src: 'demo' });
     if (x.demo) { run(); const m = document.createElement('p'); m.className = 'livenote'; m.textContent = x.msg; $('#res').prepend(m); return; }
-    $('#res').innerHTML = `<div class="empty" role="alert">${esc(x.msg)}<div class="btns">${x.allow ? `<button class="more" data-relive style="margin:0">${esc(L.allow)}</button>` : x.retry ? `<button class="more" data-relive style="margin:0">${esc(L.retry)}</button>` : ''}<button class="more" data-todemo style="margin:0">${esc(L.toDemo)}</button></div></div>`;
+    $('#res').innerHTML = `<div class="empty" role="alert">${esc(x.msg)}<div class="btns">${x.allow ? `<button class="more" data-relive style="margin:0">${esc(L.allow)}</button>` : x.retry ? `<button class="more" data-relive style="margin:0">${esc(L.retry)}</button>` : ''}${api ? '' : `<button class="more" data-todemo style="margin:0">${esc(L.toDemo)}</button>`}</div></div>`;
   } finally { if (id === reqId) { $('#go').disabled = false; busy = false; } }
 }
 const opts = () => ({ passport: $('#pass').value === 'eu' ? 'eu' : 'other', ents: entMap(passNow()), serene: $('#serene').checked, via: $('#via').value || null });
@@ -1017,13 +1019,15 @@ const QP = (() => { try { const q = new URLSearchParams(location.search), city =
   if (window.claude && window.claude.use) {
     try { mcp = await window.claude.use('mcp'); } catch (e) { mcp = null; }
   } else if (/^https?:$/.test(location.protocol)) {
-    try { const r = await fetch('/api/health', { cache: 'no-store' }); if (r.ok) api = await r.json(); } catch (e) { api = null; }
+    // real flights from the first second: a slow or failed answer here must never show the made up demo prices
+    api = { flights: true, provider: 'kiwi', mode: 'live' }; if (S.src !== 'demo') src = 'live';
+    try { const r = await fetch('/api/health', { cache: 'no-store' }); if (r.ok) api = await r.json(); } catch (e) { }
   }
   chReady();
   if (!liveOK()) { if (QP) { run(); toRes(); } return; }
   $('#srcBox').hidden = false; syncSrc();
   if (S.src !== 'demo') { src = 'live'; syncSrc(); }
-  if (QP) { run(); toRes(); } else if (src === 'live' && trips.out) run();
+  if (QP) { run(); toRes(); } else if (src === 'live' && last && !last.live) run();
 })();
 /*@live*/
 /*@sights*/

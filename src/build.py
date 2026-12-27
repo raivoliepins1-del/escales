@@ -33,7 +33,9 @@ def font(*first):   # preload only the weights of the page's own H1, the others 
     if not all(os.path.exists(os.path.join(dest, f'anthem-{n}.woff2')) for n in W):
         return '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Onest:wght@100..900&display=swap" rel="stylesheet">'
     return (''.join(f'<link rel="preload" href="/brand/anthem-{n}.woff2" as="font" type="font/woff2" crossorigin>' for n in first)
-        + '<style>' + ''.join(f'@font-face{{font-family:"NV Anthem Grotesk";src:url(/brand/anthem-{n}.woff2) format("woff2");font-weight:{w};font-display:swap;ascent-override:92%;descent-override:18%;line-gap-override:0%}}' for n, w in W.items()) + '</style>')
+        + '<style>' + ''.join(f'@font-face{{font-family:"NV Anthem Grotesk";src:url(/brand/anthem-{n}.woff2) format("woff2");font-weight:{w};font-display:swap;ascent-override:92%;descent-override:18%;line-gap-override:0%}}' for n, w in W.items())
+        # the same files for the text fields, with room below the line: a browser cuts what goes under it there (g, p, brackets)
+        + ''.join(f'@font-face{{font-family:"NV Anthem Field";src:url(/brand/anthem-{n}.woff2) format("woff2");font-weight:{w};font-display:swap;ascent-override:102%;descent-override:28%;line-gap-override:0%}}' for n, w in W.items()) + '</style>')
 FONT = font('light', 'extrabold')   # the home page H1 is set in these two
 html = (read('head.html').replace('<!--@consent-->', read('consent.js')).replace('<!--@font-->', FONT) + read('body.html').replace('<!--@logo-->', LOGO) + '<style>\n' + read('brand.css') + read('space.css') + read('calm.css') + read('consent.css') + read('clear.css') + '</style>' + '\n</body>\n</html>\n')
 # The scripts are files of their own, named after their content: a browser keeps them for a year, and a change gives a new name.

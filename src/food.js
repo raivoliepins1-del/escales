@@ -14,7 +14,7 @@ const FD = {
 };
 /* these prices are always in euros, whatever the flight currency */
 /* our own estimates are in euros; shown in pounds, rounded, next to a search in pounds */
-const eu = n => { const uk = CUR === 'GBP', v = uk ? n * .845 : n; return new Intl.NumberFormat(LOC(), { style: 'currency', currency: uk ? 'GBP' : 'EUR', maximumFractionDigits: 0 }).format(uk && v > 20 ? Math.round(v / 5) * 5 : v); };
+const eu = n => { const uk = CUR === 'GBP', v = uk ? n * .845 : n; return money(uk && v > 20 ? Math.round(v / 5) * 5 : v, uk ? 'GBP' : 'EUR'); };
 /* a price inside a sentence, "dim sum for €8", in pounds when the trip is in pounds */
 const euIn = s => CUR === 'GBP' ? s.replace(/€(\d+(?:\.\d+)?)|(\d+(?:,\d+)?)[\s\u00a0\u202f]€/g, (m, a, b) => eu(+(a || b.replace(',', '.')))) : s;
 const FDL = () => FD[lang], FLV = { low: 1, mid: 2, high: 3 }, FSY = ['', '€', '€€', '€€€'], fWant = () => FLV[wp.budget] || 1;
