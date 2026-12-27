@@ -8,3 +8,9 @@
 #ccF{border:0;background:none;color:inherit;padding:14px 0;min-height:44px;font-weight:600;font-size:17px;cursor:pointer;display:block}#ccF:hover{text-decoration:underline}
 .gyg-ask{margin:12px 0;font-size:14px}.gyg-ask button{border:1px solid var(--ink);border-radius:8px;background:none;color:inherit;min-height:44px;padding:0 14px;margin-left:8px;font-weight:700;cursor:pointer}
 @media(max-width:760px){#cc{display:block;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:12px 14px 14px;font-size:13.5px}#cc div{margin-top:10px}#cc button{padding:0 8px}}
+/* Never over a button people need: above the price bar of a plan, at the top in a low window (links opened inside
+   Instagram or TikTok) and while the bar with the two bookings stands at the bottom */
+@media(max-width:1000px) and (max-height:720px){#cc{top:calc(4px + env(safe-area-inset-top));bottom:auto}}
+html:has(.dock.on) #cc{top:calc(4px + env(safe-area-inset-top));bottom:auto}
+html:has(.modal .bbar,.own .bbar) #cc{top:auto;bottom:calc(88px + env(safe-area-inset-bottom))}
+@media(min-width:641px){html:has(.modal .bbar,.own .bbar) #cc{bottom:calc(116px + env(safe-area-inset-bottom))}}

@@ -211,3 +211,4 @@ body.p-rights .hcenter,body.p-rights #example{display:none!important}
 input,textarea,select{font-family:"NV Anthem Field","NV Anthem Grotesk",Onest,system-ui,sans-serif!important}
 /* a one stop trip among the other trips: its name on two lines rather than cut */
 @media(max-width:640px){.usual .urow:not(.dr) .ui b,.usual .urow:not(.dr) .ui small{white-space:normal}.usual .urow:not(.dr) .up small{display:block;max-width:150px}}
+@media(max-width:359px){#cc#cc p{font-size:13px}#cc#cc button{min-width:48px;padding:0 8px}}
